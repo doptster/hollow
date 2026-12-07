@@ -3,13 +3,14 @@
 A browser action RPG where you play a cursed suit of armour. Adventurers keep putting you on, and when one dies, the next one picks you up.
 
 - Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly).
-- After each cleared floor, absorb one upgrade: a better helm, chest, gauntlets or boots, or a special piece: fire punches, thorns, a mirror visor and rocket boots.
+- After each cleared floor, absorb one upgrade: a **Weapon** level, a better helm, chest or boots, or a special piece. The Weapon card is always offered, and every class reads it differently: longer sword, more fireballs, bigger poison clouds, more arrows, and so on. The level stays with the armour, so later wearers benefit too: fire punches, thorns, a mirror visor and rocket boots.
+- Floors end as soon as the last monster dies. Coins fly to you and you head downstairs.
 - Corruption makes you stronger and decides which ending you get.
 
 ## Features
 
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
-- **Difficulty:** Easy (8 wearers), Normal (6 wearers; monsters have 1.6× HP, 1.4× damage, 1.6× count, 20% speed) or Cursed (4 wearers; 2.4× HP, 2× damage, 2.2× count, ×1.5 rust). Monsters arrive in waves.
+- **Difficulty:** Easy (8 wearers), Normal (6 wearers; monsters have 1.8× HP, 1.5× damage, 1.6× count, 20% speed) or Cursed (4 wearers; 2.6× HP, 2× damage, 2.2× count, ×1.5 rust). Monsters arrive in waves.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
   - **Fight:** a regular floor.
   - **Elite:** monsters that are fast, tough or split when they die, for double scrap.
