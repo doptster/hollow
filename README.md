@@ -15,7 +15,21 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   - **Elite:** monsters that are fast, tough or split when they die, for double scrap.
   - **Shop:** spend scrap on hearts and upgrades, with no fighting.
   - **Shrine:** trade corruption for power, or pray for another wearer.
-- **9 wearers**, including Chef Bernard and Lady Honk (a goose).
+- **Automatic attacks:** your wearer attacks the nearest enemy on their own; you steer. Manual aim is in the pause menu.
+- **Ultimates:** a meter fills over time and with kills. Press Space or Q when it's full.
+- **Every wearer is a class:**
+
+| Wearer | Class | Attack | Ultimate |
+|---|---|---|---|
+| Sir Brenda | Crusader | Sword sweeps; her shield blocks shots | Holy Ground |
+| Pip | Assassin | Poison daggers, 30% dodge | Shadow Step |
+| Kevin | Mage | Fireballs, auto Frost Nova | Meteor Shower |
+| Grandma Edna | Necromancer | Bone bolts; kills rise as skeletons | Mass Grave |
+| Doug | Ranger | Piercing arrows | Volley |
+| Lute-ella | Bard | Notes; her song heals and speeds her up | Encore (enemies dance) |
+| Chef Bernard | Berserker | Frying-pan spins, stronger at low HP | Frenzy |
+| Lady Honk | Goose | Pecks, stunning honks | The Flock |
+| Brother Gerald | Cleric | Holy bolts, slow healing | Smite |
 - **Sound effects**, synthesised in the browser with no audio files.
 
 Progress is saved in your browser's localStorage.
@@ -24,4 +38,4 @@ Progress is saved in your browser's localStorage.
 
 Open `index.html` in a browser. It's a single file with no build step.
 
-**Controls:** WASD or arrow keys to move, Space or click to swing, Shift to dash (needs Rocket Soles), P to pause, M to mute. On touch screens you get an on-screen joystick and buttons.
+**Controls:** WASD or arrow keys to move (attacks are automatic), Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On touch screens you get an on-screen joystick and buttons.
