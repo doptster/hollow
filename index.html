@@ -101,12 +101,12 @@ let store={best:0,mourned:0,wins:0,rust:0,diff:'normal',muted:false,manual:false
 try{store=Object.assign(store,JSON.parse(localStorage.getItem('hollow')||'{}'))}catch(e){}
 store.up=Object.assign({helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0},store.up);
 const save=()=>{try{localStorage.setItem('hollow',JSON.stringify(store))}catch(e){}};
-const DIFF={easy:{n:'Easy',w:8,hp:.8,dm:.7,heart:.15,rust:.75,d:'8 wearers, softer monsters, more hearts.'},normal:{n:'Normal',w:6,hp:1,dm:1,heart:.08,rust:1,d:'6 wearers. As the dungeon intended.'},cursed:{n:'Cursed',w:4,hp:1.3,dm:1.35,heart:.05,rust:1.5,d:'4 wearers, meaner monsters, ×1.5 rust.'}};
+const DIFF={easy:{n:'Easy',w:8,hp:1,dm:.8,cnt:1,spd:1,heart:.12,rust:.75,d:'8 wearers · 1× monster HP · 1× monster count'},normal:{n:'Normal',w:6,hp:1.4,dm:1.2,cnt:1.3,spd:1.1,heart:.07,rust:1,d:'6 wearers · 1.4× monster HP · 1.3× monster count'},cursed:{n:'Cursed',w:4,hp:2.2,dm:1.6,cnt:1.7,spd:1.25,heart:.04,rust:1.5,d:'4 wearers · 2.2× monster HP · 1.7× count · 1.5× rust'}};
 const D=()=>DIFF[store.diff]||DIFF.normal;
 const PERKS=[{id:'helm',name:'Pre-dented Helm',cost:[20,45]},{id:'chest',name:'Hand-me-down Chest',cost:[20,45]},{id:'gaunt',name:'Pre-loved Gauntlets',cost:[20,45]},{id:'boots',name:'Broken-in Boots',cost:[20,45]},
  {id:'queue',name:'Louder Rumours',desc:'One more adventurer comes looking for you each run.',cost:[40,80]},{id:'cards',name:'Bigger Loot Pile',desc:'Choose from 4 loot cards instead of 3.',cost:[60]},
  {id:'special',name:'Heirloom',desc:'Start every run with a random special piece.',cost:[90]},{id:'scrap',name:'Scavenger',desc:'+25% scrap from every coin.',cost:[30,60]}];
-const ROOMS={fight:{n:'Fight',d:'A regular floor full of monsters.'},elite:{n:'Elite',d:'Fewer monsters, but each has a nasty trait. Double scrap.'},shop:{n:'Shop',d:'Spend scrap on hearts and upgrades. No fighting.'},shrine:{n:'Shrine',d:'Something old and hungry. Make a deal, or pray.'}};
+const ROOMS={fight:{n:'Fight',d:'A regular floor full of monsters.'},elite:{n:'Elite',d:'Fewer monsters, but each has a nasty trait. Double scrap.'},shop:{n:'Shop',d:'Spend scrap on healing and new wearers. No fighting.'},shrine:{n:'Shrine',d:'Something old and hungry. Make a deal, or pray.'}};
 const MODC={fast:'#5fe3c0',tough:'#ef6a47',splits:'#7bd35a'};
 let AC=null;
 function sfx(n){if(store.muted)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
@@ -127,10 +127,10 @@ const SLOTS={
 };
 const TC=[null,'#b0824f','#c9d1d8','#6fb3d2','#a27bff'];
 const SPECIALS={
- fire:{name:'Smouldering Knuckle',desc:'Your swings set enemies on fire.'},
- thorns:{name:'Hedgehog Plating',desc:'Anything that bumps into you gets stabbed.'},
- mirror:{name:'Mirror Visor',desc:'Arrows and coins bounce back at whoever threw them.'},
- rocket:{name:'Rocket Soles',desc:'Shift or K to dash straight through enemies.'}
+ fire:{name:'Smouldering Knuckle',desc:'Attacks burn: 20 damage over 2.5 s'},
+ thorns:{name:'Hedgehog Plating',desc:'Enemies touching you take 15 damage (+4 per chest tier)'},
+ mirror:{name:'Mirror Visor',desc:'Reflects enemy shots back for 150% damage'},
+ rocket:{name:'Rocket Soles',desc:'Dash with Shift: 0.2 s, 0.9 s cooldown, dodges everything'}
 };
 const WEARERS=[
  {n:'Sir Brenda',c:'Knight',col:'#4d7bd1',hp:130,spd:1.7,dmg:1.1,skin:'#e0a982',hair:'#7a3b1d',wpn:'sword',perk:'Sturdy, slow, extremely polite.',hi:['Finally, armour that fits!','Why is it humming?'],hurt:['Merely a flesh wound.','Ow. Rude.'],kill:['For honour!','Sorry! Reflex!'],die:"Tell my horse… actually, don't."},
@@ -171,11 +171,11 @@ function say(t,at){g.bub={t:3,text:t,at};log(p.w?p.w.n:'?',t)}
 function voice(t){g.abub={t:3,text:t};log(null,t)}
 function log(who,t){const li=document.createElement('li');if(who){li.innerHTML='<b></b> ';li.firstChild.textContent=who+':';li.append(t)}else{li.className='arm';li.textContent='You: '+t}logEl.prepend(li);while(logEl.children.length>40)logEl.lastChild.remove()}
 function equip(w){p.w=w;p.holy=p.stealth=p.frenzy=0;p.nova=p.honk=2;p.hp=maxHp();p.inv=1.6;say(pick(w.hi));setTimeout(()=>g.mode!=='title'&&voice(pick(ARM.new)),900);for(const e of g.en){const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot(e.x-p.x,e.y-p.y);if(d<150){e.kx=Math.cos(a)*420;e.ky=Math.sin(a)*420}}burst(p.x,p.y,'#5fe3c0',24,160);renderSide()}
-function startFloor(){const f=FLOORS[g.floor];g.en=[];g.shots=[];g.ps=[];g.allies=[];g.bombs=[];g.timers=[];g.drops=[];g.graves=[];g.door=false;g.spawnQ=[];g.mult=1+g.floor*.18;p.x=W/2;p.y=Y1-30;p.face=-Math.PI/2;g.banner=null;
+function startFloor(){const f=FLOORS[g.floor];g.en=[];g.shots=[];g.ps=[];g.allies=[];g.bombs=[];g.timers=[];g.drops=[];g.graves=[];g.door=false;g.spawnQ=[];g.mult=1+g.floor*.3;p.x=W/2;p.y=Y1-30;p.face=-Math.PI/2;g.banner=null;
  if(g.room==='shop'||g.room==='shrine'){g.mode='between';renderSide();return g.room==='shop'?showShop():showShrine()}
- for(const[t,n]of f.sp)for(let i=0;i<n;i++)g.spawnQ.push(t);shuffle(g.spawnQ);const el=g.room==='elite';if(el)g.spawnQ=g.spawnQ.slice(0,Math.max(2,Math.round(g.spawnQ.length*.6)));
+ for(const[t,n]of f.sp)for(let i=0;i<Math.round(n*(t==='gary'?1:D().cnt));i++)g.spawnQ.push(t);shuffle(g.spawnQ);const el=g.room==='elite';if(el)g.spawnQ=g.spawnQ.slice(0,Math.max(2,Math.round(g.spawnQ.length*.6)));
  g.spT=1;g.mode='play';const tip=g.floor===0&&store.mourned===0;g.banner={t:tip||el?4.5:2.6,text:`Floor ${g.floor+1}: ${f.name}${el?' (Elite)':''}`,sub:tip?'WASD to move. You attack automatically. Space unleashes your ultimate when its bar is full.':el?'Teal ring: fast. Red ring: tough. Green ring: splits.':''};renderSide()}
-function spawn(type){const d=EN[type],m=(type==='gary'?1:g.mult)*D().hp;let x,y,k=0;do{x=rnd(X0+20,X1-20);y=rnd(Y0+20,Y1-20);k++}while(Math.hypot(x-p.x,y-p.y)<170&&k<40);if(type==='gary'){x=W/2;y=Y0+70}g.en.push({type,x,y,hp:d.hp*m,max:d.hp*m,spd:d.spd,r:d.r,dmg:d.dmg*(1+g.floor*.1)*D().dm,t:rnd(0,3),cd:rnd(1.2,2.6),kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,mode:'walk',mt:0,say:null});const e=g.en[g.en.length-1];if(g.room==='elite'&&type!=='gary'){e.mod=pick(['fast','tough','splits']);if(e.mod==='fast')e.spd*=1.6;if(e.mod==='tough'){e.hp*=2;e.max*=2}}burst(x,y,'#b08bd1',10,80)}
+function spawn(type){const d=EN[type],m=(type==='gary'?1:g.mult)*D().hp;let x,y,k=0;do{x=rnd(X0+20,X1-20);y=rnd(Y0+20,Y1-20);k++}while(Math.hypot(x-p.x,y-p.y)<170&&k<40);if(type==='gary'){x=W/2;y=Y0+70}g.en.push({type,x,y,hp:d.hp*m,max:d.hp*m,spd:d.spd*D().spd,r:d.r,dmg:d.dmg*(1+g.floor*.1)*D().dm,t:rnd(0,3),cd:rnd(1.2,2.6),kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,mode:'walk',mt:0,say:null});const e=g.en[g.en.length-1];if(g.room==='elite'&&type!=='gary'){e.mod=pick(['fast','tough','splits']);if(e.mod==='fast')e.spd*=1.6;if(e.mod==='tough'){e.hp*=2;e.max*=2}}burst(x,y,'#b08bd1',10,80)}
 function burst(x,y,c,n,s){for(let i=0;i<n;i++){const a=rnd(0,7),v=rnd(.3,1)*s;g.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:rnd(.3,.7),c,r:rnd(1.5,3)})}}
 function txt(x,y,s,c){g.parts.push({x,y,vx:0,vy:-40,t:0,life:.8,c,txt:s})}
 function shoot(x,y,ux,uy,v,kind,d){g.shots.push({x,y,vx:ux*v,vy:uy*v,kind,d,fr:false})}
@@ -187,7 +187,7 @@ function update(dt){
  for(const q of g.parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92}g.parts=g.parts.filter(q=>q.t<q.life);
  if(g.mode==='transfer')return updTransfer(dt);
  if(g.mode!=='play'){wantUlt=false;return}
- if(g.spawnQ.length&&(g.spT-=dt)<=0){spawn(g.spawnQ.pop());g.spT=.55}
+ if(g.spawnQ.length&&((g.spT-=dt)<=0||g.en.length<2)){const n=Math.min(g.spawnQ.length,3+g.floor);for(let i=0;i<n;i++)spawn(g.spawnQ.pop());g.spT=4.5}
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
  const ml=Math.hypot(mx,my);if(ml>.15){mx/=Math.max(1,ml);my/=Math.max(1,ml);p.face=Math.atan2(my,mx);p.walk+=dt*12}else{mx=my=0}
  if(wantDash&&g.sp.rocket&&p.dcd<=0){p.dash=.22;p.dcd=.9;burst(p.x,p.y+8,'#ffb347',14,120)}wantDash=false;
@@ -260,7 +260,7 @@ function ult(){if(g.mode!=='play'||g.ult<100||!p.w)return;g.ult=0;const k=p.w.cl
 function hit(e,d,c,kf=1){if(e.dead)return;if(g.t-(g.lhs||-1)>.06){sfx(c?'crit':'hit');g.lhs=g.t}e.hp-=d;e.flash=.12;const a=Math.atan2(e.y-p.y,e.x-p.x),kb=(e.type==='gary'?40:240)*kf;e.kx=Math.cos(a)*kb;e.ky=Math.sin(a)*kb;txt(e.x,e.y-e.r-6,Math.round(d)+(c?'!':''),c?'#f2c14e':'#ffffff');burst(e.x,e.y,c?'#f2c14e':'#ffffff',c?8:4,100);if(g.sp.fire)e.burn=2.5;if(p.frenzy>0&&p.w)p.hp=Math.min(maxHp(),p.hp+1.5);if(e.hp<=0)kill(e)}
 function kill(e){if(e.dead)return;e.dead=1;g.kills++;sfx(e.type==='gary'?'gary':'kill');const d=EN[e.type];burst(e.x,e.y,e.type==='slime'?'#7bd35a':e.type==='bat'?'#8a63c4':'#e9e4d4',18,150);
  const n=e.type==='gary'?14:1+(Math.random()<.4?1:0);for(let i=0;i<n;i++)g.drops.push({x:e.x+rnd(-10,10),y:e.y+rnd(-10,10),k:'coin',v:Math.ceil(d.sc/n*(e.type==='gary'?1:1.5)*(e.mod?2:1)*(1+store.up.scrap*.25)),t:0});
- if(p.w&&e.type!=='gary'){g.ult=Math.min(100,g.ult+(e.mod?15:6));if(p.w.cls==='necro'&&Math.random()<.3&&g.allies.filter(a=>a.k==='skel').length<4)ally('skel',e.x,e.y,15)}
+ if(p.w&&e.type!=='gary'){g.ult=Math.min(100,g.ult+(e.mod?12:4));if(p.w.cls==='necro'&&Math.random()<.3&&g.allies.filter(a=>a.k==='skel').length<4)ally('skel',e.x,e.y,15)}
  if(e.mod==='splits')for(let i=0;i<2;i++)g.en.push({type:'slime',x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),hp:12*D().hp,max:12*D().hp,spd:.9,r:8,dmg:6*D().dm,t:0,cd:9,kx:rnd(-160,160),ky:rnd(-160,160),burn:0,flash:0,vx:0,vy:0});
  if(Math.random()<D().heart)g.drops.push({x:e.x,y:e.y,k:'heart',t:0});
  if(p.w&&p.w.leech)p.hp=Math.min(maxHp(),p.hp+p.w.leech);
@@ -290,10 +290,10 @@ function updTransfer(dt){const T=g.tr;T.t+=dt;for(const e of g.en){e.t+=dt*.3;e.
  if(!T.nw){if(T.t>2.6)gameOver();return}
  if(T.t>1.6){if(!T.said){T.said=true;g.bub={t:2.4,text:pick(ARM.arrive),at:()=>({x:T.x,y:T.y-22})};log(T.nw.n,g.bub.text)}
   const dx=p.x-T.x,dy=p.y-T.y,d=Math.hypot(dx,dy);T.walk=(T.walk||0)+dt*12;if(d<8){g.mode='play';g.tr=null;equip(T.nw)}else{T.x+=dx/d*110*dt;T.y+=dy/d*110*dt}}}
-function floorDone(){sfx('door');g.floor++;store.best=Math.max(store.best,g.floor);save();if(g.floor>=FLOORS.length)return win();g.mode='between';g.picked=false;p.hp=Math.min(maxHp(),p.hp+20);g.offers=offers();showBetween()}
-function offers(){const o=[];for(const k in SLOTS)if(g.arm[k]<4)o.push({k:'tier',slot:k,title:SLOTS[k].tiers[g.arm[k]+1],desc:`Upgrade your ${SLOTS[k].label.toLowerCase()}. ${SLOTS[k].stat(g.arm[k]+1)} in total.`,corr:8});
+function floorDone(){sfx('door');g.banner=null;g.floor++;store.best=Math.max(store.best,g.floor);save();if(g.floor>=FLOORS.length)return win();g.mode='between';g.picked=false;p.hp=Math.min(maxHp(),p.hp+20);g.offers=offers();showBetween()}
+function offers(){const o=[];for(const k in SLOTS)if(g.arm[k]<4)o.push({k:'tier',slot:k,title:SLOTS[k].tiers[g.arm[k]+1],desc:`${SLOTS[k].label} · ${SLOTS[k].stat(1)}`,corr:8});
  for(const k in SPECIALS)if(!g.sp[k])o.push({k:'sp',id:k,title:SPECIALS[k].name,desc:SPECIALS[k].desc,corr:14});
- shuffle(o);const kk=store.up.cards?3:2,r=o.slice(0,kk);r.push(Math.random()<.5&&o[kk]?o[kk]:{k:'heal',title:'A Good Polish',desc:'Fully heal the wearer and scrub off some curse. You feel… nicer.',corr:-15});return shuffle(r)}
+ shuffle(o);const kk=store.up.cards?3:2,r=o.slice(0,kk);r.push(Math.random()<.5&&o[kk]?o[kk]:{k:'heal',title:'A Good Polish',desc:'Full heal',corr:-15});return shuffle(r)}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(html){ov.innerHTML='<div class="box">'+html+'</div>';ov.classList.add('on');const b=ov.querySelector('.btn');b&&b.focus({preventScroll:true})}
@@ -302,9 +302,8 @@ function payRust(won){const r=Math.round((g.floor*6+Math.floor(g.kills/4)+(g.gar
 function leaveRoom(){g.floor++;store.best=Math.max(store.best,g.floor);save();if(g.floor>=FLOORS.length-1){g.room='fight';hide();startFloor();cv.focus()}else showDoors()}
 function showDoors(){g.mode='between';if(!g.doorOpts||g.doorOpts.floor!==g.floor){const t=shuffle(Object.keys(ROOMS).filter(r=>r==='fight'||r==='elite'||r!==g.lastRoom));g.doorOpts={floor:g.floor,r:t.slice(0,2)}}
  const nx=FLOORS[g.floor];show(`<h2>Two doors</h2><p>Both lead to floor ${g.floor+1}, ${esc(nx.name)}. One of them smells worse.</p><div class="cards">${g.doorOpts.r.map(r=>`<button class="cb" data-act="room" data-r="${r}"><b>${ROOMS[r].n}</b><small>${ROOMS[r].d}</small></button>`).join('')}</div>`)}
-function shopItems(){return[{id:'heal',n:'Fresh Heart',d:`Fully heal ${p.w.n}.`,c:15,ok:p.hp<maxHp()},{id:'special',n:'Mystery Bolt-on',d:"A random special piece you don't own.",c:40,ok:Object.keys(SPECIALS).some(k=>!g.sp[k])}]
- .concat(Object.keys(SLOTS).map(k=>{const t=g.arm[k];return{id:k,n:t<4?SLOTS[k].tiers[t+1]:SLOTS[k].label,d:t<4?`${SLOTS[k].label}, 25% off`:'Already maxed',c:Math.round((t+1)*12*.75),ok:t<4}}))}
-function showShop(){show(`<h2>The Shop of Questionable Goods</h2><p>The merchant is definitely not three goblins in a coat. You have <b style="color:var(--gold)">${g.scrap} scrap</b>.</p><div class="forge">${shopItems().map(i=>`<button class="cb" data-act="shop" data-id="${i.id}" ${i.ok&&g.scrap>=i.c?'':'disabled'}><b>${esc(i.n)}</b><small>${esc(i.d)} · ${i.c} scrap</small></button>`).join('')}</div><button class="btn" data-act="leave">Leave the shop</button>`)}
+function shopItems(){return[{id:'heal',n:'Fresh Heart',d:'Full heal',c:15,ok:p.hp<maxHp()},{id:'band',n:'Bandage',d:'+40 HP',c:6,ok:p.hp<maxHp()},{id:'hire',n:'Wanted Poster',d:'+1 wearer in the queue',c:40,ok:g.pool.length>0}]}
+function showShop(){show(`<h2>The Shop of Questionable Goods</h2><p>The merchant is definitely not three goblins in a coat. You have <b style="color:var(--gold)">${g.scrap} scrap</b>.</p><div class="cards">${shopItems().map(i=>`<button class="cb" data-act="shop" data-id="${i.id}" ${i.ok&&g.scrap>=i.c?'':'disabled'}><b>${esc(i.n)}</b><small>${esc(i.d)} · ${i.c} scrap</small></button>`).join('')}</div><button class="btn" data-act="leave">Leave the shop</button>`)}
 function showShrine(){const miss=Object.keys(SPECIALS).some(k=>!g.sp[k]);show(`<h2>A Hungry Shrine</h2><p class="lead">It smells of old coins and bad decisions.</p><div class="cards"><button class="cb" data-act="shrine" data-c="feed"><b>Feed it</b><small>${miss?'Get a free special piece.':'Get a free armour upgrade.'}</small><em>+25 corruption</em></button><button class="cb" data-act="shrine" data-c="pray"><b>Pray</b><small>${g.pool.length?'A lost adventurer wanders in and joins the queue.':'Nobody answers, but you feel cleaner.'}</small><em>−20 corruption</em></button></div>`)}
 function freeUpgrade(){const before=maxHp(),miss=Object.keys(SPECIALS).filter(k=>!g.sp[k]),sl=Object.keys(SLOTS).filter(k=>g.arm[k]<4);if(miss.length)g.sp[pick(miss)]=1;else if(sl.length)g.arm[pick(sl)]++;else g.scrap+=40;p.hp+=maxHp()-before}
 function diffPick(){return`<div class="h3">Difficulty</div><div class="cards">${Object.keys(DIFF).map(k=>`<button class="cb${store.diff===k?' chosen':''}" data-act="diff" data-d="${k}"><b>${DIFF[k].n}</b><small>${DIFF[k].d}</small></button>`).join('')}</div>`}
@@ -313,8 +312,8 @@ function showPause(){show(`<h2>Paused</h2><p>The monsters are politely waiting.<
 function showTitle(){show(`<h2>You wake up on a dungeon floor</h2><p class="lead">You're an empty suit of armour with a bad attitude. Adventurers keep wandering in and putting you on. When one of them dies, the next one picks you up.</p><p>Every wearer fights differently. Clear each floor, absorb better armour, and get through all five floors before you run out of wearers. The more you absorb, the more you take over.</p>${diffPick()}<div class="row"><button class="btn" data-act="start">Wake up</button><button class="btn alt" data-act="armoury">Armoury (${store.rust} rust)</button></div><p class="meta">Wearers mourned so far: ${store.mourned} · Deepest floor: ${store.best} · Escapes: ${store.wins}</p>`)}
 function showBetween(){const f=FLOORS[g.floor-1],nx=FLOORS[g.floor];
  const cards=g.offers.map((o,i)=>`<button class="cb${g.picked===i?' chosen':''}" data-act="pick" data-i="${i}" ${g.picked!==false?'disabled':''}><b>${esc(o.title)}</b><small>${esc(o.desc)}</small><em>${o.corr>0?'+'+o.corr+' corruption':o.corr+' corruption'}</em></button>`).join('');
- const forge=Object.keys(SLOTS).map(k=>{const t=g.arm[k],c=(t+1)*12,ok=t<4&&g.scrap>=c;return`<button class="cb" data-act="forge" data-s="${k}" ${ok?'':'disabled'}><b>${SLOTS[k].label}</b><small>${t<4?`→ ${SLOTS[k].tiers[t+1]} · ${c} scrap`:'Maxed'}</small></button>`}).join('');
- show(`<h2>${esc(f.name)}: cleared</h2><p>${esc(p.w.n)} takes a short nap (+20 HP). You've got <b style="color:var(--gold)">${g.scrap} scrap</b>.</p><div class="h3">Absorb one thing from the pile of loot</div><div class="cards">${cards}</div><div class="h3">The Rusty Anvil: spend scrap to upgrade</div><div class="forge">${forge}</div>${g.floor<FLOORS.length-1?'<button class="btn" data-act="doors">Choose a door</button>':`<button class="btn" data-act="go">Go down to ${esc(nx.name)}</button>`}`)}
+ const ANVIL=false,forge=!ANVIL?'':Object.keys(SLOTS).map(k=>{const t=g.arm[k],c=(t+1)*12,ok=t<4&&g.scrap>=c;return`<button class="cb" data-act="forge" data-s="${k}" ${ok?'':'disabled'}><b>${SLOTS[k].label}</b><small>${t<4?`→ ${SLOTS[k].tiers[t+1]} · ${c} scrap`:'Maxed'}</small></button>`}).join('');
+ show(`<h2>${esc(f.name)}: cleared</h2><p>${esc(p.w.n)} takes a short nap (+20 HP). You've got <b style="color:var(--gold)">${g.scrap} scrap</b>.</p><div class="h3">Absorb one thing from the pile of loot</div><div class="cards">${cards}</div>${ANVIL?`<div class="h3">The Rusty Anvil: spend scrap to upgrade</div><div class="forge">${forge}</div>`:''}${g.floor<FLOORS.length-1?'<button class="btn" data-act="doors">Choose a door</button>':`<button class="btn" data-act="go">Go down to ${esc(nx.name)}</button>`}`)}
 function gameOver(){g.mode='over';const rust=payRust(false);const list=g.lost.map(w=>`${esc(w.n)} the ${esc(w.c)}`).join(', ');show(`<h2>The armour clatters to the floor</h2><p class="lead">Nobody is left to wear you. You wait. Patiently. Forever.</p><p>You got to floor ${g.floor+1} (${esc(FLOORS[g.floor].name)}) with ${g.kills} kills.<br>Fallen: ${list}.</p><p>You scrape off <b style="color:var(--gold)">${rust} rust</b> for the Armoury (${store.rust} in total).</p><div class="row"><button class="btn" data-act="start">Lure in more adventurers</button><button class="btn alt" data-act="armoury">Armoury</button></div><p class="meta">Wearers mourned over all runs: ${store.mourned}</p>`)}
 function win(){g.mode='won';store.wins++;save();const rust=payRust(true),rl=`<p>You earn <b style="color:var(--gold)">${rust} rust</b> for the Armoury (${store.rust} in total).</p>`;const dark=g.corr>=60;show(dark?`<h2>Ending: The Hollow King</h2><p class="lead">You walk out of the dungeon on your own. ${esc(p.w.n)} doesn't seem to be doing the walking any more. The village starts a new tradition: running.</p><p>Corruption ${Math.round(g.corr)}%. ${g.lost.length===1?'1 wearer':g.lost.length+' wearers'} fell along the way.</p>${rl}<div class="row"><button class="btn" data-act="start">Do it again, but worse</button><button class="btn alt" data-act="armoury">Armoury</button></div>`:`<h2>Ending: A Decent Bucket</h2><p class="lead">${esc(p.w.n)} walks out into the sunshine wearing you, waving at everyone. You decide not to eat them. Today.</p><p>Corruption ${Math.round(g.corr)}%. Finish with 60% or more for the other ending. ${g.lost.length===1?'1 wearer':g.lost.length+' wearers'} fell along the way.</p>${rl}<div class="row"><button class="btn" data-act="start">Play again</button><button class="btn alt" data-act="armoury">Armoury</button></div>`)}
 function togglePause(){g.paused=!g.paused;if(g.paused)showPause();else{hide();cv.focus()}}
@@ -329,7 +328,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
  else if(a==='buy'){const pk=PERKS.find(x=>x.id===b.dataset.id),l=store.up[pk.id],c=pk.cost[l];if(l<pk.cost.length&&store.rust>=c){store.rust-=c;store.up[pk.id]++;save();sfx('buy');if(g.mode==='title'){blank('title');renderSide()}}showArmoury()}
  else if(a==='doors')showDoors();
  else if(a==='room'){g.room=b.dataset.r;g.lastRoom=g.room;hide();startFloor();cv.focus()}
- else if(a==='shop'){const it=shopItems().find(x=>x.id===b.dataset.id);if(it&&it.ok&&g.scrap>=it.c){const before=maxHp();g.scrap-=it.c;if(it.id==='heal')p.hp=maxHp();else if(it.id==='special'){const m=Object.keys(SPECIALS).filter(k=>!g.sp[k]);g.sp[pick(m)]=1}else g.arm[it.id]++;p.hp+=maxHp()-before;sfx('buy');renderSide()}showShop()}
+ else if(a==='shop'){const it=shopItems().find(x=>x.id===b.dataset.id);if(it&&it.ok&&g.scrap>=it.c){const before=maxHp();g.scrap-=it.c;if(it.id==='heal')p.hp=maxHp();else if(it.id==='band')p.hp=Math.min(maxHp(),p.hp+40);else if(it.id==='hire'){const w=g.pool.shift();g.queue.push(w);log(w.n,'Saw your poster. Is the pay good?')}p.hp+=maxHp()-before;sfx('buy');renderSide()}showShop()}
  else if(a==='leave')leaveRoom();
  else if(a==='shrine'){if(b.dataset.c==='feed'){freeUpgrade();g.corr=clamp(g.corr+25,0,100);sfx('absorb');voice('Mmm. The shrine and I understand each other.')}else{g.corr=clamp(g.corr-20,0,100);sfx('heal');if(g.pool.length){const w=g.pool.shift();g.queue.push(w);log(w.n,'Hello? I heard someone praying?')}else voice('Ugh. Holy.')}renderSide();leaveRoom()}
  else if(a==='pick'){const o=g.offers[+b.dataset.i];g.picked=+b.dataset.i;const before=maxHp();if(o.k==='tier')g.arm[o.slot]++;else if(o.k==='sp')g.sp[o.id]=1;else p.hp=maxHp();g.corr=clamp(g.corr+o.corr,0,100);p.hp+=maxHp()-before;sfx('absorb');voice(o.k==='heal'?'Ugh. I feel clean.':pick(ARM.absorb));renderSide();showBetween()}
@@ -340,7 +339,7 @@ function renderSide(){
  $('#who').innerHTML=p.w?`<h2>Currently wearing you</h2><b>${esc(p.w.n)}</b><span>${esc(p.w.c)} · ${esc(p.w.perk)}</span>`:`<h2>Currently wearing you</h2><b>Nobody</b><span>You lie on the floor, judging.</span>`;
  const spBy={helm:'mirror',chest:'thorns',gaunt:'fire',boots:'rocket'};
  $('#slots').innerHTML=Object.keys(SLOTS).map(k=>{const t=g.arm[k],s=g.sp[spBy[k]];return`<li><span class="sw" style="background:${t?TC[t]:SLOTS[k].c0}"></span><span>${SLOTS[k].tiers[t]} <span class="pips">${'■'.repeat(t)}${'□'.repeat(4-t)}</span></span><small>${SLOTS[k].label} · ${t?SLOTS[k].stat(t):'no bonus'}${s?` · <span class="sp">${SPECIALS[spBy[k]].name}</span>`:''}</small></li>`}).join('');
- $('#corr').style.width=g.corr+'%';$('#corrTxt').textContent=`${Math.round(g.corr)}%: ${g.corr<20?'Mostly harmless.':g.corr<60?'Your eyes have started glowing.':'The wearer is more of a suggestion now.'} +${Math.round(g.corr/2)}% damage.`;
+ $('#corr').style.width=g.corr+'%';$('#corrTxt').textContent=`${Math.round(g.corr)}%: ${g.corr<20?'Mostly harmless.':g.corr<60?'Your eyes have started glowing.':'The wearer is more of a suggestion now.'} +${Math.round(g.corr/2)}% damage, +${Math.round(g.corr)}% ult charge.`;
  $('#queue').innerHTML=g.lost.map(w=>`<li class="dead">${esc(w.n)}</li>`).join('')+(p.w?`<li><b>${esc(p.w.n)}</b> (wearing you)</li>`:'')+g.queue.map(w=>`<li>${esc(w.n)}, ${esc(w.c)}</li>`).join('');$('#rustTxt').textContent=`${D().n} difficulty · ${store.rust} rust in the Armoury`}
 
 /* drawing */
