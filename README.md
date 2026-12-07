@@ -9,6 +9,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 
 ## Features
 
+- **Class skills:** every class has two skills on cooldowns of 5 to 12 seconds (E and R, or the round buttons). Crusader: Shield Bash, Bulwark. Assassin: Fan of Knives, Smoke Bomb. Mage: Frost Nova, Blink. Necromancer: Bone Spear, Soul Drain. Ranger: Explosive Arrow, Leap Back. Bard: Power Chord, Lullaby. Berserker: Leap Slam, War Cry. Goose: Honk, Goose Rush. Cleric: Holy Nova, Mend. The ultimate locks for 25 seconds after use, so it's always the slowest.
 - **Portrait, mobile-game layout:** a 9:16 arena that fills a phone screen, with the side panel stacked below it. On desktop the panel sits beside it.
 
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
@@ -41,7 +42,7 @@ Progress is saved in your browser's localStorage.
 
 Open `index.html` in a browser. It's a single file with no build step.
 
-**Controls:** WASD or arrow keys to move (attacks are automatic), Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb) and tap the round Ult and Dash buttons.
+**Controls:** WASD or arrow keys to move (attacks are automatic), E and R for your two class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb) and tap the round Ult and Dash buttons.
 
 ## Testing
 

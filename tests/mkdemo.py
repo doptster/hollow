@@ -8,7 +8,7 @@ R("localStorage.getItem('hollow')","localStorage.getItem('hollow-bot')")
 R("localStorage.setItem('hollow',","localStorage.setItem('hollow-bot',")
 R('<title>HOLLOW</title>','<title>HOLLOW: watch the bot</title>')
 R('<header class="band"><h1>HOLLOW</h1><p>You are a cursed suit of armour. The adventurers who wear you are… temporary.</p></header>',
- '<header class="band"><h1>HOLLOW: bot demo</h1><p>This is the same kiting bot I use for balance tests, playing Normal live. Speed: <span id="spd"></span></p><p id="botlog" style="font-size:12px;color:#5fe3c0;min-height:1.2em"></p></header>')
+ '<header class="band"><h1>HOLLOW: bot demo</h1><p>This is the same kiting bot I use for balance tests, playing Normal live. It casts each skill the moment it is ready and a monster is close. Speed: <span id="spd"></span></p><p id="botlog" style="font-size:12px;color:#5fe3c0;min-height:1.2em"></p></header>')
 # bot drives movement every tick, before the game's own update; speed multiplier repeats ticks
 R("if(g&&!g.paused)update(dt);draw();","if(g&&!g.paused)for(let k=0;k<BOT.speed&&g&&!g.paused;k++){botTick();update(dt)}draw();botDraw();")
 bot = r"""
@@ -21,7 +21,8 @@ function botTick(){if(!g||g.mode!=='play'||!p.w){return}
  BOT.vx=vx;BOT.vy=vy;
  if(l>1){joy.x=vx/l;joy.y=vy/l}else{joy.x=joy.y=0}
  BOT.why=threats?`running from ${threats} monster${threats>1?'s':''}`+(dodges?`, sidestepping ${dodges} shot${dodges>1?'s':''}`:''):dodges?`sidestepping ${dodges} shot${dodges>1?'s':''}`:'drifting back to the middle';
- if(g.ult>=100&&g.en.length>=3){wantUlt=true;botSay('Ultimate is full and 3+ monsters are up: firing it')}}
+ if(g.ult>=100&&g.en.length>=3){wantUlt=true;botSay('Ultimate is full and 3+ monsters are up: firing it')}
+ if(g.en.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<160))for(const i of [0,1])if(p.scd[i]<=0){wantSk[i]=true;botSay(`a monster is within 160: casting ${SK[p.w.cls][i].n}`)}}
 function botDraw(){if(!g||g.mode!=='play'||!p.w)return;ctx.save();ctx.setTransform(S,0,0,S,0,0);
  ctx.strokeStyle='rgba(95,227,192,.35)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(p.x,p.y,140,0,7);ctx.stroke();ctx.setLineDash([]);
  const l=Math.hypot(BOT.vx,BOT.vy);if(l>1){const ax=p.x+BOT.vx/l*34,ay=p.y+BOT.vy/l*34;ctx.strokeStyle='#5fe3c0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ax,ay);ctx.stroke();
