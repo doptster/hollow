@@ -9,6 +9,8 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 
 ## Features
 
+- **Portrait, mobile-game layout:** a 9:16 arena that fills a phone screen, with the side panel stacked below it. On desktop the panel sits beside it.
+
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
 - **Difficulty:** Easy (8 wearers), Normal (6 wearers; monsters have 1.8× HP, 1.5× damage, 1.6× count, 20% speed) or Cursed (4 wearers; 2.6× HP, 2× damage, 2.2× count, ×1.5 rust). Monsters arrive in waves.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
@@ -39,4 +41,4 @@ Progress is saved in your browser's localStorage.
 
 Open `index.html` in a browser. It's a single file with no build step.
 
-**Controls:** WASD or arrow keys to move (attacks are automatic), Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On touch screens you get an on-screen joystick and buttons.
+**Controls:** WASD or arrow keys to move (attacks are automatic), Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb) and tap the round Ult and Dash buttons.
