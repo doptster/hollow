@@ -203,7 +203,7 @@ function update(dt){
  for(const q of g.parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92}g.parts=g.parts.filter(q=>q.t<q.life);
  if(g.mode==='transfer')return updTransfer(dt);
  if(g.mode!=='play'){wantUlt=false;fj=null;joy.x=joy.y=0;return}
- if(g.spawnQ.length&&((g.spT-=dt)<=0||g.en.length<2)){const n=Math.min(g.spawnQ.length,4+g.floor);for(let i=0;i<n;i++)spawn(g.spawnQ.pop());g.spT=4.5}
+ if(g.spawnQ.length&&((g.spT-=dt)<=0||g.en.length<2)){const n=Math.min(g.spawnQ.length,3+g.floor);for(let i=0;i<n;i++)spawn(g.spawnQ.pop());g.spT=4.5}
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
  const ml=Math.hypot(mx,my);if(ml>.15){mx/=Math.max(1,ml);my/=Math.max(1,ml);p.face=Math.atan2(my,mx);p.walk+=dt*12}else{mx=my=0}
  if(wantDash&&g.sp.rocket&&p.dcd<=0){p.dash=.22;p.dcd=.9;burst(p.x,p.y+8,'#ffb347',14,120)}wantDash=false;
