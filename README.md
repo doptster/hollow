@@ -9,7 +9,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 ## Features
 
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
-- **Difficulty:** Easy (8 wearers), Normal (6 wearers, 1.4× monster HP, 1.3× monster count) or Cursed (4 wearers, 2.2× HP, 1.7× count, ×1.5 rust). Monsters arrive in waves.
+- **Difficulty:** Easy (8 wearers), Normal (6 wearers; monsters have 1.6× HP, 1.4× damage, 1.6× count, 20% speed) or Cursed (4 wearers; 2.4× HP, 2× damage, 2.2× count, ×1.5 rust). Monsters arrive in waves.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
   - **Fight:** a regular floor.
   - **Elite:** monsters that are fast, tough or split when they die, for double scrap.
@@ -21,15 +21,15 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 
 | Wearer | Class | Attack | Ultimate |
 |---|---|---|---|
-| Sir Brenda | Crusader | Sword sweeps; her shield blocks shots | Holy Ground |
+| Sir Brenda | Crusader | Sword sweeps that stun; her shield blocks shots | Holy Ground |
 | Pip | Assassin | Poison daggers, 30% dodge | Shadow Step |
-| Kevin | Mage | Fireballs, auto Frost Nova | Meteor Shower |
-| Grandma Edna | Necromancer | Bone bolts; kills rise as skeletons | Mass Grave |
-| Doug | Ranger | Piercing arrows | Volley |
-| Lute-ella | Bard | Notes; her song heals and speeds her up | Encore (enemies dance) |
-| Chef Bernard | Berserker | Frying-pan spins, stronger at low HP | Frenzy |
-| Lady Honk | Goose | Pecks, stunning honks | The Flock |
-| Brother Gerald | Cleric | Holy bolts, slow healing | Smite |
+| Kevin | Mage | Long-range fireballs with wide explosions that burn; auto Frost Nova | Meteor Shower |
+| Grandma Edna | Necromancer | Bone bolts that slow; kills rise as skeletons | Mass Grave |
+| Doug | Ranger | Piercing arrows that can pin enemies | Volley |
+| Lute-ella | Bard | Notes that heal her and can make monsters dance | Encore (enemies dance) |
+| Chef Bernard | Berserker | Frying-pan spins with lifesteal, stronger at low HP | Frenzy |
+| Lady Honk | Goose | Pecks that can steal scrap, stunning honks | The Flock |
+| Brother Gerald | Cleric | Holy bolts that heal him, 2× damage to skeletons | Smite |
 - **Sound effects**, synthesised in the browser with no audio files.
 
 Progress is saved in your browser's localStorage.
