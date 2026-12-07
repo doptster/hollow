@@ -42,3 +42,7 @@ Progress is saved in your browser's localStorage.
 Open `index.html` in a browser. It's a single file with no build step.
 
 **Controls:** WASD or arrow keys to move (attacks are automatic), Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb) and tap the round Ult and Dash buttons.
+
+## Testing
+
+Open `bot-demo.html` to watch the balance-test bot play live. The automated checks and balance bots are in [`tests/`](tests/README.md).

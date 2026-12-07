@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('file://'+process.cwd()+'/sim_new.html');await pg.waitForTimeout(200);
+const r=await pg.evaluate(()=>{const out={};T.store.diff='easy';T.newRun();const g=T.g,p=T.p;
+ const run=(corr,secs)=>{g.corr=corr;g.en=[];g.spawnQ=[];g.door=false;g.mode='play';p.w.regen=0;p.hp=50;p.w.cls='assassin';for(let i=0;i<secs*60;i++){g.spawnQ=[];g.door=true;g.exitT=99;T.update(1/60)}return p.hp};
+ out.at80=50-run(80,5);out.at40=50-run(40,5);g.corr=100;p.hp=5;for(let i=0;i<600;i++){g.door=true;g.exitT=99;T.update(1/60)}out.floor=p.hp;
+ g.mode='between';g.corr=90;p.hp=50;for(let i=0;i<300;i++)T.update(1/60);out.between=50-p.hp;
+ g.corr=80;T.renderSide();out.side=document.querySelector('#corrTxt').textContent;return out});
+console.log(r);ok(Math.abs(r.at80-9)<0.6,'80% drains ~1.8/s ('+r.at80.toFixed(2)+' over 5 s)');ok(r.at40===0,'no drain at 40%');ok(r.floor===1,'drain stops at 1 HP');ok(r.between===0,'no drain outside play');ok(/Drains 1.8 HP\/s/.test(r.side),'side panel text');
+await pg.evaluate(()=>{const g=T.g,p=T.p;g.mode='play';g.corr=85;g.room='fight';g.floor=1;T.startFloor();p.hp=40});await pg.waitForTimeout(1500);
+await pg.screenshot({path:'drain.png',clip:{x:40,y:130,width:820,height:500}});console.log('errors',errs.length?errs:'none');await b.close()})();

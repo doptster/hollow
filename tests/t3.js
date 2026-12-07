@@ -1,0 +1,70 @@
+const {chromium}=require('playwright');
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m)};
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1200,height:820}});const pg=await ctx.newPage();
+const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+const url='file://'+process.cwd()+'/test.html';
+await pg.goto(url);await pg.waitForTimeout(300);
+await pg.screenshot({path:'n_title.png'});
+// difficulty persists
+await pg.click('[data-act=diff][data-d=cursed]');await pg.reload();await pg.waitForTimeout(200);
+ok(await pg.evaluate(()=>T.store.diff)==='cursed','difficulty persists across reload');
+// armoury buy
+await pg.evaluate(()=>{T.store.rust=200});await pg.click('[data-act=armoury]');
+await pg.click('[data-act=buy][data-id=helm]');await pg.click('[data-act=buy][data-id=queue]');
+ok(await pg.evaluate(()=>T.store.rust===140&&T.store.up.helm===1&&T.store.up.queue===1),'armoury buys deduct rust and raise levels');
+await pg.screenshot({path:'n_arm.png'});
+await pg.click('[data-act=start]');await pg.waitForTimeout(300);
+ok(await pg.evaluate(()=>T.g.arm.helm===1&&T.g.queue.length+1===5),'perks apply (helm 1, cursed 4+1 wearers)');
+ok(await pg.evaluate(()=>{try{['swing','hit','crit','kill','hurt','coin','heal','door','die','absorb','gary','buy'].forEach(T.sfx);return true}catch(e){return false}}),'all sfx run');
+// natural play
+for(let i=0;i<30;i++){const k=['KeyW','KeyA','KeyD','KeyS'][i%4];await pg.keyboard.down(k);await pg.keyboard.press('Space');await pg.waitForTimeout(120);await pg.keyboard.up(k)}
+// clear floor -> between -> doors
+await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.scrap=200;T.floorDone()});await pg.waitForTimeout(100);
+await pg.click('[data-act=pick][data-i="0"]');await pg.click('[data-act=doors]');
+ok(await pg.locator('[data-act=room]').count()===2,'door choice shows 2 rooms');
+await pg.screenshot({path:'n_doors.png'});
+// force elite
+await pg.evaluate(()=>{T.g.doorOpts.r=['elite','shop']});await pg.click('[data-act=doors]').catch(()=>{});
+await pg.evaluate(()=>{T.g.room='elite';document.querySelector('#ov').classList.remove('on');T.startFloor();T.p.hp=1e6});await pg.waitForTimeout(3500);
+ok(await pg.evaluate(()=>T.g.en.length>0&&T.g.en.every(e=>e.mod)),'elite enemies all have modifiers');
+await pg.screenshot({path:'n_elite.png'});
+// kill a splits enemy
+await pg.evaluate(()=>{const e=T.g.en[0];e.mod='splits'});const before=await pg.evaluate(()=>T.g.en.length);
+await pg.evaluate(()=>{T.g.en[0].hp=-1;T.g.en[0].burn=1});await pg.waitForTimeout(200);
+ok(await pg.evaluate(b=>T.g.en.length>=b+1-0,before),'splits spawns minis');
+// shop
+await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.floor=1;T.floorDone()});await pg.waitForTimeout(100);
+await pg.evaluate(()=>{T.g.doorOpts={floor:T.g.floor,r:['shop','shrine']}});await pg.click('[data-act=doors]');await pg.evaluate(()=>{T.p.hp=10});await pg.click('[data-act=room][data-r=shop]');
+await pg.screenshot({path:'n_shop.png'});
+await pg.evaluate(()=>{T.p.hp=10});const sc=await pg.evaluate(()=>T.g.scrap);await pg.click('[data-act=shop][data-id=band]');
+ok(await pg.evaluate(s=>T.g.scrap<s&&T.p.hp===50,sc),'shop buy works');
+await pg.click('[data-act=leave]');
+ok(await pg.locator('[data-act=room]').count()===2 && await pg.evaluate(()=>T.g.floor===3),'leaving shop advances to next door choice');
+ok(await pg.evaluate(()=>!T.g.doorOpts.r.includes('shop')),'shop not offered twice in a row');
+// shrine
+await pg.evaluate(()=>{T.g.doorOpts.r=['shrine','fight']});await pg.click('[data-act=doors]').catch(()=>{});
+await pg.evaluate(()=>{T.g.room='shrine';T.startFloor()});await pg.screenshot({path:'n_shrine.png'});
+const c0=await pg.evaluate(()=>T.g.corr);await pg.click('[data-act=shrine][data-c=feed]');
+ok(await pg.evaluate(c=>T.g.corr===Math.min(100,c+25)&&T.g.floor===4,c0),'shrine feed adds corruption and goes to Gary');
+ok(await pg.evaluate(()=>T.g.en.length+T.g.spawnQ.length>0&&T.g.mode==='play'),'Gary floor starts');
+// win
+await pg.evaluate(()=>{T.g.kills=40;T.g.garyDead=true;T.g.en=[];T.g.spawnQ=[];T.floorDone()});await pg.waitForTimeout(200);
+const r1=await pg.evaluate(()=>T.store.rust);ok(r1>140,'win pays rust: '+r1);
+await pg.screenshot({path:'n_win.png'});
+// game over path
+await pg.click('[data-act=start]');await pg.waitForTimeout(300);
+for(let i=0;i<6;i++){await pg.evaluate(()=>{if(T.p.w)T.p.hp=-1});await pg.waitForTimeout(4600)}
+ok(await pg.evaluate(()=>T.g.mode==='over'),'game over reached');
+await pg.screenshot({path:'n_over.png'});
+const r2=await pg.evaluate(()=>T.store.rust);await pg.reload();
+ok(await pg.evaluate(r=>T.store.rust===r,r2),'rust persists after reload');
+// pause + mute
+await pg.click('[data-act=start]');await pg.keyboard.press('KeyP');await pg.click('[data-act=mute]');
+ok(await pg.evaluate(()=>T.store.muted===true),'mute from pause');
+await pg.click('[data-act=restart]');ok(await pg.evaluate(()=>!T.g.paused&&T.g.mode==='play'),'restart run');
+// easy natural loop
+await pg.keyboard.press('KeyM');
+console.log('ERRORS:',errs.join('\n')||'none');
+const m=await (await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true})).newPage();m.on('pageerror',e=>console.log('M',e.message));
+await m.goto(url);await m.waitForTimeout(300);await m.screenshot({path:'m_title.png',fullPage:false});await m.click('[data-act=armoury]');await m.screenshot({path:'m_arm.png'});
+await b.close()})();
