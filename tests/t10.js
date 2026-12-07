@@ -1,7 +1,7 @@
 const {chromium,devices}=require('playwright');const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const errs=[];
 const ctx=await b.newContext({...devices['iPhone 13']});const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
-await pg.goto('file://'+process.cwd()+'/sim_new.html');await pg.waitForTimeout(400);await pg.screenshot({path:'p_title.png'});
+await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(400);await pg.screenshot({path:'p_title.png'});
 await pg.click('[data-act=start]');await pg.waitForTimeout(2500);
 const box=await pg.locator('#cv').boundingBox();console.log('canvas box',JSON.stringify(box),'viewport',JSON.stringify(pg.viewportSize()));
 ok(box.y+box.height<=844+1,'stage fits phone screen without scrolling');
@@ -18,6 +18,6 @@ await pg.evaluate(()=>{T.g.sp.rocket=1;T.p.dcd=0});await pg.tap('#tD');await pg.
 await pg.evaluate(()=>{T.p.hp=1e5;T.g.corr=70;T.g.floor=2;T.g.room='elite';T.startFloor()});await pg.waitForTimeout(900);await pg.screenshot({path:'p_elite.png'});
 await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.scrap=60;T.floorDone()});await pg.waitForTimeout(200);await pg.screenshot({path:'p_loot.png'});
 await pg.evaluate(()=>{T.g.room='shop';T.startFloor()});await pg.screenshot({path:'p_shop.png'});
-const d=await (await b.newContext({viewport:{width:1200,height:820}})).newPage();d.on('pageerror',e=>errs.push(e.message));await d.goto('file://'+process.cwd()+'/sim_new.html');await d.waitForTimeout(300);await d.click('[data-act=start]');await d.waitForTimeout(3000);await d.screenshot({path:'p_desk.png'});
+const d=await (await b.newContext({viewport:{width:1200,height:820}})).newPage();d.on('pageerror',e=>errs.push(e.message));await d.goto('file://'+process.cwd()+'/../dist-test/index.html');await d.waitForTimeout(300);await d.click('[data-act=start]');await d.waitForTimeout(3000);await d.screenshot({path:'p_desk.png'});
 await d.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.floorDone()});await d.waitForTimeout(200);await d.screenshot({path:'p_desk_loot.png'});
 console.log('errors',errs.length?errs:'none');await b.close()})();

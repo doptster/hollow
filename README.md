@@ -40,10 +40,38 @@ Progress is saved in your browser's localStorage.
 
 ## Play
 
-Open `index.html` in a browser. It's a single file with no build step.
+- **On the web or your phone:** https://doptster.github.io/hollow/ (updated automatically on every push to `main`). On a phone, use *Add to Home Screen* to install it: it opens full-screen and works offline.
+- **Controls:** WASD or arrow keys to move (attacks are automatic), E and R for your two class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb) and tap the round skill, Ult and Dash buttons.
 
-**Controls:** WASD or arrow keys to move (attacks are automatic), E and R for your two class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb) and tap the round Ult and Dash buttons.
+## Develop
 
-## Testing
+Needs Node 20+.
 
-Open `bot-demo.html` to watch the balance-test bot play live. The automated checks and balance bots are in [`tests/`](tests/README.md).
+```bash
+npm install
+npm run dev
+```
+
+That serves the game with instant reload at http://localhost:5173. The same command also prints a Network address: open it on a phone on the same Wi-Fi to test there.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local server with instant reload (also reachable from your phone on the same Wi-Fi) |
+| `npm run build` | `dist/`: the installable web app. `dist/index.html` is also a complete single-file copy of the game |
+| `npm run build:demo` | Rebuilds `bot-demo.html`, where the balance-test bot plays live |
+| `npm test` | Builds the game and runs every automated check (see [`tests/`](tests/README.md)) |
+| `npm run icons` | Re-renders the app icons in `public/` from `public/icon.svg` |
+
+**Code layout** (`src/`):
+- `main.js`: the entry point and frame loop.
+- `state.js`: shared basics and saving.
+- `data.js`: all the content (classes, skills, enemies, floors, wearers).
+- `game.js`: the simulation.
+- `draw.js`: the canvas.
+- `ui.js`: menus and the side panel.
+- `input.js`: controls.
+- `audio.js`: sound.
+- `pwa.js`: offline support.
+- `hooks.js` and `bot.js` are only used by the test and demo builds.
+
+**Deploying:** a GitHub Action runs the tests on every pull request. On `main` it also publishes `dist/` to GitHub Pages. To turn this on, set *Settings → Pages → Source* to **GitHub Actions** once.

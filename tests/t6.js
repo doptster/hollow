@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-await pg.goto('file://'+process.cwd()+'/sim_new.html');await pg.waitForTimeout(200);
+await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);
 const r=await pg.evaluate(()=>{const out={};const W=T.g;for(const cls of ['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric']){
  T.store.diff='easy';T.newRun();const g=T.g,p=T.p;const w=g.queue.concat([p.w]).find(x=>x.cls===cls)||null;
  // force class

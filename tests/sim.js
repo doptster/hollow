@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();
-for(const file of ['sim_new.html']){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-await pg.goto('file://'+process.cwd()+'/'+file);await pg.waitForTimeout(200);
+for(const file of ['dist-test']){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);
 for(const diff of ['normal']){
  const res=await pg.evaluate(diff=>{T.store.diff=diff;T.store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0};const out=[];
   for(let run=0;run<12;run++){T.newRun();let floors=0,steps=0;

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <rect width="512" height="512" rx="0" fill="#140e19"/>
+ <circle cx="256" cy="270" r="200" fill="#5fe3c0" opacity=".08"/>
+ <!-- plume -->
+ <path d="M256 70c40 0 70 20 84 52-28-14-56-18-84-18s-56 4-84 18c14-32 44-52 84-52z" fill="#ef6a47"/>
+ <!-- helmet -->
+ <path d="M126 250c0-86 58-148 130-148s130 62 130 148v120c0 26-20 44-44 44H170c-24 0-44-18-44-44z" fill="#9aa0a8"/>
+ <path d="M126 250c0-86 58-148 130-148v312H170c-24 0-44-18-44-44z" fill="#b9bec5"/>
+ <rect x="236" y="104" width="40" height="310" fill="#7d838b"/>
+ <!-- visor slit -->
+ <rect x="150" y="236" width="212" height="52" rx="18" fill="#0d0910"/>
+ <!-- glowing eyes -->
+ <circle cx="208" cy="262" r="16" fill="#5fe3c0"/><circle cx="304" cy="262" r="16" fill="#5fe3c0"/>
+ <circle cx="208" cy="262" r="30" fill="#5fe3c0" opacity=".25"/><circle cx="304" cy="262" r="30" fill="#5fe3c0" opacity=".25"/>
+ <!-- rivets -->
+ <circle cx="166" cy="340" r="9" fill="#6b7078"/><circle cx="346" cy="340" r="9" fill="#6b7078"/><circle cx="166" cy="380" r="9" fill="#6b7078"/><circle cx="346" cy="380" r="9" fill="#6b7078"/>
+</svg>

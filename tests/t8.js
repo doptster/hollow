@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-await pg.goto('file://'+process.cwd()+'/sim_new.html');await pg.waitForTimeout(200);
+await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);
 const r=await pg.evaluate(()=>{const out={};T.store.diff='easy';T.newRun();const g=T.g,p=T.p;
  const run=(corr,secs)=>{g.corr=corr;g.en=[];g.spawnQ=[];g.door=false;g.mode='play';p.w.regen=0;p.hp=50;p.w.cls='assassin';for(let i=0;i<secs*60;i++){g.spawnQ=[];g.door=true;g.exitT=99;T.update(1/60)}return p.hp};
  out.at80=50-run(80,5);out.at40=50-run(40,5);g.corr=100;p.hp=5;for(let i=0;i<600;i++){g.door=true;g.exitT=99;T.update(1/60)}out.floor=p.hp;

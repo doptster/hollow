@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-await pg.goto('file://'+process.cwd()+'/sim_new.html');await pg.waitForTimeout(200);
+await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);
 const r=await pg.evaluate(()=>{const out={};for(const cls of ['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric']){
  T.store.diff='easy';T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls});g.arm.gaunt=3;g.floor=1;g.room='fight';T.startFloor();p.hp=1e6;
  let maxPs=0,clouds=0,swR=0;for(let i=0;i<60*6;i++){const n0=g.ps.length;T.update(1/60);maxPs=Math.max(maxPs,g.ps.length-n0);clouds=Math.max(clouds,g.clouds.length);swR=Math.max(swR,p.swR)}

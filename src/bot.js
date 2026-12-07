@@ -1,17 +1,12 @@
-import sys
-s=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','index.html')).read()
-def R(a,b):
-    global s
-    assert s.count(a)==1,a; s=s.replace(a,b)
-# separate save slot so the demo never touches real progress
-R("localStorage.getItem('hollow')","localStorage.getItem('hollow-bot')")
-R("localStorage.setItem('hollow',","localStorage.setItem('hollow-bot',")
-R('<title>HOLLOW</title>','<title>HOLLOW: watch the bot</title>')
-R('<header class="band"><h1>HOLLOW</h1><p>You are a cursed suit of armour. The adventurers who wear you are… temporary.</p></header>',
- '<header class="band"><h1>HOLLOW: bot demo</h1><p>This is the same kiting bot I use for balance tests, playing Normal live. It casts each skill the moment it is ready and a monster is close. Speed: <span id="spd"></span></p><p id="botlog" style="font-size:12px;color:#5fe3c0;min-height:1.2em"></p></header>')
-# bot drives movement every tick, before the game's own update; speed multiplier repeats ticks
-R("if(g&&!g.paused)update(dt);draw();","if(g&&!g.paused)for(let k=0;k<BOT.speed&&g&&!g.paused;k++){botTick();update(dt)}draw();botDraw();")
-bot = r"""
+// Demo-only: the kiting bot used for balance tests, playing live with its reasoning drawn on screen.
+// Only included in `npm run build:demo` (bot-demo.html).
+import {SK} from './data.js';
+import {I,g,joy,p} from './game.js';
+import {H,S,W,ctx,ov,pick,store} from './state.js';
+export function installBot(){
+document.title='HOLLOW: watch the bot';
+document.querySelector('header.band').innerHTML='<h1>HOLLOW: bot demo</h1><p>This is the same kiting bot I use for balance tests, playing Normal live. It casts each skill the moment it is ready and a monster is close. Speed: <span id="spd"></span></p><p id="botlog" style="font-size:12px;color:#5fe3c0;min-height:1.2em"></p>';
+store.diff='normal';
 const BOT={speed:1,vx:0,vy:0,why:'',runs:0,wins:0};
 function botTick(){if(!g||g.mode!=='play'||!p.w){return}
  let vx=0,vy=0,threats=0,dodges=0;
@@ -21,8 +16,8 @@ function botTick(){if(!g||g.mode!=='play'||!p.w){return}
  BOT.vx=vx;BOT.vy=vy;
  if(l>1){joy.x=vx/l;joy.y=vy/l}else{joy.x=joy.y=0}
  BOT.why=threats?`running from ${threats} monster${threats>1?'s':''}`+(dodges?`, sidestepping ${dodges} shot${dodges>1?'s':''}`:''):dodges?`sidestepping ${dodges} shot${dodges>1?'s':''}`:'drifting back to the middle';
- if(g.ult>=100&&g.en.length>=3){wantUlt=true;botSay('Ultimate is full and 3+ monsters are up: firing it')}
- if(g.en.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<160))for(const i of [0,1])if(p.scd[i]<=0){wantSk[i]=true;botSay(`a monster is within 160: casting ${SK[p.w.cls][i].n}`)}}
+ if(g.ult>=100&&g.en.length>=3){I.wantUlt=true;botSay('Ultimate is full and 3+ monsters are up: firing it')}
+ if(g.en.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<160))for(const i of [0,1])if(p.scd[i]<=0){I.wantSk[i]=true;botSay(`a monster is within 160: casting ${SK[p.w.cls][i].n}`)}}
 function botDraw(){if(!g||g.mode!=='play'||!p.w)return;ctx.save();ctx.setTransform(S,0,0,S,0,0);
  ctx.strokeStyle='rgba(95,227,192,.35)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(p.x,p.y,140,0,7);ctx.stroke();ctx.setLineDash([]);
  const l=Math.hypot(BOT.vx,BOT.vy);if(l>1){const ax=p.x+BOT.vx/l*34,ay=p.y+BOT.vy/l*34;ctx.strokeStyle='#5fe3c0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ax,ay);ctx.stroke();
@@ -37,9 +32,5 @@ setInterval(()=>{if(!ov.classList.contains('on'))return;const q=a=>[...ov.queryS
   if(a==='start'||a==='restart'){if(g&&g.mode==='won')BOT.wins++;if(g&&(g.mode==='won'||g.mode==='over'))BOT.runs++;botSay(BOT.runs?`starting a new run (${BOT.wins} wins in ${BOT.runs} runs so far)`:'starting a run on Normal')}
   return c.click()}}},2200);
 (function(){const el=document.getElementById('spd');[1,2,4].forEach(n=>{const b=document.createElement('button');b.textContent=n+'×';b.className='btn alt';b.style.cssText='padding:2px 10px;margin:0 3px;font-size:12px';b.onclick=()=>{BOT.speed=n;[...el.children].forEach(x=>x.style.outline='');b.style.outline='2px solid #5fe3c0'};el.appendChild(b);if(n===1)b.style.outline='2px solid #5fe3c0'})})();
-store.diff='normal';window.BOTS=()=>({mode:g&&g.mode,floor:g&&g.floor,lost:g&&g.lost.length,log:document.getElementById('botlog').textContent,runs:BOT.runs,wins:BOT.wins,en:g&&g.en.length,q:g&&g.spawnQ.length,room:g&&g.room,hp:p&&Math.round(p.hp),ov:ov.classList.contains('on'),ovt:ov.textContent.slice(0,80),door:g&&g.door,paused:g&&g.paused});
-"""
-R("requestAnimationFrame(frame);","requestAnimationFrame(frame);"+bot)
-# never auto-pause the demo when the tab loses focus
-R("document.addEventListener('visibilitychange',()=>{if(document.hidden","document.addEventListener('visibilitychange',()=>{if(false&&document.hidden")
-open(sys.argv[1],'w').write(s)
+window.BOTS=()=>({mode:g&&g.mode,floor:g&&g.floor,lost:g&&g.lost.length,log:document.getElementById('botlog').textContent,runs:BOT.runs,wins:BOT.wins,en:g&&g.en.length,q:g&&g.spawnQ.length,room:g&&g.room,hp:p&&Math.round(p.hp),ov:ov.classList.contains('on'),ovt:ov.textContent.slice(0,80),door:g&&g.door,paused:g&&g.paused});
+return {get speed(){return BOT.speed},tick:botTick,draw:botDraw}}

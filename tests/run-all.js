@@ -1,0 +1,7 @@
+// Runs every check suite. t3-t11 use ../dist-test (npm run build:test); t12-pwa uses ../dist (npm run build).
+const {execFileSync}=require('child_process');
+const suites=[['t3.js',17],['t6.js',0],['t7.js',6],['t8.js',5],['t10.js',4],['t11.js',21],['t12-pwa.js',4]];let bad=0;
+for(const[f,want]of suites){let out='';try{out=execFileSync('node',[f],{cwd:__dirname,encoding:'utf8',timeout:300000})}catch(e){out=(e.stdout||'')+(e.stderr||'')}
+ const pass=(out.match(/^PASS/gm)||[]).length,fail=(out.match(/^FAIL/gm)||[]).length,errs=/errors?:? none|ERRORS: none/i.test(out);
+ const ok=fail===0&&errs&&(!want||pass>=want);if(!ok)bad++;console.log(ok?'ok  ':'FAIL',f.padEnd(7),want?`${pass}/${want} checks`:'',errs?'':'(page errors or crash)');if(!ok)console.log(out.split('\n').filter(l=>!/^PASS/.test(l)).slice(0,15).join('\n'))}
+console.log(bad?`${bad} suite(s) failed`:'all suites passed');process.exit(bad?1:0)

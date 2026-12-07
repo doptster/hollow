@@ -1,12 +1,12 @@
 # Tests
 
-Playwright scripts that drive the game headless. They need Node and `playwright` with Chromium.
+Playwright scripts that drive the game headless. Run everything with:
 
 ```bash
-./tests/build.sh
+npm test
 ```
 
-Then run any script from inside `tests/`, e.g. `cd tests && node t3.js`.
+That builds `dist-test/` (the game plus a `window.T` hook the scripts use) and `dist/`, then runs `run-all.js`. To run one script, build first with `npm run build:test`, then for example `cd tests && node t3.js`.
 
 | Script | What it checks |
 |---|---|
@@ -18,6 +18,7 @@ Then run any script from inside `tests/`, e.g. `cd tests && node t3.js`.
 | `t10.js` | Portrait layout on an emulated iPhone 13: fits the screen, touch-drag moves, Ult and Dash buttons |
 | `sim.js` | Balance: a bot that stands still |
 | `sim2.js` | Balance: the kiting bot (uses skills), 2 batches of 12 runs on Normal. `node sim2.js noskills` turns skills off |
+| `t12-pwa.js` | Installable app: manifest served, service worker takes over, the game reloads with the server shut down (offline), and `dist/index.html` works on its own |
 | `tdemo.js` | Smoke test for `bot-demo.html` |
 
-`build.sh` also regenerates `bot-demo.html` (via `mkdemo.py`): the game with the kiting bot playing live, a danger-zone ring, a direction arrow and a 1×/2×/4× speed toggle.
+`npm run build:demo` regenerates `bot-demo.html` from `src/bot.js`: the game with the kiting bot playing live, a danger-zone ring, a direction arrow and a 1×/2×/4× speed toggle.
