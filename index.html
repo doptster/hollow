@@ -228,7 +228,7 @@ function update(dt){
  g.drops=g.drops.filter(d=>!d.dead);
  if(!g.door&&!g.spawnQ.length&&!g.en.length){g.door=true;g.exitT=1.3;sfx('door');g.banner={t:1.3,text:'Room cleared!'};voice(pick(ARM.door))}
  if(g.door&&(g.exitT-=dt)<=0)floorDone();
- if(p.hp<=0)die();
+ if(p.hp<=0&&g.mode==='play')die();
 }
 const angd=(a,b)=>{let d=Math.abs(a-b)%(2*Math.PI);return d>Math.PI?2*Math.PI-d:d};
 function nearest(r){let b=null,bd=r;for(const e of g.en){const d=Math.hypot(e.x-p.x,e.y-p.y)-e.r;if(d<bd){bd=d;b=e}}return b}
@@ -265,6 +265,7 @@ function updAllies(dt){for(const a of g.allies){a.t-=dt;a.cd-=dt;a.walk+=dt*10;l
   if(b&&d<b.r+9){if(a.cd<=0){a.cd=.6;hit(b,a.d,false,.3)}}else if(b||d>40){a.x+=dx/d*a.spd*dt;a.y+=dy/d*a.spd*dt}}
  g.allies=g.allies.filter(a=>a.t>0)}
 function classTick(dt){const k=p.w.cls;p.stealth-=dt;p.frenzy-=dt;
+ if(g.corr>50&&p.hp>1){p.hp=Math.max(1,p.hp-(g.corr-50)/50*3*dt);if(Math.random()<dt*6)g.parts.push({x:p.x+rnd(-7,7),y:p.y-6,vx:rnd(-8,8),vy:-35,t:0,life:.7,c:'#b05cff',r:2});if(!g.drainSaid){g.drainSaid=true;voice('Mm. You taste better than you look.')}}
  g.ult=Math.min(100,g.ult+dt*(1+g.corr/100)*(1+g.arm.helm*.1));
  if(p.holy>0){p.holy-=dt;p.hp=Math.min(maxHp(),p.hp+5*dt);if((p.aura=(p.aura||0)-dt)<=0){p.aura=.3;for(const e of g.en)if(Math.hypot(e.x-p.x,e.y-p.y)<75+e.r)hit(e,dmg()*.5,false,.8)}}
  if(k==='mage'&&(p.nova-=dt)<=0&&g.en.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<e.r+50)){p.nova=6;sfx('freeze');g.rings.push({x:p.x,y:p.y,r:95,t:0,c:'#9be7ff'});burst(p.x,p.y,'#c9f3ff',24,200);for(const e of g.en)if(Math.hypot(e.x-p.x,e.y-p.y)<95+e.r){e.frz=e.type==='gary'?.8:2;hit(e,dmg()*.4,false,1.5)}}
@@ -361,7 +362,7 @@ function renderSide(){
  $('#who').innerHTML=p.w?`<h2>Currently wearing you</h2><b>${esc(p.w.n)}</b><span>${esc(p.w.c)} · ${esc(p.w.perk)}</span>`:`<h2>Currently wearing you</h2><b>Nobody</b><span>You lie on the floor, judging.</span>`;
  const spBy={helm:'mirror',chest:'thorns',gaunt:'fire',boots:'rocket'};
  $('#slots').innerHTML=Object.keys(SLOTS).map(k=>{const t=g.arm[k],s=g.sp[spBy[k]];return`<li><span class="sw" style="background:${t?TC[t]:SLOTS[k].c0}"></span><span>${SLOTS[k].tiers[t]} <span class="pips">${'■'.repeat(t)}${'□'.repeat(4-t)}</span></span><small>${SLOTS[k].label} · ${t?SLOTS[k].stat(t):'no bonus'}${s?` · <span class="sp">${SPECIALS[spBy[k]].name}</span>`:''}</small></li>`}).join('');
- $('#corr').style.width=g.corr+'%';$('#corrTxt').textContent=`${Math.round(g.corr)}%: ${g.corr<20?'Mostly harmless.':g.corr<60?'Your eyes have started glowing.':'The wearer is more of a suggestion now.'} +${Math.round(g.corr/2)}% damage, +${Math.round(g.corr)}% ult charge.`;
+ $('#corr').style.width=g.corr+'%';$('#corrTxt').textContent=`${Math.round(g.corr)}%: ${g.corr<20?'Mostly harmless.':g.corr<60?'Your eyes have started glowing.':'The wearer is more of a suggestion now.'} +${Math.round(g.corr/2)}% damage, +${Math.round(g.corr)}% ult charge. ${g.corr>50?`Drains ${((g.corr-50)/50*3).toFixed(1)} HP/s from the wearer.`:'Drains HP above 50%.'}`;
  $('#queue').innerHTML=g.lost.map(w=>`<li class="dead">${esc(w.n)}</li>`).join('')+(p.w?`<li><b>${esc(p.w.n)}</b> (wearing you)</li>`:'')+g.queue.map(w=>`<li>${esc(w.n)}, ${esc(w.c)}</li>`).join('');$('#rustTxt').textContent=`${D().n} difficulty · ${store.rust} rust in the Armoury`}
 
 /* drawing */
@@ -464,7 +465,7 @@ function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(g.shake
  if(g.flash){ctx.globalAlpha=g.flash.t*.5;ctx.fillStyle=g.flash.c;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
  if(g.corr>0){const gr=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);gr.addColorStop(0,'rgba(95,227,192,0)');gr.addColorStop(1,`rgba(120,60,200,${g.corr/100*.35})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
  ctx.textAlign='left';ctx.font='700 12px Nunito, sans-serif';
- if(p.w){ctx.fillStyle='#f3ecf8';ctx.fillText(`${p.w.n}, ${p.w.c}`,30,15);rr(30,21,140,9,4,'#0d0910');rr(30,21,140*clamp(p.hp/maxHp(),0,1),9,4,'#ef6a47');ctx.fillStyle='#f3ecf8';ctx.font='700 9px Nunito, sans-serif';ctx.fillText(`${Math.ceil(Math.max(0,p.hp))} / ${maxHp()}`,176,29);const full=g.ult>=100;rr(30,32,140,4,2,'#0d0910');rr(30,32,140*g.ult/100,4,2,full?`hsl(${165+Math.sin(g.t*8)*20},80%,62%)`:'#b05cff');if(full){ctx.fillStyle='#5fe3c0';ctx.font='700 9px Nunito, sans-serif';ctx.fillText(CL[p.w.cls].u+' ready',176,37)}}
+ if(p.w){ctx.fillStyle='#f3ecf8';ctx.fillText(`${p.w.n}, ${p.w.c}`,30,15);rr(30,21,140,9,4,'#0d0910');rr(30,21,140*clamp(p.hp/maxHp(),0,1),9,4,g.corr>50?'#b05cff':'#ef6a47');ctx.fillStyle='#f3ecf8';ctx.font='700 9px Nunito, sans-serif';ctx.fillText(`${Math.ceil(Math.max(0,p.hp))} / ${maxHp()}`,176,29);const full=g.ult>=100;rr(30,32,140,4,2,'#0d0910');rr(30,32,140*g.ult/100,4,2,full?`hsl(${165+Math.sin(g.t*8)*20},80%,62%)`:'#b05cff');if(full){ctx.fillStyle='#5fe3c0';ctx.font='700 9px Nunito, sans-serif';ctx.fillText(CL[p.w.cls].u+' ready',176,37)}}
  else if(g.mode!=='title'){ctx.fillStyle='#5fe3c0';ctx.fillText(g.tr&&g.tr.nw?'Waiting for the next fool…':'No one left.',30,22)}
  if(g.mode!=='title'){ctx.textAlign='right';ctx.font='700 13px Pixelify Sans, monospace';ctx.fillStyle='#f2c14e';ctx.fillText(`${g.scrap} scrap`,W-30,17);ctx.fillStyle='#b8a8c7';ctx.font='700 11px Nunito, sans-serif';ctx.fillText(`Floor ${Math.min(g.floor+1,5)} of 5 · ${D().n}`,W-30,31)}
  const boss=g.en.find(e=>e.type==='gary');if(boss){rr(W/2-150,Y0+8,300,8,4,'#0d0910');rr(W/2-150,Y0+8,300*Math.max(0,boss.hp/boss.max),8,4,'#f2c14e');ctx.textAlign='center';ctx.fillStyle='#f3ecf8';ctx.font='700 11px Pixelify Sans, monospace';ctx.fillText('GARY, A MIMIC (ALLEGEDLY)',W/2,Y0+30)}

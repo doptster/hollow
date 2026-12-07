@@ -5,7 +5,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly).
 - After each cleared floor, absorb one upgrade: a **Weapon** level, a better helm, chest or boots, or a special piece. The Weapon card is always offered, and every class reads it differently: longer sword, more fireballs, bigger poison clouds, more arrows, and so on. The level stays with the armour, so later wearers benefit too: fire punches, thorns, a mirror visor and rocket boots.
 - Floors end as soon as the last monster dies. Coins fly to you and you head downstairs.
-- Corruption makes you stronger and decides which ending you get.
+- Corruption makes you stronger (more damage, faster ultimate) and decides which ending you get. Above 50%, the armour drains its wearer's HP: up to 3 HP/s at 100%, never below 1 HP.
 
 ## Features
 
