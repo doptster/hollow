@@ -1,0 +1,1113 @@
+{
+ "seeds": 200,
+ "human": "average",
+ "spec": [
+  [
+   "crusader.danger",
+   30,
+   260,
+   140,
+   "crusader: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "crusader.approach",
+   0,
+   320,
+   320,
+   "crusader: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "assassin.danger",
+   30,
+   260,
+   140,
+   "assassin: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "assassin.approach",
+   0,
+   320,
+   320,
+   "assassin: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "mage.danger",
+   30,
+   260,
+   140,
+   "mage: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "mage.approach",
+   0,
+   320,
+   320,
+   "mage: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "necro.danger",
+   30,
+   260,
+   140,
+   "necro: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "necro.approach",
+   0,
+   320,
+   320,
+   "necro: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "ranger.danger",
+   30,
+   260,
+   140,
+   "ranger: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "ranger.approach",
+   0,
+   320,
+   320,
+   "ranger: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "bard.danger",
+   30,
+   260,
+   140,
+   "bard: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "bard.approach",
+   0,
+   320,
+   320,
+   "bard: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "berserker.danger",
+   30,
+   260,
+   140,
+   "berserker: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "berserker.approach",
+   0,
+   320,
+   320,
+   "berserker: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "goose.danger",
+   30,
+   260,
+   140,
+   "goose: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "goose.approach",
+   0,
+   320,
+   320,
+   "goose: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "cleric.danger",
+   30,
+   260,
+   140,
+   "cleric: monsters closer than this (px) push the wearer away"
+  ],
+  [
+   "cleric.approach",
+   0,
+   320,
+   320,
+   "cleric: if the nearest monster is further than this (px), walk towards it"
+  ],
+  [
+   "attract",
+   0,
+   3,
+   0,
+   "how strongly it walks towards a far monster"
+  ],
+  [
+   "dodge",
+   0,
+   120,
+   40,
+   "how hard it sidesteps incoming shots"
+  ],
+  [
+   "centre",
+   0,
+   0.6,
+   0.15,
+   "how strongly it drifts back to the middle of the room"
+  ],
+  [
+   "ultMin",
+   1,
+   8,
+   3,
+   "fire the ultimate when at least this many monsters are alive"
+  ],
+  [
+   "crusader.skill1",
+   0,
+   320,
+   160,
+   "crusader: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "crusader.skill2",
+   0,
+   320,
+   160,
+   "crusader: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "assassin.skill1",
+   0,
+   320,
+   160,
+   "assassin: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "assassin.skill2",
+   0,
+   320,
+   160,
+   "assassin: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "mage.skill1",
+   0,
+   320,
+   160,
+   "mage: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "mage.skill2",
+   0,
+   320,
+   160,
+   "mage: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "necro.skill1",
+   0,
+   320,
+   160,
+   "necro: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "necro.skill2",
+   0,
+   320,
+   160,
+   "necro: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "ranger.skill1",
+   0,
+   320,
+   160,
+   "ranger: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "ranger.skill2",
+   0,
+   320,
+   160,
+   "ranger: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "bard.skill1",
+   0,
+   320,
+   160,
+   "bard: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "bard.skill2",
+   0,
+   320,
+   160,
+   "bard: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "berserker.skill1",
+   0,
+   320,
+   160,
+   "berserker: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "berserker.skill2",
+   0,
+   320,
+   160,
+   "berserker: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "goose.skill1",
+   0,
+   320,
+   160,
+   "goose: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "goose.skill2",
+   0,
+   320,
+   160,
+   "goose: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "cleric.skill1",
+   0,
+   320,
+   160,
+   "cleric: cast skill 1 when a monster is within this (px)"
+  ],
+  [
+   "cleric.skill2",
+   0,
+   320,
+   160,
+   "cleric: cast skill 2 when a monster is within this (px)"
+  ],
+  [
+   "loot.weapon",
+   -2,
+   2,
+   0,
+   "preference for the Weapon card"
+  ],
+  [
+   "loot.helm",
+   -2,
+   2,
+   0,
+   "preference for helm cards"
+  ],
+  [
+   "loot.chest",
+   -2,
+   2,
+   0,
+   "preference for chest cards"
+  ],
+  [
+   "loot.boots",
+   -2,
+   2,
+   0,
+   "preference for boots cards"
+  ],
+  [
+   "loot.special",
+   -2,
+   2,
+   0,
+   "preference for special pieces"
+  ],
+  [
+   "loot.heal",
+   -2,
+   2,
+   -2,
+   "preference for the heal card"
+  ],
+  [
+   "loot.healBelow",
+   0,
+   1,
+   0,
+   "take the heal card when HP is below this fraction"
+  ],
+  [
+   "loot.attack",
+   -2,
+   2,
+   0,
+   "preference for attack upgrades (Quick Hands, Keen Edge, Heavy Hitter)"
+  ],
+  [
+   "loot.skill",
+   -2,
+   2,
+   0,
+   "preference for skill upgrades"
+  ],
+  [
+   "loot.ult",
+   -2,
+   2,
+   0,
+   "preference for ultimate upgrades"
+  ],
+  [
+   "door.fight",
+   -2,
+   2,
+   0,
+   "preference for Fight doors"
+  ],
+  [
+   "door.elite",
+   -2,
+   2,
+   0,
+   "preference for Elite doors"
+  ],
+  [
+   "door.shop",
+   -2,
+   2,
+   0,
+   "preference for Shop doors"
+  ],
+  [
+   "door.shrine",
+   -2,
+   2,
+   0,
+   "preference for Shrine doors"
+  ],
+  [
+   "shop.heartBelow",
+   0,
+   1,
+   0,
+   "buy the full heal when HP is below this fraction"
+  ],
+  [
+   "shop.bandageBelow",
+   0,
+   1,
+   0,
+   "buy a bandage when HP is below this fraction"
+  ],
+  [
+   "shop.hireBelow",
+   0,
+   6,
+   0,
+   "hire a wearer when fewer than this many are waiting"
+  ],
+  [
+   "shrine.feed",
+   -1,
+   1,
+   0.5,
+   "above 0: feed the shrine (free upgrade, +25 corruption); below 0: pray (−20 corruption, maybe a wearer)"
+  ]
+ ],
+ "baseline": {
+  "crusader.danger": 140,
+  "crusader.approach": 320,
+  "assassin.danger": 140,
+  "assassin.approach": 320,
+  "mage.danger": 140,
+  "mage.approach": 320,
+  "necro.danger": 140,
+  "necro.approach": 320,
+  "ranger.danger": 140,
+  "ranger.approach": 320,
+  "bard.danger": 140,
+  "bard.approach": 320,
+  "berserker.danger": 140,
+  "berserker.approach": 320,
+  "goose.danger": 140,
+  "goose.approach": 320,
+  "cleric.danger": 140,
+  "cleric.approach": 320,
+  "attract": 0,
+  "dodge": 40,
+  "centre": 0.15,
+  "ultMin": 3,
+  "crusader.skill1": 160,
+  "crusader.skill2": 160,
+  "assassin.skill1": 160,
+  "assassin.skill2": 160,
+  "mage.skill1": 160,
+  "mage.skill2": 160,
+  "necro.skill1": 160,
+  "necro.skill2": 160,
+  "ranger.skill1": 160,
+  "ranger.skill2": 160,
+  "bard.skill1": 160,
+  "bard.skill2": 160,
+  "berserker.skill1": 160,
+  "berserker.skill2": 160,
+  "goose.skill1": 160,
+  "goose.skill2": 160,
+  "cleric.skill1": 160,
+  "cleric.skill2": 160,
+  "loot.weapon": 0,
+  "loot.helm": 0,
+  "loot.chest": 0,
+  "loot.boots": 0,
+  "loot.special": 0,
+  "loot.heal": -2,
+  "loot.healBelow": 0,
+  "loot.attack": 0,
+  "loot.skill": 0,
+  "loot.ult": 0,
+  "door.fight": 0,
+  "door.elite": 0,
+  "door.shop": 0,
+  "door.shrine": 0,
+  "shop.heartBelow": 0,
+  "shop.bandageBelow": 0,
+  "shop.hireBelow": 0,
+  "shrine.feed": 0.5
+ },
+ "trained": {
+  "crusader.danger": 119.5478695549426,
+  "crusader.approach": 302.8925018899198,
+  "assassin.danger": 129.47371692117397,
+  "assassin.approach": 294.8979302949794,
+  "mage.danger": 186.657392958889,
+  "mage.approach": 310.41119817043324,
+  "necro.danger": 244.26688943151927,
+  "necro.approach": 316.84367617349284,
+  "ranger.danger": 239.87407577078105,
+  "ranger.approach": 310.33013662166275,
+  "bard.danger": 143.33020838641275,
+  "bard.approach": 315.723978178085,
+  "berserker.danger": 192.42773638258137,
+  "berserker.approach": 264.9568846275358,
+  "goose.danger": 223.36268309591648,
+  "goose.approach": 318.5880520221405,
+  "cleric.danger": 133.67268902509375,
+  "cleric.approach": 267.0046374889552,
+  "attract": 0.26348647139726,
+  "dodge": 8.898379642344374,
+  "centre": 0.5454708467596125,
+  "ultMin": 1.510507126474602,
+  "crusader.skill1": 314.1450732199189,
+  "crusader.skill2": 209.2083269240416,
+  "assassin.skill1": 314.2154990736849,
+  "assassin.skill2": 89.53736522577287,
+  "mage.skill1": 67.64507037889486,
+  "mage.skill2": 175.06674054760697,
+  "necro.skill1": 264.78022369145845,
+  "necro.skill2": 200.00884457475377,
+  "ranger.skill1": 241.33497503675042,
+  "ranger.skill2": 247.69798947370575,
+  "bard.skill1": 187.23861672978603,
+  "bard.skill2": 189.84985562274292,
+  "berserker.skill1": 264.35168008679983,
+  "berserker.skill2": 293.68768600386,
+  "goose.skill1": 184.49566904741897,
+  "goose.skill2": 231.57100409609262,
+  "cleric.skill1": 292.79247042571876,
+  "cleric.skill2": 224.5809673807963,
+  "loot.weapon": 1.975375624391556,
+  "loot.helm": -1.9576592324602466,
+  "loot.chest": -1.5787483149284982,
+  "loot.boots": 0.9656132329587512,
+  "loot.special": 0.9570832494387478,
+  "loot.heal": -1.8947327834545007,
+  "loot.healBelow": 0.04402422718451724,
+  "loot.attack": 0.1330508443426872,
+  "loot.skill": -0.2602067595738522,
+  "loot.ult": -0.47305516792284785,
+  "door.fight": -1.9410983696860675,
+  "door.elite": -1.8699588430290452,
+  "door.shop": -0.4577478870777376,
+  "door.shrine": 0.5658252491832072,
+  "shop.heartBelow": 0.21718008516632759,
+  "shop.bandageBelow": 0.026610233256391804,
+  "shop.hireBelow": 1.9278142390774586,
+  "shrine.feed": 0.6662294812065068
+ },
+ "difficulties": {
+  "easy": {
+   "baseline": {
+    "winRate": 1,
+    "ci95": [
+     0.9811539940816791,
+     1
+    ],
+    "floors": 5,
+    "wearersLost": 2.03,
+    "minutes": 3.0285000000000006,
+    "corruption": 50.525,
+    "score": 7.593999999999994,
+    "timeouts": 0
+   },
+   "trained": {
+    "winRate": 1,
+    "ci95": [
+     0.9811539940816791,
+     1
+    ],
+    "floors": 5,
+    "wearersLost": 1.07,
+    "minutes": 2.5170000000000003,
+    "corruption": 68.385,
+    "score": 7.785999999999991,
+    "timeouts": 0
+   }
+  },
+  "normal": {
+   "baseline": {
+    "winRate": 0.42,
+    "ci95": [
+     0.3537348235017175,
+     0.48928053744521394
+    ],
+    "floors": 4.135,
+    "wearersLost": 5.085,
+    "minutes": 3.466499999999998,
+    "corruption": 49.48,
+    "score": 4.377999999999996,
+    "timeouts": 0
+   },
+   "trained": {
+    "winRate": 0.845,
+    "ci95": [
+     0.7883919410627441,
+     0.8886043148536146
+    ],
+    "floors": 4.815,
+    "wearersLost": 3.435,
+    "minutes": 3.496500000000001,
+    "corruption": 66.08,
+    "score": 6.6629999999999985,
+    "timeouts": 0
+   }
+  },
+  "cursed": {
+   "baseline": {
+    "winRate": 0.015,
+    "ci95": [
+     0.005114145184492387,
+     0.043166480556278884
+    ],
+    "floors": 2.13,
+    "wearersLost": 4.02,
+    "minutes": 2.137,
+    "corruption": 30.31,
+    "score": 1.3709999999999944,
+    "timeouts": 0
+   },
+   "trained": {
+    "winRate": 0.08,
+    "ci95": [
+     0.04984015517626642,
+     0.12599048979512317
+    ],
+    "floors": 3.015,
+    "wearersLost": 4.325,
+    "minutes": 3.214,
+    "corruption": 53.33,
+    "score": 2.389999999999996,
+    "timeouts": 0
+   }
+  }
+ },
+ "profiles": {
+  "perfect": {
+   "easy": {
+    "baseline": {
+     "winRate": 1,
+     "ci95": [
+      0.9811539940816791,
+      1
+     ],
+     "floors": 5,
+     "wearersLost": 1.94,
+     "minutes": 3.072500000000001,
+     "corruption": 54.66,
+     "score": 7.611999999999992,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 1,
+     "ci95": [
+      0.9811539940816791,
+      1
+     ],
+     "floors": 5,
+     "wearersLost": 1.07,
+     "minutes": 2.539000000000001,
+     "corruption": 75.22,
+     "score": 7.785999999999988,
+     "timeouts": 0
+    }
+   },
+   "normal": {
+    "baseline": {
+     "winRate": 0.45,
+     "ci95": [
+      0.38263948633754313,
+      0.519245114254289
+     ],
+     "floors": 4.23,
+     "wearersLost": 4.775,
+     "minutes": 3.9435000000000042,
+     "corruption": 54.07,
+     "score": 4.624999999999994,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 0.93,
+     "ci95": [
+      0.8859442178331628,
+      0.9578482170770813
+     ],
+     "floors": 4.93,
+     "wearersLost": 2.685,
+     "minutes": 3.516499999999999,
+     "corruption": 74.445,
+     "score": 7.183000000000001,
+     "timeouts": 0
+    }
+   },
+   "cursed": {
+    "baseline": {
+     "winRate": 0.005,
+     "ci95": [
+      0.0008831459893662054,
+      0.02777439986977148
+     ],
+     "floors": 2.1,
+     "wearersLost": 3.995,
+     "minutes": 2.1785000000000005,
+     "corruption": 30.575,
+     "score": 1.3159999999999952,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 0.195,
+     "ci95": [
+      0.14605441564505764,
+      0.25544164796511815
+     ],
+     "floors": 3.285,
+     "wearersLost": 4.035,
+     "minutes": 3.253499999999997,
+     "corruption": 65.485,
+     "score": 3.0629999999999997,
+     "timeouts": 0
+    }
+   }
+  },
+  "expert": {
+   "easy": {
+    "baseline": {
+     "winRate": 1,
+     "ci95": [
+      0.9811539940816791,
+      1
+     ],
+     "floors": 5,
+     "wearersLost": 2.015,
+     "minutes": 2.944499999999999,
+     "corruption": 54.35,
+     "score": 7.596999999999996,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 1,
+     "ci95": [
+      0.9811539940816791,
+      1
+     ],
+     "floors": 5,
+     "wearersLost": 0.92,
+     "minutes": 2.400499999999999,
+     "corruption": 72.215,
+     "score": 7.815999999999986,
+     "timeouts": 0
+    }
+   },
+   "normal": {
+    "baseline": {
+     "winRate": 0.455,
+     "ci95": [
+      0.38748099090226035,
+      0.5242151496303886
+     ],
+     "floors": 4.145,
+     "wearersLost": 5,
+     "minutes": 3.606999999999998,
+     "corruption": 49.81,
+     "score": 4.509999999999994,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 0.865,
+     "ci95": [
+      0.8107074954488287,
+      0.9055349202307972
+     ],
+     "floors": 4.85,
+     "wearersLost": 3.31,
+     "minutes": 3.4259999999999993,
+     "corruption": 72.26,
+     "score": 6.783000000000002,
+     "timeouts": 0
+    }
+   },
+   "cursed": {
+    "baseline": {
+     "winRate": 0,
+     "ci95": [
+      0,
+      0.018846005918320894
+     ],
+     "floors": 2.15,
+     "wearersLost": 4.02,
+     "minutes": 2.2385,
+     "corruption": 31.645,
+     "score": 1.3459999999999956,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 0.11,
+     "ci95": [
+      0.07377190160716048,
+      0.16092798300912986
+     ],
+     "floors": 3.16,
+     "wearersLost": 4.225,
+     "minutes": 3.2834999999999996,
+     "corruption": 57.6,
+     "score": 2.644999999999998,
+     "timeouts": 0
+    }
+   }
+  },
+  "average": {
+   "easy": {
+    "baseline": {
+     "winRate": 1,
+     "ci95": [
+      0.9811539940816791,
+      1
+     ],
+     "floors": 5,
+     "wearersLost": 2.03,
+     "minutes": 3.0285000000000006,
+     "corruption": 50.525,
+     "score": 7.593999999999994,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 1,
+     "ci95": [
+      0.9811539940816791,
+      1
+     ],
+     "floors": 5,
+     "wearersLost": 1.07,
+     "minutes": 2.5170000000000003,
+     "corruption": 68.385,
+     "score": 7.785999999999991,
+     "timeouts": 0
+    }
+   },
+   "normal": {
+    "baseline": {
+     "winRate": 0.42,
+     "ci95": [
+      0.3537348235017175,
+      0.48928053744521394
+     ],
+     "floors": 4.135,
+     "wearersLost": 5.085,
+     "minutes": 3.466499999999998,
+     "corruption": 49.48,
+     "score": 4.377999999999996,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 0.845,
+     "ci95": [
+      0.7883919410627441,
+      0.8886043148536146
+     ],
+     "floors": 4.815,
+     "wearersLost": 3.435,
+     "minutes": 3.496500000000001,
+     "corruption": 66.08,
+     "score": 6.6629999999999985,
+     "timeouts": 0
+    }
+   },
+   "cursed": {
+    "baseline": {
+     "winRate": 0.015,
+     "ci95": [
+      0.005114145184492387,
+      0.043166480556278884
+     ],
+     "floors": 2.13,
+     "wearersLost": 4.02,
+     "minutes": 2.137,
+     "corruption": 30.31,
+     "score": 1.3709999999999944,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 0.08,
+     "ci95": [
+      0.04984015517626642,
+      0.12599048979512317
+     ],
+     "floors": 3.015,
+     "wearersLost": 4.325,
+     "minutes": 3.214,
+     "corruption": 53.33,
+     "score": 2.389999999999996,
+     "timeouts": 0
+    }
+   }
+  },
+  "casual": {
+   "easy": {
+    "baseline": {
+     "winRate": 1,
+     "ci95": [
+      0.9811539940816791,
+      1
+     ],
+     "floors": 5,
+     "wearersLost": 1.835,
+     "minutes": 2.983499999999999,
+     "corruption": 50.505,
+     "score": 7.632999999999989,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 1,
+     "ci95": [
+      0.9811539940816791,
+      1
+     ],
+     "floors": 5,
+     "wearersLost": 1.405,
+     "minutes": 2.686999999999999,
+     "corruption": 57.005,
+     "score": 7.718999999999989,
+     "timeouts": 0
+    }
+   },
+   "normal": {
+    "baseline": {
+     "winRate": 0.47,
+     "ci95": [
+      0.4020463337087108,
+      0.5390844266463886
+     ],
+     "floors": 4.25,
+     "wearersLost": 5.005,
+     "minutes": 3.6614999999999975,
+     "corruption": 47.08,
+     "score": 4.658999999999997,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 0.775,
+     "ci95": [
+      0.7122575346140798,
+      0.8273771621308439
+     ],
+     "floors": 4.725,
+     "wearersLost": 4.255,
+     "minutes": 3.6589999999999985,
+     "corruption": 59.735,
+     "score": 6.199000000000003,
+     "timeouts": 0
+    }
+   },
+   "cursed": {
+    "baseline": {
+     "winRate": 0,
+     "ci95": [
+      0,
+      0.018846005918320894
+     ],
+     "floors": 2.25,
+     "wearersLost": 4.1,
+     "minutes": 2.3005000000000013,
+     "corruption": 29.34,
+     "score": 1.4299999999999953,
+     "timeouts": 0
+    },
+    "trained": {
+     "winRate": 0.055,
+     "ci95": [
+      0.030985020801370097,
+      0.0957879244659355
+     ],
+     "floors": 2.755,
+     "wearersLost": 4.52,
+     "minutes": 2.9955000000000025,
+     "corruption": 44.54,
+     "score": 2.0159999999999965,
+     "timeouts": 0
+    }
+   }
+  }
+ },
+ "classes": {
+  "baseline": {
+   "bard": {
+    "lives": 117,
+    "floorsPerLife": 0.6324786324786325,
+    "deathRate": 0.9145299145299145,
+    "killsPerLife": 8.94017094017094
+   },
+   "mage": {
+    "lives": 118,
+    "floorsPerLife": 0.5932203389830508,
+    "deathRate": 0.9322033898305084,
+    "killsPerLife": 10.016949152542374
+   },
+   "necro": {
+    "lives": 131,
+    "floorsPerLife": 0.6564885496183206,
+    "deathRate": 0.8854961832061069,
+    "killsPerLife": 10.13740458015267
+   },
+   "cleric": {
+    "lives": 132,
+    "floorsPerLife": 0.6666666666666666,
+    "deathRate": 0.9545454545454546,
+    "killsPerLife": 11.606060606060606
+   },
+   "ranger": {
+    "lives": 124,
+    "floorsPerLife": 0.7661290322580645,
+    "deathRate": 0.9354838709677419,
+    "killsPerLife": 11.17741935483871
+   },
+   "crusader": {
+    "lives": 114,
+    "floorsPerLife": 0.9912280701754386,
+    "deathRate": 0.9210526315789473,
+    "killsPerLife": 26.157894736842106
+   },
+   "berserker": {
+    "lives": 126,
+    "floorsPerLife": 0.9444444444444444,
+    "deathRate": 0.9126984126984127,
+    "killsPerLife": 20.944444444444443
+   },
+   "goose": {
+    "lives": 121,
+    "floorsPerLife": 0.39669421487603307,
+    "deathRate": 1,
+    "killsPerLife": 7.710743801652892
+   },
+   "assassin": {
+    "lives": 118,
+    "floorsPerLife": 1.1355932203389831,
+    "deathRate": 0.8559322033898306,
+    "killsPerLife": 21.21186440677966
+   }
+  },
+  "trained": {
+   "bard": {
+    "lives": 90,
+    "floorsPerLife": 1.2777777777777777,
+    "deathRate": 0.7555555555555555,
+    "killsPerLife": 21.38888888888889
+   },
+   "mage": {
+    "lives": 89,
+    "floorsPerLife": 0.8876404494382022,
+    "deathRate": 0.8089887640449438,
+    "killsPerLife": 13.96629213483146
+   },
+   "necro": {
+    "lives": 92,
+    "floorsPerLife": 0.9130434782608695,
+    "deathRate": 0.7717391304347826,
+    "killsPerLife": 11.543478260869565
+   },
+   "cleric": {
+    "lives": 108,
+    "floorsPerLife": 1.212962962962963,
+    "deathRate": 0.8333333333333334,
+    "killsPerLife": 22.555555555555557
+   },
+   "ranger": {
+    "lives": 102,
+    "floorsPerLife": 0.7549019607843137,
+    "deathRate": 0.696078431372549,
+    "killsPerLife": 8.196078431372548
+   },
+   "crusader": {
+    "lives": 90,
+    "floorsPerLife": 1.5555555555555556,
+    "deathRate": 0.7777777777777778,
+    "killsPerLife": 29.477777777777778
+   },
+   "assassin": {
+    "lives": 96,
+    "floorsPerLife": 1.7916666666666667,
+    "deathRate": 0.8333333333333334,
+    "killsPerLife": 33.28125
+   },
+   "goose": {
+    "lives": 97,
+    "floorsPerLife": 0.4845360824742268,
+    "deathRate": 0.9175257731958762,
+    "killsPerLife": 8.412371134020619
+   },
+   "berserker": {
+    "lives": 92,
+    "floorsPerLife": 1.2826086956521738,
+    "deathRate": 0.8260869565217391,
+    "killsPerLife": 26.402173913043477
+   }
+  }
+ },
+ "choices": {
+  "baseline": {
+   "loot:weapon": 69,
+   "door:fight": 304,
+   "door:elite": 295,
+   "loot:ult": 72,
+   "door:shrine": 148,
+   "shrine:feed": 135,
+   "loot:skill": 162,
+   "loot:special": 138,
+   "loot:attack": 187,
+   "door:shop": 146,
+   "shop:leave": 146,
+   "loot:boots": 49,
+   "shrine:pray": 13,
+   "loot:chest": 28,
+   "loot:helm": 38
+  },
+  "trained": {
+   "loot:special": 251,
+   "door:shop": 172,
+   "shop:leave": 172,
+   "door:elite": 521,
+   "loot:attack": 234,
+   "door:shrine": 276,
+   "shrine:feed": 241,
+   "loot:weapon": 189,
+   "door:fight": 79,
+   "loot:boots": 94,
+   "shrine:pray": 35,
+   "loot:ult": 11,
+   "loot:skill": 15,
+   "shop:hire": 1
+  }
+ }
+}
