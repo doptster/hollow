@@ -1,6 +1,6 @@
 // HTML overlays (title, loot, doors, shop, shrine, Armoury, pause, game over, win) and the side panel.
 import {sfx,toggleMute} from './audio.js';
-import {ARM,DIFF,FLOORS,PERKS,ROOMS,SLOTS,SPECIALS,TC} from './data.js';
+import {ARM,ATK,CL,DIFF,FLOORS,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC} from './data.js';
 import {D,blank,g,log,maxHp,newRun,p,startFloor,voice} from './game.js';
 import {$,clamp,cv,ov,pick,save,shuffle,store} from './state.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,12 +41,14 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
  else if(a==='shop'){const it=shopItems().find(x=>x.id===b.dataset.id);if(it&&it.ok&&g.scrap>=it.c){const before=maxHp();g.scrap-=it.c;if(it.id==='heal')p.hp=maxHp();else if(it.id==='band')p.hp=Math.min(maxHp(),p.hp+40);else if(it.id==='hire'){const w=g.pool.shift();g.queue.push(w);log(w.n,'Saw your poster. Is the pay good?')}p.hp+=maxHp()-before;sfx('buy');renderSide()}showShop()}
  else if(a==='leave')leaveRoom();
  else if(a==='shrine'){if(b.dataset.c==='feed'){freeUpgrade();g.corr=clamp(g.corr+25,0,100);sfx('absorb');voice('Mmm. The shrine and I understand each other.')}else{g.corr=clamp(g.corr-20,0,100);sfx('heal');if(g.pool.length){const w=g.pool.shift();g.queue.push(w);log(w.n,'Hello? I heard someone praying?')}else voice('Ugh. Holy.')}renderSide();leaveRoom()}
- else if(a==='pick'){const o=g.offers[+b.dataset.i];g.picked=+b.dataset.i;const before=maxHp();if(o.k==='tier')g.arm[o.slot]++;else if(o.k==='sp')g.sp[o.id]=1;else p.hp=maxHp();g.corr=clamp(g.corr+o.corr,0,100);p.hp+=maxHp()-before;sfx('absorb');voice(o.k==='heal'?'Ugh. I feel clean.':pick(ARM.absorb));renderSide();showBetween()}
+ else if(a==='pick'){const o=g.offers[+b.dataset.i];g.picked=+b.dataset.i;const before=maxHp();if(o.k==='tier')g.arm[o.slot]++;else if(o.k==='sp')g.sp[o.id]=1;else if(o.k==='atk')g.up[o.id]++;else if(o.k==='sk')g.up.sk[o.i]++;else if(o.k==='ult')g.up.ult++;else p.hp=maxHp();g.corr=clamp(g.corr+o.corr,0,100);p.hp+=maxHp()-before;sfx('absorb');voice(o.k==='heal'?'Ugh. I feel clean.':pick(ARM.absorb));renderSide();showBetween()}
  else if(a==='forge'){const k=b.dataset.s,c=(g.arm[k]+1)*12;if(g.scrap>=c&&g.arm[k]<4){const before=maxHp();g.scrap-=c;g.arm[k]++;p.hp+=maxHp()-before;sfx('buy');renderSide();showBetween()}}
  else if(a==='go'){g.room='fight';hide();startFloor();cv.focus()}});
 export function renderSide(){
  $('#who').innerHTML=p.w?`<h2>Currently wearing you</h2><b>${esc(p.w.n)}</b><span>${esc(p.w.c)} · ${esc(p.w.perk)}</span>`:`<h2>Currently wearing you</h2><b>Nobody</b><span>You lie on the floor, judging.</span>`;
  const spBy={helm:'mirror',chest:'thorns',gaunt:'fire',boots:'rocket'};
  $('#slots').innerHTML=Object.keys(SLOTS).map(k=>{const t=g.arm[k],s=g.sp[spBy[k]];return`<li><span class="sw" style="background:${t?TC[t]:SLOTS[k].c0}"></span><span>${SLOTS[k].tiers[t]} <span class="pips">${'■'.repeat(t)}${'□'.repeat(4-t)}</span></span><small>${SLOTS[k].label} · ${t?SLOTS[k].stat(t):'no bonus'}${s?` · <span class="sp">${SPECIALS[spBy[k]].name}</span>`:''}</small></li>`}).join('');
+ {const u=[...Object.keys(ATK).filter(k=>g.up[k]).map(k=>`${ATK[k].n} ${ROMAN[g.up[k]]}`),...(p.w?SK[p.w.cls]:[]).map((S,i)=>g.up.sk[i]?`${S.n} ${ROMAN[g.up.sk[i]]}`:'').filter(Boolean),...(g.up.ult&&p.w?[`${CL[p.w.cls].u} ${ROMAN[g.up.ult]}`]:[])];
+  if(u.length)$('#slots').insertAdjacentHTML('beforeend',`<li><span class="sw" style="background:var(--teal)"></span><span>Training</span><small>${u.map(esc).join(' · ')}</small></li>`)}
  $('#corr').style.width=g.corr+'%';$('#corrTxt').textContent=`${Math.round(g.corr)}%: ${g.corr<20?'Mostly harmless.':g.corr<60?'Your eyes have started glowing.':'The wearer is more of a suggestion now.'} +${Math.round(g.corr/2)}% damage, +${Math.round(g.corr)}% ult charge. ${g.corr>50?`Drains ${((g.corr-50)/50*3).toFixed(1)} HP/s from the wearer.`:'Drains HP above 50%.'}`;
  $('#queue').innerHTML=g.lost.map(w=>`<li class="dead">${esc(w.n)}</li>`).join('')+(p.w?`<li><b>${esc(p.w.n)}</b> (wearing you)</li>`:'')+g.queue.map(w=>`<li>${esc(w.n)}, ${esc(w.c)}</li>`).join('');$('#rustTxt').textContent=`${D().n} difficulty · ${store.rust} rust in the Armoury`}

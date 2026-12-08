@@ -1,6 +1,6 @@
 // Game content: difficulties, classes and their skills, weapons, armour slots, specials, perks, rooms, enemies, floors, wearers and their lines.
 import {sfx} from './audio.js';
-import {boom,burst,dmg,g,hit,maxHp,nearest,p,pshot,txt} from './game.js';
+import {boom,burst,dmg,g,hit,maxHp,nearest,p,pshot,txt,withPow} from './game.js';
 import {S,X0,X1,Y0,Y1,angd,clamp} from './state.js';
 export const DIFF={easy:{n:'Easy',w:8,hp:1.6,dm:1.1,cnt:1.3,spd:1.1,heart:.1,rust:.75,d:'8 wearers · 1.6× monster HP · 1.1× damage · 1.3× monster count'},normal:{n:'Normal',w:6,hp:2.2,dm:1.7,cnt:1.6,spd:1.2,heart:.06,rust:1,d:'6 wearers · 2.2× HP · 1.7× damage · 1.6× count · 20% faster'},cursed:{n:'Cursed',w:4,hp:3.2,dm:2.3,cnt:2.2,spd:1.4,heart:.04,rust:1.5,d:'4 wearers · 3.2× HP · 2.3× damage · 2.2× count · 1.5× rust'}};
 export const PERKS=[{id:'helm',name:'Pre-dented Helm',cost:[20,45]},{id:'chest',name:'Hand-me-down Chest',cost:[20,45]},{id:'gaunt',name:'Sharpened Start',cost:[20,45]},{id:'boots',name:'Broken-in Boots',cost:[20,45]},
@@ -8,11 +8,16 @@ export const PERKS=[{id:'helm',name:'Pre-dented Helm',cost:[20,45]},{id:'chest',
  {id:'special',name:'Heirloom',desc:'Start every run with a random special piece.',cost:[90]},{id:'scrap',name:'Scavenger',desc:'+25% scrap from every coin.',cost:[30,60]}];
 export const ROOMS={fight:{n:'Fight',d:'A regular floor full of monsters.'},elite:{n:'Elite',d:'Fewer monsters, but each has a nasty trait. Double scrap.'},shop:{n:'Shop',d:'A side room: spend scrap on healing and new wearers. You still fight this floor after.'},shrine:{n:'Shrine',d:'A side room with something old and hungry. Make a deal, or pray. You still fight this floor after.'}};
 export const MODC={fast:'#5fe3c0',tough:'#ef6a47',splits:'#7bd35a'};
+const f1=v=>String(Math.round(v*10)/10);
+// Attack upgrades: the other Attack cards next to the weapon tier (each up to tier III; effects in game.js)
+export const ATK={swift:{n:'Quick Hands',d:L=>`+${L*20}% attack speed`},keen:{n:'Keen Edge',d:L=>`+${L*10}% crit chance, +${L*50}% crit damage`},heavy:{n:'Heavy Hitter',d:L=>`+${L*15}% damage`}};
+// skills whose damage the +25% per skill tier applies to (the others only get the shorter cooldown)
+export const HIT=new Set(['Shield Bash','Fan of Knives','Smoke Bomb','Frost Nova','Blink','Bone Spear','Soul Drain','Explosive Arrow','Power Chord','Leap Slam','Goose Rush','Holy Nova']);
 export const SLOTS={
- helm:{label:'Helm',tiers:['Bucket','Pot Helm','Iron Helm','Horned Helm','Crown of Spite'],stat:t=>`+${t*7}% crit, +${t*10}% ult charge`,c0:'#8d8d8d'},
- chest:{label:'Chest',tiers:['Barrel','Chain Vest','Iron Plate','Spiked Plate','Dragonhide'],stat:t=>`+${t*20} max HP`+(p&&p.w&&p.w.cls==='crusader'&&t?` · shield ${100+20*t}% size`:''),c0:'#8b5a2b'},
- gaunt:{label:'Weapon',tiers:['Bare hands','Weapon I','Weapon II','Weapon III','Weapon IV'],stat:t=>`+${t*4} damage`+(p&&p.w&&t?` · ${WPN[p.w.cls].d(t)}`:''),c0:'#d64545'},
- boots:{label:'Boots',tiers:['Socks','Sandals','Greaves','Swift Boots','Seven-League Boots'],stat:t=>`+${t*10}% speed`,c0:'#efe6d6'}
+ helm:{label:'Helm',tiers:['Bucket','Pot Helm','Iron Helm','Horned Helm','Crown of Spite'],stat:t=>`+${t*10}% crit, +${t*15}% ult charge`,c0:'#8d8d8d'},
+ chest:{label:'Chest',tiers:['Barrel','Chain Vest','Iron Plate','Spiked Plate','Dragonhide'],stat:t=>`+${t*35} max HP`+(p&&p.w&&p.w.cls==='crusader'&&t?` · shield ${100+20*t}% size`:''),c0:'#8b5a2b'},
+ gaunt:{label:'Weapon',tiers:['Bare hands','Weapon I','Weapon II','Weapon III','Weapon IV'],stat:t=>`+${t*2} damage`+(p&&p.w&&t?` · ${WPN[p.w.cls].d(t)}`:''),c0:'#d64545'},
+ boots:{label:'Boots',tiers:['Socks','Sandals','Greaves','Swift Boots','Seven-League Boots'],stat:t=>`+${t*12}% speed, +${f1(t*.1)} s safety after a hit`,c0:'#efe6d6'}
 };
 export const TC=[null,'#b0824f','#c9d1d8','#6fb3d2','#a27bff'];
 export const SPECIALS={
@@ -44,7 +49,7 @@ export const CL={
  goose:{n:'Goose',range:30,cd:.3,melee:1,col:'#f7f7f2',u:'The Flock',d:'Rapid pecks · 15% chance to steal 1 scrap',ud:'Six geese join the fight.'},
  cleric:{n:'Cleric',range:240,cd:.7,col:'#fff3a0',u:'Smite',d:'Holy bolts · +1.5 HP per hit · 2× damage to skeletons · slow regen',ud:'Smites every enemy on screen and heals 30%.'}};
 export const ULOCK=25;
-export const inR=r=>g.en.filter(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<r+e.r),isB=e=>e.type==='gary',aimA=()=>{const t=nearest(420);return t?Math.atan2(t.y-p.y,t.x-p.x):p.face},awayA=()=>{const t=nearest(320);return t?Math.atan2(p.y-t.y,p.x-t.x):p.face+Math.PI},dashTo=(a,t,v,fn,r)=>{p.dashA=a;p.face=a;p.dash=t;p.dashV=v;p.inv=Math.max(p.inv,t);p.dhit=fn?{hits:[],fn,r:r||40}:null};
+export const inR=r=>g.en.filter(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<r+e.r),isB=e=>e.type==='gary',aimA=()=>{const t=nearest(420);return t?Math.atan2(t.y-p.y,t.x-p.x):p.face},awayA=()=>{const t=nearest(320);return t?Math.atan2(p.y-t.y,p.x-t.x):p.face+Math.PI},dashTo=(a,t,v,fn,r)=>{p.dashA=a;p.face=a;p.dash=t;p.dashV=v;p.inv=Math.max(p.inv,t);p.dhit=fn?{hits:[],fn,r:r||40,pow:g.pow||1}:null};
 export const SK={
  crusader:[{n:'Shield Bash',cd:6,d:'Charge forward · 160% damage · stun 1.2 s',f(){dashTo(aimA(),.22,4,e=>{g.rings.push({x:e.x,y:e.y,r:28,t:0,c:'#ffe08a'});hit(e,dmg()*1.6,false,1.6);e.stun=Math.max(e.stun||0,isB(e)?.3:1.2);g.shake=6},44)}},
   {n:'Bulwark',cd:12,d:'3 s: block all damage · reflect shots',f(){p.bulw=3}}],
@@ -65,7 +70,7 @@ export const SK={
   {n:'Goose Rush',cd:7,d:'Charge forward · 120% damage to all in the way · steal scrap',f(){let n=0;dashTo(aimA(),.3,4.5,e=>{hit(e,dmg()*1.2,false,1.2);if(++n<=3){g.scrap++;txt(e.x,e.y-e.r-16,'+1 scrap','#f2c14e')}},42)}}],
  cleric:[{n:'Holy Nova',cd:7,d:'150% damage within 110 (×2 on skeletons) · heal 3 per enemy',f(){g.rings.push({x:p.x,y:p.y,r:110,t:0,c:'#fff3a0'});burst(p.x,p.y,'#fff3a0',22,200);let n=0;for(const e of inR(110)){hit(e,dmg()*(e.type==='skel'?3:1.5),false,1);n++}p.hp=Math.min(maxHp(),p.hp+3*n)}},
   {n:'Mend',cd:12,d:'Heal 30% of max HP · 0.8 s untouchable',f(){p.hp=Math.min(maxHp(),p.hp+maxHp()*.3);p.inv=Math.max(p.inv,.8);sfx('heal');txt(p.x,p.y-30,'+'+Math.round(maxHp()*.3),'#5fe3c0');burst(p.x,p.y,'#fff3a0',18,120)}}]};
-export function skill(i){if(g.mode!=='play'||!p.w||p.scd[i]>0)return false;const S=SK[p.w.cls][i];p.scd[i]=S.cd;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,S.n,CL[p.w.cls].col);S.f();return true}
+export function skill(i){if(g.mode!=='play'||!p.w||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.8**L;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,S.n,CL[p.w.cls].col);withPow(1+.25*L,()=>S.f());return true}
 export const nb=L=>1+Math.floor((L+1)/2);
 export const WPN={crusader:{n:'Longsword',d:L=>`Reach ${52+10*L} · ${Math.round((1.1+.15*L)*100)}% sword damage`},
  assassin:{n:'Venom Daggers',d:L=>`Poison cloud radius ${18+10*L}`},

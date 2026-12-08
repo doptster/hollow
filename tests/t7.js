@@ -14,7 +14,7 @@ const adv=await pg.evaluate(()=>{T.store.diff='easy';T.newRun();const g=T.g;g.en
 ok(adv.mode==='between'&&adv.t<1.6&&adv.scrap>=5,'auto-advance after clear in '+adv.t+'s, coins collected: '+adv.scrap);
 // loot card
 const cards=await pg.evaluate(()=>[...document.querySelectorAll('[data-act=pick] b')].map(b=>b.textContent+' — '+b.nextSibling.textContent));
-console.log(cards);ok(cards.some(c=>/Longsword|Venom|Fireball|Bone Staff|Longbow|Lute|Frying|Beak|Holy Symbol/.test(c)),'weapon card offered');
+console.log(cards);ok(cards.some(c=>/ — Attack ·/.test(c))&&cards.some(c=>/ — (Skill|Ultimate) ·/.test(c))&&cards.some(c=>/ — (Helm|Chest|Boots|Special) ·/.test(c)),'one Attack, one Skill and one Body card offered');
 await pg.screenshot({path:'w_loot.png'});
 // visual shots
 for(const cls of ['mage','crusader','assassin']){await pg.evaluate(c=>{document.querySelector('#ov').classList.remove('on');T.store.diff='normal';T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls:c,wpn:c==='crusader'?'sword':p.w.wpn});g.arm.gaunt=3;g.arm.chest=c==='crusader'?4:0;g.floor=2;g.room='fight';T.startFloor();p.hp=1e6},cls);await pg.waitForTimeout(3200);await pg.screenshot({path:'w_'+cls+'.png',clip:{x:40,y:130,width:820,height:500}})}
