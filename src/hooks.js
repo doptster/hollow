@@ -1,7 +1,8 @@
 // Test-only hook: exposes game internals to the Playwright scripts in tests/. Only included in `npm run build:test`.
 import {sfx} from './audio.js';
 import {SK,skill} from './data.js';
+import {SPEC,BASELINE,decode,encode,playRun} from './policy.js';
 import {floorDone,g,newRun,p,startFloor,ult,update} from './game.js';
 import {store} from './state.js';
 import {renderSide} from './ui.js';
-export function installHooks(){window.T={get g(){return g},get p(){return p},get store(){return store},floorDone,startFloor,update,newRun,ult,renderSide,skill,sfx,get SK(){return SK}}}
+export function installHooks(){window.T={get g(){return g},get p(){return p},get store(){return store},floorDone,startFloor,update,newRun,ult,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}

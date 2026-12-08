@@ -19,6 +19,9 @@ That builds `dist-test/` (the game plus a `window.T` hook the scripts use) and `
 | `sim.js` | Balance: a bot that stands still |
 | `sim2.js` | Balance: the kiting bot (uses skills), 2 batches of 12 runs on Normal. `node sim2.js noskills` turns skills off |
 | `t12-pwa.js` | Installable app: manifest served, service worker takes over, the game reloads with the server shut down (offline), and `dist/index.html` works on its own |
+| `train/train.cjs` | Self-training: evolves the bot policy (`src/policy.js`) with an evolution strategy, checkpointing to `training/` |
+| `train/eval.cjs` | Trained vs simple bot on fresh games, every difficulty, per class |
+| `train/report.cjs` | Builds `training/report.html` and `training/REPORT.md` |
 | `tdemo.js` | Smoke test for `bot-demo.html` |
 
-`npm run build:demo` regenerates `bot-demo.html` from `src/bot.js`: the game with the kiting bot playing live, a danger-zone ring, a direction arrow and a 1×/2×/4× speed toggle.
+`npm run build:demo` regenerates `bot-demo.html` from `src/bot.js`: the game with a bot playing live (Trained or Simple), a danger-zone ring, a direction arrow and a 1×/2×/4× speed toggle.

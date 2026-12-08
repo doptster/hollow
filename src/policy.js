@@ -1,0 +1,79 @@
+// A tunable bot policy. Every decision the bot makes (where to move, when to cast, which card, door, shop item or
+// shrine option to take) is driven by the numbers in SPEC. The trainer (tests/train/) evolves those numbers; the
+// demo page (src/bot.js) plays with either the trained numbers or the hand-written BASELINE.
+// Only included in the test and demo builds.
+import {g,p,I,joy} from './game.js';
+import {SK} from './data.js';
+import {W,ov} from './state.js';
+
+const CLASSES=['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric'];
+// [name, low, high, baseline, plain-English meaning]
+export const SPEC=[
+ ...CLASSES.flatMap(c=>[
+  [`${c}.danger`,30,260,140,`${c}: monsters closer than this (px) push the wearer away`],
+  [`${c}.approach`,0,320,320,`${c}: if the nearest monster is further than this (px), walk towards it`]]),
+ ['attract',0,3,0,'how strongly it walks towards a far monster'],
+ ['dodge',0,120,40,'how hard it sidesteps incoming shots'],
+ ['centre',0,.6,.15,'how strongly it drifts back to the middle of the room'],
+ ['ultMin',1,8,3,'fire the ultimate when at least this many monsters are alive'],
+ ...CLASSES.flatMap(c=>[0,1].map(i=>[`${c}.skill${i+1}`,0,320,160,`${c}: cast skill ${i+1} when a monster is within this (px)`])),
+ ['loot.weapon',-2,2,0,'preference for the Weapon card'],['loot.helm',-2,2,0,'preference for helm cards'],
+ ['loot.chest',-2,2,0,'preference for chest cards'],['loot.boots',-2,2,0,'preference for boots cards'],
+ ['loot.special',-2,2,0,'preference for special pieces'],['loot.heal',-2,2,-2,'preference for the heal card'],
+ ['loot.healBelow',0,1,0,'take the heal card when HP is below this fraction'],
+ ['door.fight',-2,2,0,'preference for Fight doors'],['door.elite',-2,2,0,'preference for Elite doors'],
+ ['door.shop',-2,2,0,'preference for Shop doors'],['door.shrine',-2,2,0,'preference for Shrine doors'],
+ ['shop.heartBelow',0,1,0,'buy the full heal when HP is below this fraction'],
+ ['shop.bandageBelow',0,1,0,'buy a bandage when HP is below this fraction'],
+ ['shop.hireBelow',0,6,0,'hire a wearer when fewer than this many are waiting'],
+ ['shrine.feed',-1,1,.5,'above 0: feed the shrine (free upgrade, +25 corruption); below 0: pray (−20 corruption, maybe a wearer)']];
+export const BASELINE=Object.fromEntries(SPEC.map(s=>[s[0],s[3]]));
+// The optimiser works on unbounded numbers z; each maps into its range with a sigmoid.
+const sig=x=>1/(1+Math.exp(-x)),logit=y=>Math.log(y/(1-y));
+export const decode=z=>Object.fromEntries(SPEC.map(([n,lo,hi],i)=>[n,lo+(hi-lo)*sig(z[i])]));
+export const encode=P=>SPEC.map(([n,lo,hi])=>logit(Math.min(.999,Math.max(.001,(P[n]-lo)/(hi-lo)))));
+
+// One frame of fighting: sets the joystick and skill/ultimate flags. Returns what it did, for the demo's captions.
+export function fightStep(P){const out={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false};if(!g||g.mode!=='play'||!p.w)return out;
+ const c=p.w.cls,R=P[c+'.danger'];let vx=0,vy=0,near=null,nd=1e9;
+ for(const e of g.en){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(d<nd){nd=d;near=e}if(d<R){out.threats++;vx+=dx/d*(R-d);vy+=dy/d*(R-d)}}
+ if(near&&nd>P[c+'.approach']){const k=Math.min(120,nd-P[c+'.approach'])*P.attract;vx-=(p.x-near.x)/nd*k;vy-=(p.y-near.y)/nd*k}
+ for(const s of g.shots){const dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy)||1;if(d<60){out.dodges++;vx+=-s.vy/60*P.dodge;vy+=s.vx/60*P.dodge}}
+ vx+=(W/2-p.x)*P.centre;vy+=(330-p.y)*P.centre;const l=Math.hypot(vx,vy);
+ if(l>1){joy.x=vx/l;joy.y=vy/l}else joy.x=joy.y=0;out.vx=vx;out.vy=vy;
+ if(g.ult>=100&&g.en.length>=Math.round(P.ultMin)){I.wantUlt=true;out.ult=true}
+ for(const i of [0,1])if(p.scd[i]<=0&&nd<P[`${c}.skill${i+1}`]){I.wantSk[i]=true;out.cast=SK[c][i].n}
+ return out}
+
+// Menus: picks the button the policy prefers among those on screen and clicks it.
+// Returns {why, key} (a caption and a category for statistics), or null if there was nothing to decide.
+const btns=a=>[...ov.querySelectorAll(`[data-act="${a}"]:not([disabled])`)];
+export function menuStep(P,rand=Math.random){if(!ov.classList.contains('on'))return null;const hpf=p.w?p.hp/(p.w.hp+g.arm.chest*20):1;
+ const picks=btns('pick');
+ if(picks.length&&g.offers){const score=o=>o.k==='heal'?P['loot.heal']+(hpf<P['loot.healBelow']?5:0):o.k==='sp'?P['loot.special']:o.slot==='gaunt'?P['loot.weapon']:P['loot.'+o.slot]??0;
+  let bi=0,bs=-1e9;g.offers.forEach((o,i)=>{const s=score(o)-i*1e-6;if(s>bs){bs=s;bi=i}});const b=picks.find(x=>+x.dataset.i===bi)||picks[0];b.click();const o=g.offers[bi];return {why:`took "${o.title}"`,key:'loot:'+(o.k==='heal'?'heal':o.k==='sp'?'special':o.slot==='gaunt'?'weapon':o.slot)}}
+ const go=btns('doors')[0]||btns('go')[0];if(go){go.click();return null}
+ const rooms=btns('room');if(rooms.length){let best=rooms[0],bs=-1e9;for(const b of rooms){const s=P['door.'+b.dataset.r]+rand()*1e-3;if(s>bs){bs=s;best=b}}best.click();return {why:`chose the ${best.dataset.r} door`,key:'door:'+best.dataset.r}}
+ const shop=btns('shop');if(ov.querySelector('[data-act="leave"]')){const want=id=>shop.find(b=>b.dataset.id===id);
+  const q=g.queue?g.queue.length:0;let b=null,why='',key='';
+  if(hpf<P['shop.heartBelow']&&want('heal')){b=want('heal');why='bought a full heal';key='shop:heart'}
+  else if(hpf<P['shop.bandageBelow']&&want('band')){b=want('band');why='bought a bandage';key='shop:bandage'}
+  else if(q<Math.round(P['shop.hireBelow'])&&want('hire')){b=want('hire');why='hired another wearer';key='shop:hire'}
+  if(b){b.click();return {why,key}}btns('leave')[0].click();return {why:'left the shop',key:'shop:leave'}}
+ const sh=btns('shrine');if(sh.length){const feed=P['shrine.feed']>0;sh.find(b=>b.dataset.c===(feed?'feed':'pray')).click();return {why:feed?'fed the shrine':'prayed at the shrine',key:feed?'shrine:feed':'shrine:pray'}}
+ const r=btns('resume')[0];if(r){r.click();return null}
+ return null}
+
+// Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
+export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25}){
+ const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+ try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0};newRun();
+  const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
+  let steps=0,menuGuard=0;const choices={};const cap=maxMinutes*3600;
+  while(steps<cap&&g.mode!=='over'&&g.mode!=='won'){note();
+   if(ov.classList.contains('on')&&g.mode!=='play'&&g.mode!=='transfer'){const m=menuStep(P,Math.random);if(m&&m.key)choices[m.key]=(choices[m.key]||0)+1;if(++menuGuard>50)break;continue}menuGuard=0;
+   fightStep(P);update(1/60);steps++}
+  const won=g.mode==='won';wearers.forEach((w,i)=>{w.to=i<wearers.length-1?wearers[i+1].from:g.floor;w.died=i<g.lost.length;w.kills=(i<wearers.length-1?wearers[i+1].kills0:g.kills)-w.kills0;delete w.kills0});
+  return {floors:g.floor,won,lost:g.lost.length,kills:g.kills,corr:Math.round(g.corr),minutes:+(steps/3600).toFixed(1),timeout:steps>=cap,wearers,choices,
+   score:g.floor+(won?3:0)-.2*g.lost.length}}
+ finally{Math.random=rnd0}}

@@ -74,4 +74,17 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 - `pwa.js`: offline support.
 - `hooks.js` and `bot.js` are only used by the test and demo builds.
 
+**Self-training bot:** `src/policy.js` describes the bot's behaviour as about 60 tunable numbers: how far it keeps from monsters, when it casts each skill, and which cards, doors and shop items it prefers. Training evolves those numbers by playing thousands of headless games; results are in [`training/`](training/REPORT.md).
+
+```bash
+npm run build:test
+node tests/train/train.cjs --total-hours 1
+node tests/train/eval.cjs
+node tests/train/report.cjs
+```
+
+- `train.cjs` resumes from `training/checkpoint.json` if it exists.
+- `eval.cjs` compares the trained bot with the simple bot on fresh games.
+- `report.cjs` writes `training/report.html` and `training/REPORT.md`.
+
 **Deploying:** a GitHub Action runs the tests on every pull request. On `main` it also publishes `dist/` to GitHub Pages. To turn this on, set *Settings → Pages → Source* to **GitHub Actions** once.
