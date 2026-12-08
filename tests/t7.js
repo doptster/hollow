@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
-(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
 await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);
 const r=await pg.evaluate(()=>{const out={};for(const cls of ['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric']){
  T.store.diff='easy';T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls});g.arm.gaunt=3;g.floor=1;g.room='fight';T.startFloor();p.hp=1e6;
@@ -16,6 +16,19 @@ ok(adv.mode==='between'&&adv.t<1.6&&adv.scrap>=5,'auto-advance after clear in '+
 const cards=await pg.evaluate(()=>[...document.querySelectorAll('[data-act=pick] b')].map(b=>b.textContent+' — '+b.nextSibling.textContent));
 console.log(cards);ok(cards.some(c=>/ — Attack ·/.test(c))&&cards.some(c=>/ — (Skill|Ultimate) ·/.test(c))&&cards.some(c=>/ — (Helm|Chest|Boots|Special) ·/.test(c)),'one Attack, one Skill and one Body card offered');
 await pg.screenshot({path:'w_loot.png'});
+// balance: skill tiers, ult card, chest card, fight-room heal
+const bal=await pg.evaluate(()=>{const ov=document.querySelector('#ov');const pickCard=o=>{T.g.offers=[o];T.g.picked=null;const btn=document.createElement('button');btn.dataset.act='pick';btn.dataset.i='0';ov.appendChild(btn);btn.click();btn.remove()};
+ T.store.diff='normal';T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls:'mage'});g.floor=1;g.room='fight';T.startFloor();
+ g.up.sk[0]=2;p.scd[0]=0;let pow=0;const S=T.SK.mage[0],f=S.f;S.f=()=>{pow=g.pow};T.skill(0);S.f=f;const cd=p.scd[0]/S.cd;
+ g.ult=10;pickCard({k:'ult',corr:0});const ult=g.ult;
+ const mx=()=>p.w.hp+g.arm.chest*50;p.hp=10;pickCard({k:'tier',slot:'chest',corr:0});const chestHeal=p.hp-10-50,chestExp=mx()*.2;
+ const clear=room=>{T.newRun();T.g.room=room;T.startFloor();T.g.en=[];T.g.spawnQ=[];T.p.hp=20;T.update(1/60);return T.p.hp-20};
+ return{pow,cd,ult,chestHeal,chestExp,fight:clear('fight'),elite:clear('elite'),mhp:T.p.w.hp}});
+console.log(JSON.stringify(bal));
+ok(Math.abs(bal.pow-1.8)<1e-9&&Math.abs(bal.cd-.5625)<1e-9,'skill tier II: ×1.8 power, ×0.5625 cooldown');
+ok(bal.ult===60,'ultimate card fills 50 charge');
+ok(Math.abs(bal.chestHeal-bal.chestExp)<1e-6,'chest card heals 20% of max HP');
+ok(bal.fight>0&&bal.elite===0,'clearing a Fight heals ('+bal.fight.toFixed(1)+' HP), an Elite does not');
 // visual shots
 for(const cls of ['mage','crusader','assassin']){await pg.evaluate(c=>{document.querySelector('#ov').classList.remove('on');T.store.diff='normal';T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls:c,wpn:c==='crusader'?'sword':p.w.wpn});g.arm.gaunt=3;g.arm.chest=c==='crusader'?4:0;g.floor=2;g.room='fight';T.startFloor();p.hp=1e6},cls);await pg.waitForTimeout(3200);await pg.screenshot({path:'w_'+cls+'.png',clip:{x:40,y:130,width:820,height:500}})}
 console.log('errors',errs.length?errs:'none');await b.close()})();

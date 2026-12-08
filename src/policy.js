@@ -87,7 +87,7 @@ export function humanStep(P,H,dt=1/60){if(!H||H.name==='perfect'){const r=fightS
 // Menus: picks the button the policy prefers among those on screen and clicks it.
 // Returns {why, key} (a caption and a category for statistics), or null if there was nothing to decide.
 const btns=a=>[...ov.querySelectorAll(`[data-act="${a}"]:not([disabled])`)];
-export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.rand()<H.slip;if(!ov.classList.contains('on'))return null;const hpf=p.w?p.hp/(p.w.hp+g.arm.chest*35):1;
+export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.rand()<H.slip;if(!ov.classList.contains('on'))return null;const hpf=p.w?p.hp/(p.w.hp+g.arm.chest*50):1;
  const picks=btns('pick');
  if(picks.length&&g.offers){const score=o=>o.k==='heal'?P['loot.heal']+(hpf<P['loot.healBelow']?5:0):o.k==='sp'?P['loot.special']:o.k==='atk'?P['loot.attack']:o.k==='sk'?P['loot.skill']:o.k==='ult'?P['loot.ult']:o.slot==='gaunt'?P['loot.weapon']:P['loot.'+o.slot]??0;
   let bi=0,bs=-1e9;g.offers.forEach((o,i)=>{const s=score(o)-i*1e-6;if(s>bs){bs=s;bi=i}});

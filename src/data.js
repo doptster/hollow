@@ -2,7 +2,7 @@
 import {sfx} from './audio.js';
 import {boom,burst,dmg,g,hit,maxHp,nearest,p,pshot,txt,withPow} from './game.js';
 import {S,X0,X1,Y0,Y1,angd,clamp} from './state.js';
-export const DIFF={easy:{n:'Easy',w:8,hp:1.6,dm:1.1,cnt:1.3,spd:1.1,heart:.1,rust:.75,d:'8 wearers · 1.6× monster HP · 1.1× damage · 1.3× monster count'},normal:{n:'Normal',w:6,hp:2.2,dm:1.7,cnt:1.6,spd:1.2,heart:.06,rust:1,d:'6 wearers · 2.2× HP · 1.7× damage · 1.6× count · 20% faster'},cursed:{n:'Cursed',w:4,hp:3.2,dm:2.3,cnt:2.2,spd:1.4,heart:.04,rust:1.5,d:'4 wearers · 3.2× HP · 2.3× damage · 2.2× count · 1.5× rust'}};
+export const DIFF={easy:{n:'Easy',w:8,hp:1.6,dm:1.1,cnt:1.3,spd:1.1,heart:.1,rust:.75,d:'8 wearers · 1.6× monster HP · 1.1× damage · 1.3× monster count'},normal:{n:'Normal',w:6,hp:2.2,dm:1.7,cnt:1.6,spd:1.2,heart:.06,rust:1,d:'6 wearers · 2.2× HP · 1.7× damage · 1.6× count · 20% faster'},cursed:{n:'Cursed',w:4,hp:2.7,dm:2.3,cnt:2.2,spd:1.4,heart:.04,rust:1.5,d:'4 wearers · 2.7× HP · 2.3× damage · 2.2× count · 1.5× rust'}};
 export const PERKS=[{id:'helm',name:'Pre-dented Helm',cost:[20,45]},{id:'chest',name:'Hand-me-down Chest',cost:[20,45]},{id:'gaunt',name:'Sharpened Start',cost:[20,45]},{id:'boots',name:'Broken-in Boots',cost:[20,45]},
  {id:'queue',name:'Louder Rumours',desc:'One more adventurer comes looking for you each run.',cost:[40,80]},{id:'cards',name:'Bigger Loot Pile',desc:'Choose from 4 loot cards instead of 3.',cost:[60]},
  {id:'special',name:'Heirloom',desc:'Start every run with a random special piece.',cost:[90]},{id:'scrap',name:'Scavenger',desc:'+25% scrap from every coin.',cost:[30,60]}];
@@ -14,8 +14,8 @@ export const ATK={swift:{n:'Quick Hands',d:L=>`+${L*20}% attack speed`},keen:{n:
 // skills whose damage the +25% per skill tier applies to (the others only get the shorter cooldown)
 export const HIT=new Set(['Shield Bash','Fan of Knives','Smoke Bomb','Frost Nova','Blink','Bone Spear','Soul Drain','Explosive Arrow','Power Chord','Leap Slam','Goose Rush','Holy Nova']);
 export const SLOTS={
- helm:{label:'Helm',tiers:['Bucket','Pot Helm','Iron Helm','Horned Helm','Crown of Spite'],stat:t=>`+${t*10}% crit, +${t*15}% ult charge`,c0:'#8d8d8d'},
- chest:{label:'Chest',tiers:['Barrel','Chain Vest','Iron Plate','Spiked Plate','Dragonhide'],stat:t=>`+${t*35} max HP`+(p&&p.w&&p.w.cls==='crusader'&&t?` · shield ${100+20*t}% size`:''),c0:'#8b5a2b'},
+ helm:{label:'Helm',tiers:['Bucket','Pot Helm','Iron Helm','Horned Helm','Crown of Spite'],stat:t=>`+${t*15}% crit, +${t*25}% ult charge`,c0:'#8d8d8d'},
+ chest:{label:'Chest',tiers:['Barrel','Chain Vest','Iron Plate','Spiked Plate','Dragonhide'],stat:t=>`+${t*50} max HP`+(p&&p.w&&p.w.cls==='crusader'&&t?` · shield ${100+20*t}% size`:''),c0:'#8b5a2b'},
  gaunt:{label:'Weapon',tiers:['Bare hands','Weapon I','Weapon II','Weapon III','Weapon IV'],stat:t=>`+${t*2} damage`+(p&&p.w&&t?` · ${WPN[p.w.cls].d(t)}`:''),c0:'#d64545'},
  boots:{label:'Boots',tiers:['Socks','Sandals','Greaves','Swift Boots','Seven-League Boots'],stat:t=>`+${t*12}% speed, +${f1(t*.1)} s safety after a hit`,c0:'#efe6d6'}
 };
@@ -30,19 +30,19 @@ export const WEARERS=[
  {n:'Sir Brenda',c:'Knight',col:'#4d7bd1',hp:130,spd:1.7,dmg:1.1,skin:'#e0a982',hair:'#7a3b1d',wpn:'sword',perk:'Sturdy, slow, extremely polite.',hi:['Finally, armour that fits!','Why is it humming?'],hurt:['Merely a flesh wound.','Ow. Rude.'],kill:['For honour!','Sorry! Reflex!'],die:"Tell my horse… actually, don't."},
  {n:'Pip',c:'Thief',col:'#4a4a4a',hp:65,spd:2.7,dmg:.9,crit:.2,skin:'#f1c8a5',hair:'#2b2b2b',wpn:'dagger',perk:'Fast, fragile, crits a lot.',hi:['Ooh, resale value.',"This'll fetch a fortune."],hurt:['Not the face!','I bruise like a peach!'],kill:['Yoink.','Mine now.'],die:'I only stole a LITTLE.'},
  {n:'Brother Gerald',c:'Priest',col:'#e8e1cf',hp:85,spd:2,dmg:.9,regen:2.5,skin:'#c68b5e',hair:'#bdbdbd',wpn:'mace',perk:'Slowly heals. Disapproves of you.',hi:['This armour is clearly cursed.','I shall pray for both of us.'],hurt:["Forgive them. Or don't.",'Lord, why.'],kill:['Go with… somewhere.','Amen, I guess.'],die:'I KNEW it was cursed.'},
- {n:'Doug',c:'Farmer',col:'#6f8f3b',hp:95,spd:2,dmg:1,reach:1.5,skin:'#e8b48a',hair:'#d9a441',wpn:'fork',perk:'Pitchfork reach. Thinks you are a hat.',hi:['Nice hat.','Bit roomy, this hat.'],hurt:['Ow, me knees.',"That's not a cow."],kill:['Harvest time!','Back to the soil with ye.'],die:"Who's gonna feed the chickens…"},
+ {n:'Doug',c:'Farmer',col:'#6f8f3b',hp:115,spd:2,dmg:1,reach:1.5,skin:'#e8b48a',hair:'#d9a441',wpn:'fork',perk:'Pitchfork reach. Thinks you are a hat.',hi:['Nice hat.','Bit roomy, this hat.'],hurt:['Ow, me knees.',"That's not a cow."],kill:['Harvest time!','Back to the soil with ye.'],die:"Who's gonna feed the chickens…"},
  {n:'Lute-ella',c:'Bard',col:'#c0508f',hp:70,spd:2.3,dmg:.85,leech:5,skin:'#8d5a3b',hair:'#e85d9a',wpn:'lute',perk:'Heals 5 per kill. Sings constantly.',hi:['♪ A shiny new costume ♪','Great acoustics in here!'],hurt:['Off-key!','My strings!'],kill:['♪ Another one bites… ♪','Encore!'],die:'♪ …and scene. ♪'},
  {n:'Grandma Edna',c:'Retiree',col:'#8e6fc2',hp:55,spd:1.5,dmg:1.7,skin:'#f0cdb4',hair:'#eeeeee',wpn:'brolly',perk:'Hits like a cart. Walks like a glacier.',hi:["Ooh, it's chilly.",'Back in my day armour was heavier.'],hurt:['Young man, I will END you.','My hip!'],kill:["That's for the bus fare.",'Mind your manners.'],die:"I'll just have a little lie-down."},
  {n:'Kevin',c:'Intern',col:'#d08b3a',hp:60,spd:2.1,dmg:1,skin:'#f5d0b0',hair:'#5a3a22',wpn:'mop',perk:'Here by accident. Aggressively average.',hi:['Is this the break room?','Do I get dental with this?'],hurt:['Is this in my contract?','HR!'],kill:['Ticket closed.','Was that… allowed?'],die:'Tell my manager I was busy.'},
  {n:'Chef Bernard',c:'Cook',col:'#f4f1ea',hp:100,spd:1.9,dmg:1.05,leech:3,skin:'#d9a07a',hair:'#3a2a1a',wpn:'pan',perk:'Heals 3 per kill. Seasons everything.',hi:['Needs salt, this armour.','Smells like old soup in here.'],hurt:['Oof, overcooked!','Not my good arm!'],kill:['Order up!','Medium rare.'],die:'The secret ingredient… was butter.'},
- {n:'Lady Honk',c:'Goose Noble',col:'#f7f7f2',hp:75,spd:2.4,dmg:.85,atkSpd:.6,skin:'#ffffff',hair:'#f29a2e',wpn:'beak',perk:'Attacks very fast. Is a goose.',hi:['HONK.','Honk? HONK.'],hurt:['HONK!!','*furious hissing*'],kill:['Honk.','*smug waddle*'],die:'…honk.'}
+ {n:'Lady Honk',c:'Goose Noble',col:'#f7f7f2',hp:95,spd:2.4,dmg:.85,atkSpd:.6,skin:'#ffffff',hair:'#f29a2e',wpn:'beak',perk:'Attacks very fast. Is a goose.',hi:['HONK.','Honk? HONK.'],hurt:['HONK!!','*furious hissing*'],kill:['Honk.','*smug waddle*'],die:'…honk.'}
 ];
 export const ARM={new:['Another one. Delicious.','Hello, snack.','Mm. Warm.','Put me on. Yes. Good.'],die:['…Next.','They always break.',"Shame. I liked that one's elbows.",'Somebody clean that up.'],absorb:['The metal remembers.','More. MORE.',"Ooh, that's going straight to my hips."],door:['Room clear. Onward.','Downstairs. More snacks.'],arrive:['Ooh, shiny!',"Free armour? Don't mind if I do.","Is this anyone's?",'Finders keepers!']};
 export const CL={
  crusader:{n:'Crusader',range:52,cd:.55,melee:1,col:'#ffe08a',u:'Holy Ground',d:'Sword sweep · stuns 0.35 s · shield blocks frontal shots · −40% damage taken',ud:'5 s of invulnerability with a burning, healing aura.'},
  assassin:{n:'Assassin',range:165,cd:.32,col:'#8a63c4',u:'Shadow Step',d:'Fast daggers · poison stacks up to 5 · 30% dodge',ud:'Strikes every enemy at once, poisons them all, then vanishes briefly.'},
- mage:{n:'Mage',range:270,cd:.85,col:'#ff8a3d',u:'Meteor Shower',d:'Long-range fireballs · wide explosion · burn 3 s',ud:'Ten meteors crash onto the room.'},
- necro:{n:'Necromancer',range:220,cd:.9,col:'#5fe3c0',u:'Mass Grave',d:'Bone bolts · slow enemies 40% for 2 s · 30% of kills rise as skeletons',ud:'Six skeletons climb out of the floor.'},
+ mage:{n:'Mage',dm:1.15,range:270,cd:.85,col:'#ff8a3d',u:'Meteor Shower',d:'Long-range fireballs · wide explosion · burn 3 s',ud:'Ten meteors crash onto the room.'},
+ necro:{n:'Necromancer',dm:1.15,range:220,cd:.9,col:'#5fe3c0',u:'Mass Grave',d:'Bone bolts · slow enemies 40% for 2 s · 30% of kills rise as skeletons',ud:'Six skeletons climb out of the floor.'},
  ranger:{n:'Ranger',range:260,cd:.7,col:'#c9a26b',u:'Volley',d:'Piercing arrows · 25% chance to pin for 0.8 s',ud:'Three rings of piercing arrows in every direction.'},
  bard:{n:'Bard',range:210,cd:.45,col:'#ff7ac0',u:'Encore',d:'Notes · +1 HP per hit · 15% chance to make a monster dance · +15% speed',ud:'Every monster dances helplessly, and she heals 25%.'},
  berserker:{n:'Berserker',range:48,cd:.6,melee:1,col:'#ef6a47',u:'Frenzy',d:'360° pan spin · +2 HP per hit · more damage at low HP',ud:'6 s of double-speed spins that heal on hit.'},
@@ -70,7 +70,7 @@ export const SK={
   {n:'Goose Rush',cd:7,d:'Charge forward · 120% damage to all in the way · steal scrap',f(){let n=0;dashTo(aimA(),.3,4.5,e=>{hit(e,dmg()*1.2,false,1.2);if(++n<=3){g.scrap++;txt(e.x,e.y-e.r-16,'+1 scrap','#f2c14e')}},42)}}],
  cleric:[{n:'Holy Nova',cd:7,d:'150% damage within 110 (×2 on skeletons) · heal 3 per enemy',f(){g.rings.push({x:p.x,y:p.y,r:110,t:0,c:'#fff3a0'});burst(p.x,p.y,'#fff3a0',22,200);let n=0;for(const e of inR(110)){hit(e,dmg()*(e.type==='skel'?3:1.5),false,1);n++}p.hp=Math.min(maxHp(),p.hp+3*n)}},
   {n:'Mend',cd:12,d:'Heal 30% of max HP · 0.8 s untouchable',f(){p.hp=Math.min(maxHp(),p.hp+maxHp()*.3);p.inv=Math.max(p.inv,.8);sfx('heal');txt(p.x,p.y-30,'+'+Math.round(maxHp()*.3),'#5fe3c0');burst(p.x,p.y,'#fff3a0',18,120)}}]};
-export function skill(i){if(g.mode!=='play'||!p.w||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.8**L;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,S.n,CL[p.w.cls].col);withPow(1+.25*L,()=>S.f());return true}
+export function skill(i){if(g.mode!=='play'||!p.w||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.75**L;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,S.n,CL[p.w.cls].col);withPow(1+.4*L,()=>S.f());return true}
 export const nb=L=>1+Math.floor((L+1)/2);
 export const WPN={crusader:{n:'Longsword',d:L=>`Reach ${52+10*L} · ${Math.round((1.1+.15*L)*100)}% sword damage`},
  assassin:{n:'Venom Daggers',d:L=>`Poison cloud radius ${18+10*L}`},

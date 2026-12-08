@@ -6,7 +6,7 @@ import {gameOver,hide,renderSide,showBetween,showShop,showShrine,win} from './ui
 export const D=()=>DIFF[store.diff]||DIFF.normal;
 // g.pow: a temporary multiplier while a skill or the ultimate is being cast (skill and ultimate upgrades); see withPow
 export const withPow=(w,f)=>{const o=g.pow;g.pow=w||1;try{return f()}finally{g.pow=o}};
-export const maxHp=()=>p.w.hp+g.arm.chest*35,dmg=()=>(10*p.w.dmg+g.arm.gaunt*2)*(1+g.corr/200)*(1+.15*g.up.heavy)*(g.pow||1),crit=()=>.05+g.arm.helm*.1+.1*g.up.keen+(p.w.crit||0),spd=()=>p.w.spd*60*(1+g.arm.boots*.12)*(p.w.cls==='bard'?1.15:1),reach=()=>30*(p.w.reach||1)+g.arm.gaunt*2;
+export const maxHp=()=>p.w.hp+g.arm.chest*50,dmg=()=>(10*p.w.dmg+g.arm.gaunt*2)*(1+g.corr/200)*(1+.15*g.up.heavy)*(CL[p.w.cls].dm||1)*(g.pow||1),crit=()=>.05+g.arm.helm*.15+.1*g.up.keen+(p.w.crit||0),spd=()=>p.w.spd*60*(1+g.arm.boots*.12)*(p.w.cls==='bard'?1.15:1),reach=()=>30*(p.w.reach||1)+g.arm.gaunt*2;
 export let g,p;
 export const joy={x:0,y:0,id:null},I={fj:null,touchAtk:false,wantAtk:false,wantUlt:false,mouseHeld:false,wantDash:false,wantSk:[false,false]};
 export const keys={};
@@ -60,7 +60,7 @@ export function update(dt){
  g.shots=g.shots.filter(s=>!s.dead);
  for(const d of g.drops){d.t+=dt;const dx=p.x-d.x,dy=p.y-d.y,l=Math.hypot(dx,dy)||1;if(l<80||g.door){const v=g.door?700:260;d.x+=dx/l*v*dt;d.y+=dy/l*v*dt}if(l<14){d.dead=1;if(d.k==='coin'){g.scrap+=d.v;sfx('coin');txt(p.x,p.y-26,'+'+d.v,'#f2c14e')}else{p.hp=Math.min(maxHp(),p.hp+20);sfx('heal');txt(p.x,p.y-26,'+20','#ef6a47')}}}
  g.drops=g.drops.filter(d=>!d.dead);
- if(!g.door&&!g.spawnQ.length&&!g.en.length){g.door=true;g.exitT=1.3;sfx('door');g.banner={t:1.3,text:'Room cleared!'};voice(pick(ARM.door))}
+ if(!g.door&&!g.spawnQ.length&&!g.en.length){g.door=true;g.exitT=1.3;sfx('door');g.banner={t:1.3,text:'Room cleared!'};if(g.room==='fight'&&p.w){const h=Math.min(maxHp()-p.hp,maxHp()*.2);if(h>0){p.hp+=h;txt(p.x,p.y-30,`+${Math.round(h)} HP`,'#7ee081')}}voice(pick(ARM.door))}
  if(g.door&&(g.exitT-=dt)<=0)floorDone();
  if(p.hp<=0&&g.mode==='play')die();
 }
@@ -99,7 +99,7 @@ export function updAllies(dt){for(const a of g.allies){a.t-=dt;a.cd-=dt;a.walk+=
  g.allies=g.allies.filter(a=>a.t>0)}
 export function classTick(dt){const k=p.w.cls;p.stealth-=dt;p.frenzy-=dt;
  if(g.corr>50&&p.hp>1){p.hp=Math.max(1,p.hp-(g.corr-50)/50*3*dt);if(Math.random()<dt*6)g.parts.push({x:p.x+rnd(-7,7),y:p.y-6,vx:rnd(-8,8),vy:-35,t:0,life:.7,c:'#b05cff',r:2});if(!g.drainSaid){g.drainSaid=true;voice('Mm. You taste better than you look.')}}
- if(g.ulock>0)g.ulock-=dt;else g.ult=Math.min(100,g.ult+dt*(1+g.corr/100)*(1+g.arm.helm*.15)*(1+.25*g.up.ult));
+ if(g.ulock>0)g.ulock-=dt;else g.ult=Math.min(100,g.ult+dt*(1+g.corr/100)*(1+g.arm.helm*.25)*(1+.25*g.up.ult));
  if(p.holy>0){p.holy-=dt;p.hp=Math.min(maxHp(),p.hp+5*dt);if((p.aura=(p.aura||0)-dt)<=0){p.aura=.3;for(const e of g.en)if(Math.hypot(e.x-p.x,e.y-p.y)<75+e.r)hit(e,dmg()*.5,false,.8)}}
  if(p.bulw>0)p.bulw-=dt;if(p.rage>0){p.rage-=dt;if(Math.random()<dt*8)g.parts.push({x:p.x+rnd(-8,8),y:p.y-4,vx:0,vy:-40,t:0,life:.5,c:'#ef6a47',r:2})}}
 export function ult(){if(g.mode!=='play'||g.ult<100||!p.w)return;g.ult=0;g.ulock=ULOCK;const pw=1+.2*g.up.ult,k=p.w.cls,d0=dmg()*pw,C=CL[k];sfx('ult');g.shake=10;g.flash={t:.4,c:C.col};say(pick(ULTL[k]));g.banner={t:1.6,text:C.u};
@@ -115,7 +115,7 @@ export function ult(){if(g.mode!=='play'||g.ult<100||!p.w)return;g.ult=0;g.ulock
 export function hit(e,d,c,kf=1){if(e.dead)return;if(g.t-(g.lhs||-1)>.06){sfx(c?'crit':'hit');g.lhs=g.t}e.hp-=d;e.flash=.12;const a=Math.atan2(e.y-p.y,e.x-p.x),kb=(e.type==='gary'?40:240)*kf;e.kx=Math.cos(a)*kb;e.ky=Math.sin(a)*kb;txt(e.x,e.y-e.r-6,Math.round(d)+(c?'!':''),c?'#f2c14e':'#ffffff');burst(e.x,e.y,c?'#f2c14e':'#ffffff',c?8:4,100);if(g.sp.fire)e.burn=2.5;if(p.frenzy>0&&p.w)p.hp=Math.min(maxHp(),p.hp+1.5);if(e.hp<=0)kill(e)}
 export function kill(e){if(e.dead)return;e.dead=1;g.kills++;sfx(e.type==='gary'?'gary':'kill');const d=EN[e.type];burst(e.x,e.y,e.type==='slime'?'#7bd35a':e.type==='bat'?'#8a63c4':'#e9e4d4',18,150);
  const n=e.type==='gary'?14:1+(Math.random()<.4?1:0);for(let i=0;i<n;i++)g.drops.push({x:e.x+rnd(-10,10),y:e.y+rnd(-10,10),k:'coin',v:Math.ceil(d.sc/n*(e.type==='gary'?1:1.5)*(e.mod?2:1)*(1+store.up.scrap*.25)),t:0});
- if(p.w&&e.type!=='gary'&&!(g.ulock>0)){g.ult=Math.min(100,g.ult+(e.mod?12:4)*(1+.25*g.up.ult));if(p.w.cls==='necro'&&Math.random()<.3&&g.allies.filter(a=>a.k==='skel').length<4+g.arm.gaunt)ally('skel',e.x,e.y,15)}
+ if(p.w&&e.type!=='gary'&&!(g.ulock>0)){g.ult=Math.min(100,g.ult+(e.mod?12:4)*(1+g.arm.helm*.25)*(1+.25*g.up.ult));if(p.w.cls==='necro'&&Math.random()<.3&&g.allies.filter(a=>a.k==='skel').length<4+g.arm.gaunt)ally('skel',e.x,e.y,15)}
  if(e.mod==='splits')for(let i=0;i<2;i++)g.en.push({type:'slime',x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),hp:12*D().hp,max:12*D().hp,spd:.9,r:8,dmg:6*D().dm,t:0,cd:9,kx:rnd(-160,160),ky:rnd(-160,160),burn:0,flash:0,vx:0,vy:0});
  if(Math.random()<D().heart)g.drops.push({x:e.x,y:e.y,k:'heart',t:0});
  if(p.w&&p.w.leech)p.hp=Math.min(maxHp(),p.hp+p.w.leech);
@@ -149,15 +149,15 @@ export function floorDone(){sfx('door');g.banner=null;g.floor++;store.best=Math.
 // Floor rewards come in three kinds, and each loot screen offers one of each (plus a 4th card with the Armoury perk,
 // and a full-heal card half the time):
 //  Attack: the weapon tier (class effect, +2 damage) or an attack upgrade (ATK in data.js)
-//  Skill:  skill 1 or skill 2 upgrade (−20% cooldown, +25% damage per tier) or the ultimate (+25% charge, +20% power)
+//  Skill:  skill 1 or skill 2 upgrade (−25% cooldown, +40% damage per tier) or the ultimate (+25% charge, +20% power, fills 50% now)
 //  Body:   helm, chest, boots or a special piece
 const f1=v=>String(Math.round(v*10)/10);
 export function offers(){const o={attack:[],skill:[],body:[]};
  if(g.arm.gaunt<4){const t=g.arm.gaunt+1;o.attack.push({k:'tier',kind:'attack',slot:'gaunt',title:`${WPN[p.w.cls].n} ${ROMAN[t]}`,desc:`Attack · ${WPN[p.w.cls].d(t)} · +2 damage`,corr:8})}
  for(const k in ATK)if(g.up[k]<3){const t=g.up[k]+1;o.attack.push({k:'atk',kind:'attack',id:k,title:`${ATK[k].n} ${ROMAN[t]}`,desc:`Attack · ${ATK[k].d(1)}`,corr:8})}
- SK[p.w.cls].forEach((S,i)=>{if(g.up.sk[i]<3){const t=g.up.sk[i]+1;o.skill.push({k:'sk',kind:'skill',i,title:`${S.n} ${ROMAN[t]}`,desc:`Skill · cooldown ${f1(S.cd*.8**(t-1))} → ${f1(S.cd*.8**t)} s${HIT.has(S.n)?' · +25% damage':''}`,corr:8})}});
- if(g.up.ult<3){const t=g.up.ult+1;o.skill.push({k:'ult',kind:'skill',title:`${CL[p.w.cls].u} ${ROMAN[t]}`,desc:'Ultimate · +25% charge rate · +20% power',corr:8})}
- for(const k of ['helm','chest','boots'])if(g.arm[k]<4){const t=g.arm[k]+1;o.body.push({k:'tier',kind:'body',slot:k,title:SLOTS[k].tiers[t],desc:`${SLOTS[k].label} · ${SLOTS[k].stat(1)}`,corr:8})}
+ SK[p.w.cls].forEach((S,i)=>{if(g.up.sk[i]<3){const t=g.up.sk[i]+1;o.skill.push({k:'sk',kind:'skill',i,title:`${S.n} ${ROMAN[t]}`,desc:`Skill · cooldown ${f1(S.cd*.75**(t-1))} → ${f1(S.cd*.75**t)} s${HIT.has(S.n)?' · +40% damage':''}`,corr:8})}});
+ if(g.up.ult<3){const t=g.up.ult+1;o.skill.push({k:'ult',kind:'skill',title:`${CL[p.w.cls].u} ${ROMAN[t]}`,desc:'Ultimate · +25% charge rate · +20% power · fills 50% now',corr:8})}
+ for(const k of ['helm','chest','boots'])if(g.arm[k]<4){const t=g.arm[k]+1;o.body.push({k:'tier',kind:'body',slot:k,title:SLOTS[k].tiers[t],desc:`${SLOTS[k].label} · ${SLOTS[k].stat(1)}${k==='chest'?' · heals 20% now':''}`,corr:8})}
  for(const k in SPECIALS)if(!g.sp[k])o.body.push({k:'sp',kind:'body',id:k,title:SPECIALS[k].name,desc:`Special · ${SPECIALS[k].desc}`,corr:14});
  const r=[];for(const kind of ['attack','skill','body'])if(o[kind].length){const c=pick(o[kind]);r.push(c);o[kind].splice(o[kind].indexOf(c),1)}
  const rest=[...o.attack,...o.skill,...o.body];if(store.up.cards&&rest.length)r.push(pick(rest));
