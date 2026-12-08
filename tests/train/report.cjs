@@ -19,7 +19,9 @@ const prof=ev.profiles?['normal','cursed','easy'].map(d=>({d,rows:PROF.filter(h=
 const who=ev.human&&ev.human!=='perfect'?`${HUM[ev.human].toLowerCase()} human player`:'perfect-reflex bot';
 const DATA={prof,curve,diffs,classes,lastGen:log.length,minutes:log.length?log[log.length-1].min:0};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const md0=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+// "lead text\n  - item\n  - item" becomes the lead followed by a nested list
+const md=s=>{const [lead,...items]=String(s).split(/\n\s*- /);return md0(lead)+(items.length?'<ul>'+items.map(i=>'<li>'+md0(i)+'</li>').join('')+'</ul>':'')};
 
 const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HOLLOW: what the self-training bot learned</title>
@@ -133,4 +135,4 @@ ${classes.map(c=>`| ${c.n} | ${c.t.floorsPerLife.toFixed(2)} | ${c.b.floorsPerLi
 |---|---|---|
 ${moved.slice(0,16).map(m=>`| ${m.desc} | ${fmt(m.base)} | ${fmt(m.tr)} |`).join('\n')}
 `;
-fs.writeFileSync(path.join(DIR,'REPORT.md'),mdOut);console.log('wrote training/report.html and training/REPORT.md');
+fs.writeFileSync(path.join(DIR,'REPORT.md'),mdOut);console.log('wrote',path.relative(process.cwd(),path.join(DIR,'report.html')),'and REPORT.md');

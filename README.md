@@ -74,17 +74,31 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 - `pwa.js`: offline support.
 - `hooks.js` and `bot.js` are only used by the test and demo builds.
 
-**Self-training bot:** `src/policy.js` describes the bot's behaviour as about 60 tunable numbers: how far it keeps from monsters, when it casts each skill, and which cards, doors and shop items it prefers. Training evolves those numbers by playing thousands of headless games; results are in [`training/`](training/REPORT.md).
+**Self-training bot:** `src/policy.js` describes the bot's behaviour as about 60 tunable numbers: how far it keeps from monsters, when it casts each skill, and which cards, doors and shop items it prefers. Training evolves those numbers by playing thousands of headless games.
+
+The bot can also play like a person. A human profile (`HUMAN` in `src/policy.js`) adds:
+- a reaction delay
+- fewer steering changes per second
+- imprecise steering
+- missed shots
+- occasional "looked away" pauses
+- late button presses
+- sometimes picking the second-best card or door
+
+The profiles are `perfect` (the raw bot), `expert` (150 ms), `average` (250 ms) and `casual` (350 ms).
+
+The current policy was trained as an average human; see [`training/human-average/`](training/human-average/REPORT.md). The earlier perfect-reflex run is in [`training/`](training/REPORT.md).
 
 ```bash
 npm run build:test
-node tests/train/train.cjs --total-hours 1
-node tests/train/eval.cjs
-node tests/train/report.cjs
+node tests/train/train.cjs --total-hours 1 --human average --out training/human-average --init training/best-policy.json
+node tests/train/eval.cjs --dir training/human-average --human average
+node tests/train/report.cjs --dir training/human-average
 ```
 
-- `train.cjs` resumes from `training/checkpoint.json` if it exists.
-- `eval.cjs` compares the trained bot with the simple bot on fresh games.
-- `report.cjs` writes `training/report.html` and `training/REPORT.md`.
+- `train.cjs` resumes from `<out>/checkpoint.json` if it exists. `--init` starts a new run from a saved policy.
+- `eval.cjs` compares the trained bot with the simple bot on fresh games, under all four human profiles.
+- `report.cjs` writes `report.html` and `REPORT.md` into the folder.
+- The bot demo (`npm run build:demo`) plays with that policy and has Bot, Speed, Reflexes and Class buttons.
 
 **Deploying:** a GitHub Action runs the tests on every pull request. On `main` it also publishes `dist/` to GitHub Pages. To turn this on, set *Settings → Pages → Source* to **GitHub Actions** once.
