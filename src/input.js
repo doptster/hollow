@@ -21,3 +21,6 @@ tA.addEventListener('pointerdown',e=>{e.preventDefault();I.wantUlt=true});
 $('#tD').addEventListener('pointerdown',e=>{e.preventDefault();I.wantDash=true});
 [0,1].forEach(i=>$('#tS'+(i+1)).addEventListener('pointerdown',e=>{e.preventDefault();I.wantSk[i]=true}));
 document.getElementById('muteBtn').addEventListener('click',toggleMute);
+// Any key or tap during a wearer's entrance skips to the end of it (pause keys and on-screen buttons excepted)
+const skipEnt=e=>{if(!g||g.mode!=='transfer'||!g.tr||!g.tr.ent||g.paused)return;if(e.type==='keydown'&&['Escape','KeyP'].includes(e.code))return;if(e.target&&e.target.closest&&e.target.closest('button'))return;g.tr.ent.skip=true};
+addEventListener('keydown',skipEnt,true);addEventListener('pointerdown',skipEnt,true);

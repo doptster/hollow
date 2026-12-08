@@ -1,6 +1,6 @@
 // Everything drawn on the canvas: room, wearer, monsters, projectiles, effects and HUD.
 import {CL,MODC,SLOTS,TC} from './data.js';
-import {D,I,g,maxHp,p} from './game.js';
+import {D,I,entPos,g,maxHp,p} from './game.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,rnd} from './state.js';
 export const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},circ=(x,y,r,c)=>ell(x,y,r,r,c);
 export const rr=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
@@ -15,6 +15,7 @@ export function drawRoom(){
  rr(W/2-22,Y1,44,H-Y1,0,'#0d0910');
  for(const[tx,ty]of[[X0-8,H*.36],[X1+8,H*.36],[X0-8,H*.74],[X1+8,H*.74]]){const f=.8+Math.sin(g.t*13+ty+tx)*.1+Math.random()*.05;const gr=ctx.createRadialGradient(tx,ty,4,tx,ty,110*f);gr.addColorStop(0,'rgba(255,170,80,.2)');gr.addColorStop(1,'rgba(255,170,80,0)');ctx.fillStyle=gr;ctx.fillRect(tx-120,ty-120,240,240);rect(tx-2,ty,4,12,'#6b5040');ell(tx,ty-3,4*f,7*f,'#ffb347');ell(tx,ty-2,2,4,'#fff3c4')}
  for(const gv of g.graves){rr(gv.x-7,gv.y-10,14,18,[7,7,1,1],'#6f6878');ctx.fillStyle='#2a2133';ctx.font='700 6px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('RIP',gv.x,gv.y);ell(gv.x,gv.y+8,10,3,'rgba(0,0,0,.3)')}
+ for(const d of g.decals||[])drawDecal(d);
 }
 export function weapon(t){ctx.lineCap='round';const L=(c,w,x1,x2)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,0);ctx.lineTo(x2,0);ctx.stroke()};
  if(t==='sword'){L('#8a5a2b',3,0,5);rect(5,-4,2,8,'#c9a227');L('#e3e7ea',3,7,22)}
@@ -79,7 +80,8 @@ export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(
  const items=g.en.map(e=>({y:e.y,f:()=>drawEnemy(e)}));for(const a of g.allies)items.push({y:a.y,f:()=>drawAlly(a)});if(p.bulw>0&&p.w){ctx.globalAlpha=.55+Math.sin(g.t*14)*.15;ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-4,22,0,7);ctx.stroke();ctx.globalAlpha=1}if(p.holy>0&&p.w){ctx.globalAlpha=.18+Math.sin(g.t*10)*.05;circ(p.x,p.y,75,'#ffe08a');ctx.globalAlpha=1}
  for(const c of g.clouds){const[c1,c2]=c.fire?['#ff6b2b','#ffb347']:c.heal?['#8a63c4','#b89be6']:['#7bd35a','#a6ef7a'];ctx.globalAlpha=Math.min(1,c.t)*.28;circ(c.x,c.y,c.r,c1);ctx.globalAlpha=Math.min(1,c.t)*.5;circ(c.x+Math.sin(g.t*2+c.x)*c.r*.3,c.y,c.r*.45,c2);ctx.globalAlpha=1}
  for(const b of g.bombs){const k=1-b.t/b.max;ell(b.x,b.y,20*k+6,8*k+3,'rgba(255,90,40,.3)')}
- items.push({y:p.y,f:()=>drawHero(p.x,p.y,p.face,p.w,p.sw,p.walk,!p.w)});if(g.tr&&g.tr.nw&&g.tr.t>1.6){const T=g.tr;items.push({y:T.y,f:()=>drawPerson(T.x,T.y,T.nw,T.walk||0)})}
+ items.push({y:p.y,f:()=>drawHero(p.x,p.y,p.face,p.w,p.sw,p.walk,!p.w)});if(g.tr&&g.tr.nw&&g.tr.ent){const T=g.tr;if(T.ent)items.push({y:T.y,f:()=>drawEntrance(T)})}
+ if(g.tr&&g.tr.ent)drawEntranceBack(g.tr);
  items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
  for(const s of g.ps){const a=Math.atan2(s.vy,s.vx);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);if(s.big)ctx.scale(2,2);
   if(s.kind==='fire'){circ(0,0,7,'rgba(255,120,40,.35)');circ(0,0,4.5,'#ff8a3d');circ(1,-1,2,'#fff3c4')}
@@ -108,3 +110,30 @@ export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(
  if(g.banner){ctx.globalAlpha=Math.min(1,g.banner.t);ctx.textAlign='center';let sz=28;do{ctx.font=`700 ${sz}px Pixelify Sans, monospace`;sz--}while(ctx.measureText(g.banner.text).width>W-30&&sz>12);const by=H*.36;ctx.fillStyle='#0d0910';ctx.fillText(g.banner.text,W/2+2,by+2);ctx.fillStyle='#5fe3c0';ctx.fillText(g.banner.text,W/2,by);
   if(g.banner.sub){ctx.font='700 13px Nunito, sans-serif';const ws=g.banner.sub.split(' '),ls=[];let l='';for(const w of ws){const t=l?l+' '+w:w;if(ctx.measureText(t).width>W-44&&l){ls.push(l);l=w}else l=t}ls.push(l);ls.forEach((t,i)=>{ctx.fillStyle='#0d0910';ctx.fillText(t,W/2+1,by+27+i*17);ctx.fillStyle='#f3ecf8';ctx.fillText(t,W/2,by+26+i*17)})}ctx.globalAlpha=1}
  if(I.fj){ctx.globalAlpha=.22;circ(I.fj.ox,I.fj.oy,42,'#ffffff');ctx.globalAlpha=.65;circ(I.fj.x,I.fj.y,16,'#5fe3c0');ctx.globalAlpha=1}}
+
+// Ground marks left by entrances (cracks, a tombstone, skid marks); they fade over 6 s
+export function drawDecal(d){ctx.save();ctx.globalAlpha=Math.min(1,(6-d.t)/1.5);ctx.translate(d.x,d.y);
+ if(d.k==='crack'){ell(0,0,46,13,'rgba(0,0,0,.3)');ctx.strokeStyle='#120c17';ctx.lineWidth=2;ctx.lineCap='round';for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.3;ctx.beginPath();ctx.moveTo(0,0);let x=0,y=0;for(let j=1;j<4;j++){x=Math.cos(a+(j%2?.25:-.2))*j*16;y=Math.sin(a+(j%2?.25:-.2))*j*6;ctx.lineTo(x,y)}ctx.stroke()}}
+ else if(d.k==='tomb'){const r=Math.min(1,d.t*4);ctx.beginPath();ctx.rect(-16,-40,32,42);ctx.clip();ctx.translate(0,(1-r)*34);rr(-11,-30,22,32,[11,11,1,1],'#77708a');rect(-11,-2,22,2,'#4f4858');ctx.fillStyle='#2a2133';ctx.font='700 8px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('RIP',0,-13)}
+ else if(d.k==='dirt'){ell(0,0,24,8,'#3a2a1a');ell(0,-1,17,5,'#4a3624')}
+ else if(d.k==='skid'){ctx.strokeStyle='rgba(20,12,23,.55)';ctx.lineWidth=3;for(const o of[-4,4]){ctx.beginPath();ctx.moveTo(0,o);ctx.lineTo(d.dir*60,o);ctx.stroke()}}
+ ctx.restore()}
+// Things behind the arriving wearer: falling shadow, portal, light beam, spotlight
+export function drawEntranceBack(T){const E=T.ent,u=Math.min(1,E.t/E.dur),x=T.x,y=T.y;
+ if(E.k==='crusader'&&u<.5){const v=clamp(u/.45,0,1);ctx.globalAlpha=.25+.4*v;ell(x,y+12,6+16*v,2+5*v,'#000');ctx.globalAlpha=1}
+ else if(E.k==='mage'){const o=u<.3?u/.3:u<.8?1:Math.max(0,1-(u-.8)/.2);ctx.save();ctx.translate(x,y-4);ctx.globalAlpha=.85;ell(0,0,34*o,42*o,'#2a0f4a');for(let i=0;i<3;i++){ctx.strokeStyle=['#7d4fd6','#b88cff','#e0ccff'][i];ctx.lineWidth=3-i*.7;ctx.beginPath();ctx.ellipse(0,0,(34-i*8)*o,(42-i*9)*o,0,g.t*(4+i*2)+i,g.t*(4+i*2)+i+4.5);ctx.stroke()}ctx.restore();ctx.globalAlpha=1}
+ else if(E.k==='bard'){const o=u<.15?u/.15:u>.85?(1-u)/.15:1;ctx.globalAlpha=.55*o;rect(X0,Y0,X1-X0,Y1-Y0,'#05030a');ctx.globalAlpha=.32*o;ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.moveTo(x-10,Y0);ctx.lineTo(x+10,Y0);ctx.lineTo(x+34,y+14);ctx.lineTo(x-34,y+14);ctx.fill();ell(x,y+12,34,8,'#fff3c4');ctx.globalAlpha=1}
+ else if(E.k==='cleric'){const o=u<.15?u/.15:u>.85?(1-u)/.15:1,w=26*o;const gr=ctx.createLinearGradient(0,Y0,0,y+12);gr.addColorStop(0,'rgba(255,240,160,0)');gr.addColorStop(1,'rgba(255,240,160,.55)');ctx.fillStyle=gr;ctx.globalAlpha=o;ctx.fillRect(x-w/2,Y0,w,y+12-Y0);ell(x,y+12,w*.9,6,'rgba(255,240,160,.5)');ctx.globalAlpha=1}
+ else if(E.k==='necro'){ctx.globalAlpha=.45*(1-u*.5);ell(x,y+8,44,14,'#2f6b3f');ell(x,y+8,26,8,'#4fae66');ctx.globalAlpha=1}}
+export function drawEntrance(T){const E=T.ent,u=Math.min(1,E.t/E.dur),w=T.nw,q=entPos(E,T),x=T.x,y=T.y;ctx.save();
+ switch(E.k){
+ case'crusader':{if(u<.2){ctx.restore();return}const kneel=u>.45&&u<.78;if(kneel){ctx.translate(x,y+12);ctx.scale(1.12,.72);drawPerson(0,-12,w,0)}else drawPerson(q.x,q.y,w,0);break}
+ case'mage':{if(u<.3){ctx.restore();return}const v=clamp((u-.3)/.45,0,1),s=.3+.7*v;ctx.globalAlpha=v;ctx.translate(x,y+12);ctx.scale(s,s);drawPerson(0,-12-(1-v)*6,w,T.walk);break}
+ case'necro':{if(u<.22){ctx.restore();return}const v=clamp((u-.3)/.55,0,1);if(u<.35){ctx.fillStyle=w.skin;ctx.beginPath();ctx.arc(x+3,y+8-(u-.22)*90,3,0,7);ctx.fill();ctx.restore();return}ctx.beginPath();ctx.rect(x-30,y-60,60,72);ctx.clip();drawPerson(x,y+(1-v)*34,w,Math.sin(u*30)*.4);break}
+ case'assassin':{const v=clamp((u-.2)/.55,0,1);ctx.globalAlpha=v;ctx.translate(x,y+12);if(u<.8)ctx.scale(1.05,.85);drawPerson(0,-12,w,0);break}
+ case'ranger':{const v=clamp((u-.7)/.2,0,1);ctx.translate(q.x,q.y);if(u>.7&&u<.9){ctx.rotate(v*Math.PI*2*(T.side<0?1:-1))}drawPerson(0,0,w,u<.7?0:T.walk);break}
+ case'bard':{const v=clamp((u-.2)/.4,0,1),pose=u>.6&&u<.8?1+Math.sin((u-.6)/.2*Math.PI)*.18:1;ctx.globalAlpha=Math.min(1,u/.2);ctx.translate(x+(1-v)*130*T.side,y+12);ctx.scale(pose,pose);drawPerson(0,-12,w,v<1?T.walk:0);break}
+ case'berserker':{const v=Math.min(1,u/.55);ctx.translate(q.x,q.y);if(u>.5&&u<.65)ctx.rotate(-T.side*.35);drawPerson(0,0,w,v<1?T.walk*1.6:0);if(u>.62&&u<.9){ctx.fillStyle='#ef6a47';ctx.font='700 13px Pixelify Sans, monospace';ctx.textAlign='center';ctx.fillText('RAAAH!',0,-28)}break}
+ case'goose':{const v=Math.min(1,u/.72),f=Math.sin(E.t*28)*(v<1?9:2);drawPerson(q.x,q.y,w,0);ctx.fillStyle='#f7f7f2';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(q.x+s*6,q.y-4);ctx.lineTo(q.x+s*22,q.y-10+f);ctx.lineTo(q.x+s*14,q.y+2);ctx.fill()}break}
+ case'cleric':{drawPerson(q.x,q.y,w,0);ctx.globalAlpha=Math.min(1,u*4)*(u>.85?(1-u)/.15:1);ctx.strokeStyle='#ffe08a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q.x,q.y-22,8,2.5,0,0,7);ctx.stroke();break}}
+ ctx.restore()}

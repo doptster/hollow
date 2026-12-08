@@ -10,14 +10,14 @@ export const maxHp=()=>p.w.hp+g.arm.chest*50,dmg=()=>(10*p.w.dmg+g.arm.gaunt*2)*
 export let g,p;
 export const joy={x:0,y:0,id:null},I={fj:null,touchAtk:false,wantAtk:false,wantUlt:false,mouseHeld:false,wantDash:false,wantSk:[false,false]};
 export const keys={};
-export function blank(mode){g={mode,floor:0,scrap:0,corr:0,arm:{helm:store.up.helm,chest:store.up.chest,gaunt:store.up.gaunt,boots:store.up.boots},sp:{},up:{swift:0,keen:0,heavy:0,sk:[0,0],ult:0},combo:{},pow:1,lost:[],en:[],shots:[],parts:[],drops:[],graves:[],spawnQ:[],spT:0,door:false,shake:0,t:0,bub:null,abub:null,tr:null,kills:0,ult:0,ps:[],clouds:[],allies:[],bombs:[],rings:[],timers:[],flash:null,banner:null,picked:false,paused:false};p={x:W/2,y:H/2+20,face:-Math.PI/2,hp:0,inv:0,atk:0,sw:0,dash:0,dcd:0,walk:0,w:null,kx:0,ky:0,holy:0,stealth:0,frenzy:0,scd:[0,0],bulw:0,rage:0,mom:0,dashA:null,dashV:3.4,swR:30,swA:1.1,swAng:0};
+export function blank(mode){g={mode,floor:0,scrap:0,corr:0,arm:{helm:store.up.helm,chest:store.up.chest,gaunt:store.up.gaunt,boots:store.up.boots},sp:{},up:{swift:0,keen:0,heavy:0,sk:[0,0],ult:0},combo:{},pow:1,lost:[],en:[],shots:[],parts:[],drops:[],graves:[],spawnQ:[],spT:0,door:false,shake:0,t:0,bub:null,abub:null,tr:null,kills:0,ult:0,ps:[],clouds:[],allies:[],bombs:[],rings:[],decals:[],timers:[],flash:null,banner:null,picked:false,paused:false};p={x:W/2,y:H/2+20,face:-Math.PI/2,hp:0,inv:0,atk:0,sw:0,dash:0,dcd:0,walk:0,w:null,kx:0,ky:0,holy:0,stealth:0,frenzy:0,scd:[0,0],bulw:0,rage:0,mom:0,dashA:null,dashV:3.4,swR:30,swA:1.1,swAng:0};
  const all=shuffle(WEARERS.concat(EXTRA.filter(w=>(store.unlocked||[]).includes(w.n)))),n=Math.min(all.length,D().w+store.up.queue);g.queue=all.slice(0,n);g.pool=all.slice(n);g.room='fight';g.garyDead=false;if(store.up.special)g.sp[pick(Object.keys(SPECIALS))]=1}
 export function newRun(){blank('play');sfx('door');logEl.innerHTML='';hide();equip(g.queue.shift());startFloor();cv.focus()}
 export function say(t,at){g.bub={t:3,text:t,at};log(p.w?p.w.n:'?',t)}
 export function voice(t){g.abub={t:3,text:t};log(null,t)}
 export function log(who,t){const li=document.createElement('li');if(who){li.innerHTML='<b></b> ';li.firstChild.textContent=who+':';li.append(t)}else{li.className='arm';li.textContent='You: '+t}logEl.prepend(li);while(logEl.children.length>40)logEl.lastChild.remove()}
 export function equip(w){p.w=w;p.holy=p.stealth=p.frenzy=p.bulw=p.rage=0;p.scd=[1.5,3];p.hp=maxHp();p.inv=1.6;say(pick(w.hi));setTimeout(()=>g.mode!=='title'&&voice(pick(ARM.new)),900);for(const e of g.en){const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot(e.x-p.x,e.y-p.y);if(d<150){e.kx=Math.cos(a)*420;e.ky=Math.sin(a)*420}}burst(p.x,p.y,'#5fe3c0',24,160);renderSide()}
-export function startFloor(){const f=FLOORS[g.floor];g.en=[];g.shots=[];g.ps=[];g.clouds=[];g.allies=[];g.bombs=[];g.timers=[];g.drops=[];g.graves=[];g.door=false;g.spawnQ=[];g.mult=1+g.floor*.3;p.x=W/2;p.y=Y1-30;p.face=-Math.PI/2;g.banner=null;
+export function startFloor(){const f=FLOORS[g.floor];g.en=[];g.shots=[];g.ps=[];g.clouds=[];g.allies=[];g.bombs=[];g.timers=[];g.drops=[];g.graves=[];g.decals=[];g.door=false;g.spawnQ=[];g.mult=1+g.floor*.3;p.x=W/2;p.y=Y1-30;p.face=-Math.PI/2;g.banner=null;
  if(g.room==='shop'||g.room==='shrine'){g.mode='between';renderSide();return g.room==='shop'?showShop():showShrine()}
  for(const[t,n]of f.sp)for(let i=0;i<Math.round(n*(t==='gary'?1:D().cnt));i++)g.spawnQ.push(t);shuffle(g.spawnQ);const el=g.room==='elite';if(el)g.spawnQ=g.spawnQ.slice(0,Math.max(2,Math.round(g.spawnQ.length*.6)));
  g.spT=1;g.mode='play';const tip=g.floor===0&&store.mourned===0;g.banner={t:tip||el?4.5:2.6,text:`Floor ${g.floor+1}: ${f.name}${el?' (Elite)':''}`,sub:tip?(matchMedia('(pointer:coarse)').matches?'Drag anywhere to move. You attack automatically. Tap your two skill buttons, and Ult when its bar is full.':'Move with WASD. You attack automatically. E and R cast your two class skills. Space unleashes your ultimate when its bar is full.'):el?'Teal ring: fast. Red ring: tough. Green ring: splits.':''};renderSide()}
@@ -28,7 +28,7 @@ export function shoot(x,y,ux,uy,v,kind,d){g.shots.push({x,y,vx:ux*v,vy:uy*v,kind
 export function update(dt){
  g.t+=dt;g.shake=Math.max(0,g.shake-dt*30);if(g.banner&&(g.banner.t-=dt)<=0)g.banner=null;
  if(g.bub&&(g.bub.t-=dt)<=0)g.bub=null;if(g.abub&&(g.abub.t-=dt)<=0)g.abub=null;
- if(g.flash&&(g.flash.t-=dt)<=0)g.flash=null;for(const r of g.rings)r.t+=dt;g.rings=g.rings.filter(r=>r.t<.4);
+ if(g.flash&&(g.flash.t-=dt)<=0)g.flash=null;for(const r of g.rings)r.t+=dt;g.rings=g.rings.filter(r=>r.t<.4);for(const d of g.decals)d.t+=dt;g.decals=g.decals.filter(d=>d.t<6);
  for(const q of g.parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92}g.parts=g.parts.filter(q=>q.t<q.life);
  if(g.mode==='transfer')return updTransfer(dt);
  if(g.mode!=='play'){I.wantUlt=false;I.wantSk=[false,false];I.fj=null;joy.x=joy.y=0;return}
@@ -143,11 +143,34 @@ export function updEnemy(e,dt){
  if(d<e.r+11&&p.dash<=0&&p.inv<=0){hurt(e.dmg,ux,uy);if(g.sp.thorns)hit(e,15+g.arm.chest*4,false)}}
 export function die(){sfx('die');const w=p.w;g.lost.push(w);store.mourned++;if(g.choose){const F=store.fallen=store.fallen||{},f=F[w.n]=F[w.n]||{deaths:0,floor:0};f.deaths++;f.floor=Math.max(f.floor,g.floor+1);(store.graves=store.graves||[]).push({n:w.n,c:w.c,floor:g.floor+1,run:(store.runs||0)+1,line:w.die});if(store.graves.length>40)store.graves.shift()}save();g.graves.push({x:p.x+20,y:p.y,n:w.n});const gx=p.x+20,gy=p.y-14;g.bub={t:3,text:w.die,at:()=>({x:gx,y:gy})};log(w.n,w.die);p.w=null;g.shake=12;burst(p.x,p.y,'#5fe3c0',30,180);g.shots=[];
  const many=g.choose&&g.queue.length>1,nw=many?null:g.queue.shift()||null;g.mode='transfer';g.tr={t:0,nw,pick:many,x:W/2,y:Y1+10,said:false};setTimeout(()=>voice(pick(ARM.die)),1200);renderSide()}
+// Class-themed entrances: the next wearer arrives at the armour in a way that fits their class (drawn by drawEntrance in draw.js).
+export const ENT={crusader:1.5,mage:1.4,necro:1.6,assassin:1.1,ranger:1.3,bard:1.5,berserker:1.3,goose:1.4,cleric:1.5};
+const part=(x,y,vx,vy,life,c,r,txt)=>g.parts.push({x,y,vx,vy,t:0,life,c,r,txt});
+function entFx(E,T){const u=E.t/E.dur,x=T.x,y=T.y,at=(id,v,f)=>{if(u>=v&&!E.fx[id]){E.fx[id]=1;f()}};
+ switch(E.k){
+ case'crusader':at('a',.05,()=>sfx('swing'));at('land',.45,()=>{sfx('crit');sfx('door');g.shake=16;g.decals.push({k:'crack',x,y:y+10,t:0});g.rings.push({x,y:y+10,r:110,t:0,c:'#c9b8a0'});g.flash={t:.2,c:'#ffffff'};burst(x,y+10,'#9b8b78',34,190);burst(x,y+10,'#ffe08a',10,120)});break;
+ case'mage':at('a',0,()=>sfx('absorb'));for(const v of[.1,.2,.3,.4,.5,.6])at('s'+v,v,()=>burst(x+rnd(-18,18),y+rnd(-24,6),'#b88cff',4,60));at('out',.8,()=>{g.rings.push({x,y:y-4,r:40,t:0,c:'#b88cff'});burst(x,y,'#d9c2ff',16,110)});break;
+ case'necro':at('a',.02,()=>{sfx('door');g.decals.push({k:'tomb',x:x-26,y:y-2,t:0});g.decals.push({k:'dirt',x,y:y+10,t:0})});for(const v of[.05,.2,.35,.5,.65])at('m'+v,v,()=>{for(let i=0;i<5;i++)part(x+rnd(-34,34),y+rnd(0,12),rnd(-15,15),rnd(-25,-5),1.2,'#6fdc8c',rnd(4,8))});at('b',.4,()=>{burst(x,y+8,'#e9e4d4',12,110);sfx('hit')});at('up',.85,()=>g.rings.push({x,y,r:45,t:0,c:'#6fdc8c'}));break;
+ case'assassin':at('a',.05,()=>{sfx('swing');for(let i=0;i<34;i++){const a=rnd(0,7),v=rnd(20,90);part(x,y,Math.cos(a)*v*1.3,Math.sin(a)*v-10,rnd(.7,1.1),i%3?'#6f6878':'#3a3344',rnd(7,14))}});at('b',.7,()=>burst(x,y,'#c9c4b8',8,90));break;
+ case'ranger':at('a',0,()=>sfx('swing'));for(let i=1;i<9;i++)at('l'+i,i*.08,()=>{const q=entPos(E,T);part(q.x,q.y-8,rnd(-20,20),rnd(10,40),.9,i%2?'#6aa84f':'#c9a227',2.5)});at('land',.7,()=>{sfx('hit');g.rings.push({x,y:y+10,r:40,t:0,c:'#6aa84f'});burst(x,y+10,'#9b8b78',14,110)});break;
+ case'bard':at('a',.15,()=>sfx('coin'));for(const v of[.3,.42,.54,.66,.78])at('n'+v,v,()=>part(x+rnd(-20,20),y-10,rnd(-25,25),-60,1.1,v>.5?'#ff7ac0':'#ffe08a',0,'♪'));at('pose',.62,()=>{sfx('skill');g.rings.push({x,y:y-4,r:55,t:0,c:'#ff7ac0'})});break;
+ case'berserker':for(let i=1;i<8;i++)at('d'+i,i*.07,()=>{const q=entPos(E,T);burst(q.x,q.y+10,'#9b8b78',5,60)});at('skid',.55,()=>{sfx('hit');g.decals.push({k:'skid',x,y:y+10,t:0,dir:T.side});burst(x,y+10,'#9b8b78',18,140)});at('roar',.72,()=>{sfx('crit');g.shake=8;g.rings.push({x,y,r:95,t:0,c:'#ef6a47'});g.rings.push({x,y,r:60,t:0,c:'#ffb347'})});break;
+ case'goose':for(let i=0;i<7;i++)at('f'+i,i*.1,()=>{const q=entPos(E,T);part(q.x+rnd(-10,10),q.y-6,rnd(-30,30),rnd(15,35),1.2,'#f7f7f2',2.5)});at('land',.72,()=>{sfx('honk');burst(x,y+8,'#f7f7f2',14,100)});break;
+ case'cleric':at('a',.12,()=>sfx('heal'));for(const v of[.2,.35,.5,.65])at('g'+v,v,()=>burst(x+rnd(-14,14),y-rnd(0,40),'#ffe08a',5,50));at('land',.78,()=>{sfx('absorb');g.rings.push({x,y,r:60,t:0,c:'#ffe08a'});burst(x,y,'#fff3a0',18,120)});break;}}
+// Where the arriving wearer is right now (for trails); mirrors the motion in drawEntrance
+export function entPos(E,T){const u=Math.min(1,E.t/E.dur),ez=v=>v*v*(3-2*v);
+ if(E.k==='ranger'){const v=Math.min(1,u/.7),sx=T.side<0?X0+12:X1-12;return{x:sx+(T.x-sx)*v,y:T.y-Math.sin(v*Math.PI)*110}}
+ if(E.k==='berserker'){const v=ez(Math.min(1,u/.55)),sx=T.side<0?X0+12:X1-12;return{x:sx+(T.x-sx)*v,y:T.y}}
+ if(E.k==='goose'){const v=Math.min(1,u/.72);return{x:T.x+Math.sin(v*9)*16*(1-v),y:T.y-(1-ez(v))*170}}
+ if(E.k==='crusader'){const v=clamp((u-.2)/.25,0,1);return{x:T.x,y:T.y-(1-v*v)*H}}
+ if(E.k==='cleric'){const v=ez(clamp((u-.2)/.55,0,1));return{x:T.x,y:T.y-(1-v)*80}}
+ return{x:T.x,y:T.y}}
 export function updTransfer(dt){const T=g.tr;T.t+=dt;for(const e of g.en){e.t+=dt*.3;e.kx*=.9;e.ky*=.9}
  if(T.pick){if(T.t>1.4)showChoose();return}
  if(!T.nw){if(T.t>2.6)gameOver();return}
- if(T.t>1.6){if(!T.said){T.said=true;g.bub={t:2.4,text:pick(ARM.arrive),at:()=>({x:T.x,y:T.y-22})};log(T.nw.n,g.bub.text)}
-  const dx=p.x-T.x,dy=p.y-T.y,d=Math.hypot(dx,dy);T.walk=(T.walk||0)+dt*12;if(d<8){g.mode='play';g.tr=null;equip(T.nw)}else{T.x+=dx/d*110*dt;T.y+=dy/d*110*dt}}}
+ if(T.t>1.6){if(!T.ent){const k=ENT[T.nw.cls]?T.nw.cls:'crusader';T.x=p.x;T.y=p.y;T.side=p.x<W/2?-1:1;T.ent={k,t:0,dur:store.reduceMotion?.01:ENT[k],fx:{}}}
+  if(!T.said){T.said=true;g.bub={t:2.4,text:pick(ARM.arrive),at:()=>({x:T.x,y:T.y-56})};log(T.nw.n,g.bub.text)}
+  const E=T.ent;E.t+=dt;T.walk=(T.walk||0)+dt*12;if(!E.skip&&!store.reduceMotion)entFx(E,T);if(E.skip||E.t>=E.dur){g.mode='play';g.tr=null;equip(T.nw)}}}
 export function floorDone(){sfx('door');g.banner=null;g.floor++;store.best=Math.max(store.best,g.floor);save();if(g.floor>=FLOORS.length)return win();g.mode='between';g.picked=false;p.hp=Math.min(maxHp(),p.hp+20);g.offers=offers();showBetween()}
 // Floor rewards come in three kinds, and each loot screen offers one of each (plus a 4th card with the Armoury perk,
 // and a full-heal card half the time):
