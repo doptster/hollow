@@ -12,7 +12,7 @@ const classes=Object.keys(NAMES).map(k=>({k,n:NAMES[k],t:ev.classes.trained[k],b
 // parameters that moved most (as a share of their range)
 const moved=ev.spec.map(([k,lo,hi,base,desc])=>({k,desc,lo,hi,base:ev.baseline[k],tr:ev.trained[k],d:(ev.trained[k]-ev.baseline[k])/(hi-lo)})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
 const fmt=v=>Math.abs(v)>=10?Math.round(v):Math.abs(v)>=1?v.toFixed(1):v.toFixed(2);
-const pct=v=>(v*100).toFixed(0)+'%';
+const pct=v=>{const x=v*100,r=Math.round(x);return (Math.abs(x-r)<.05?r:x.toFixed(1))+'%'}; // 99.5% must not read as 100%
 const choiceKeys=[...new Set([...Object.keys(ev.choices.trained),...Object.keys(ev.choices.baseline)])].sort();
 const DATA={curve,diffs,classes,lastGen:log.length,minutes:log.length?log[log.length-1].min:0};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -94,7 +94,7 @@ function bars(id,cats,get,opt){const s=document.getElementById(id),card=s.parent
     if(opt.ci){const [a,b]=opt.ci(c,k),ya=T+(H-T-B)*(1-a/max),yb=T+(H-T-B)*(1-b/max);el('path',{d:\`M\${x+bw/2},\${ya}V\${yb}M\${x+bw/2-5},\${ya}h10M\${x+bw/2-5},\${yb}h10\`,stroke:'var(--text-secondary)','stroke-width':1.5,fill:'none'},s)}
     txt(s,x+bw/2,Math.min(y,opt.ci?T+(H-T-B)*(1-opt.ci(c,k)[1]/max):y)-6,opt.fmtVal(v),{'text-anchor':'middle',style:'fill:var(--text-primary)'});
     const hr=el('rect',{x:x-2,y:T,width:bw+4,height:H-T-B,fill:'transparent'},s);hr.addEventListener('pointermove',e=>tip(e,c,k));hr.addEventListener('pointerleave',()=>hide(card))})})}}
-const P=v=>Math.round(v*100)+'%',cap=s=>s[0].toUpperCase()+s.slice(1),nm={t:'Trained bot',b:'Simple bot'};
+const P=v=>{const x=v*100,r=Math.round(x);return (Math.abs(x-r)<.05?r:x.toFixed(1))+'%'},cap=s=>s[0].toUpperCase()+s.slice(1),nm={t:'Trained bot',b:'Simple bot'};
 bars('s2',D.diffs,(c,k)=>c[k].winRate,{max:1,tick:.25,fmtTick:P,fmtVal:P,label:c=>cap(c.d),ci:(c,k)=>c[k].ci95,tip:(c,k)=>[[null,cap(c.d)+' · '+nm[k]],[P(c[k].winRate),'wins (95% CI '+P(c[k].ci95[0])+'–'+P(c[k].ci95[1])+')'],[c[k].wearersLost.toFixed(2),'wearers lost per run']]});
 const cmax=Math.ceil(Math.max(...D.classes.flatMap(c=>[c.t.floorsPerLife,c.b.floorsPerLife]))*2)/2;
 bars('s3',D.classes,(c,k)=>c[k].floorsPerLife,{horizontal:true,max:cmax,tick:.5,fmtTick:v=>v,fmtVal:v=>v.toFixed(2),label:c=>c.n,tip:(c,k)=>[[null,c.n+' · '+nm[k]],[c[k].floorsPerLife.toFixed(2),'floors per wearer'],[P(c[k].deathRate),'of wearers die'],[c[k].killsPerLife.toFixed(1),'kills per wearer']]});
