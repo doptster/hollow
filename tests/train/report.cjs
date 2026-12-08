@@ -20,6 +20,7 @@ const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 
 const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HOLLOW: what the self-training bot learned</title>
+<meta name="claude:search" content="A training report for a game-playing bot that taught itself an action roguelike by evolution strategies. It shows a learning curve, win rates by difficulty with confidence intervals, per-class strength bars, the choices the bot made and suggested balance changes. Light and dark charts with table views.">
 <style>
 .viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f5f4f1;--text-primary:#191919;--text-secondary:#666666;--grid:#e6e6e6;--series-1:#257de0;--series-2:#f47230;--line:#dddddd}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#2e2e2e;--series-1:#338ced;--series-2:#e76624;--line:#333333}}
