@@ -40,14 +40,15 @@ await pg.screenshot({path:'n_shop.png'});
 await pg.evaluate(()=>{T.p.hp=10});const sc=await pg.evaluate(()=>T.g.scrap);await pg.click('[data-act=shop][data-id=band]');
 ok(await pg.evaluate(s=>T.g.scrap<s&&T.p.hp===50,sc),'shop buy works');
 await pg.click('[data-act=leave]');
-ok(await pg.locator('[data-act=room]').count()===2 && await pg.evaluate(()=>T.g.floor===3),'leaving shop advances to next door choice');
+ok(await pg.locator('[data-act=room]').count()===2 && await pg.evaluate(()=>T.g.floor===2&&T.g.doorOpts.r.slice().sort().join()==='elite,fight'),'leaving shop returns to the same floor with only combat doors');
 ok(await pg.evaluate(()=>!T.g.doorOpts.r.includes('shop')),'shop not offered twice in a row');
 // shrine
-await pg.evaluate(()=>{T.g.doorOpts.r=['shrine','fight']});await pg.click('[data-act=doors]').catch(()=>{});
-await pg.evaluate(()=>{T.g.room='shrine';T.startFloor()});await pg.screenshot({path:'n_shrine.png'});
+await pg.evaluate(()=>{T.g.floor=3;T.g.room='shrine';T.startFloor()});await pg.screenshot({path:'n_shrine.png'});
 const c0=await pg.evaluate(()=>T.g.corr);await pg.click('[data-act=shrine][data-c=feed]');
-ok(await pg.evaluate(c=>T.g.corr===Math.min(100,c+25)&&T.g.floor===4,c0),'shrine feed adds corruption and goes to Gary');
-ok(await pg.evaluate(()=>T.g.en.length+T.g.spawnQ.length>0&&T.g.mode==='play'),'Gary floor starts');
+ok(await pg.evaluate(c=>T.g.corr===Math.min(100,c+25)&&T.g.floor===3&&T.g.mode==='between',c0)&&await pg.locator('[data-act=room][data-r=fight]').count()===1,'shrine feed adds corruption, then the floor still has to be fought');
+await pg.click('[data-act=room][data-r=fight]');await pg.waitForTimeout(100);
+await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.floorDone()});await pg.waitForTimeout(100);await pg.click('[data-act=pick]');await pg.click('[data-act=go]');await pg.waitForTimeout(300);
+ok(await pg.evaluate(()=>T.g.floor===4&&T.g.en.length+T.g.spawnQ.length>0&&T.g.mode==='play'),'Gary floor starts');
 // win
 await pg.evaluate(()=>{T.g.kills=40;T.g.garyDead=true;T.g.en=[];T.g.spawnQ=[];T.floorDone()});await pg.waitForTimeout(200);
 const r1=await pg.evaluate(()=>T.store.rust);ok(r1>140,'win pays rust: '+r1);
