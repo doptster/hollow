@@ -22,7 +22,7 @@ const bal=await pg.evaluate(()=>{const ov=document.querySelector('#ov');const pi
  g.up.sk[0]=2;p.scd[0]=0;let pow=0;const S=T.SK.mage[0],f=S.f;S.f=()=>{pow=g.pow};T.skill(0);S.f=f;const cd=p.scd[0]/S.cd;
  g.ult=10;pickCard({k:'ult',corr:0});const ult=g.ult;
  const mx=()=>p.w.hp+g.arm.chest*50;p.hp=10;pickCard({k:'tier',slot:'chest',corr:0});const chestHeal=p.hp-10-50,chestExp=mx()*.2;
- const clear=room=>{T.newRun();T.g.room=room;T.startFloor();T.g.en=[];T.g.spawnQ=[];T.p.hp=20;T.update(1/60);return T.p.hp-20};
+ const clear=room=>{T.newRun();T.p.w=Object.assign({},T.p.w,{regen:0});T.g.room=room;T.startFloor();T.g.en=[];T.g.spawnQ=[];T.p.hp=20;T.update(1/60);return T.p.hp-20};
  return{pow,cd,ult,chestHeal,chestExp,fight:clear('fight'),elite:clear('elite'),mhp:T.p.w.hp}});
 console.log(JSON.stringify(bal));
 ok(Math.abs(bal.pow-1.8)<1e-9&&Math.abs(bal.cd-.5625)<1e-9,'skill tier II: ×1.8 power, ×0.5625 cooldown');
