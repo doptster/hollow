@@ -29,9 +29,10 @@ await pg.evaluate(()=>{T.g.room='elite';document.querySelector('#ov').classList.
 ok(await pg.evaluate(()=>T.g.en.length>0&&T.g.en.every(e=>e.mod)),'elite enemies all have modifiers');
 await pg.screenshot({path:'n_elite.png'});
 // kill a splits enemy
-await pg.evaluate(()=>{const e=T.g.en[0];e.mod='splits'});const before=await pg.evaluate(()=>T.g.en.length);
-await pg.evaluate(()=>{T.g.en[0].hp=-1;T.g.en[0].burn=1});await pg.waitForTimeout(200);
-ok(await pg.evaluate(b=>T.g.en.length>=b+1-0,before),'splits spawns minis');
+// pause the live loop and step one frame by hand, so auto-attacks can't kill other enemies (or the minis) in between
+const minis=await pg.evaluate(()=>{T.g.paused=true;const e=T.g.en[0];e.mod='splits';e.hp=-1;e.burn=1;const ids=new Set(T.g.en);T.update(1/60);
+ const n=T.g.en.filter(x=>!ids.has(x)&&x.type==='slime'&&!x.dead).length;T.g.paused=false;return n});
+ok(minis===2,'splits spawns minis');
 // shop
 await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.floor=1;T.floorDone()});await pg.waitForTimeout(100);
 await pg.evaluate(()=>{T.g.doorOpts={floor:T.g.floor,r:['shop','shrine']}});await pg.click('[data-act=doors]');await pg.evaluate(()=>{T.p.hp=10});await pg.click('[data-act=room][data-r=shop]');
