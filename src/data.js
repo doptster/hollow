@@ -105,3 +105,68 @@ WEARERS.concat(EXTRA).forEach(w=>{w.cls=w.cls||CLS_OF[w.n];const c=CL[w.cls];w.c
 export const EN={slime:{hp:22,spd:.7,r:11,dmg:8,sc:2},skel:{hp:34,spd:1.15,r:10,dmg:12,sc:3},bat:{hp:14,spd:2,r:8,dmg:6,sc:2},gob:{hp:26,spd:.9,r:10,dmg:9,sc:4},gary:{hp:700,spd:.85,r:30,dmg:18,sc:60}};
 export const FLOORS=[{name:'The Damp Foyer',sp:[['slime',6]]},{name:'The Bone Pantry',sp:[['slime',4],['skel',4],['bat',3]]},{name:'Goblin Book Club',sp:[['gob',4],['skel',4],['bat',4]]},{name:'Hall of Mild Peril',sp:[['skel',6],['gob',5],['bat',5],['slime',4]]},{name:"Gary's Lair",sp:[['gary',1]]}];
 export const GARY=['You touched my coins?',"I'm not a chest, I'm a lifestyle.",'Open wide!','Rent is DUE.'];
+// ---- Daily Curse: one run a day, the same wearers and the same twist for everyone (seeded from the date) ----
+export const MUTS={
+ swarm:{n:'The Swarm',d:'50% more monsters, but each has 30% less HP.',diff:{cnt:1.5,hp:.7}},
+ speedy:{n:'Too Much Coffee',d:'Monsters move 35% faster.',diff:{spd:1.35}},
+ glass:{n:'Glass Cannons',d:'You deal double damage. So do they.',diff:{dm:2},dmg:2},
+ noheal:{n:'No Snacks',d:'No healing between rooms and no hearts from monsters.',noheal:1},
+ corrupt:{n:'Bad Influence',d:'You start at 40% corruption.',corr:40},
+ crowd:{n:'Open Auditions',d:'Three extra wearers, but monsters have 30% more HP.',diff:{w:3,hp:1.3}}};
+export const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+export const daySeed=k=>{let h=2166136261;for(const c of 'hollow'+k){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+export const seeded=s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+export const dailyMut=k=>{const ks=Object.keys(MUTS);return ks[daySeed(k)%ks.length]};
+// ---- Endless Descent: after a win you can keep going down; every fifth floor is one of Gary's relatives ----
+const DEEP=['The Damp Laundry','Moist Archives','The Sulking Caves','A Very Dark Bit','The Lost Socks Vault','Basement of the Basement','The Echoing Pantry','Hall of Major Peril'];
+const KIN=["Gary's Cousin","Gary's Landlord","Gary's Accountant","Gary's Mum"];
+export function floorAt(i){if(i<FLOORS.length)return FLOORS[i];const k=i-FLOORS.length,b=Math.floor(k/5),mix=FLOORS[3].sp.map(([t,n])=>[t,Math.round(n*(1+.08*k))]);
+ if((i+1)%5===0)return{name:KIN[b%KIN.length],sp:[['gary',1],['skel',3+b],['bat',3+b]],boss:1};return{name:DEEP[k%DEEP.length],sp:mix}}
+export const BIOME=['rgba(0,0,0,0)','rgba(40,110,160,.16)','rgba(170,60,40,.15)','rgba(60,160,80,.14)','rgba(150,80,200,.18)'];
+// ---- Achievements: checked at the end of each run (and when floors are cleared). Some award armour skins. ----
+// have(s,r): progress towards need; s is the save file, r a summary of the run that just ended (null mid-run).
+const R=(f)=>(s,r)=>r?f(r,s):0,cnt=k=>s=>s[k]||0;
+export const ACH=[
+ {id:'first',n:'First Blood (Technically Slime)',d:'Kill a monster.',need:1,have:cnt('kills')},
+ {id:'k100',n:'Pest Control',d:'Kill 100 monsters.',need:100,have:cnt('kills')},
+ {id:'k1000',n:'Professional Exterminator',d:'Kill 1,000 monsters.',need:1000,have:cnt('kills')},
+ {id:'k5000',n:'The Monsters Have a Word for You',d:'Kill 5,000 monsters.',need:5000,have:cnt('kills'),skin:'bone'},
+ {id:'m10',n:'Revolving Door',d:'Mourn 10 wearers.',need:10,have:cnt('mourned')},
+ {id:'m50',n:'Funeral Regular',d:'Mourn 50 wearers.',need:50,have:cnt('mourned'),skin:'bucket'},
+ {id:'m200',n:'Undertaker of the Month',d:'Mourn 200 wearers.',need:200,have:cnt('mourned')},
+ {id:'f3',n:'Getting Somewhere',d:'Reach floor 3.',need:3,have:cnt('best')},
+ {id:'win',n:'Daylight!',d:'Win a run.',need:1,have:cnt('wins')},
+ {id:'winN',n:'Not on Easy Mode',d:'Win on Normal or Cursed.',need:1,have:cnt('hardWins')},
+ {id:'winC',n:'Cursed and Proud',d:'Win on Cursed.',need:1,have:cnt('cursedWins'),skin:'gold'},
+ {id:'clean',n:'A Decent Bucket',d:'Win with corruption under 60%.',need:1,have:cnt('cleanWins'),skin:'holy'},
+ {id:'dark',n:'The Hollow King',d:'Win with 60% corruption or more.',need:1,have:cnt('darkWins'),skin:'shadow'},
+ {id:'solo',n:'Brenda Did It All',d:'Win without losing a single wearer.',need:1,have:R(r=>r.won&&r.lost===0?1:0)},
+ {id:'bad',n:'A Bad Day at the Office',d:'Lose 3 wearers on one floor.',need:3,have:R(r=>r.worst)},
+ {id:'gary',n:'Not a Chest',d:'Defeat Gary.',need:1,have:cnt('garyKills')},
+ {id:'goose',n:'Honk if You Won',d:'Win while a Goose wears you.',need:1,have:cnt('gooseWins'),skin:'plume'},
+ {id:'cls3',n:'Range',d:'Win with 3 different classes.',need:3,have:s=>Object.keys(s.classWins||{}).length},
+ {id:'cls9',n:'Everyone Gets a Turn',d:'Win with all 9 classes.',need:9,have:s=>Object.keys(s.classWins||{}).length,skin:'rainbow'},
+ {id:'combo',n:'Synergy!',d:'Take a combo card.',need:1,have:s=>(s.combos||[]).length},
+ {id:'combo4',n:'Combo Connoisseur',d:'Take all 4 combo cards (over any runs).',need:4,have:s=>(s.combos||[]).length},
+ {id:'master',n:'Overachiever',d:'Master a skill (tier II).',need:1,have:cnt('mastered')},
+ {id:'c100',n:'Fully Possessed',d:'Reach 100% corruption.',need:1,have:cnt('maxCorr')},
+ {id:'r10',n:'Creature of Habit',d:'Play 10 runs.',need:10,have:cnt('runs')},
+ {id:'r50',n:'This Is My Life Now',d:'Play 50 runs.',need:50,have:cnt('runs')},
+ {id:'daily',n:'Daily Dose',d:'Play a Daily Curse.',need:1,have:cnt('dailies')},
+ {id:'streak',n:'Cursed Routine',d:'Play the Daily Curse 3 days in a row.',need:3,have:cnt('dailyBest')},
+ {id:'deep10',n:'Spelunker',d:'Reach floor 10 in Endless Descent.',need:10,have:cnt('deepest')},
+ {id:'deep15',n:'Should Have Turned Back',d:'Reach floor 15 in Endless Descent.',need:15,have:cnt('deepest'),skin:'deep'},
+ {id:'hidden',n:'Talent Scout',d:'Find all 6 hidden wearers.',need:6,have:s=>(s.unlocked||[]).length},
+ {id:'card',n:'Wish You Were Here',d:'Send a death postcard.',need:1,have:cnt('postcards')},
+ {id:'fast',n:'Speedrun (Allegedly)',d:'Win a run in under 12 minutes.',need:1,have:R(r=>r.won&&r.time<720?1:0)}];
+// ---- Armour skins (cosmetic only). 'by' is the achievement that unlocks it. ----
+export const SKINS={
+ plain:{n:'Standard Issue',d:'Rusty, dented, yours.'},
+ bucket:{n:'The Bucket',d:'A bucket for a helmet. Barnaby approves.',by:'m50',extra:'bucket'},
+ gold:{n:'Rusty Gold',d:'Gold leaf over rust. Classy.',by:'winC',mix:['#f2c14e',.5]},
+ bone:{n:'Bone Plate',d:'Made of… let\'s not ask.',by:'k5000',mix:['#efe9d8',.55]},
+ holy:{n:'Shiny and Righteous',d:'Polished to a smug gleam.',by:'clean',mix:['#ffffff',.35],extra:'halo'},
+ shadow:{n:'Hollow King',d:'Darker than it needs to be.',by:'dark',mix:['#2a1240',.55],extra:'crown'},
+ plume:{n:'Goose Plume',d:'A single, magnificent feather.',by:'goose',extra:'plume'},
+ rainbow:{n:'Everyone\'s Favourite',d:'Slowly shifts colour. Show-off.',by:'cls9',rainbow:1},
+ deep:{n:'Abyssal',d:'Still dripping.',by:'deep15',mix:['#2a6ea0',.5]}};
