@@ -1,0 +1,20 @@
+{
+ "findings": [
+  "**Normal is a little easier than the target.** An average human wins 84.5% (95% CI 79–89%), up from 79% before these tweaks. The skill ladder is perfect 93%, expert 86.5%, average 84.5%, casual 77.5%. The target was 70–80% for an average player, so Normal is now slightly too easy.",
+  "**Cursed is more winnable, but still short of the target.** Win rates are perfect 19.5%, expert 11%, average 8% and casual 5.5%, up from 5 / 6 / 3 / 0%. Players clear about 3 floors on average (2.4–2.7 before). The target was 25–35% for an expert.",
+  "**Skill cards really are weak.** A controlled test on the same 200 games forced one card kind each time (average human, Normal):\n  - As trained: 81%\n  - Always Body: 89.5%\n  - Always Attack: 78%\n  - Always Skill: 62%\n  On Cursed, always Skill was also lowest (4.5% against 7.5–9.5%). Skills make up a small share of total damage, so +40% to a skill is worth less than +15% to every hit.",
+  "**Body cards are undervalued, not weak.** Always taking Body wins the most on Normal (89.5%). The bot still never picks helm or chest; it takes Body through specials (251) and boots (94).",
+  "**Loot picks by kind:** Attack 53%, Body 43.5%, Skill 3.3% (Skill 15 and Ultimate 11 picks out of 795). Nearly the same as before the tweaks. Training started from the previous policy and kept its card preferences.",
+  "**The Fight heal didn't change door choices:** Elite 521 against Fight 79 (87%).",
+  "**Class ranking as an average human (floors per wearer):**\n  - Assassin 1.79, Crusader 1.56, Berserker 1.28, Bard 1.28, Cleric 1.21\n  - Necromancer 0.91 (from 0.63), Mage 0.89 (from 0.73), Ranger 0.75 (from 0.67), Goose 0.48 (no change; 92% die)\n  The caster buffs helped. Goose is still far behind.",
+  "**Wearer choice:** training and evaluation pick the first wearer in line, the same as the old random order, so these numbers don't yet include the benefit of choosing."
+ ],
+ "suggestions": [
+  "Skill cards: change what they do instead of adding more percentage. For example, tier I also makes the skill hit everything nearby or adds an effect (slow, heal, extra projectile), and tier II gives a second charge. Then re-run the card-value test with tests/train/cards.cjs.",
+  "Normal: raise monster HP from 2.2× to about 2.35× to bring an average player back to around 80%.",
+  "Cursed: lower monster damage from 2.3× to about 2.0×. HP alone didn't close the gap: wearers still die at about the same rate.",
+  "Goose: the HP buff did nothing. Give the Goose 1 HP per peck or a longer Honk stun.",
+  "Fight vs Elite: a 20% heal isn't enough. Give a Fight +1 card on its loot screen.",
+  "Teach the bot to choose wearers (for example, prefer the strongest class at the front of the line) to measure how much choosing helps."
+ ]
+}

@@ -25,8 +25,9 @@ ok(await pg.locator('[data-act=room]').count()===2,'door choice shows 2 rooms');
 await pg.screenshot({path:'n_doors.png'});
 // force elite
 await pg.evaluate(()=>{T.g.doorOpts.r=['elite','shop']});await pg.click('[data-act=doors]').catch(()=>{});
-await pg.evaluate(()=>{T.g.room='elite';document.querySelector('#ov').classList.remove('on');T.startFloor();T.p.hp=1e6});await pg.waitForTimeout(3500);
-ok(await pg.evaluate(()=>T.g.en.length>0&&T.g.en.every(e=>e.mod)),'elite enemies all have modifiers');
+await pg.evaluate(()=>{T.g.room='elite';document.querySelector('#ov').classList.remove('on');T.g.paused=true;T.startFloor();T.p.hp=1e6});
+// step until the first monsters are in, before any can die and split (split children carry no modifier)
+ok(await pg.evaluate(()=>{for(let i=0;i<300&&T.g.en.length<2;i++)T.update(1/60);const r=T.g.en.length>0&&T.g.en.every(e=>e.mod);T.g.paused=false;return r}),'elite enemies all have modifiers');
 await pg.screenshot({path:'n_elite.png'});
 // kill a splits enemy
 // pause the live loop and step one frame by hand, so auto-attacks can't kill other enemies (or the minis) in between
