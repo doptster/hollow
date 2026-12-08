@@ -5,7 +5,8 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly).
 - After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
   - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
-  - **Skill:** a tier for one of your two skills (−25% cooldown, +40% power each) or for the ultimate (+25% charge, +20% power, and half a charge right away).
+  - **Skill:** evolve one of your two skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 18 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%. Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
+  - **Combo** (gold): appears once you own both halves. Wildfire (Keen Edge + Smouldering Knuckle): crits set nearby monsters on fire. Spiked Rush (Rocket Soles + Hedgehog Plating): dashing deals 3× thorns. Prism (Mirror Visor + a tier II helm): reflected shots pierce for +50%. Momentum (Quick Hands + any skill upgrade): each skill cast gives +30% attack speed for 3 s.
   - **Body:** a better helm (crit, ult charge), chest (+50 HP and a 20% heal) or boots (speed), or a special piece: fire punches, thorns, a mirror visor or rocket boots.
   Everything stays with the armour, so later wearers benefit too.
 - Floors end as soon as the last monster dies. Coins fly to you and you head downstairs.
@@ -18,6 +19,9 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
 - **Choose your wearer:** at the start of a run and after every death, pick one of the next three adventurers in line. Each card shows their class, HP, speed, attack, skills and ultimate. The others wait their turn.
+- **Progress after every run:** the end screen lists records you broke, how much rust until the next Armoury upgrade, how close you are to the next hidden wearer, and anything you just unlocked.
+- **Hall of the Fallen:** every wearer who ever wore you, how often they fell, their deepest floor and their last words, plus your ten most recent deaths. Hidden wearers show as silhouettes with their unlock condition.
+- **Hidden wearers:** six more adventurers, each a twist on a class, unlocked by lifetime milestones: Barnaby the Bucket Knight (reach floor 3), Madame Fizz (win on Normal or Cursed), Gravedigger Moss (mourn 25 wearers), Twig (defeat 500 monsters), Sister Agnes (win with the "A Decent Bucket" ending) and Sir Honksalot (win while a Goose wears you).
 - **Guided first run:** your very first run starts with Sir Brenda (sturdy and forgiving) and short tips at the top of the arena about skills, the ultimate, pausing and low HP. The loot and door screens explain the choices. Tips can be turned on or off from the pause menu.
 - **Pause to read your wearer:** P, Escape or the ❚❚ button pauses the game and shows what the current wearer can do: HP, damage per hit, attacks per second, crit and speed, then the basic attack, both skills (with their current cooldowns and upgrades), the ultimate and its charge, dash, specials and training.
 - **Difficulty:** Easy (8 wearers; monsters have 1.6× HP, 1.1× damage, 1.3× count), Normal (6 wearers; 2.2× HP, 1.7× damage, 1.6× count, 20% faster) or Cursed (4 wearers; 2.7× HP, 2.3× damage, 2.2× count, 40% faster, ×1.5 rust). Monsters arrive in waves.
