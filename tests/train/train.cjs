@@ -27,7 +27,7 @@ const gauss=()=>Math.sqrt(-2*Math.log(urand()))*Math.cos(2*Math.PI*urand());
   fs.writeFileSync(LOG,'gen,minutes,seeds,mean_policy_score,mean_policy_winrate,baseline_score,baseline_winrate,best_candidate_score,sigma\n')}
  rs=S.rs;console.log(`resuming at generation ${S.gen}, ${(S.elapsedMs/60000).toFixed(0)} min trained so far`);
  const segEnd=t0+SEGMENT_MIN*60000;
- while(Date.now()<segEnd&&S.elapsedMs<TOTAL_H*3600000){ // S.elapsedMs already includes this segment's finished generationsconst g0=Date.now();
+ while(Date.now()<segEnd&&S.elapsedMs<TOTAL_H*3600000){const g0=Date.now(); // S.elapsedMs already includes this segment's finished generations
   const seeds=Array.from({length:NSEEDS},(_,i)=>1000003*(S.gen+1)+i*7919);
   const Z=[],Y=[];for(let k=0;k<lam;k++){const z=Array.from({length:n},gauss),y=z.map((v,i)=>Math.sqrt(S.C[i])*v);Y.push(y);Z.push(S.m.map((v,i)=>v+S.sigma*y[i]))}
   const jobs=[...Z.map(z=>({P:decode(z),seeds,diff:'normal'})),{P:decode(S.m),seeds,diff:'normal'},{P:BASELINE,seeds,diff:'normal'}];
