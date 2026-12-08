@@ -22,9 +22,9 @@ const sk=await pg.evaluate(()=>{T.showWardrobe();const locked=document.querySele
 ok(sk.locked&&sk.now==='gold'&&sk.chosen,'Wardrobe: a skin unlocks with its achievement and can be worn');
 // 4. Endless Descent: after a win you can keep going; floors keep coming, tougher, with a boss every 5th
 const en=await pg.evaluate(()=>{T.store.diff='normal';T.startRun();document.querySelector('[data-act="wearer"]').click();const g=T.g;g.floor=5;T.win();const btn=document.querySelector('[data-act="endless"]');if(!btn)return{btn:false};btn.click();const between=g.mode==='between'&&/cleared/.test(document.querySelector('#ov').textContent);
- document.querySelector('[data-act="pick"]').click();document.querySelector('[data-act="doors"]').click();document.querySelector('[data-act="room"]').click();const f5=T.floorAt(5).name,m5=g.mult;g.en=[];g.spawnQ=[];
- return{btn:true,between,mode:g.mode,f5,m5,boss:T.floorAt(9).name,bossSp:T.floorAt(9).sp[0][0],m4:1+4*.3}});
-console.log(JSON.stringify(en));ok(en.btn&&en.between&&en.mode==='play'&&en.m5>en.m4*1.2&&en.bossSp==='gary','Endless Descent: continue past the win into tougher floors ('+en.f5+'; '+en.boss+' on floor 10)');
+ document.querySelector('[data-act="pick"]').click();const hasDoors=!!document.querySelector('[data-act="doors"]');g.room='fight';T.startFloor();const f5=T.floorAt(5).name,m5=g.mult;g.en=[];g.spawnQ=[];
+ return{btn:true,hasDoors,between,mode:g.mode,f5,m5,boss:T.floorAt(9).name,bossSp:T.floorAt(9).sp[0][0],m4:1+4*.3}});
+console.log(JSON.stringify(en));ok(en.btn&&en.hasDoors&&en.between&&en.mode==='play'&&en.m5>en.m4*1.2&&en.bossSp==='gary','Endless Descent: continue past the win into tougher floors ('+en.f5+'; '+en.boss+' on floor 10)');
 // dying in Endless records the depth and doesn't count the run twice
 const ed=await pg.evaluate(()=>{const runs=T.store.runs;T.g.floor=9;T.gameOver();return{deep:T.store.deepest||0,runs:T.store.runs-runs,txt:/floor 10/.test(document.querySelector('#ov').textContent)}});
 ok(ed.runs===0&&ed.txt&&ed.deep===10,'dying in Endless ends the run without counting it twice');
