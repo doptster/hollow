@@ -1,6 +1,6 @@
 // Builds training/report.html (a self-contained page with charts) and training/REPORT.md from
-// training/log.csv, training/eval.json and training/findings.json. Usage: node tests/train/report.cjs
-const fs=require('fs');const path=require('path');const DIR=path.join(__dirname,'../../training');
+// <dir>/log.csv, eval.json and findings.json. Usage: node tests/train/report.cjs [--dir training/human-average]
+const fs=require('fs');const path=require('path');const ai=process.argv.indexOf('--dir');const DIR=path.resolve(__dirname,'../..',ai>0?process.argv[ai+1]:'training');
 const log=fs.readFileSync(path.join(DIR,'log.csv'),'utf8').trim().split('\n').slice(1).map(l=>{const c=l.split(',').map(Number);return{gen:c[0],min:c[1],m:c[3],mw:c[4],b:c[5],bw:c[6],best:c[7],sigma:c[8]}});
 const ev=JSON.parse(fs.readFileSync(path.join(DIR,'eval.json'),'utf8'));
 const F=JSON.parse(fs.readFileSync(path.join(DIR,'findings.json'),'utf8'));
@@ -14,7 +14,10 @@ const moved=ev.spec.map(([k,lo,hi,base,desc])=>({k,desc,lo,hi,base:ev.baseline[k
 const fmt=v=>Math.abs(v)>=10?Math.round(v):Math.abs(v)>=1?v.toFixed(1):v.toFixed(2);
 const pct=v=>{const x=v*100,r=Math.round(x);return (Math.abs(x-r)<.05?r:x.toFixed(1))+'%'}; // 99.5% must not read as 100%
 const choiceKeys=[...new Set([...Object.keys(ev.choices.trained),...Object.keys(ev.choices.baseline)])].sort();
-const DATA={curve,diffs,classes,lastGen:log.length,minutes:log.length?log[log.length-1].min:0};
+const PROF=['perfect','expert','average','casual'],HUM={perfect:'Perfect reflexes',expert:'Expert',average:'Average',casual:'Casual'};
+const prof=ev.profiles?['normal','cursed','easy'].map(d=>({d,rows:PROF.filter(h=>ev.profiles[h]).map(h=>({h,n:HUM[h],t:ev.profiles[h][d].trained,b:ev.profiles[h][d].baseline}))})):null;
+const who=ev.human&&ev.human!=='perfect'?`${HUM[ev.human].toLowerCase()} human player`:'perfect-reflex bot';
+const DATA={prof,curve,diffs,classes,lastGen:log.length,minutes:log.length?log[log.length-1].min:0};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 
@@ -34,11 +37,11 @@ table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{text
 details{margin:4px 0 10px}summary{cursor:pointer;color:var(--text-secondary);font-size:13px}ul{padding-left:20px}li{margin:6px 0}.note{color:var(--text-secondary);font-size:13px}
 </style></head><body><div class="viz-root"><main>
 <h1>What the self-training bot learned</h1>
-<p class="sub">HOLLOW · ${DATA.lastGen} generations of evolution (${Math.round(DATA.minutes)} minutes, ${(DATA.lastGen*26*(log.length?32:0)).toLocaleString()} games) · evaluated on ${ev.seeds} fresh games per difficulty</p>
+<p class="sub">HOLLOW · ${DATA.lastGen} generations of evolution (${Math.round(DATA.minutes)} minutes, ${(DATA.lastGen*26*(log.length?32:0)).toLocaleString()} games) · evaluated on ${ev.seeds} fresh games per difficulty · trained and judged as an ${who}${ev.human&&ev.human!=='perfect'?' (sees the game '+({expert:150,average:250,casual:350}[ev.human])+' ms late, re-steers a few times a second, misses some shots)':''}</p>
 <div class="tiles">
-<div class="tile"><b>${pct(diffs[1].t.winRate)}</b><span>trained bot wins on Normal (simple bot: ${pct(diffs[1].b.winRate)})</span></div>
+<div class="tile"><b>${pct(diffs[1].t.winRate)}</b><span>trained bot wins on Normal as an ${who} (simple bot: ${pct(diffs[1].b.winRate)})</span></div>
 <div class="tile"><b>${diffs[1].t.wearersLost.toFixed(1)}</b><span>wearers lost per run on Normal (simple bot: ${diffs[1].b.wearersLost.toFixed(1)})</span></div>
-<div class="tile"><b>${pct(diffs[2].t.winRate)}</b><span>trained bot wins on Cursed (simple bot: ${pct(diffs[2].b.winRate)})</span></div>
+<div class="tile"><b>${pct(diffs[2].t.winRate)}</b><span>trained bot wins on Cursed as an ${who} (simple bot: ${pct(diffs[2].b.winRate)})</span></div>
 </div>
 <h2>Findings</h2><ul>${F.findings.map(f=>`<li>${md(f)}</li>`).join('')}</ul>
 <h2>Suggested balance changes</h2><p class="note">Suggestions only: nothing in the game was changed.</p><ul>${F.suggestions.map(f=>`<li>${md(f)}</li>`).join('')}</ul>
@@ -47,9 +50,13 @@ details{margin:4px 0 10px}summary{cursor:pointer;color:var(--text-secondary);fon
 <div class="card" id="c1"><div class="legend"><span><i style="background:var(--series-1)"></i>Trained bot</span><span><i style="background:var(--series-2)"></i>Simple bot</span></div><svg id="s1" viewBox="0 0 800 300" role="img" aria-label="Learning curve: score per game by generation"></svg><div class="tip"></div></div>
 <details><summary>Table view</summary><table><tr><th>Generation</th><th class="n">Trained</th><th class="n">Simple</th></tr>${log.filter((_,i)=>i%Math.max(1,Math.ceil(log.length/20))===0||i===log.length-1).map((r,i)=>`<tr><td>${r.gen}</td><td class="n">${curve.t[r.gen-1].toFixed(2)}</td><td class="n">${curve.b[r.gen-1].toFixed(2)}</td></tr>`).join('')}</table></details>
 
-<h2>Win rate by difficulty</h2><p class="note">${ev.seeds} fresh games each, never used in training. Whiskers show the 95% confidence interval.</p>
+<h2>Win rate by difficulty</h2><p class="note">Played as an ${who}. ${ev.seeds} fresh games each, never used in training. Whiskers show the 95% confidence interval.</p>
 <div class="card" id="c2"><div class="legend"><span><i style="background:var(--series-1)"></i>Trained bot</span><span><i style="background:var(--series-2)"></i>Simple bot</span></div><svg id="s2" viewBox="0 0 800 280" role="img" aria-label="Win rate by difficulty"></svg><div class="tip"></div></div>
 <details><summary>Table view</summary><table><tr><th>Difficulty</th><th>Bot</th><th class="n">Win rate</th><th class="n">95% CI</th><th class="n">Floors</th><th class="n">Wearers lost</th><th class="n">Corruption</th></tr>${diffs.flatMap(x=>[['Trained',x.t],['Simple',x.b]].map(([n,v])=>`<tr><td>${x.d[0].toUpperCase()+x.d.slice(1)}</td><td>${n}</td><td class="n">${pct(v.winRate)}</td><td class="n">${pct(v.ci95[0])}–${pct(v.ci95[1])}</td><td class="n">${v.floors.toFixed(2)}</td><td class="n">${v.wearersLost.toFixed(2)}</td><td class="n">${Math.round(v.corruption)}%</td></tr>`)).join('')}</table></details>
+
+${prof?`<h2>Win rate by player skill</h2><p class="note">The same two strategies played with human limits: <b>Expert</b> reacts in 150 ms, <b>Average</b> in 250 ms, <b>Casual</b> in 350 ms. Slower profiles also re-steer less often, steer less precisely, miss more shots, look away now and then, and sometimes pick the second-best card or door. ${ev.seeds} fresh games each; whiskers are 95% confidence intervals.</p>
+${prof.slice(0,2).map((x,i)=>`<div class="card" id="c${4+i}"><div class="legend"><b style="color:var(--text-primary)">${x.d[0].toUpperCase()+x.d.slice(1)}</b><span><i style="background:var(--series-1)"></i>Trained bot</span><span><i style="background:var(--series-2)"></i>Simple bot</span></div><svg id="s${4+i}" viewBox="0 0 800 240" role="img" aria-label="Win rate by player skill on ${x.d}"></svg><div class="tip"></div></div>`).join('')}
+<details><summary>Table view</summary><table><tr><th>Difficulty</th><th>Player</th><th class="n">Trained wins</th><th class="n">95% CI</th><th class="n">Simple wins</th><th class="n">95% CI</th><th class="n">Wearers lost (trained)</th></tr>${prof.flatMap(x=>x.rows.map(r=>`<tr><td>${x.d[0].toUpperCase()+x.d.slice(1)}</td><td>${r.n}</td><td class="n">${pct(r.t.winRate)}</td><td class="n">${pct(r.t.ci95[0])}–${pct(r.t.ci95[1])}</td><td class="n">${pct(r.b.winRate)}</td><td class="n">${pct(r.b.ci95[0])}–${pct(r.b.ci95[1])}</td><td class="n">${r.t.wearersLost.toFixed(2)}</td></tr>`)).join('')}</table></details>`:''}
 
 <h2>Class strength on Normal</h2><p class="note">Floors cleared per wearer before they die or the run ends. Higher is stronger. Sorted by the trained bot.</p>
 <div class="card" id="c3"><div class="legend"><span><i style="background:var(--series-1)"></i>Trained bot</span><span><i style="background:var(--series-2)"></i>Simple bot</span></div><svg id="s3" viewBox="0 0 800 ${classes.length*44+30}" role="img" aria-label="Floors cleared per wearer, by class"></svg><div class="tip"></div></div>
@@ -97,6 +104,7 @@ function bars(id,cats,get,opt){const s=document.getElementById(id),card=s.parent
     const hr=el('rect',{x:x-2,y:T,width:bw+4,height:H-T-B,fill:'transparent'},s);hr.addEventListener('pointermove',e=>tip(e,c,k));hr.addEventListener('pointerleave',()=>hide(card))})})}}
 const P=v=>{const x=v*100,r=Math.round(x);return (Math.abs(x-r)<.05?r:x.toFixed(1))+'%'},cap=s=>s[0].toUpperCase()+s.slice(1),nm={t:'Trained bot',b:'Simple bot'};
 bars('s2',D.diffs,(c,k)=>c[k].winRate,{max:1,tick:.25,fmtTick:P,fmtVal:P,label:c=>cap(c.d),ci:(c,k)=>c[k].ci95,tip:(c,k)=>[[null,cap(c.d)+' · '+nm[k]],[P(c[k].winRate),'wins (95% CI '+P(c[k].ci95[0])+'–'+P(c[k].ci95[1])+')'],[c[k].wearersLost.toFixed(2),'wearers lost per run']]});
+if(D.prof)D.prof.slice(0,2).forEach((x,i)=>bars('s'+(4+i),x.rows,(c,k)=>c[k].winRate,{max:1,tick:.25,fmtTick:P,fmtVal:P,label:c=>c.n,ci:(c,k)=>c[k].ci95,tip:(c,k)=>[[null,cap(x.d)+' · '+c.n+' · '+nm[k]],[P(c[k].winRate),'wins (95% CI '+P(c[k].ci95[0])+'–'+P(c[k].ci95[1])+')'],[c[k].wearersLost.toFixed(2),'wearers lost per run']]}));
 const cmax=Math.ceil(Math.max(...D.classes.flatMap(c=>[c.t.floorsPerLife,c.b.floorsPerLife]))*2)/2;
 bars('s3',D.classes,(c,k)=>c[k].floorsPerLife,{horizontal:true,max:cmax,tick:.5,fmtTick:v=>v,fmtVal:v=>v.toFixed(2),label:c=>c.n,tip:(c,k)=>[[null,c.n+' · '+nm[k]],[c[k].floorsPerLife.toFixed(2),'floors per wearer'],[P(c[k].deathRate),'of wearers die'],[c[k].killsPerLife.toFixed(1),'kills per wearer']]});
 </script></body></html>`;

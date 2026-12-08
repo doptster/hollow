@@ -1,0 +1,5 @@
+gen,minutes,seeds,mean_policy_score,mean_policy_winrate,baseline_score,baseline_winrate,best_candidate_score,sigma
+1,1.3,32,7.156,0.938,5.813,0.688,7.488,0.564
+2,2.6,32,7.456,1.000,6.519,0.813,7.544,0.547
+3,3.6,32,7.581,1.000,5.750,0.688,7.550,0.538
+4,4.6,32,7.487,1.000,6.025,0.719,7.594,0.525
