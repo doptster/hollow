@@ -18,9 +18,9 @@ let ok=true;for(const[k,v]of Object.entries(r)){if(k==='ult')continue;for(const[
 const u=r.ult,up=u.lockSeconds===25&&u.chargeAfter20s===0&&u.chargeAfter28s>0&&u.lockSeconds>u.maxSkillCd;console.log(up?'PASS':'FAIL','ultimate lockout',JSON.stringify(u));
 // real input: E key on desktop, skill button on a phone
 const pd=await b.newPage({viewport:{width:1200,height:820}});pd.on('pageerror',e=>errs.push(e.message));await pd.goto('file://'+process.cwd()+'/../dist-test/index.html');await pd.waitForTimeout(300);
-await pd.click('[data-act="start"]');await pd.waitForTimeout(1500);await pd.focus('#cv');await pd.keyboard.press('e');await pd.waitForTimeout(100);await pd.keyboard.press('r');await pd.waitForTimeout(100);
+await pd.click('[data-act="start"]');await pd.click('[data-act="wearer"]');await pd.waitForTimeout(1500);await pd.evaluate(()=>{T.p.scd=[0,0]});await pd.focus('#cv');await pd.keyboard.press('e');await pd.waitForTimeout(100);await pd.keyboard.press('r');await pd.waitForTimeout(100);
 const kd=await pd.evaluate(()=>T.p.scd.map(x=>x>0));console.log(kd[0]&&kd[1]?'PASS':'FAIL','E and R keys cast skills',JSON.stringify(kd));await pd.screenshot({path:'skills_desktop.png'});
 const ctx=await b.newContext({...devices['iPhone 13']});const pm=await ctx.newPage();pm.on('pageerror',e=>errs.push(e.message));await pm.goto('file://'+process.cwd()+'/../dist-test/index.html');await pm.waitForTimeout(300);
-await pm.tap('[data-act="start"]');await pm.waitForTimeout(2500);const vis=await pm.isVisible('#tS1');await pm.tap('#tS1');await pm.waitForTimeout(150);
+await pm.tap('[data-act="start"]');await pm.tap('[data-act="wearer"]');await pm.waitForTimeout(2500);const vis=await pm.isVisible('#tS1');await pm.tap('#tS1');await pm.waitForTimeout(150);
 const td=await pm.evaluate(()=>T.p.scd[0]>0);console.log(vis&&td?'PASS':'FAIL','phone skill button visible and casts');await pm.waitForTimeout(600);await pm.screenshot({path:'skills_phone.png'});
 console.log('errors',errs.length?errs:'none');await b.close()})();

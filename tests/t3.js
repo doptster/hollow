@@ -13,7 +13,7 @@ await pg.evaluate(()=>{T.store.rust=200});await pg.click('[data-act=armoury]');
 await pg.click('[data-act=buy][data-id=helm]');await pg.click('[data-act=buy][data-id=queue]');
 ok(await pg.evaluate(()=>T.store.rust===140&&T.store.up.helm===1&&T.store.up.queue===1),'armoury buys deduct rust and raise levels');
 await pg.screenshot({path:'n_arm.png'});
-await pg.click('[data-act=start]');await pg.waitForTimeout(300);
+await pg.click('[data-act=start]');await pg.click('[data-act=wearer]');await pg.waitForTimeout(300);
 ok(await pg.evaluate(()=>T.g.arm.helm===1&&T.g.queue.length+1===5),'perks apply (helm 1, cursed 4+1 wearers)');
 ok(await pg.evaluate(()=>{try{['swing','hit','crit','kill','hurt','coin','heal','door','die','absorb','gary','buy'].forEach(T.sfx);return true}catch(e){return false}}),'all sfx run');
 // natural play
@@ -54,16 +54,16 @@ await pg.evaluate(()=>{T.g.kills=40;T.g.garyDead=true;T.g.en=[];T.g.spawnQ=[];T.
 const r1=await pg.evaluate(()=>T.store.rust);ok(r1>140,'win pays rust: '+r1);
 await pg.screenshot({path:'n_win.png'});
 // game over path
-await pg.click('[data-act=start]');await pg.waitForTimeout(300);
-for(let i=0;i<6;i++){await pg.evaluate(()=>{if(T.p.w)T.p.hp=-1});await pg.waitForTimeout(4600)}
+await pg.click('[data-act=start]');await pg.click('[data-act=wearer]');await pg.waitForTimeout(300);
+for(let i=0;i<14&&!(await pg.evaluate(()=>T.g.mode==='over'));i++){await pg.evaluate(()=>{if(T.p.w)T.p.hp=-1});await pg.waitForTimeout(2600);const w=await pg.$('[data-act=wearer]');if(w)await w.click()}
 ok(await pg.evaluate(()=>T.g.mode==='over'),'game over reached');
 await pg.screenshot({path:'n_over.png'});
 const r2=await pg.evaluate(()=>T.store.rust);await pg.reload();
 ok(await pg.evaluate(r=>T.store.rust===r,r2),'rust persists after reload');
 // pause + mute
-await pg.click('[data-act=start]');await pg.keyboard.press('KeyP');await pg.click('[data-act=mute]');
+await pg.click('[data-act=start]');await pg.click('[data-act=wearer]');await pg.keyboard.press('KeyP');await pg.click('[data-act=mute]');
 ok(await pg.evaluate(()=>T.store.muted===true),'mute from pause');
-await pg.click('[data-act=restart]');ok(await pg.evaluate(()=>!T.g.paused&&T.g.mode==='play'),'restart run');
+await pg.click('[data-act=restart]');await pg.click('[data-act=wearer]');ok(await pg.evaluate(()=>!T.g.paused&&T.g.mode==='play'),'restart run');
 // easy natural loop
 await pg.keyboard.press('KeyM');
 console.log('ERRORS:',errs.join('\n')||'none');

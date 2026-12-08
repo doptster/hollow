@@ -39,7 +39,7 @@ export function showChoose(){g.mode='choose';const first=g.first,n=first?1:Math.
  const head=first?`<h2>Your first wearer</h2><p class="lead">Sir Brenda is sturdy and forgiving, so she's a good first pick. From now on you'll choose from three.</p>`:dead?`<h2>Who gets you next?</h2><p>${esc(dead.n)} is gone. You keep every upgrade you absorbed. ${g.queue.length} adventurers are still in line.</p>`:`<h2>Who puts you on?</h2><p>Three adventurers wander in. Pick one; the others wait their turn in line.</p>`;
  show(head+`<div class="cards">${g.queue.slice(0,n).map(wearerCard).join('')}</div>`)}
 export function startRun(){blank('play');g.choose=true;const demo=import.meta.env.MODE==='demo';g.guide=!demo&&store.tips!==false?{}:null;g.guideT=0;
- g.first=!demo&&!store.played;if(g.first){const i=g.queue.findIndex(w=>w.cls==='crusader');if(i>0)g.queue.unshift(g.queue.splice(i,1)[0]);else if(i<0){const j=g.pool.findIndex(w=>w.cls==='crusader');if(j>=0)g.queue.unshift(g.pool.splice(j,1)[0])}}
+ g.first=!demo&&!store.played;if(g.first){const i=g.queue.findIndex(w=>w.cls==='crusader');if(i>0)g.queue.unshift(g.queue.splice(i,1)[0]);else if(i<0){const j=g.pool.findIndex(w=>w.cls==='crusader');if(j>=0){g.queue.unshift(g.pool.splice(j,1)[0]);g.pool.push(g.queue.pop())}}}
  sfx('door');logEl.innerHTML='';renderSide();showChoose()}
 export function endRun(){if(!store.played){store.played=1;if(store.tips===undefined)store.tips=false;save()}}
 // First-run tips: short notes at the top of the arena, one at a time, triggered by what's happening.
