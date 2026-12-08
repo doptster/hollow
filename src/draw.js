@@ -77,7 +77,7 @@ export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(
  drawRoom();
  for(const d of g.drops){const b=Math.sin(d.t*6+d.x)*1.5;if(d.k==='coin'){circ(d.x,d.y+b,4,'#f2c14e');circ(d.x-1,d.y+b-1,1.5,'#fff3c4')}else{ctx.fillStyle='#ef6a47';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('♥',d.x,d.y+4+b)}}
  const items=g.en.map(e=>({y:e.y,f:()=>drawEnemy(e)}));for(const a of g.allies)items.push({y:a.y,f:()=>drawAlly(a)});if(p.bulw>0&&p.w){ctx.globalAlpha=.55+Math.sin(g.t*14)*.15;ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-4,22,0,7);ctx.stroke();ctx.globalAlpha=1}if(p.holy>0&&p.w){ctx.globalAlpha=.18+Math.sin(g.t*10)*.05;circ(p.x,p.y,75,'#ffe08a');ctx.globalAlpha=1}
- for(const c of g.clouds){ctx.globalAlpha=Math.min(1,c.t)*.28;circ(c.x,c.y,c.r,'#7bd35a');ctx.globalAlpha=Math.min(1,c.t)*.5;circ(c.x+Math.sin(g.t*2+c.x)*c.r*.3,c.y,c.r*.45,'#a6ef7a');ctx.globalAlpha=1}
+ for(const c of g.clouds){const[c1,c2]=c.fire?['#ff6b2b','#ffb347']:c.heal?['#8a63c4','#b89be6']:['#7bd35a','#a6ef7a'];ctx.globalAlpha=Math.min(1,c.t)*.28;circ(c.x,c.y,c.r,c1);ctx.globalAlpha=Math.min(1,c.t)*.5;circ(c.x+Math.sin(g.t*2+c.x)*c.r*.3,c.y,c.r*.45,c2);ctx.globalAlpha=1}
  for(const b of g.bombs){const k=1-b.t/b.max;ell(b.x,b.y,20*k+6,8*k+3,'rgba(255,90,40,.3)')}
  items.push({y:p.y,f:()=>drawHero(p.x,p.y,p.face,p.w,p.sw,p.walk,!p.w)});if(g.tr&&g.tr.nw&&g.tr.t>1.6){const T=g.tr;items.push({y:T.y,f:()=>drawPerson(T.x,T.y,T.nw,T.walk||0)})}
  items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());

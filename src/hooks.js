@@ -2,7 +2,7 @@
 import {sfx} from './audio.js';
 import {SK,skill} from './data.js';
 import {SPEC,BASELINE,HUMAN,decode,encode,playRun} from './policy.js';
-import {floorDone,g,newRun,p,startFloor,ult,update} from './game.js';
+import {floorDone,g,hit,newRun,offers,p,startFloor,ult,update} from './game.js';
 import {store} from './state.js';
-import {renderSide,startRun} from './ui.js';
-export function installHooks(){window.T={get g(){return g},get p(){return p},get store(){return store},floorDone,startFloor,update,newRun,startRun,ult,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}
+import {renderSide,showHall,startRun,win} from './ui.js';
+export function installHooks(){window.T={get g(){return g},get p(){return p},get store(){return store},floorDone,startFloor,update,newRun,startRun,hit,offers,win,showHall,ult,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}

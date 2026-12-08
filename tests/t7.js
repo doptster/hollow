@@ -25,7 +25,7 @@ const bal=await pg.evaluate(()=>{const ov=document.querySelector('#ov');const pi
  const clear=room=>{T.newRun();T.p.w=Object.assign({},T.p.w,{regen:0});T.g.room=room;T.startFloor();T.g.en=[];T.g.spawnQ=[];T.p.hp=20;T.update(1/60);return T.p.hp-20};
  return{pow,cd,ult,chestHeal,chestExp,fight:clear('fight'),elite:clear('elite'),mhp:T.p.w.hp}});
 console.log(JSON.stringify(bal));
-ok(Math.abs(bal.pow-1.8)<1e-9&&Math.abs(bal.cd-.5625)<1e-9,'skill tier II: ×1.8 power, ×0.5625 cooldown');
+ok(Math.abs(bal.pow-1.5)<1e-9&&Math.abs(bal.cd-.64)<1e-9,'skill tier II (Mastery): ×1.5 power, ×0.64 cooldown');
 ok(bal.ult===60,'ultimate card fills 50 charge');
 ok(Math.abs(bal.chestHeal-bal.chestExp)<1e-6,'chest card heals 20% of max HP');
 ok(bal.fight>0&&bal.elite===0,'clearing a Fight heals ('+bal.fight.toFixed(1)+' HP), an Elite does not');

@@ -21,7 +21,7 @@ export const SPEC=[
  ['loot.chest',-2,2,0,'preference for chest cards'],['loot.boots',-2,2,0,'preference for boots cards'],
  ['loot.special',-2,2,0,'preference for special pieces'],['loot.heal',-2,2,-2,'preference for the heal card'],
  ['loot.healBelow',0,1,0,'take the heal card when HP is below this fraction'],
- ['loot.attack',-2,2,0,'preference for attack upgrades (Quick Hands, Keen Edge, Heavy Hitter)'],['loot.skill',-2,2,0,'preference for skill upgrades'],
+ ['loot.attack',-2,2,0,'preference for attack upgrades (Quick Hands, Keen Edge, Heavy Hitter)'],['loot.skill',-2,2,0,'preference for skill upgrades'],['loot.combo',-2,2,1,'preference for combo cards'],
  ['loot.ult',-2,2,0,'preference for ultimate upgrades'],
  ['door.fight',-2,2,0,'preference for Fight doors'],['door.elite',-2,2,0,'preference for Elite doors'],
  ['door.shop',-2,2,0,'preference for Shop doors'],['door.shrine',-2,2,0,'preference for Shrine doors'],
@@ -89,9 +89,9 @@ export function humanStep(P,H,dt=1/60){if(!H||H.name==='perfect'){const r=fightS
 const btns=a=>[...ov.querySelectorAll(`[data-act="${a}"]:not([disabled])`)];
 export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.rand()<H.slip;if(!ov.classList.contains('on'))return null;const hpf=p.w?p.hp/(p.w.hp+g.arm.chest*50):1;
  const picks=btns('pick');
- if(picks.length&&g.offers){const score=o=>o.k==='heal'?P['loot.heal']+(hpf<P['loot.healBelow']?5:0):o.k==='sp'?P['loot.special']:o.k==='atk'?P['loot.attack']:o.k==='sk'?P['loot.skill']:o.k==='ult'?P['loot.ult']:o.slot==='gaunt'?P['loot.weapon']:P['loot.'+o.slot]??0;
+ if(picks.length&&g.offers){const score=o=>o.k==='heal'?P['loot.heal']+(hpf<P['loot.healBelow']?5:0):o.k==='sp'?P['loot.special']:o.k==='atk'?P['loot.attack']:o.k==='sk'?P['loot.skill']:o.k==='combo'?P['loot.combo']:o.k==='ult'?P['loot.ult']:o.slot==='gaunt'?P['loot.weapon']:P['loot.'+o.slot]??0;
   let bi=0,bs=-1e9;g.offers.forEach((o,i)=>{const s=score(o)-i*1e-6;if(s>bs){bs=s;bi=i}});
-  if(g.offers.length>1&&slip()){const rk=g.offers.map((o,i)=>[score(o)-i*1e-6,i]).sort((a,b)=>b[0]-a[0]);bi=rk[1][0]>-1e9?rk[1][1]:bi}const b=picks.find(x=>+x.dataset.i===bi)||picks[0];b.click();const o=g.offers[bi];return {why:`took "${o.title}"`,key:'loot:'+(o.k==='heal'?'heal':o.k==='sp'?'special':o.k==='atk'?'attack':o.k==='sk'?'skill':o.k==='ult'?'ult':o.slot==='gaunt'?'weapon':o.slot)}}
+  if(g.offers.length>1&&slip()){const rk=g.offers.map((o,i)=>[score(o)-i*1e-6,i]).sort((a,b)=>b[0]-a[0]);bi=rk[1][0]>-1e9?rk[1][1]:bi}const b=picks.find(x=>+x.dataset.i===bi)||picks[0];b.click();const o=g.offers[bi];return {why:`took "${o.title}"`,key:'loot:'+(o.k==='heal'?'heal':o.k==='sp'?'special':o.k==='atk'?'attack':o.k==='sk'?'skill':o.k==='combo'?'combo':o.k==='ult'?'ult':o.slot==='gaunt'?'weapon':o.slot)}}
  const ws=btns('wearer');if(ws.length){const b=ws.length>1&&slip()?ws[1]:ws[0],w=g.queue[+b.dataset.i];b.click();return {why:`picked ${w?w.n+' the '+w.c:'a wearer'}`}}
  const go=btns('doors')[0]||btns('go')[0];if(go){go.click();return null}
  const rooms=btns('room');if(rooms.length){let best=rooms[0],bs=-1e9;for(const b of rooms){const s=P['door.'+b.dataset.r]+rand()*1e-3;if(s>bs){bs=s;best=b}}if(rooms.length>1&&slip())best=rooms.find(b=>b!==best);best.click();return {why:`chose the ${best.dataset.r} door`,key:'door:'+best.dataset.r}}
@@ -108,7 +108,7 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
 // Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
 export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect'}){const H=human==='perfect'?null:makeHuman(human,seed);
  const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
- try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0};newRun();
+ try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0};store.unlocked=[];newRun();
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
   let steps=0,menuGuard=0;const choices={};const cap=maxMinutes*3600;
   while(steps<cap&&g.mode!=='over'&&g.mode!=='won'){note();
