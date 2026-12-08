@@ -100,3 +100,5 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .ach li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;opacity:.75}.ach li.done{opacity:1;border-color:var(--gold)}
 .ach b{display:block;font-size:13px}.ach small{display:block;font-size:11px;color:#b8a8c7}
 .ach .bar{display:block;height:5px;background:#0d0910;border-radius:3px;margin-top:4px;overflow:hidden}.ach .bar i{display:block;height:100%;background:var(--teal)}
+.cb.set b{font-size:14px}#savecode{width:100%;box-sizing:border-box;background:#0d0910;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
+.btn.danger{border-color:var(--rust);color:var(--rust)}.howto{text-align:left;padding-left:18px}.howto li{margin:6px 0}

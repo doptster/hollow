@@ -12,5 +12,15 @@ export const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.r
 export let store={best:0,mourned:0,wins:0,rust:0,diff:'normal',muted:false,manual:false,up:{}};
 try{store=Object.assign(store,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){}
 store.up=Object.assign({helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0},store.up);
-export const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(store))}catch(e){}};
+// Saving goes through a small adapter: localStorage on the web; inside a native iOS/Android wrapper (Capacitor) it is
+// mirrored to the native Preferences store too, because iOS may clear a web view's localStorage when space runs low.
+const NP=()=>{try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences}catch(e){return null}};
+export const save=()=>{const j=JSON.stringify(store);try{localStorage.setItem(SAVE_KEY,j)}catch(e){}try{const P=NP();P&&P.set({key:SAVE_KEY,value:j})}catch(e){}};
+// If localStorage came back empty but the native copy survived, restore from it (then reload so everything picks it up).
+try{const P=NP();if(P&&!localStorage.getItem(SAVE_KEY))P.get({key:SAVE_KEY}).then(r=>{if(r&&r.value){localStorage.setItem(SAVE_KEY,r.value);location.reload()}})}catch(e){}
+if(store.reduceMotion===undefined)try{store.reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){store.reduceMotion=false}
+// Save codes: a copy of the save file as text, to back it up or move it to another device.
+export const exportSave=()=>'HOLLOW1:'+btoa(unescape(encodeURIComponent(JSON.stringify(store))));
+export function importSave(code){const m=/^HOLLOW1:([A-Za-z0-9+/=]+)$/.exec(String(code).trim());if(!m)return false;let d;try{d=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return false}
+ if(!d||typeof d!=='object'||typeof d.mourned!=='number'||!d.up)return false;for(const k of Object.keys(store))delete store[k];Object.assign(store,d);save();return true}
 export const angd=(a,b)=>{let d=Math.abs(a-b)%(2*Math.PI);return d>Math.PI?2*Math.PI-d:d};

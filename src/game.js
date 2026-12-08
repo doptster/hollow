@@ -31,7 +31,7 @@ export function update(dt){
  g.t+=dt;if(g.corr>=100&&g.choose&&!store.maxCorr)store.maxCorr=1;g.shake=Math.max(0,g.shake-dt*30);if(g.banner&&(g.banner.t-=dt)<=0)g.banner=null;
  if(g.bub&&(g.bub.t-=dt)<=0)g.bub=null;if(g.abub&&(g.abub.t-=dt)<=0)g.abub=null;
  if(g.flash&&(g.flash.t-=dt)<=0)g.flash=null;for(const r of g.rings)r.t+=dt;g.rings=g.rings.filter(r=>r.t<.4);for(const d of g.decals)d.t+=dt;g.decals=g.decals.filter(d=>d.t<6);
- for(const q of g.parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92}g.parts=g.parts.filter(q=>q.t<q.life);
+ for(const q of g.parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92}g.parts=g.parts.filter(q=>q.t<q.life);if(g.parts.length>500)g.parts.splice(0,g.parts.length-500);
  if(g.mode==='transfer')return updTransfer(dt);
  if(g.mode!=='play'){I.wantUlt=false;I.wantSk=[false,false];I.fj=null;joy.x=joy.y=0;return}
  if(g.spawnQ.length&&((g.spT-=dt)<=0||g.en.length<2)){const n=Math.min(g.spawnQ.length,3+g.floor);for(let i=0;i<n;i++)spawn(g.spawnQ.pop());g.spT=4.5}
