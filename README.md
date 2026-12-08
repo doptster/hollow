@@ -1,9 +1,13 @@
 # HOLLOW
 
-A browser action RPG where you play a cursed suit of armour. Adventurers keep putting you on, and when one dies, the next one picks you up.
+A browser action RPG where you play a cursed suit of armour. Adventurers keep putting you on, and when one dies, the next one picks you up. You choose who: each time, pick one of the next three adventurers in line.
 
 - Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly).
-- After each cleared floor, absorb one upgrade: a **Weapon** level, a better helm, chest or boots, or a special piece. The Weapon card is always offered, and every class reads it differently: longer sword, more fireballs, bigger poison clouds, more arrows, and so on. The level stays with the armour, so later wearers benefit too: fire punches, thorns, a mirror visor and rocket boots.
+- After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
+  - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
+  - **Skill:** a tier for one of your two skills (−25% cooldown, +40% power each) or for the ultimate (+25% charge, +20% power, and half a charge right away).
+  - **Body:** a better helm (crit, ult charge), chest (+50 HP and a 20% heal) or boots (speed), or a special piece: fire punches, thorns, a mirror visor or rocket boots.
+  Everything stays with the armour, so later wearers benefit too.
 - Floors end as soon as the last monster dies. Coins fly to you and you head downstairs.
 - Corruption makes you stronger (more damage, faster ultimate) and decides which ending you get. Above 50%, the armour drains its wearer's HP: up to 3 HP/s at 100%, never below 1 HP.
 
@@ -13,12 +17,15 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Portrait, mobile-game layout:** a 9:16 arena that fills a phone screen, with the side panel stacked below it. On desktop the panel sits beside it.
 
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
-- **Difficulty:** Easy (8 wearers), Normal (6 wearers; monsters have 1.8× HP, 1.5× damage, 1.6× count, 20% speed) or Cursed (4 wearers; 2.6× HP, 2× damage, 2.2× count, ×1.5 rust). Monsters arrive in waves.
+- **Choose your wearer:** at the start of a run and after every death, pick one of the next three adventurers in line. Each card shows their class, HP, speed, attack, skills and ultimate. The others wait their turn.
+- **Guided first run:** your very first run starts with Sir Brenda (sturdy and forgiving) and short tips at the top of the arena about skills, the ultimate, pausing and low HP. The loot and door screens explain the choices. Tips can be turned on or off from the pause menu.
+- **Pause to read your wearer:** P, Escape or the ❚❚ button pauses the game and shows what the current wearer can do: HP, damage per hit, attacks per second, crit and speed, then the basic attack, both skills (with their current cooldowns and upgrades), the ultimate and its charge, dash, specials and training.
+- **Difficulty:** Easy (8 wearers; monsters have 1.6× HP, 1.1× damage, 1.3× count), Normal (6 wearers; 2.2× HP, 1.7× damage, 1.6× count, 20% faster) or Cursed (4 wearers; 2.7× HP, 2.3× damage, 2.2× count, 40% faster, ×1.5 rust). Monsters arrive in waves.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
-  - **Fight:** a regular floor.
-  - **Elite:** monsters that are fast, tough or split when they die, for double scrap.
-  - **Shop:** spend scrap on healing or an extra wearer, with no fighting.
-  - **Shrine:** trade corruption for power, or pray for another wearer.
+  - **Fight:** a regular floor. Clearing it heals 20% of max HP.
+  - **Elite:** fewer monsters, but fast, tough or splitting ones, for double scrap.
+  - **Shop:** a side room: spend scrap on healing or an extra wearer, then you still fight the floor.
+  - **Shrine:** a side room: trade corruption for power, or pray for another wearer, then you still fight the floor.
 - **Automatic attacks:** your wearer attacks the nearest enemy on their own; you steer. Manual aim is in the pause menu.
 - **Ultimates:** a meter fills over time and with kills. Press Space or Q when it's full.
 - **Every wearer is a class:**
@@ -41,7 +48,7 @@ Progress is saved in your browser's localStorage.
 ## Play
 
 - **On the web or your phone:** https://doptster.github.io/hollow/ (updated automatically on every push to `main`). On a phone, use *Add to Home Screen* to install it: it opens full-screen and works offline.
-- **Controls:** WASD or arrow keys to move (attacks are automatic), E and R for your two class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb) and tap the round skill, Ult and Dash buttons.
+- **Controls:** WASD or arrow keys to move (attacks are automatic), E and R for your two class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb), tap the round skill, Ult and Dash buttons, and tap ❚❚ to pause.
 
 ## Develop
 

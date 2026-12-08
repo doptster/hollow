@@ -92,6 +92,7 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  if(picks.length&&g.offers){const score=o=>o.k==='heal'?P['loot.heal']+(hpf<P['loot.healBelow']?5:0):o.k==='sp'?P['loot.special']:o.k==='atk'?P['loot.attack']:o.k==='sk'?P['loot.skill']:o.k==='ult'?P['loot.ult']:o.slot==='gaunt'?P['loot.weapon']:P['loot.'+o.slot]??0;
   let bi=0,bs=-1e9;g.offers.forEach((o,i)=>{const s=score(o)-i*1e-6;if(s>bs){bs=s;bi=i}});
   if(g.offers.length>1&&slip()){const rk=g.offers.map((o,i)=>[score(o)-i*1e-6,i]).sort((a,b)=>b[0]-a[0]);bi=rk[1][0]>-1e9?rk[1][1]:bi}const b=picks.find(x=>+x.dataset.i===bi)||picks[0];b.click();const o=g.offers[bi];return {why:`took "${o.title}"`,key:'loot:'+(o.k==='heal'?'heal':o.k==='sp'?'special':o.k==='atk'?'attack':o.k==='sk'?'skill':o.k==='ult'?'ult':o.slot==='gaunt'?'weapon':o.slot)}}
+ const ws=btns('wearer');if(ws.length){const b=ws.length>1&&slip()?ws[1]:ws[0],w=g.queue[+b.dataset.i];b.click();return {why:`picked ${w?w.n+' the '+w.c:'a wearer'}`}}
  const go=btns('doors')[0]||btns('go')[0];if(go){go.click();return null}
  const rooms=btns('room');if(rooms.length){let best=rooms[0],bs=-1e9;for(const b of rooms){const s=P['door.'+b.dataset.r]+rand()*1e-3;if(s>bs){bs=s;best=b}}if(rooms.length>1&&slip())best=rooms.find(b=>b!==best);best.click();return {why:`chose the ${best.dataset.r} door`,key:'door:'+best.dataset.r}}
  const shop=btns('shop');if(ov.querySelector('[data-act="leave"]')){const want=id=>shop.find(b=>b.dataset.id===id);

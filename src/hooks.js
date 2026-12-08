@@ -4,5 +4,5 @@ import {SK,skill} from './data.js';
 import {SPEC,BASELINE,HUMAN,decode,encode,playRun} from './policy.js';
 import {floorDone,g,newRun,p,startFloor,ult,update} from './game.js';
 import {store} from './state.js';
-import {renderSide} from './ui.js';
-export function installHooks(){window.T={get g(){return g},get p(){return p},get store(){return store},floorDone,startFloor,update,newRun,ult,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}
+import {renderSide,startRun} from './ui.js';
+export function installHooks(){window.T={get g(){return g},get p(){return p},get store(){return store},floorDone,startFloor,update,newRun,startRun,ult,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}

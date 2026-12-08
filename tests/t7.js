@@ -29,6 +29,17 @@ ok(Math.abs(bal.pow-1.8)<1e-9&&Math.abs(bal.cd-.5625)<1e-9,'skill tier II: ×1.8
 ok(bal.ult===60,'ultimate card fills 50 charge');
 ok(Math.abs(bal.chestHeal-bal.chestExp)<1e-6,'chest card heals 20% of max HP');
 ok(bal.fight>0&&bal.elite===0,'clearing a Fight heals ('+bal.fight.toFixed(1)+' HP), an Elite does not');
+// wearer picker: the first ever run offers only Sir Brenda; after a death you pick 1 of the next 3, the others stay in line
+const ch=await pg.evaluate(()=>{T.store.played=0;T.store.tips=undefined;T.startRun();const names=()=>[...document.querySelectorAll('[data-act=wearer] b')].map(b=>b.textContent);const first=names();
+ document.querySelector('[data-act=wearer]').click();const w1=T.p.w.n,q=T.g.queue.length,guide=!!T.g.guide;T.p.hp=0;for(let i=0;i<400&&T.g.mode!=='choose';i++)T.update(1/60);
+ const opts=names(),third=T.g.queue[2].n,skipped=[T.g.queue[0].n,T.g.queue[1].n];document.querySelectorAll('[data-act=wearer]')[2].click();for(let i=0;i<900&&T.g.mode!=='play';i++)T.update(1/60);
+ return{first,w1,guide,opts,third,w2:T.p.w&&T.p.w.n,q,q2:T.g.queue.length,still:skipped.every(n=>T.g.queue.some(w=>w.n===n))}});
+console.log(JSON.stringify(ch));
+ok(ch.first.length===1&&ch.first[0]==='Sir Brenda'&&ch.w1==='Sir Brenda'&&ch.guide,'first ever run: Sir Brenda only, with tips on');
+ok(ch.opts.length===3&&ch.w2===ch.third&&ch.q2===ch.q-1&&ch.still,'after a death: pick 1 of 3, the other two stay in line');
+// pause sheet lists the wearer's skills and ultimate
+const sh=await pg.evaluate(()=>{T.g.paused=false;document.querySelector('#pauseBtn').click();const t=document.querySelector('.sheet')?.textContent||'';const k=T.p.w.cls;const r=T.SK[k].every(S=>t.includes(S.n))&&/damage per hit/.test(t)&&/Basic attack/.test(t);document.querySelector('[data-act=resume]').click();return r});
+ok(sh,'pause screen shows stats, basic attack, both skills and the ultimate');
 // visual shots
 for(const cls of ['mage','crusader','assassin']){await pg.evaluate(c=>{document.querySelector('#ov').classList.remove('on');T.store.diff='normal';T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls:c,wpn:c==='crusader'?'sword':p.w.wpn});g.arm.gaunt=3;g.arm.chest=c==='crusader'?4:0;g.floor=2;g.room='fight';T.startFloor();p.hp=1e6},cls);await pg.waitForTimeout(3200);await pg.screenshot({path:'w_'+cls+'.png',clip:{x:40,y:130,width:820,height:500}})}
 console.log('errors',errs.length?errs:'none');await b.close()})();

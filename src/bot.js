@@ -4,7 +4,7 @@
 // Only included in `npm run build:demo` (bot-demo.html).
 import {equip,g,newRun,p} from './game.js';
 import {CL,WEARERS} from './data.js';
-import {renderSide} from './ui.js';
+import {renderSide,showChoose} from './ui.js';
 import {H,S,W,ctx,ov,store} from './state.js';
 import {BASELINE,humanStep,makeHuman,menuStep} from './policy.js';
 import trained from '../training/rewards/best-policy.json';
@@ -16,8 +16,8 @@ store.diff='normal';
 const BOT={speed:1,P:{...BASELINE,...trained.params},name:'trained',last:{vx:0,vy:0,threats:0,dodges:0},runs:0,wins:0,cls:'random',human:'average',H:makeHuman('average',Date.now())};
 const ROMAN=['','',' II',' III',' IV',' V',' VI',' VII',' VIII',' IX',' X',' XI',' XII'];
 // lock the run that just started to one class: every wearer (queue, shop hires, shrine recruits) becomes a numbered copy of that class's wearer
-function lockClass(){if(BOT.cls==='random'||!g||!p.w)return;const base=WEARERS.find(w=>w.cls===BOT.cls);let k=1;const copy=()=>{const w={...base,n:base.n+(ROMAN[k]??' '+k)};k++;return w};
- equip(copy());g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);renderSide()}
+function lockClass(){if(BOT.cls==='random'||!g||g.mode==='title')return;const base=WEARERS.find(w=>w.cls===BOT.cls);let k=1;const copy=()=>{const w={...base,n:base.n+(ROMAN[k]??' '+k)};k++;return w};
+ if(p.w)equip(copy());g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);renderSide();if(g.mode==='choose')showChoose()}
 const asCls=()=>BOT.cls==='random'?'':' as '+CL[BOT.cls].n;
 let said='';const say=t=>{if(t===said)return;said=t;const el=document.getElementById('botlog');if(el)el.textContent='Bot: '+t};
 function tick(dt=1/60){if(!g||g.mode!=='play'||!p.w)return;const r=humanStep(BOT.P,BOT.human==='perfect'?null:BOT.H,dt);BOT.last=r;

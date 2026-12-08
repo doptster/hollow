@@ -2,7 +2,7 @@
 import {sfx} from './audio.js';
 import {ARM,ATK,CL,DIFF,EN,FLOORS,GARY,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill} from './data.js';
 import {H,W,X0,X1,Y0,Y1,angd,clamp,cv,logEl,pick,rnd,save,shuffle,store} from './state.js';
-import {gameOver,hide,renderSide,showBetween,showShop,showShrine,win} from './ui.js';
+import {gameOver,hide,renderSide,showBetween,showChoose,showShop,showShrine,win} from './ui.js';
 export const D=()=>DIFF[store.diff]||DIFF.normal;
 // g.pow: a temporary multiplier while a skill or the ultimate is being cast (skill and ultimate upgrades); see withPow
 export const withPow=(w,f)=>{const o=g.pow;g.pow=w||1;try{return f()}finally{g.pow=o}};
@@ -140,8 +140,9 @@ export function updEnemy(e,dt){
  e.x=clamp(e.x+(vx+e.kx)*dt,X0+e.r,X1-e.r);e.y=clamp(e.y+(vy+e.ky)*dt,Y0+e.r*.6,Y1-e.r);e.kx*=Math.exp(-8*dt);e.ky*=Math.exp(-8*dt);
  if(d<e.r+11&&p.dash<=0&&p.inv<=0){hurt(e.dmg,ux,uy);if(g.sp.thorns)hit(e,15+g.arm.chest*4,false)}}
 export function die(){sfx('die');const w=p.w;g.lost.push(w);store.mourned++;save();g.graves.push({x:p.x+20,y:p.y,n:w.n});const gx=p.x+20,gy=p.y-14;g.bub={t:3,text:w.die,at:()=>({x:gx,y:gy})};log(w.n,w.die);p.w=null;g.shake=12;burst(p.x,p.y,'#5fe3c0',30,180);g.shots=[];
- const nw=g.queue.shift()||null;g.mode='transfer';g.tr={t:0,nw,x:W/2,y:Y1+10,said:false};setTimeout(()=>voice(pick(ARM.die)),1200);renderSide()}
+ const many=g.choose&&g.queue.length>1,nw=many?null:g.queue.shift()||null;g.mode='transfer';g.tr={t:0,nw,pick:many,x:W/2,y:Y1+10,said:false};setTimeout(()=>voice(pick(ARM.die)),1200);renderSide()}
 export function updTransfer(dt){const T=g.tr;T.t+=dt;for(const e of g.en){e.t+=dt*.3;e.kx*=.9;e.ky*=.9}
+ if(T.pick){if(T.t>1.4)showChoose();return}
  if(!T.nw){if(T.t>2.6)gameOver();return}
  if(T.t>1.6){if(!T.said){T.said=true;g.bub={t:2.4,text:pick(ARM.arrive),at:()=>({x:T.x,y:T.y-22})};log(T.nw.n,g.bub.text)}
   const dx=p.x-T.x,dy=p.y-T.y,d=Math.hypot(dx,dy);T.walk=(T.walk||0)+dt*12;if(d<8){g.mode='play';g.tr=null;equip(T.nw)}else{T.x+=dx/d*110*dt;T.y+=dy/d*110*dt}}}

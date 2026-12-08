@@ -22,6 +22,7 @@ const ICONS={
  'Holy Nova':P('M12 7v10M8 10.5h8')+P('M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7'),
  'Mend':P('M12 20.5s-7.5-4.6-7.5-10.5a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.9-7.5 10.5-7.5 10.5z')+P('M12 9.5v6M9 12.5h6'),
  ult:P('M12 2l2.6 6.3 6.9.6-5.2 4.5 1.6 6.7L12 16.6l-5.9 3.5 1.6-6.7-5.2-4.5 6.9-.6z',F),
+ atk:P('M14.5 3.5H20.5V9.5L10 20l-3-3z')+P('M4 16l4 4M3 21l2-2'),
  dash:P('M5.5 4h5v8.5l5.5 2.3c1 .4 1.5 1.2 1.5 2.2V19H5.5z')+P('M13.5 5.5h7M14.5 9h5'),
 };
 export const icon=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||ICONS.ult}</svg>`;
