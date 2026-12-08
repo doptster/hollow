@@ -87,13 +87,13 @@ The bot can also play like a person. A human profile (`HUMAN` in `src/policy.js`
 
 The profiles are `perfect` (the raw bot), `expert` (150 ms), `average` (250 ms) and `casual` (350 ms).
 
-The current policy was trained as an average human; see [`training/human-average/`](training/human-average/REPORT.md). The earlier perfect-reflex run is in [`training/`](training/REPORT.md).
+The current policy was trained as an average human under the door fix and the Attack/Skill/Body floor rewards; see [`training/rewards/`](training/rewards/REPORT.md). Earlier runs: the average human under the old rules in [`training/human-average/`](training/human-average/REPORT.md), and the perfect-reflex run in [`training/`](training/REPORT.md).
 
 ```bash
 npm run build:test
-node tests/train/train.cjs --total-hours 1 --human average --out training/human-average --init training/best-policy.json
-node tests/train/eval.cjs --dir training/human-average --human average
-node tests/train/report.cjs --dir training/human-average
+node tests/train/train.cjs --total-hours 1 --human average --out training/rewards --init training/human-average/best-policy.json
+node tests/train/eval.cjs --dir training/rewards --human average
+node tests/train/report.cjs --dir training/rewards
 ```
 
 - `train.cjs` resumes from `<out>/checkpoint.json` if it exists. `--init` starts a new run from a saved policy.
