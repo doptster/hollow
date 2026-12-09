@@ -185,3 +185,11 @@ export const MINI=[
  {id:'regen',n:'Self-Polishing',d:r=>`heals ${(.6*r).toFixed(1)} HP/s`},
  {id:'magnet',n:'Magnetic Personality',d:r=>`+${50*r}% pickup range`}];
 export const soulNeed=lv=>6+3*lv;
+
+// Loot rarity: Rare cards also give a free Absorb level; Legendary cards are unique, once per run.
+export const RARE={r:.25,l:.05};
+export const LEG={
+ skin:{n:'Second Skin',d:'every new wearer arrives with a full ultimate'},
+ haunt:{n:'Haunted Plate',d:"fallen wearers' ghosts fight beside you for 12 s"},
+ furnace:{n:'Soul Furnace',d:'soul wisps are worth double'},
+ pockets:{n:'Bottomless Pockets',d:'one extra card in every loot pile'}};

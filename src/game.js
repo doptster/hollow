@@ -1,6 +1,6 @@
 // The simulation: run and floor flow, spawning, movement, combat, class effects, ultimate, damage, death and loot.
 import {buzz,sfx} from './audio.js';
-import {ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOORS,GARY,MI,soulNeed,MUTS,dailyMut,daySeed,floorAt,seeded,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill} from './data.js';
+import {LEG,RARE,ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOORS,GARY,MI,soulNeed,MUTS,dailyMut,daySeed,floorAt,seeded,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill} from './data.js';
 import {H,W,X0,X1,Y0,Y1,angd,clamp,cv,logEl,pick,rnd,save,shuffle,store} from './state.js';
 import {checkAch,gameOver,showMini,hide,renderSide,showBetween,showChoose,showShop,showShrine,win} from './ui.js';
 export const D=()=>g&&g.dd?g.dd:DIFF[store.diff]||DIFF.normal;
@@ -10,7 +10,7 @@ export const maxHp=()=>Math.round((p.w.hp+g.arm.chest*50)*(1+.06*MI('hp'))),dmg=
 export let g,p;
 export const joy={x:0,y:0,id:null},I={fj:null,touchAtk:false,wantAtk:false,wantUlt:false,mouseHeld:false,wantDash:false,wantSk:[false,false]};
 export const keys={};
-export function blank(mode,opt={}){g={mode,floor:0,scrap:0,corr:0,arm:{helm:store.up.helm,chest:store.up.chest,gaunt:store.up.gaunt,boots:store.up.boots},sp:{},up:{swift:0,keen:0,heavy:0,sk:[0,0],ult:0},combo:{},mini:{},soul:0,soulLv:0,pendingMini:0,pow:1,lost:[],en:[],shots:[],parts:[],drops:[],graves:[],spawnQ:[],spT:0,door:false,shake:0,t:0,bub:null,abub:null,tr:null,kills:0,ult:0,ps:[],clouds:[],allies:[],bombs:[],rings:[],decals:[],timers:[],flash:null,banner:null,picked:false,paused:false};p={x:W/2,y:H/2+20,face:-Math.PI/2,hp:0,inv:0,atk:0,sw:0,dash:0,dcd:0,walk:0,w:null,kx:0,ky:0,holy:0,stealth:0,frenzy:0,scd:[0,0],bulw:0,rage:0,mom:0,dashA:null,dashV:3.4,swR:30,swA:1.1,swAng:0};
+export function blank(mode,opt={}){g={mode,floor:0,scrap:0,corr:0,arm:{helm:store.up.helm,chest:store.up.chest,gaunt:store.up.gaunt,boots:store.up.boots},sp:{},up:{swift:0,keen:0,heavy:0,sk:[0,0],ult:0},combo:{},leg:{},mini:{},soul:0,soulLv:0,pendingMini:0,pow:1,lost:[],en:[],shots:[],parts:[],drops:[],graves:[],spawnQ:[],spT:0,door:false,shake:0,t:0,bub:null,abub:null,tr:null,kills:0,ult:0,ps:[],clouds:[],allies:[],bombs:[],rings:[],decals:[],timers:[],flash:null,banner:null,picked:false,paused:false};p={x:W/2,y:H/2+20,face:-Math.PI/2,hp:0,inv:0,atk:0,sw:0,dash:0,dcd:0,walk:0,w:null,kx:0,ky:0,holy:0,stealth:0,frenzy:0,scd:[0,0],bulw:0,rage:0,mom:0,dashA:null,dashV:3.4,swR:30,swA:1.1,swAng:0};
  // Daily Curse: Normal difficulty plus the day's twist; the wearer line-up is seeded from the date so everyone gets the same one
  const r0=Math.random;if(opt.daily){const M=MUTS[g.mut=dailyMut(opt.daily)],b=DIFF.normal,m=M.diff||{};g.daily=opt.daily;g.dd={...b,n:'Daily Curse',hp:b.hp*(m.hp||1),dm:b.dm*(m.dm||1),cnt:b.cnt*(m.cnt||1),spd:b.spd*(m.spd||1),w:b.w+(m.w||0),heart:M.noheal?0:b.heart};g.dmgX=M.dmg||1;g.noheal=!!M.noheal;g.corr=M.corr||0;Math.random=seeded(daySeed(opt.daily))}
  try{const all=shuffle(WEARERS.concat(opt.daily?[]:EXTRA.filter(w=>(store.unlocked||[]).includes(w.n)))),n=Math.min(all.length,D().w+store.up.queue);g.queue=all.slice(0,n);g.pool=all.slice(n);g.room='fight';g.garyDead=false;if(store.up.special)g.sp[pick(Object.keys(SPECIALS))]=1}finally{Math.random=r0}}
@@ -18,7 +18,7 @@ export function newRun(){blank('play');sfx('door');logEl.innerHTML='';hide();equ
 export function say(t,at){g.bub={t:3,text:t,at};log(p.w?p.w.n:'?',t)}
 export function voice(t){g.abub={t:3,text:t};log(null,t)}
 export function log(who,t){const li=document.createElement('li');if(who){li.innerHTML='<b></b> ';li.firstChild.textContent=who+':';li.append(t)}else{li.className='arm';li.textContent='You: '+t}logEl.prepend(li);while(logEl.children.length>40)logEl.lastChild.remove()}
-export function equip(w){p.w=w;p.holy=p.stealth=p.frenzy=p.bulw=p.rage=0;p.scd=[1.5,3];p.hp=maxHp();p.inv=1.6;say(pick(w.hi));setTimeout(()=>g.mode!=='title'&&voice(pick(ARM.new)),900);for(const e of g.en){const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot(e.x-p.x,e.y-p.y);if(d<150){e.kx=Math.cos(a)*420;e.ky=Math.sin(a)*420}}burst(p.x,p.y,'#5fe3c0',24,160);renderSide()}
+export function equip(w){p.w=w;p.holy=p.stealth=p.frenzy=p.bulw=p.rage=0;p.scd=[1.5,3];p.hp=maxHp();p.inv=1.6;if(g.leg&&g.leg.skin&&g.lost.length)g.ult=100;say(pick(w.hi));setTimeout(()=>g.mode!=='title'&&voice(pick(ARM.new)),900);for(const e of g.en){const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot(e.x-p.x,e.y-p.y);if(d<150){e.kx=Math.cos(a)*420;e.ky=Math.sin(a)*420}}burst(p.x,p.y,'#5fe3c0',24,160);renderSide()}
 export function startFloor(){const f=floorAt(g.floor);g.en=[];g.shots=[];g.ps=[];g.clouds=[];g.allies=[];g.bombs=[];g.timers=[];g.drops=[];g.graves=[];g.decals=[];g.door=false;g.spawnQ=[];g.mult=(1+g.floor*.3)*(g.floor>=FLOORS.length?1.12**(g.floor-FLOORS.length+1):1);p.x=W/2;p.y=Y1-30;p.face=-Math.PI/2;g.banner=null;
  if(g.room==='shop'||g.room==='shrine'){g.mode='between';renderSide();return g.room==='shop'?showShop():showShrine()}
  for(const[t,n]of f.sp)for(let i=0;i<Math.round(n*(t==='gary'?1:D().cnt));i++)g.spawnQ.push(t);shuffle(g.spawnQ);const el=g.room==='elite';if(el)g.spawnQ=g.spawnQ.slice(0,Math.max(2,Math.round(g.spawnQ.length*.6)));
@@ -61,7 +61,7 @@ export function update(dt){
   if(s.fr){const pr=g.combo.prism;s.hit2=s.hit2||[];for(const e of g.en)if(!e.dead&&!s.hit2.includes(e)&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+4){hit(e,s.d*(pr?2.25:1.5),false);if(pr)s.hit2.push(e);else{s.dead=1;break}}}
   else if(Math.hypot(p.x-s.x,p.y-s.y)<13&&p.dash<=0){if(p.bulw>0){s.vx*=-1.3;s.vy*=-1.3;s.fr=true;burst(s.x,s.y,'#ffe08a',6,80);continue}if(p.w.cls==='crusader'&&angd(Math.atan2(s.y-p.y,s.x-p.x),p.face)<1.2+.15*g.arm.chest){s.dead=1;burst(s.x,s.y,'#ffe08a',6,80);continue}if(g.sp.mirror){s.vx*=-1.3;s.vy*=-1.3;s.fr=true;burst(s.x,s.y,'#ffffff',6,80)}else if(p.inv<=0){hurt(s.d,s.vx,s.vy);s.dead=1}}}
  g.shots=g.shots.filter(s=>!s.dead);
- for(const d of g.drops){d.t+=dt;const dx=p.x-d.x,dy=p.y-d.y,l=Math.hypot(dx,dy)||1;if(l<80*(1+.5*MI('magnet'))||g.door){const v=g.door?700:260;d.x+=dx/l*v*dt;d.y+=dy/l*v*dt}if(l<14){d.dead=1;if(d.k==='soul'){gainSoul(d.v)}else if(d.k==='coin'){g.scrap+=d.v;sfx('coin');txt(p.x,p.y-26,'+'+d.v,'#f2c14e')}else{p.hp=Math.min(maxHp(),p.hp+20);sfx('heal');txt(p.x,p.y-26,'+20','#ef6a47')}}}
+ for(const d of g.drops){d.t+=dt;const dx=p.x-d.x,dy=p.y-d.y,l=Math.hypot(dx,dy)||1;if(l<80*(1+.5*MI('magnet'))||g.door){const v=g.door?700:260;d.x+=dx/l*v*dt;d.y+=dy/l*v*dt}if(l<14){d.dead=1;if(d.k==='soul'){gainSoul(d.v*(g.leg.furnace?2:1))}else if(d.k==='coin'){g.scrap+=d.v;sfx('coin');txt(p.x,p.y-26,'+'+d.v,'#f2c14e')}else{p.hp=Math.min(maxHp(),p.hp+20);sfx('heal');txt(p.x,p.y-26,'+20','#ef6a47')}}}
  g.drops=g.drops.filter(d=>!d.dead);
  if(!g.door&&!g.spawnQ.length&&!g.en.length){g.door=true;g.exitT=1.3;sfx('door');g.banner={t:1.3,text:'Room cleared!'};if(g.room==='fight'&&p.w&&!g.noheal){const h=Math.min(maxHp()-p.hp,maxHp()*.2);if(h>0){p.hp+=h;txt(p.x,p.y-30,`+${Math.round(h)} HP`,'#7ee081')}}voice(pick(ARM.door))}
  if(g.door&&(g.exitT-=dt)<=0)floorDone();
@@ -97,7 +97,7 @@ export function onHit(e){if(!p.w)return;const k=p.w.cls,boss=e.type==='gary',hea
  else if(k==='goose'&&Math.random()<.15){g.scrap++;txt(e.x,e.y-e.r-16,'+1 scrap','#f2c14e')}
  else if(k==='cleric')heal(1.5)}
 export function boom(x,y,r,d,skip,c){burst(x,y,c||'#ff8a3d',14,r*3);g.rings.push({x,y,r,t:0,c:c||'#ff8a3d'});for(const e of g.en)if(e!==skip&&!e.dead&&Math.hypot(e.x-x,e.y-y)<r+e.r)hit(e,d,false,.5)}
-export function ally(k,x,y,life){g.allies.push({k,x,y,t:life,cd:.3,spd:k==='goose'?140:95,d:dmg()*(k==='goose'?.35:.5),walk:0,face:1});burst(x,y,k==='goose'?'#ffffff':'#5fe3c0',10,90)}
+export function ally(k,x,y,life){g.allies.push({k,x,y,t:life,cd:.3,spd:k==='goose'?140:k==='ghost'?120:95,d:dmg()*(k==='goose'?.35:k==='ghost'?.8:.5),walk:0,face:1});burst(x,y,k==='goose'?'#ffffff':'#5fe3c0',10,90)}
 export function updAllies(dt){for(const a of g.allies){a.t-=dt;a.cd-=dt;a.walk+=dt*10;let b=null,bd=1e9;for(const e of g.en){const d=Math.hypot(e.x-a.x,e.y-a.y);if(d<bd){bd=d;b=e}}
   const tx=b?b.x:p.x,ty=b?b.y:p.y,dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1;a.face=dx;
   if(b&&d<b.r+9){if(a.cd<=0){a.cd=.6;hit(b,a.d,false,.3)}}else if(b||d>40){a.x+=dx/d*a.spd*dt;a.y+=dy/d*a.spd*dt}}
@@ -145,7 +145,7 @@ export function updEnemy(e,dt){
    else for(let i=0;i<2;i++){const x=e.x+rnd(-40,40),y=e.y+40;g.en.push({type:'slime',x,y,hp:30,max:30,spd:.7,r:11,dmg:10,t:0,cd:9,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0})}}}
  e.x=clamp(e.x+(vx+e.kx)*dt,X0+e.r,X1-e.r);e.y=clamp(e.y+(vy+e.ky)*dt,Y0+e.r*.6,Y1-e.r);e.kx*=Math.exp(-8*dt);e.ky*=Math.exp(-8*dt);
  if(d<e.r+11&&p.dash<=0&&p.inv<=0){hurt(e.dmg,ux,uy);if(g.sp.thorns)hit(e,15+g.arm.chest*4,false)}}
-export function die(){sfx('die');buzz(150);const w=p.w;g.lost.push(w);(g.fl=g.fl||{})[g.floor]=(g.fl[g.floor]||0)+1;store.mourned++;if(g.choose){const F=store.fallen=store.fallen||{},f=F[w.n]=F[w.n]||{deaths:0,floor:0};f.deaths++;f.floor=Math.max(f.floor,g.floor+1);(store.graves=store.graves||[]).push({n:w.n,c:w.c,floor:g.floor+1,run:(store.runs||0)+1,line:w.die});if(store.graves.length>40)store.graves.shift()}save();g.graves.push({x:p.x+20,y:p.y,n:w.n});const gx=p.x+20,gy=p.y-14;g.bub={t:3,text:w.die,at:()=>({x:gx,y:gy})};log(w.n,w.die);p.w=null;g.shake=12;burst(p.x,p.y,'#5fe3c0',30,180);g.shots=[];
+export function die(){sfx('die');buzz(150);const w=p.w;g.lost.push(w);(g.fl=g.fl||{})[g.floor]=(g.fl[g.floor]||0)+1;store.mourned++;if(g.choose){const F=store.fallen=store.fallen||{},f=F[w.n]=F[w.n]||{deaths:0,floor:0};f.deaths++;f.floor=Math.max(f.floor,g.floor+1);(store.graves=store.graves||[]).push({n:w.n,c:w.c,floor:g.floor+1,run:(store.runs||0)+1,line:w.die});if(store.graves.length>40)store.graves.shift()}save();g.graves.push({x:p.x+20,y:p.y,n:w.n});if(g.leg.haunt)ally('ghost',p.x+20,p.y,12);const gx=p.x+20,gy=p.y-14;g.bub={t:3,text:w.die,at:()=>({x:gx,y:gy})};log(w.n,w.die);p.w=null;g.shake=12;burst(p.x,p.y,'#5fe3c0',30,180);g.shots=[];
  const many=g.choose&&g.queue.length>1,nw=many?null:g.queue.shift()||null;g.mode='transfer';g.tr={t:0,nw,pick:many,x:W/2,y:Y1+10,said:false};setTimeout(()=>voice(pick(ARM.die)),1200);renderSide()}
 // Class-themed entrances: the next wearer arrives at the armour in a way that fits their class (drawn by drawEntrance in draw.js).
 export const ENT={crusader:1.5,mage:1.4,necro:1.6,assassin:1.1,ranger:1.3,bard:1.5,berserker:1.3,goose:1.4,cleric:1.5};
@@ -191,9 +191,14 @@ export function offers(){const o={attack:[],skill:[],body:[]};
  for(const k of ['helm','chest','boots'])if(g.arm[k]<4){const t=g.arm[k]+1;o.body.push({k:'tier',kind:'body',slot:k,title:SLOTS[k].tiers[t],desc:`${SLOTS[k].label} · ${SLOTS[k].stat(1)}${k==='chest'?' · heals 20% now':''}`,corr:8})}
  for(const k in SPECIALS)if(!g.sp[k])o.body.push({k:'sp',kind:'body',id:k,title:SPECIALS[k].name,desc:`Special · ${SPECIALS[k].desc}`,corr:14});
  const r=[];for(const kind of ['attack','skill','body'])if(o[kind].length){const c=pick(o[kind]);r.push(c);o[kind].splice(o[kind].indexOf(c),1)}
- const rest=[...o.attack,...o.skill,...o.body];if(store.up.cards&&rest.length)r.push(pick(rest));
+ const rest=[...o.attack,...o.skill,...o.body];for(let n=(store.up.cards?1:0)+(g.leg.pockets?1:0);n>0&&rest.length;n--){const c=pick(rest);r.push(c);rest.splice(rest.indexOf(c),1)}
+ rollRarity(r);
  const cb=Object.keys(COMBOS).filter(k=>!g.combo[k]&&COMBOS[k].req());if(cb.length){const k=pick(cb);r.push({k:'combo',kind:'combo',id:k,title:`Combo: ${COMBOS[k].n}`,desc:`Combo · ${COMBOS[k].d}`,corr:10})}
  if(Math.random()<.5||r.length<2)r.push({k:'heal',kind:'heal',title:'A Good Polish',desc:'Full heal',corr:-15});return shuffle(r)}
 
+// Each loot card rolls a rarity: Rare adds a free Absorb level, Legendary swaps the card for a unique one not yet owned.
+export function rollRarity(r){const legs=Object.keys(LEG).filter(k=>!g.leg[k]);for(let i=0;i<r.length;i++){const x=Math.random();
+ if(x<RARE.l&&legs.length){const k=legs.splice(Math.floor(Math.random()*legs.length),1)[0];r[i]={k:'leg',kind:'legendary',id:k,rar:'l',title:LEG[k].n,desc:`Legendary · ${LEG[k].d}`,corr:5}}
+ else if(x<RARE.l+RARE.r)r[i]={...r[i],rar:'r',desc:r[i].desc+' · Gleaming: +1 Absorb level'}}return r}
 // Souls fill the Absorb bar; a full bar queues a quick pick of small perks (shown by showMini in ui.js)
 export function gainSoul(v){g.soul+=v;while(g.soul>=soulNeed(g.soulLv)){g.soul-=soulNeed(g.soulLv);g.soulLv++;g.pendingMini++}}

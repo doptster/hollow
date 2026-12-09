@@ -22,7 +22,7 @@ export const SPEC=[
  ['loot.special',-2,2,0,'preference for special pieces'],['loot.heal',-2,2,-2,'preference for the heal card'],
  ['loot.healBelow',0,1,0,'take the heal card when HP is below this fraction'],
  ['loot.attack',-2,2,0,'preference for attack upgrades (Quick Hands, Keen Edge, Heavy Hitter)'],['loot.skill',-2,2,0,'preference for skill upgrades'],['loot.combo',-2,2,1,'preference for combo cards'],
- ['loot.ult',-2,2,0,'preference for ultimate upgrades'],
+ ['loot.ult',-2,2,0,'preference for ultimate upgrades'],['loot.legendary',-2,2,1.5,'preference for Legendary cards'],['loot.rare',-2,2,.5,'extra preference for Rare cards'],
  ['mini.dmg',-2,2,0,'Absorb level-up: preference for dmg'],['mini.haste',-2,2,0,'Absorb level-up: preference for haste'],['mini.crit',-2,2,0,'Absorb level-up: preference for crit'],['mini.hp',-2,2,0,'Absorb level-up: preference for hp'],['mini.speed',-2,2,0,'Absorb level-up: preference for speed'],['mini.skd',-2,2,0,'Absorb level-up: preference for skd'],['mini.cdr',-2,2,0,'Absorb level-up: preference for cdr'],['mini.ultc',-2,2,0,'Absorb level-up: preference for ultc'],['mini.regen',-2,2,0,'Absorb level-up: preference for regen'],['mini.magnet',-2,2,0,'Absorb level-up: preference for magnet'],
  ['door.fight',-2,2,0,'preference for Fight doors'],['door.elite',-2,2,0,'preference for Elite doors'],
  ['door.shop',-2,2,0,'preference for Shop doors'],['door.shrine',-2,2,0,'preference for Shrine doors'],
@@ -90,9 +90,9 @@ export function humanStep(P,H,dt=1/60){if(!H||H.name==='perfect'){const r=fightS
 const btns=a=>[...ov.querySelectorAll(`[data-act="${a}"]:not([disabled])`)];
 export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.rand()<H.slip;if(!ov.classList.contains('on'))return null;const hpf=p.w?p.hp/(p.w.hp+g.arm.chest*50):1;
  const picks=btns('pick');
- if(picks.length&&g.offers){const score=o=>o.k==='heal'?P['loot.heal']+(hpf<P['loot.healBelow']?5:0):o.k==='sp'?P['loot.special']:o.k==='atk'?P['loot.attack']:o.k==='sk'?P['loot.skill']:o.k==='combo'?P['loot.combo']:o.k==='ult'?P['loot.ult']:o.slot==='gaunt'?P['loot.weapon']:P['loot.'+o.slot]??0;
+ if(picks.length&&g.offers){const score=o=>(o.rar==='r'?P['loot.rare']:0)+(o.k==='leg'?P['loot.legendary']:o.k==='heal'?P['loot.heal']+(hpf<P['loot.healBelow']?5:0):o.k==='sp'?P['loot.special']:o.k==='atk'?P['loot.attack']:o.k==='sk'?P['loot.skill']:o.k==='combo'?P['loot.combo']:o.k==='ult'?P['loot.ult']:o.slot==='gaunt'?P['loot.weapon']:P['loot.'+o.slot]??0);
   let bi=0,bs=-1e9;g.offers.forEach((o,i)=>{const s=score(o)-i*1e-6;if(s>bs){bs=s;bi=i}});
-  if(g.offers.length>1&&slip()){const rk=g.offers.map((o,i)=>[score(o)-i*1e-6,i]).sort((a,b)=>b[0]-a[0]);bi=rk[1][0]>-1e9?rk[1][1]:bi}const b=picks.find(x=>+x.dataset.i===bi)||picks[0];b.click();const o=g.offers[bi];return {why:`took "${o.title}"`,key:'loot:'+(o.k==='heal'?'heal':o.k==='sp'?'special':o.k==='atk'?'attack':o.k==='sk'?'skill':o.k==='combo'?'combo':o.k==='ult'?'ult':o.slot==='gaunt'?'weapon':o.slot)}}
+  if(g.offers.length>1&&slip()){const rk=g.offers.map((o,i)=>[score(o)-i*1e-6,i]).sort((a,b)=>b[0]-a[0]);bi=rk[1][0]>-1e9?rk[1][1]:bi}const b=picks.find(x=>+x.dataset.i===bi)||picks[0];b.click();const o=g.offers[bi];return {why:`took "${o.title}"`,key:'loot:'+(o.k==='leg'?'legendary':o.k==='heal'?'heal':o.k==='sp'?'special':o.k==='atk'?'attack':o.k==='sk'?'skill':o.k==='combo'?'combo':o.k==='ult'?'ult':o.slot==='gaunt'?'weapon':o.slot)}}
  const mn=btns('mini');if(mn.length){let b=mn[0],bs=-1e9;for(const x of mn){const sc=(P['mini.'+x.dataset.id]??0)-mn.indexOf(x)*1e-6;if(sc>bs){bs=sc;b=x}}if(mn.length>1&&slip())b=mn.find(x=>x!==b);b.click();return {why:'absorbed '+b.dataset.id,key:'mini:'+b.dataset.id}}
  const ws=btns('wearer');if(ws.length){const b=ws.length>1&&slip()?ws[1]:ws[0],w=g.queue[+b.dataset.i];b.click();return {why:`picked ${w?w.n+' the '+w.c:'a wearer'}`}}
  const go=btns('doors')[0]||btns('go')[0];if(go){go.click();return null}
