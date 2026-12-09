@@ -4,9 +4,10 @@
 // same seeds every generation for a fair learning curve.
 // Usage: node tests/train/train.cjs [--minutes 100] [--total-hours 4] [--seeds 32] [--human average] [--out training/human-average]
 //        [--init training/best-policy.json]   (resumes from <out>/checkpoint.json; --init warm-starts a new run from a saved policy)
+//        [--reset loot.]   (with --init: params whose names start with this go back to their BASELINE values, to re-learn them)
 const fs=require('fs');const path=require('path');const os=require('os');const {makePool}=require('./pool.cjs');
 const sarg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d},arg=(k,d)=>{const v=sarg(k);return v===undefined?d:+v};
-const HUMAN=sarg('human','perfect'),INIT=sarg('init');
+const HUMAN=sarg('human','perfect'),INIT=sarg('init'),RESET=sarg('reset');
 const SEGMENT_MIN=arg('minutes',100),TOTAL_H=arg('total-hours',4),NSEEDS=arg('seeds',32),PATIENCE=arg('patience',60);
 const DIR=path.resolve(__dirname,'../..',sarg('out','training'));fs.mkdirSync(DIR,{recursive:true});
 const CK=path.join(DIR,'checkpoint.json'),LOG=path.join(DIR,'log.csv');
@@ -25,7 +26,7 @@ const gauss=()=>Math.sqrt(-2*Math.log(urand()))*Math.cos(2*Math.PI*urand());
  const cs=(mueff+2)/(n+mueff+5),ds=1+2*Math.max(0,Math.sqrt((mueff-1)/(n+1))-1)+cs,cc=4/(n+4);
  const c1=2/((n+1.3)**2+mueff)*(n+2)/3,cmu=Math.min(1-c1,2*(mueff-2+1/mueff)/((n+2)**2+mueff)*(n+2)/3),chiN=Math.sqrt(n)*(1-1/(4*n)+1/(21*n*n));
  let S=fs.existsSync(CK)?JSON.parse(fs.readFileSync(CK,'utf8')):null;
- if(!S){const init=INIT?{...BASELINE,...JSON.parse(fs.readFileSync(path.resolve(__dirname,'../..',INIT),'utf8')).params}:BASELINE;
+ if(!S){const init=INIT?{...BASELINE,...JSON.parse(fs.readFileSync(path.resolve(__dirname,'../..',INIT),'utf8')).params}:BASELINE;if(INIT&&RESET)for(const k of Object.keys(init))if(k.startsWith(RESET))init[k]=BASELINE[k];
   S={human:HUMAN,init:INIT||'baseline',gen:0,m:encode(init),sigma:.6,C:Array(n).fill(1),ps:Array(n).fill(0),pc:Array(n).fill(0),rs:1,elapsedMs:0,best:{score:-1e9,gen:0,z:null},history:[]};
   fs.writeFileSync(LOG,'gen,minutes,seeds,mean_policy_score,mean_policy_winrate,baseline_score,baseline_winrate,best_candidate_score,sigma\n')}
  rs=S.rs;if((S.human||'perfect')!==HUMAN)throw new Error(`checkpoint was trained with --human ${S.human||'perfect'}`);console.log(`human profile: ${HUMAN}; resuming at generation ${S.gen}, ${(S.elapsedMs/60000).toFixed(0)} min trained so far`);

@@ -44,6 +44,10 @@ ok(!hw.inPool0&&hw.unl&&hw.inPool1,'winning on Normal unlocks Madame Fizz and ad
 ok(/New wearer unlocked: Madame Fizz/.test(hw.prog)&&/(rust until|afford an Armoury)/.test(hw.prog),'end screen shows the unlock and what the rust is close to');
 ok(hw.afterTrain===0,'bot runs (playRun) always use the base wearers');
 // Hall of the Fallen
+// picking a Skill card heals 15% right away and readies that skill
+const skp=await pg.evaluate(()=>{T.store.diff='normal';T.newRun();const g=T.g,p=T.p;g.mode='between';g.picked=false;g.floor=1;let i=-1;for(let k=0;k<40&&i<0;k++){g.offers=T.offers();i=g.offers.findIndex(o=>o.k==='sk')}
+ if(i<0)return{none:true};const o=g.offers[i],mx=p.w.hp+g.arm.chest*50;p.hp=mx*.5;p.scd=[5,5];T.showBetween();document.querySelector(`[data-act="pick"][data-i="${i}"]`).click();return{txt:/heals 15% now/.test(o.desc),hp:Math.round(p.hp/mx*100),cd:p.scd[o.i]}});
+console.log(JSON.stringify(skp));ok(skp.txt&&skp.hp===65&&skp.cd===0,'a Skill card heals 15% and resets that skill\'s cooldown');
 const hall=await pg.evaluate(()=>{T.showHall();const t=document.querySelector('#ov').textContent;return{cards:document.querySelectorAll('.hc').length,locked:document.querySelectorAll('.hc.locked').length,exp:6-T.store.unlocked.length,t:/Hall of the Fallen/.test(t)}});
 console.log(JSON.stringify(hall));
 ok(hall.t&&hall.cards===15&&hall.locked===hall.exp&&hall.locked<6,'Hall of the Fallen: 15 wearers, '+hall.locked+' still hidden');

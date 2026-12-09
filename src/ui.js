@@ -1,7 +1,7 @@
 // HTML overlays (title, loot, doors, shop, shrine, Armoury, pause, game over, win) and the side panel.
 import {music,sfx,toggleMute} from './audio.js';
 import {ACH,ARM,ATK,CL,COMBOS,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
-import {D,blank,crit,dmg,equip,g,log,maxHp,newRun,offers,p,spd,startFloor,voice} from './game.js';
+import {D,blank,crit,dmg,equip,g,log,maxHp,newRun,offers,p,spd,startFloor,txt,voice} from './game.js';
 import {icon} from './icons.js';
 import {$,clamp,cv,exportSave,importSave,logEl,ov,pick,save,shuffle,store} from './state.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -126,7 +126,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
  else if(a==='shop'){const it=shopItems().find(x=>x.id===b.dataset.id);if(it&&it.ok&&g.scrap>=it.c){const before=maxHp();g.scrap-=it.c;if(it.id==='heal')p.hp=maxHp();else if(it.id==='band')p.hp=Math.min(maxHp(),p.hp+40);else if(it.id==='hire'){const w=g.pool.shift();g.queue.push(w);log(w.n,'Saw your poster. Is the pay good?')}p.hp+=maxHp()-before;sfx('buy');renderSide()}showShop()}
  else if(a==='leave')leaveRoom();
  else if(a==='shrine'){if(b.dataset.c==='feed'){freeUpgrade();g.corr=clamp(g.corr+25,0,100);sfx('absorb');voice('Mmm. The shrine and I understand each other.')}else{g.corr=clamp(g.corr-20,0,100);sfx('heal');if(g.pool.length){const w=g.pool.shift();g.queue.push(w);log(w.n,'Hello? I heard someone praying?')}else voice('Ugh. Holy.')}renderSide();leaveRoom()}
- else if(a==='pick'){const o=g.offers[+b.dataset.i];g.picked=+b.dataset.i;const before=maxHp();if(o.k==='tier')g.arm[o.slot]++;else if(o.k==='sp')g.sp[o.id]=1;else if(o.k==='atk')g.up[o.id]++;else if(o.k==='sk')g.up.sk[o.i]++;else if(o.k==='combo')g.combo[o.id]=1;else if(o.k==='ult'){g.up.ult++;g.ult=Math.min(100,g.ult+50)}else p.hp=maxHp();g.corr=clamp(g.corr+o.corr,0,100);p.hp+=maxHp()-before;if(o.slot==='chest')p.hp=Math.min(maxHp(),p.hp+maxHp()*.2);sfx('absorb');voice(o.k==='heal'?'Ugh. I feel clean.':pick(ARM.absorb));renderSide();showBetween()}
+ else if(a==='pick'){const o=g.offers[+b.dataset.i];g.picked=+b.dataset.i;const before=maxHp();if(o.k==='tier')g.arm[o.slot]++;else if(o.k==='sp')g.sp[o.id]=1;else if(o.k==='atk')g.up[o.id]++;else if(o.k==='sk'){g.up.sk[o.i]++;p.scd[o.i]=0;const h=Math.min(maxHp()-p.hp,maxHp()*.15);if(h>0){p.hp+=h;txt(p.x,p.y-30,`+${Math.round(h)} HP`,'#7ee081');sfx('heal')}}else if(o.k==='combo')g.combo[o.id]=1;else if(o.k==='ult'){g.up.ult++;g.ult=Math.min(100,g.ult+50)}else p.hp=maxHp();g.corr=clamp(g.corr+o.corr,0,100);p.hp+=maxHp()-before;if(o.slot==='chest')p.hp=Math.min(maxHp(),p.hp+maxHp()*.2);sfx('absorb');voice(o.k==='heal'?'Ugh. I feel clean.':pick(ARM.absorb));renderSide();showBetween()}
  else if(a==='forge'){const k=b.dataset.s,c=(g.arm[k]+1)*12;if(g.scrap>=c&&g.arm[k]<4){const before=maxHp();g.scrap-=c;g.arm[k]++;p.hp+=maxHp()-before;sfx('buy');renderSide();showBetween()}}
  else if(a==='go'){g.room='fight';hide();startFloor();cv.focus()}});
 export function renderSide(){
