@@ -6,10 +6,10 @@ async function makePool(n){
  const workers=[];for(let i=0;i<n;i++){const b=await chromium.launch();const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto(PAGE);await pg.waitForFunction(()=>window.T&&T.playRun);workers.push({b,pg,errs})}
  const spec=await workers[0].pg.evaluate(()=>({SPEC:T.SPEC,BASELINE:T.BASELINE}));
- // jobs: [{P, seeds, diff, human}] -> results arrays, in order
+ // jobs: [{P, seeds, diff, human, curses?}] -> results arrays, in order
  async function run(jobs){const out=new Array(jobs.length);let next=0;
   await Promise.all(workers.map(async w=>{while(next<jobs.length){const k=next++;const j=jobs[k];
-   out[k]=await w.pg.evaluate(({P,seeds,diff,human})=>seeds.map(seed=>{const r=T.playRun(P,{seed,diff,human:human||'perfect'});return {...r,wearers:r.wearers}}),j);
+   out[k]=await w.pg.evaluate(({P,seeds,diff,human,curses})=>seeds.map(seed=>{const r=T.playRun(P,{seed,diff,human:human||'perfect',curses:curses||{}});return {...r,wearers:r.wearers}}),j);
    if(w.errs.length)throw new Error('page error: '+w.errs[0])}}));return out}
  return {run,spec,close:()=>Promise.all(workers.map(w=>w.b.close()))}}
 module.exports={makePool};
