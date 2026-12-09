@@ -1,5 +1,6 @@
 // Class skills: every class's two skills fire, respect cooldowns and do something; ultimate lockout; E/R keys and buttons.
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.addInitScript(()=>{window.HOLLOW_NO_MINI=true});// t17 covers Absorb picks; an open pick would pause the ultimate-charge timing here
 await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);
 const r=await pg.evaluate(()=>{const out={};for(const cls of ['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric']){
  T.store.diff='normal';T.store.manual=true;T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls});g.floor=1;g.room='fight';T.startFloor();
