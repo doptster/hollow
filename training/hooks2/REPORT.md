@@ -15,6 +15,7 @@
 - **Skill cards are finally taken.** The retrained bot's loot picks: Body (special, chest, boots, helm) 53%, Skill 22% (target ~15%, was 5.4%), Legendary 11.7%, Weapon and Attack 12.4%. Rare cards carry a free Absorb level, which makes any card kind attractive when it rolls Rare.
 - **Skill is still the weakest forced pick.** Card test, Normal: as trained 85.5%, Body 84.5%, Attack 83.5%, Skill 67%. Cursed: as trained 22.5%, Body 20.5%, Attack 17.5%, Skill 10.5% (rebalance: 4.5%).
 - **Absorb perks the bot likes:** Self-Polishing regen (449 picks), Restless Spirit cooldowns (340), Greased Joints speed (247), Loud Skills (199), Magnetic Personality (162). It rarely takes flat damage (34) or HP (32).
+- **Legendary cards now join the pile instead of replacing a card** (t7 caught piles losing their only Skill or Body option). Re-checked on the same 200 seeds: Normal 87% [82–91], Cursed 19.5% [15–26], within noise of the full evaluation above.
 
 ## Suggested balance changes (not applied)
 - Normal sits at 86% for an average player, 1 point above the 70–85% range. A retrain on the new numbers may move it a few points; if it stays above 85%, lower regen to 0.3 HP/s per rank, since it is the most-picked perk.

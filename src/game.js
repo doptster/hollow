@@ -198,10 +198,11 @@ export function offers(){const o={attack:[],skill:[],body:[]};
  const cb=Object.keys(COMBOS).filter(k=>!g.combo[k]&&COMBOS[k].req());if(cb.length){const k=pick(cb);r.push({k:'combo',kind:'combo',id:k,title:`Combo: ${COMBOS[k].n}`,desc:`Combo · ${COMBOS[k].d}`,corr:10})}
  if(Math.random()<.5||r.length<2)r.push({k:'heal',kind:'heal',title:'A Good Polish',desc:'Full heal',corr:-15});return shuffle(r)}
 
-// Each loot card rolls a rarity: Rare adds a free Absorb level, Legendary swaps the card for a unique one not yet owned.
-export function rollRarity(r){const legs=Object.keys(LEG).filter(k=>!g.leg[k]);for(let i=0;i<r.length;i++){const x=Math.random();
- if(x<RARE.l&&legs.length){const k=legs.splice(Math.floor(Math.random()*legs.length),1)[0];r[i]={k:'leg',kind:'legendary',id:k,rar:'l',title:LEG[k].n,desc:`Legendary · ${LEG[k].d}`,corr:5}}
- else if(x<RARE.l+RARE.r)r[i]={...r[i],rar:'r',desc:r[i].desc+' · Gleaming: +1 Absorb level'}}return r}
+// Each loot card rolls a rarity: Rare adds a free Absorb level; a Legendary roll adds one unique card not yet owned
+// to the pile (at most one per pile), so the pile keeps its Attack/Skill/Body choices.
+export function rollRarity(r){const legs=Object.keys(LEG).filter(k=>!g.leg[k]);let leg=null;for(let i=0;i<r.length;i++){const x=Math.random();
+ if(x<RARE.l){if(!leg&&legs.length){const k=legs[Math.floor(Math.random()*legs.length)];leg={k:'leg',kind:'legendary',id:k,rar:'l',title:LEG[k].n,desc:`Legendary · ${LEG[k].d}`,corr:5}}}
+ else if(x<RARE.l+RARE.r)r[i]={...r[i],rar:'r',desc:r[i].desc+' · Gleaming: +1 Absorb level'}}if(leg)r.push(leg);return r}
 // Bonds deepen when a wearer dies in the armour or escapes in it; level-ups are shown on the end screen.
 export function bondUp(n,v){if(!BONDS[n])return;const B=store.bond=store.bond||{},l0=bondLv(n);B[n]=(B[n]||0)+v;const l1=bondLv(n);if(l1>l0)g.bondUps.push({n,lv:l1})}
 // Souls fill the Absorb bar; a full bar queues a quick pick of small perks (shown by showMini in ui.js)

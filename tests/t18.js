@@ -5,11 +5,14 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(200);
 await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,reduceMotion:false})});
 // distribution over 4000 rolls: about 70 / 25 / 5
-const d=await pg.evaluate(()=>{T.newRun();const c={n:0,r:0,l:0};for(let i=0;i<4000;i++){T.g.leg={};const r=T.rollRarity([{k:'atk',title:'x',desc:'y',corr:8}]);c[r[0].rar||'n']++}return c});
+// a Legendary is added to the pile instead of replacing a card, so the kinds on offer stay intact
+const d=await pg.evaluate(()=>{T.newRun();const c={n:0,r:0,l:0};for(let i=0;i<4000;i++){T.g.leg={};const r=T.rollRarity([{k:'atk',title:'x',desc:'y',corr:8}]);if(r.some(o=>o.k==='leg'))c.l++;else c[r[0].rar||'n']++}return c});
 ok(Math.abs(d.r/4000-.25)<.03&&Math.abs(d.l/4000-.05)<.015,'rarity rolls ~70/25/5 ('+JSON.stringify(d)+')');
 // Legendaries are unique: owned ones are never offered again
 const u=await pg.evaluate(()=>{const g=T.g;g.leg={skin:1,haunt:1,furnace:1};const ids=new Set();for(let i=0;i<500;i++){for(const o of T.rollRarity([{k:'atk',desc:''},{k:'atk',desc:''}]))if(o.k==='leg')ids.add(o.id)}g.leg={skin:1,haunt:1,furnace:1,pockets:1};let any=0;for(let i=0;i<300;i++)for(const o of T.rollRarity([{k:'atk',desc:''}]))if(o.k==='leg')any++;return{ids:[...ids],any}});
 ok(u.ids.join()==='pockets'&&u.any===0,'owned Legendaries are never offered again');
+const kp=await pg.evaluate(()=>{T.g.leg={};let ok=true,seen=0;for(let i=0;i<400;i++){const r=T.rollRarity([{k:'atk',kind:'attack',desc:''},{k:'sk',kind:'skill',desc:''},{k:'tier',kind:'body',desc:''}]);const L=r.filter(o=>o.k==='leg').length;seen+=L;ok=ok&&L<=1&&['attack','skill','body'].every(k=>r.some(o=>o.kind===k))}return{ok,seen}});
+ok(kp.ok&&kp.seen>20,'a Legendary joins the pile (at most one) and never replaces the Attack, Skill or Body card ('+kp.seen+' in 400 piles)');
 // a Rare pick gives a free Absorb level
 const rr=await pg.evaluate(()=>{T.newRun();const g=T.g;g.floor=1;g.mode='between';g.picked=false;g.offers=[{k:'atk',kind:'attack',id:'keen',rar:'r',title:'Keen Edge I',desc:'Attack · Gleaming',corr:8}];T.showBetween();const lv=g.soulLv;document.querySelector('[data-act="pick"]').click();return{lv0:lv,lv1:g.soulLv,pend:g.pendingMini,keen:g.up.keen}});
 ok(rr.keen===1&&rr.lv1===rr.lv0+1&&rr.pend===1,'a Rare card applies and grants a free Absorb level');
@@ -20,8 +23,8 @@ ok(rv.rv&&rv.leg&&rv.tag==='Legendary'&&/0\.14s/.test(rv.delay)&&!rv.again,'card
 const fx=await pg.evaluate(()=>{const g=T.g,p=T.p;document.querySelectorAll('[data-act="pick"]')[1].click();const owned=!!g.leg.furnace;
  g.mode='play';g.en=[];g.spawnQ=['slime'];g.soul=0;g.soulLv=0;g.drops=[{k:'soul',v:1,x:p.x,y:p.y,t:1,vx:0,vy:0}];for(let i=0;i<5;i++)T.update(1/60);const furn=g.soul;
  g.pendingMini=0;g.mode='play';g.leg.skin=1;g.leg.haunt=1;g.ult=0;g.allies=[];p.hp=-1;let n=0;T.update(.017);const ghost=g.allies.filter(a=>a.k==='ghost').length;while(g.mode==='transfer'&&n<600){T.update(.017);n++}
- g.leg.pockets=1;T.store.up.cards=0;let len=0;for(let i=0;i<50;i++)len+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;
- g.leg.pockets=0;let len0=0;for(let i=0;i<50;i++)len0+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;
+ g.leg.pockets=1;T.store.up.cards=0;let len=0;for(let i=0;i<50;i++)len+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo'&&o.k!=='leg').length;
+ g.leg.pockets=0;let len0=0;for(let i=0;i<50;i++)len0+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo'&&o.k!=='leg').length;
  return{owned,furn,ghost,ult:g.ult,mode:g.mode,len:len/50,len0:len0/50}});
 console.log(JSON.stringify(fx));
 ok(fx.owned&&fx.furn===2,'Soul Furnace doubles soul wisps');
