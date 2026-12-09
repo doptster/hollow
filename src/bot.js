@@ -1,5 +1,5 @@
 // Demo-only: a bot plays live with its reasoning drawn on screen. "Trained" uses the settings learned by
-// tests/train/train.cjs as an average human (training/progression/best-policy.json); "Reflexes" picks the human
+// tests/train/train.cjs as an average human (training/rebalance/best-policy.json); "Reflexes" picks the human
 // limits it plays under (src/policy.js HUMAN); "Simple" is the hand-written kiting bot (BASELINE).
 // Only included in `npm run build:demo` (bot-demo.html).
 import {equip,g,newRun,p} from './game.js';
@@ -7,7 +7,7 @@ import {CL,WEARERS} from './data.js';
 import {renderSide,showChoose} from './ui.js';
 import {H,S,W,ctx,ov,store} from './state.js';
 import {BASELINE,humanStep,makeHuman,menuStep} from './policy.js';
-import trained from '../training/progression/best-policy.json';
+import trained from '../training/rebalance/best-policy.json';
 export function installBot(){
 document.title='HOLLOW: watch the bot';
 document.querySelector('header.band').innerHTML='<h1>HOLLOW: bot demo</h1><p>A bot playing Normal live. <b>Trained</b> uses the settings it taught itself over thousands of games; <b>Simple</b> is the hand-written kiting bot. <b>Reflexes</b> sets how human it plays: reaction time, steering precision, missed shots. Pick a class to watch only that class.</p><p class="botctl">Bot: <span id="pol"></span> Speed: <span id="spd"></span></p><p class="botctl">Reflexes: <span id="hum"></span></p><p class="botctl">Class: <span id="cls"></span></p><p class="botctl" id="botlog" style="font-size:12px;color:#5fe3c0;min-height:1.2em"></p>';

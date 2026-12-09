@@ -1,0 +1,15 @@
+{
+ "findings": [
+  "**Normal did not get harder for a trained player.** Average human, 200 seeds: 88% (progression: 88.5%). The ladder is perfect 92.5%, average 88%, casual 79.5%. Raising monster HP from 2.2× to 2.4× was cancelled out by the retrained bot: it now loses 3.2 wearers per Normal win instead of breezing through, but still wins. The untrained baseline did drop (average 38%), so the change is real, but the 70–80% target is still not met for a player who has learned the game.",
+  "**Cursed is more winnable.** Average 16% (was 11%), perfect 15.5%, casual 8%. Still short of the 25–35% expert target.",
+  "**Skill cards improved but are still the weakest kind.** Forced-pick card test, Normal: as trained 88%, always Body 85.5%, always Attack 81.5%, always Skill 71.5% (was 76% in the progression test, but the whole table moved with the new HP). Cursed: as trained 16.5%, Attack 13.5%, Body 9%, Skill 4.5% (was 2%). The heal and cooldown reset more than doubled Skill's Cursed win rate, but on Normal the gap to the best kind is 16.5 points.",
+  "**The bot now takes Skill cards more often, but far short of 15%.** With loot preferences reset to baseline, picks by kind: Body 68.7%, Attack 25.6%, Skill 5.4% (43 skill picks, was 14), Combo 0.3%. The retrain swung from Attack to Body (helm, chest, boots and specials) rather than to Skill.",
+  "**Doors are unchanged:** the bot still prefers Elite rooms (531 of 1,067 door picks) and Shrines over Fights."
+ ],
+ "suggestions": [
+  "Normal is still too easy for an average player who has learned the game. Rather than another HP bump, the hooks2 features (Absorb level-ups, rarity) add power, so re-check after that retrain; if Normal stays above 85%, cut Normal to 5 wearers instead.",
+  "Skill is the weakest card on both difficulties. Next lever: let Skill cards also give +1 skill charge or a short invulnerability on evolution, or lower their corruption to +5 so they compete with Body.",
+  "Body cards dominate the retrained bot's picks; check that helm crit (+15% per tier) is not over-tuned, since Body includes the helm.",
+  "Cursed at 16% for an average player: leave it, since Curse Levels now cover the long-term challenge for strong players."
+ ]
+}
