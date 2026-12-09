@@ -37,7 +37,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Hidden wearers:** six more adventurers, each a twist on a class, unlocked by lifetime milestones: Barnaby the Bucket Knight (reach floor 3), Madame Fizz (win on Normal or Cursed), Gravedigger Moss (mourn 25 wearers), Twig (defeat 500 monsters), Sister Agnes (win with the "A Decent Bucket" ending) and Sir Honksalot (win while a Goose wears you).
 - **Guided first run:** your very first run starts with Sir Brenda (sturdy and forgiving) and short tips at the top of the arena about skills, the ultimate, pausing and low HP. The loot and door screens explain the choices. Tips can be turned on or off from the pause menu.
 - **Pause to read your wearer:** P, Escape or the ❚❚ button pauses the game and shows what the current wearer can do: HP, damage per hit, attacks per second, crit and speed, then the basic attack, both skills (with their current cooldowns and upgrades), the ultimate and its charge, dash, specials and training.
-- **Difficulty:** Easy (8 wearers; monsters have 1.6× HP, 1.1× damage, 1.3× count), Normal (6 wearers; 2.4× HP, 1.7× damage, 1.6× count, 20% faster) or Cursed (4 wearers; 2.7× HP, 2.3× damage, 2.2× count, 40% faster, ×1.5 rust). Monsters arrive in waves.
+- **Difficulty:** Easy (8 wearers; monsters have 1.6× HP, 1.1× damage, 1.3× count), Normal (5 wearers; 2.4× HP, 1.7× damage, 1.6× count, 20% faster) or Cursed (4 wearers; 2.7× HP, 2.3× damage, 2.2× count, 40% faster, ×1.5 rust). Monsters arrive in waves.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
   - **Fight:** a regular floor. Clearing it heals 20% of max HP.
   - **Elite:** fewer monsters, but fast, tough or splitting ones, for double scrap.
