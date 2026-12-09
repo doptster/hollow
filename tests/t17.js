@@ -15,7 +15,7 @@ const pk=await pg.evaluate(()=>{const g=T.g,p=T.p;T.showMini;const hp0=T.maxHp()
 ok(pk.mode==='play'&&pk.pend===0&&Object.values(pk.mini).reduce((a,b)=>a+b,0)===1,'picking a perk applies it and resumes the fight ('+JSON.stringify(pk.mini)+')');
 // perks scale stats and cap at rank V
 const st=await pg.evaluate(()=>{const g=T.g;g.mini={};const h0=T.maxHp();g.mini.hp=5;const h5=T.maxHp();g.mini={dmg:5,crit:5,haste:5,hp:5,speed:5,skd:5,cdr:5,ultc:5,regen:5};T.showMini();const ids=[...document.querySelectorAll('[data-act="mini"]')].map(b=>b.dataset.id);return{h0,h5,ids}});
-ok(st.h5===Math.round(st.h0*1.3)&&st.ids.length===1&&st.ids[0]==='magnet','Vitality V gives +30% max HP; maxed perks stop being offered ('+st.ids+')');
+ok(st.h5===Math.round(st.h0*1.2)&&st.ids.length===1&&st.ids[0]==='magnet','Extra Padding V gives +20% max HP; maxed perks stop being offered ('+st.ids+')');
 // the requirement grows each level
 const nd=await pg.evaluate(()=>[0,1,2,5].map(T.soulNeed));
 ok(nd[0]<nd[1]&&nd[1]<nd[2]&&nd[2]<nd[3],'each level needs more souls ('+nd+')');
