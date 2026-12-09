@@ -1,6 +1,6 @@
 // The simulation: run and floor flow, spawning, movement, combat, class effects, ultimate, damage, death and loot.
 import {buzz,sfx} from './audio.js';
-import {LEG,RARE,ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOORS,GARY,MI,soulNeed,MUTS,dailyMut,daySeed,floorAt,seeded,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill} from './data.js';
+import {CURSES,heatOf,LEG,RARE,ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOORS,GARY,MI,soulNeed,MUTS,dailyMut,daySeed,floorAt,seeded,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill} from './data.js';
 import {H,W,X0,X1,Y0,Y1,angd,clamp,cv,logEl,pick,rnd,save,shuffle,store} from './state.js';
 import {checkAch,gameOver,showMini,hide,renderSide,showBetween,showChoose,showShop,showShrine,win} from './ui.js';
 export const D=()=>g&&g.dd?g.dd:DIFF[store.diff]||DIFF.normal;
@@ -13,6 +13,7 @@ export const keys={};
 export function blank(mode,opt={}){g={mode,floor:0,scrap:0,corr:0,arm:{helm:store.up.helm,chest:store.up.chest,gaunt:store.up.gaunt,boots:store.up.boots},sp:{},up:{swift:0,keen:0,heavy:0,sk:[0,0],ult:0},combo:{},leg:{},mini:{},soul:0,soulLv:0,pendingMini:0,pow:1,lost:[],en:[],shots:[],parts:[],drops:[],graves:[],spawnQ:[],spT:0,door:false,shake:0,t:0,bub:null,abub:null,tr:null,kills:0,ult:0,ps:[],clouds:[],allies:[],bombs:[],rings:[],decals:[],timers:[],flash:null,banner:null,picked:false,paused:false};p={x:W/2,y:H/2+20,face:-Math.PI/2,hp:0,inv:0,atk:0,sw:0,dash:0,dcd:0,walk:0,w:null,kx:0,ky:0,holy:0,stealth:0,frenzy:0,scd:[0,0],bulw:0,rage:0,mom:0,dashA:null,dashV:3.4,swR:30,swA:1.1,swAng:0};
  // Daily Curse: Normal difficulty plus the day's twist; the wearer line-up is seeded from the date so everyone gets the same one
  const r0=Math.random;if(opt.daily){const M=MUTS[g.mut=dailyMut(opt.daily)],b=DIFF.normal,m=M.diff||{};g.daily=opt.daily;g.dd={...b,n:'Daily Curse',hp:b.hp*(m.hp||1),dm:b.dm*(m.dm||1),cnt:b.cnt*(m.cnt||1),spd:b.spd*(m.spd||1),w:b.w+(m.w||0),heart:M.noheal?0:b.heart};g.dmgX=M.dmg||1;g.noheal=!!M.noheal;g.corr=M.corr||0;Math.random=seeded(daySeed(opt.daily))}
+ else if(mode!=='title'&&store.wins&&heatOf(store.curses)>0){const c=g.cur={...store.curses},q=k=>Math.min(c[k]||0,CURSES[k].max),b=DIFF[store.diff]||DIFF.normal;g.heat=heatOf(c);g.dd={...b,n:`${b.n} · Heat ${g.heat}`,hp:b.hp*(1+.15*q('thick')),dm:b.dm*(1+.15*q('teeth')),cnt:b.cnt*(1+.15*q('swarm')),w:Math.max(2,b.w-q('queue')),rust:b.rust*(1+.1*g.heat)};g.noheal=!!q('fragile')}
  try{const all=shuffle(WEARERS.concat(opt.daily?[]:EXTRA.filter(w=>(store.unlocked||[]).includes(w.n)))),n=Math.min(all.length,D().w+store.up.queue);g.queue=all.slice(0,n);g.pool=all.slice(n);g.room='fight';g.garyDead=false;if(store.up.special)g.sp[pick(Object.keys(SPECIALS))]=1}finally{Math.random=r0}}
 export function newRun(){blank('play');sfx('door');logEl.innerHTML='';hide();equip(g.queue.shift());startFloor();cv.focus()}
 export function say(t,at){g.bub={t:3,text:t,at};log(p.w?p.w.n:'?',t)}
@@ -23,7 +24,7 @@ export function startFloor(){const f=floorAt(g.floor);g.en=[];g.shots=[];g.ps=[]
  if(g.room==='shop'||g.room==='shrine'){g.mode='between';renderSide();return g.room==='shop'?showShop():showShrine()}
  for(const[t,n]of f.sp)for(let i=0;i<Math.round(n*(t==='gary'?1:D().cnt));i++)g.spawnQ.push(t);shuffle(g.spawnQ);const el=g.room==='elite';if(el)g.spawnQ=g.spawnQ.slice(0,Math.max(2,Math.round(g.spawnQ.length*.6)));
  g.spT=1;g.mode='play';const tip=g.floor===0&&store.mourned===0;g.banner={t:tip||el?4.5:2.6,text:`Floor ${g.floor+1}: ${f.name}${el?' (Elite)':''}`,sub:tip?(matchMedia('(pointer:coarse)').matches?'Drag anywhere to move. You attack automatically. Tap your two skill buttons, and Ult when its bar is full.':'Move with WASD. You attack automatically. E and R cast your two class skills. Space unleashes your ultimate when its bar is full.'):el?'Teal ring: fast. Red ring: tough. Green ring: splits.':''};renderSide()}
-export function spawn(type){const d=EN[type],m=(type==='gary'?(g.floor>=FLOORS.length?g.mult/2.2:1):g.mult)*D().hp;let x,y,k=0;do{x=rnd(X0+20,X1-20);y=rnd(Y0+20,Y1-20);k++}while(Math.hypot(x-p.x,y-p.y)<170&&k<40);if(type==='gary'){x=W/2;y=Y0+70}g.en.push({type,x,y,hp:d.hp*m,max:d.hp*m,spd:d.spd*D().spd,r:d.r,dmg:d.dmg*(1+g.floor*.1)*D().dm,t:rnd(0,3),cd:rnd(1.2,2.6),kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,mode:'walk',mt:0,say:null});const e=g.en[g.en.length-1];if(g.room==='elite'&&type!=='gary'){e.mod=pick(['fast','tough','splits']);if(e.mod==='fast')e.spd*=1.6;if(e.mod==='tough'){e.hp*=2;e.max*=2}}burst(x,y,'#b08bd1',10,80)}
+export function spawn(type){const d=EN[type],m=(type==='gary'?(g.floor>=FLOORS.length?g.mult/2.2:1):g.mult)*D().hp;let x,y,k=0;do{x=rnd(X0+20,X1-20);y=rnd(Y0+20,Y1-20);k++}while(Math.hypot(x-p.x,y-p.y)<170&&k<40);if(type==='gary'){x=W/2;y=Y0+70}g.en.push({type,x,y,hp:d.hp*m,max:d.hp*m,spd:d.spd*D().spd,r:d.r,dmg:d.dmg*(1+g.floor*.1)*D().dm,t:rnd(0,3),cd:rnd(1.2,2.6),kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,mode:'walk',mt:0,say:null});const e=g.en[g.en.length-1];if(type==='gary'&&g.cur&&g.cur.gary){const k=1+.25*g.cur.gary;e.hp*=k;e.max*=k;e.spd*=k}if(type!=='gary'&&(g.room==='elite'||g.cur&&Math.random()<.25*(g.cur.elite||0))){e.mod=pick(['fast','tough','splits']);if(e.mod==='fast')e.spd*=1.6;if(e.mod==='tough'){e.hp*=2;e.max*=2}}burst(x,y,'#b08bd1',10,80)}
 export function burst(x,y,c,n,s){for(let i=0;i<n;i++){const a=rnd(0,7),v=rnd(.3,1)*s;g.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:rnd(.3,.7),c,r:rnd(1.5,3)})}}
 export function txt(x,y,s,c){g.parts.push({x,y,vx:0,vy:-40,t:0,life:.8,c,txt:s})}
 export function shoot(x,y,ux,uy,v,kind,d){g.shots.push({x,y,vx:ux*v,vy:uy*v,kind,d,fr:false})}
@@ -192,7 +193,7 @@ export function offers(){const o={attack:[],skill:[],body:[]};
  for(const k in SPECIALS)if(!g.sp[k])o.body.push({k:'sp',kind:'body',id:k,title:SPECIALS[k].name,desc:`Special · ${SPECIALS[k].desc}`,corr:14});
  const r=[];for(const kind of ['attack','skill','body'])if(o[kind].length){const c=pick(o[kind]);r.push(c);o[kind].splice(o[kind].indexOf(c),1)}
  const rest=[...o.attack,...o.skill,...o.body];for(let n=(store.up.cards?1:0)+(g.leg.pockets?1:0);n>0&&rest.length;n--){const c=pick(rest);r.push(c);rest.splice(rest.indexOf(c),1)}
- rollRarity(r);
+ if(g.cur&&g.cur.loot&&r.length>2)r.splice(Math.floor(Math.random()*r.length),1);rollRarity(r);
  const cb=Object.keys(COMBOS).filter(k=>!g.combo[k]&&COMBOS[k].req());if(cb.length){const k=pick(cb);r.push({k:'combo',kind:'combo',id:k,title:`Combo: ${COMBOS[k].n}`,desc:`Combo · ${COMBOS[k].d}`,corr:10})}
  if(Math.random()<.5||r.length<2)r.push({k:'heal',kind:'heal',title:'A Good Polish',desc:'Full heal',corr:-15});return shuffle(r)}
 

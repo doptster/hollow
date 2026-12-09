@@ -115,3 +115,7 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .cb.rv.rar-l{animation:flipIn .45s cubic-bezier(.2,1.4,.4,1) both,legBurst 1.2s ease-out both;animation-delay:calc(var(--i)*.14s),calc(var(--i)*.14s + .35s)}
 @keyframes flipIn{from{transform:perspective(600px) rotateY(90deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
 @keyframes legBurst{0%{box-shadow:0 0 0 0 var(--gold)}30%{box-shadow:0 0 40px 10px var(--gold)}100%{box-shadow:0 0 18px -2px var(--gold)}}
+
+/* Curse Levels picker */
+.heat{font:700 20px 'Pixelify Sans',monospace;color:#ff7a2e;text-align:center;margin:4px 0 8px}.heat b{font-size:28px}
+.cards.curses{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.cb.curse.chosen{border-color:#ff7a2e;background:#3a1d12}.cb.curse em{color:#ff9a5e;letter-spacing:.05em}

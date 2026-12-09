@@ -1,0 +1,35 @@
+// Curse Levels: stackable challenge modifiers after the first escape; heat scales rust and is recorded per class.
+const {chromium}=require('playwright');
+const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(String(e.stack||e.message||e).slice(0,300)));
+const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(200);
+// locked until the first escape
+const lk=await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,wins:0,diff:'normal',curses:{}});T.showTitle();const a=!!document.querySelector('[data-act="curses"]');T.store.wins=1;T.showTitle();return{a,b:!!document.querySelector('[data-act="curses"]')}});
+ok(!lk.a&&lk.b,'Curses unlock after the first escape');
+// picker: tapping raises rank and wraps; heat adds up
+const pk=await pg.evaluate(()=>{document.querySelector('[data-act="curses"]').click();const n=document.querySelectorAll('[data-act="curse"]').length;const tap=k=>document.querySelector(`[data-k="${k}"]`).click();
+ tap('swarm');tap('swarm');tap('queue');tap('noshop');const h1=document.querySelector('.heat b').textContent;tap('noshop');tap('noshop');return{n,cur:{...T.store.curses},h1,h2:document.querySelector('.heat b').textContent}});
+ok(pk.n===9&&pk.cur.swarm===2&&pk.cur.queue===1&&pk.cur.noshop===1&&pk.h1==='5'&&pk.h2==='5','the picker stacks ranks, wraps at the max, and totals heat ('+JSON.stringify(pk)+')');
+// modifiers change difficulty, wearers, rust and the doors
+const md=await pg.evaluate(()=>{const s=T.store;s.curses={};T.newRun();const b={...T.D()},w0=T.g.queue.length+1;
+ s.curses={swarm:2,thick:3,teeth:1,queue:2,noshop:1,fragile:1};T.newRun();const d=T.D(),g=T.g;let shop=0;for(let i=0;i<60;i++){g.doorOpts=null;g.lastRoom='fight';T.showDoors();if(g.doorOpts.r.includes('shop'))shop++}
+ return{heat:g.heat,n:d.n,hp:d.hp/b.hp,cnt:d.cnt/b.cnt,dm:d.dm/b.dm,rust:d.rust/b.rust,w:g.queue.length+1,w0,noheal:g.noheal,shop}});
+console.log(JSON.stringify(md));
+ok(md.heat===12&&/Heat 12/.test(md.n)&&Math.abs(md.hp-1.45)<1e-9&&Math.abs(md.cnt-1.3)<1e-9&&Math.abs(md.dm-1.15)<1e-9,'Swarming, Thick-Skinned and Sharp Teeth scale monsters');
+ok(md.w===md.w0-2&&md.noheal&&md.shop===0,'Short Queue removes wearers, Fragile stops room healing, Closed for Lunch removes Shops');
+ok(Math.abs(md.rust-2.2)<1e-9,'each heat adds +10% rust (Heat 12 → ×2.2)');
+// Elite Everything, Hasty Gary, Cursed Loot
+const ex=await pg.evaluate(()=>{const s=T.store;s.curses={};T.newRun();const g=T.g;let n0=0;for(let i=0;i<20;i++)n0+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;
+ s.curses={elite:2,gary:2,loot:1};T.newRun();
+ let n1=0;for(let i=0;i<20;i++)n1+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;return{n0:n0/20,n1:n1/20}});
+ok(ex.n1<=ex.n0-.9,'Cursed Loot removes a card from every pile ('+ex.n0+' → '+ex.n1+')');
+const el=await pg.evaluate(()=>{const s=T.store;s.curses={elite:2,gary:2};T.newRun();const g=T.g;g.room='fight';g.en=[];for(let i=0;i<400;i++)T.spawnE('slime');const mods=g.en.filter(e=>e.mod).length;g.en=[];T.spawnE('gary');const gh=g.en[0].max;s.curses={};T.newRun();T.g.en=[];T.spawnE('gary');return{mods,gh:gh/T.g.en[0].max}});
+ok(el.mods>140&&el.mods<260&&Math.abs(el.gh-1.5)<1e-9,'Elite Everything gives ~50% of monsters a trait; Hasty Gary +50% HP ('+JSON.stringify(el)+')');
+// winning records heat per class and unlocks the heat achievement + skin
+const wn=await pg.evaluate(()=>{const s=T.store;s.curses={swarm:3,thick:2};s.heatMax=0;s.heat={};T.startRun();document.querySelector('[data-act="wearer"]').click();const cls=T.p.w.cls;T.win();return{heat:s.heat[cls],max:s.heatMax,ach:!!(s.ach||{}).heat5,cls}});
+ok(wn.heat===5&&wn.max===5&&wn.ach,'an escape records the heat for the winning class and unlocks Turning Up the Heat');
+const hl=await pg.evaluate(()=>{T.showHall();return /Highest heat escaped/.test(document.querySelector('#ov').textContent)});ok(hl,'the Hall shows heat records');
+// bot runs ignore the player's curses unless asked
+const bt=await pg.evaluate(()=>{const P=T.decode(T.BASELINE);T.store.curses={swarm:3};const a=T.playRun(P,{seed:5,human:'average'});const ha=T.g.heat||0;const c=T.playRun(P,{seed:5,human:'average',curses:{thick:3}});return{ha,hc:T.g.heat,cur:T.store.curses.swarm}});
+ok(bt.ha===0&&bt.hc===3&&bt.cur===3,'bot runs use only the curses they are given');
+console.log('errors',errs.length?errs:'none');ok(!errs.length,'no page errors');await b.close()})();

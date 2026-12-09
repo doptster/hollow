@@ -108,9 +108,9 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  return null}
 
 // Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
-export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect'}){const H=human==='perfect'?null:makeHuman(human,seed);
+export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={}}){const H=human==='perfect'?null:makeHuman(human,seed);
  const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
- try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0};store.unlocked=[];newRun();
+ try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0};store.unlocked=[];const cur0=store.curses,w0=store.wins;store.curses=curses;if(Object.keys(curses).length)store.wins=Math.max(1,w0||0);newRun();store.curses=cur0;store.wins=w0;
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
   let steps=0,menuGuard=0;const choices={},rw=[0];const cap=maxMinutes*3600;
   while(steps<cap&&g.mode!=='over'&&g.mode!=='won'){note();

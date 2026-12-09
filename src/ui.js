@@ -1,6 +1,6 @@
 // HTML overlays (title, loot, doors, shop, shrine, Armoury, pause, game over, win) and the side panel.
 import {buzz,music,sfx,toggleMute} from './audio.js';
-import {ACH,ARM,ATK,CL,COMBOS,LEG,MINI,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
+import {CURSES,HEAT_MAX,heatOf,ACH,ARM,ATK,CL,COMBOS,LEG,MINI,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
 import {D,blank,crit,dmg,equip,g,log,maxHp,newRun,offers,p,spd,startFloor,txt,voice} from './game.js';
 import {icon} from './icons.js';
 import {$,clamp,cv,exportSave,importSave,logEl,ov,pick,save,shuffle,store} from './state.js';
@@ -11,7 +11,7 @@ export function payRust(won){const r=Math.round((g.floor*6+Math.floor(g.kills/4)
 // Shop and Shrine are side rooms: they don't count as a floor. Leaving one goes back to the doors for the same floor,
 // now offering only the ways down into it (Fight or Elite).
 export function leaveRoom(){g.doorOpts={floor:g.floor,r:shuffle(['fight','elite']),side:g.room};showDoors()}
-export function showDoors(){g.mode='between';if(!g.doorOpts||g.doorOpts.floor!==g.floor){const t=shuffle(Object.keys(ROOMS).filter(r=>r==='fight'||r==='elite'||r!==g.lastRoom));g.doorOpts={floor:g.floor,r:t.slice(0,2)}}
+export function showDoors(){g.mode='between';if(!g.doorOpts||g.doorOpts.floor!==g.floor){const t=shuffle(Object.keys(ROOMS).filter(r=>(r==='fight'||r==='elite'||r!==g.lastRoom)&&!(r==='shop'&&g.cur&&g.cur.noshop)));g.doorOpts={floor:g.floor,r:t.slice(0,2)}}
  const nx=floorAt(g.floor),sd=g.doorOpts.side;show((sd?`<h2>Back to the stairs</h2><p>The ${ROOMS[sd].n.toLowerCase()} was a side room. Floor ${g.floor+1}, ${esc(nx.name)}, still needs clearing.</p>`:`<h2>Two doors</h2><p>Both lead to floor ${g.floor+1}, ${esc(nx.name)}. One of them smells worse.</p>`)+(g.guide&&!sd?'<p class="hint">Tip: an <b>Elite</b> room has fewer but nastier monsters; a plain <b>Fight</b> heals you 20% when cleared. The <b>Shop</b> and <b>Shrine</b> are side rooms: you still fight this floor after.</p>':'')+`<div class="cards">${g.doorOpts.r.map(r=>`<button class="cb" data-act="room" data-r="${r}"><b>${ROOMS[r].n}</b><small>${ROOMS[r].d}</small></button>`).join('')}</div>`)}
 export function shopItems(){return[{id:'heal',n:'Fresh Heart',d:'Full heal',c:15,ok:p.hp<maxHp()},{id:'band',n:'Bandage',d:'+40 HP',c:6,ok:p.hp<maxHp()},{id:'hire',n:'Wanted Poster',d:'+1 wearer in the queue',c:40,ok:g.pool.length>0}]}
 export function showShop(){show(`<h2>The Shop of Questionable Goods</h2><p>The merchant is definitely not three goblins in a coat. You have <b style="color:var(--gold)">${g.scrap} scrap</b>.</p><div class="cards">${shopItems().map(i=>`<button class="cb" data-act="shop" data-id="${i.id}" ${i.ok&&g.scrap>=i.c?'':'disabled'}><b>${esc(i.n)}</b><small>${esc(i.d)} · ${i.c} scrap</small></button>`).join('')}</div><button class="btn" data-act="leave">Leave the shop</button>`)}
@@ -42,13 +42,14 @@ export function startRun(opt={}){blank('play',opt);music(true);g.choose=true;g.p
  g.first=!demo&&!store.played&&!opt.daily;if(g.first){const i=g.queue.findIndex(w=>w.cls==='crusader');if(i>0)g.queue.unshift(g.queue.splice(i,1)[0]);else if(i<0){const j=g.pool.findIndex(w=>w.cls==='crusader');if(j>=0){g.queue.unshift(g.pool.splice(j,1)[0]);g.pool.push(g.queue.pop())}}}
  sfx('door');logEl.innerHTML='';renderSide();showChoose()}
 export function endRun(won,clean){if(!store.played){store.played=1;if(store.tips===undefined)store.tips=false}
- const r={won,lost:g.lost.length,worst:Math.max(0,...Object.values(g.fl||{})),time:g.t,floor:g.floor+1};
+ const r={won,lost:g.lost.length,worst:Math.max(0,...Object.values(g.fl||{})),time:g.t,floor:g.floor+1,heat:g.heat||0};
  if(g.endless&&g.choose)store.deepest=Math.max(store.deepest||0,g.floor+1);
  if(g.ended){if(g.choose)checkAch(r);save();return}g.ended=1;
  if(g.choose){const C=store.combos=store.combos||[];for(const k of Object.keys(g.combo))if(!C.includes(k))C.push(k);if(g.up.sk.some(t=>t>=2))store.mastered=(store.mastered||0)+1;if(won&&!clean)store.darkWins=(store.darkWins||0)+1;
   if(g.daily){const today=g.daily;store.dailies=(store.dailies||0)+1;if(store.dailyLast!==today){const y=dayKey(new Date(Date.now()-864e5));store.dailyStreak=store.dailyLast===y?(store.dailyStreak||0)+1:1;store.dailyLast=today;store.dailyBest=Math.max(store.dailyBest||0,store.dailyStreak)}
    if(!store.daily||store.daily.date!==today){store.daily={date:today,floor:g.floor+1,lost:g.lost.length,won:!!won,kills:g.kills};g.dailyScored=1}}}
  if(g.choose){store.runs=(store.runs||0)+1;store.bestKills=Math.max(store.bestKills||0,g.kills);
+  if(won&&g.heat&&store.diff!=='easy'){store.heatMax=Math.max(store.heatMax||0,g.heat);if(p.w){const H=store.heat=store.heat||{};H[p.w.cls]=Math.max(H[p.w.cls]||0,g.heat)}}
   if(won){if(store.diff!=='easy')store.hardWins=(store.hardWins||0)+1;if(store.diff==='cursed')store.cursedWins=(store.cursedWins||0)+1;if(clean)store.cleanWins=(store.cleanWins||0)+1;
    if(p.w){const cw=store.classWins=store.classWins||{};cw[p.w.cls]=(cw[p.w.cls]||0)+1;if(p.w.cls==='goose')store.gooseWins=(store.gooseWins||0)+1}}
   const U=store.unlocked=store.unlocked||[];g.newUnlocks=EXTRA.filter(w=>!U.includes(w.n)&&w.unlock.have(store)>=w.unlock.need).map(w=>w.n);U.push(...g.newUnlocks)}
@@ -71,7 +72,7 @@ export function showHall(){const U=store.unlocked||[],F=store.fallen||{};
  const card=w=>{if(EXTRA.includes(w)&&!U.includes(w.n)){const u=w.unlock;return`<div class="hc locked"><span class="sil" aria-hidden="true"></span><b>???</b><small>${CL[w.cls].n}</small><small>${esc(u.text)} · ${Math.min(u.have(store),u.need)}/${u.need}</small></div>`}
   const f=F[w.n];return`<div class="hc"><b>${esc(w.n)}</b><small style="color:${CL[w.cls].col}">${CL[w.cls].n}${EXTRA.includes(w)?' · found':''}</small><small>${f?`Fell ${f.deaths}× · deepest floor ${f.floor}`:'Never fallen (yet)'}</small>${f?`<em>“${esc(w.die)}”</em>`:''}</div>`};
  const gr=(store.graves||[]).slice(-10).reverse().map(x=>`<li><b>${esc(x.n)}</b>, floor ${x.floor}, run ${x.run}: <em>“${esc(x.line)}”</em></li>`).join('');
- show(`<h2>Hall of the Fallen</h2><p>Everyone who ever wore you. Hidden wearers found: ${U.length} of ${EXTRA.length}.</p><div class="hall">${WEARERS.concat(EXTRA).map(card).join('')}</div>${gr?`<div class="h3">Recently fallen</div><ul class="graves">${gr}</ul>`:''}${achList()}<div class="row"><button class="btn" data-act="back">Back</button></div>`)}
+ show(`<h2>Hall of the Fallen</h2><p>Everyone who ever wore you. Hidden wearers found: ${U.length} of ${EXTRA.length}.</p><div class="hall">${WEARERS.concat(EXTRA).map(card).join('')}</div>${store.heat&&Object.keys(store.heat).length?`<div class="h3">Highest heat escaped</div><p>${Object.entries(store.heat).sort((a,b)=>b[1]-a[1]).map(([c,h])=>`<span style="color:${CL[c].col}">${CL[c].n}</span> ${h}`).join(' · ')}</p>`:''}${gr?`<div class="h3">Recently fallen</div><ul class="graves">${gr}</ul>`:''}${achList()}<div class="row"><button class="btn" data-act="back">Back</button></div>`)}
 // First-run tips: short notes at the top of the arena, one at a time, triggered by what's happening.
 const sn=()=>p.w?SK[p.w.cls].map(S=>`<b>${esc(S.n)}</b>`).join(' and '):'your skills';
 const TIPS={skills:()=>touch()?`The round buttons are ${sn()}. Use them often: they recharge.`:`<kbd>E</kbd> and <kbd>R</kbd> are ${sn()}. Use them often: they recharge.`,
@@ -85,7 +86,7 @@ function nextTip(){const el=$('#tip');if(!el)return;const t=tipQ.shift();if(!t){
 export function clearTips(){tipQ=[];clearTimeout(tipT);tipT=null;const el=$('#tip');if(el)el.classList.remove('on')}
 export function guideTick(dt){if(!g||!g.guide||g.mode!=='play'||!p.w||g.paused)return;g.guideT+=dt;const t=g.guideT;
  if(t>4.5)tip('skills');if(t>13)tip('pause');if(g.ult>=100)tip('ult');if(p.hp<maxHp()*.45)tip('hurt');if(g.sp.rocket)tip('dash')}
-export function showTitle(){show(`<h2>You wake up on a dungeon floor</h2><p class="lead">You're an empty suit of armour with a bad attitude. Adventurers keep wandering in and putting you on. When one of them dies, the next one picks you up.</p><p>Every wearer fights differently. Clear each floor, absorb better armour, and get through all five floors before you run out of wearers. The more you absorb, the more you take over.</p>${diffPick()}<div class="row"><button class="btn" data-act="start">Wake up</button><button class="btn alt" data-act="armoury">Armoury (${store.rust} rust)</button><button class="btn alt" data-act="daily">Daily Curse${store.daily&&store.daily.date===dayKey()?' ✓':''}</button><button class="btn alt" data-act="hall">Hall of the Fallen</button><button class="btn alt" data-act="wardrobe">Wardrobe</button><button class="btn alt" data-act="settings">Settings</button></div><p class="meta">Wearers mourned so far: ${store.mourned} · Deepest floor: ${store.best}${store.deepest?` (Endless: ${store.deepest})`:''} · Escapes: ${store.wins} · Achievements: ${Object.keys(store.ach||{}).length}/${ACH.length}</p>`);music(false)}
+export function showTitle(){show(`<h2>You wake up on a dungeon floor</h2><p class="lead">You're an empty suit of armour with a bad attitude. Adventurers keep wandering in and putting you on. When one of them dies, the next one picks you up.</p><p>Every wearer fights differently. Clear each floor, absorb better armour, and get through all five floors before you run out of wearers. The more you absorb, the more you take over.</p>${diffPick()}<div class="row"><button class="btn" data-act="start">Wake up</button><button class="btn alt" data-act="armoury">Armoury (${store.rust} rust)</button>${store.wins?`<button class="btn alt" data-act="curses">Curses${heatOf(store.curses)?` (Heat ${heatOf(store.curses)})`:''}</button>`:''}<button class="btn alt" data-act="daily">Daily Curse${store.daily&&store.daily.date===dayKey()?' ✓':''}</button><button class="btn alt" data-act="hall">Hall of the Fallen</button><button class="btn alt" data-act="wardrobe">Wardrobe</button><button class="btn alt" data-act="settings">Settings</button></div><p class="meta">Wearers mourned so far: ${store.mourned} · Deepest floor: ${store.best}${store.deepest?` (Endless: ${store.deepest})`:''} · Escapes: ${store.wins} · Achievements: ${Object.keys(store.ach||{}).length}/${ACH.length}</p>`);music(false)}
 export function showBetween(){const f=floorAt(g.floor-1),nx=floorAt(g.floor);
  const rv=g.picked===false&&!g.offers.seen&&!store.reduceMotion;g.offers.seen=true;
  const cards=g.offers.map((o,i)=>`<button class="cb${o.k==='combo'?' combo':''}${o.rar?' rar-'+o.rar:''}${rv?' rv':''}${g.picked===i?' chosen':''}" style="--i:${i}" data-act="pick" data-i="${i}" ${g.picked!==false?'disabled':''}>${o.rar?`<i class="rt">${o.rar==='l'?'Legendary':'Rare'}</i>`:''}<b>${esc(o.title)}</b><small>${esc(o.desc)}</small><em>${o.corr>0?'+'+o.corr+' corruption':o.corr+' corruption'}</em></button>`).join('');
@@ -122,6 +123,9 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
  else if(a==='postcard')postcard(b);
  else if(a==='share')shareDaily(b);
  else if(a==='endless'){g.endless=true;g.mode='between';g.picked=false;g.offers=offers();sfx('door');voice('Down? Down. Obviously down.');showBetween()}
+ else if(a==='curses')showCurses();
+ else if(a==='curse'){const k=b.dataset.k,C=store.curses=store.curses||{};C[k]=((C[k]||0)+1)%(CURSES[k].max+1);if(!C[k])delete C[k];save();showCurses()}
+ else if(a==='nocurse'){store.curses={};save();showCurses()}
  else if(a==='diff'){store.diff=b.dataset.d;save();if(g.mode==='title'){blank('title');renderSide()}showTitle()}
  else if(a==='buy'){const pk=PERKS.find(x=>x.id===b.dataset.id),l=store.up[pk.id],c=pk.cost[l];if(l<pk.cost.length&&store.rust>=c){store.rust-=c;store.up[pk.id]++;save();sfx('buy');if(g.mode==='title'){blank('title');renderSide()}}showArmoury()}
  else if(a==='doors')showDoors();
@@ -191,3 +195,8 @@ export function showHowTo(){const t=touch();show(`<h2>How to play</h2><ul class=
 // Absorb level-up: a quick pick of 3 small perks at the bottom of the arena; the run waits
 export function showMini(){const opts=shuffle(MINI.filter(m=>(g.mini[m.id]||0)<5)).slice(0,3);if(!opts.length){g.pendingMini=0;return}g.mode='mini';sfx('skill');
  show(`<div class="mh">Absorb level ${g.soulLv}! Pick one</div><div class="cards">${opts.map(m=>{const r=(g.mini[m.id]||0)+1;return`<button class="cb" data-act="mini" data-id="${m.id}"><b>${esc(m.n)} ${ROMAN[r]}</b><small>${esc(m.d(r))}</small></button>`}).join('')}</div>`);ov.classList.add('mini')}
+
+// Curse Levels picker: tap a curse to raise its rank (wraps back to off). Heat = sum of ranks × weight.
+export function showCurses(){const C=store.curses||{},h=heatOf(C);
+ const rows=Object.keys(CURSES).map(k=>{const c=CURSES[k],r=Math.min(C[k]||0,c.max);return`<button class="cb curse${r?' chosen':''}" data-act="curse" data-k="${k}"><b>${esc(c.n)} ${r?ROMAN[r]:''}</b><small>${r?esc(c.d(r)):esc(c.d(1))+(c.max>1?` (up to ${c.max} ranks)`:'')}</small><em>${'●'.repeat(r)}${'○'.repeat(c.max-r)} · ${c.h} heat${c.max>1?' each':''}</em></button>`}).join('');
+ show(`<h2>Curses</h2><p>Make the dungeon meaner on purpose. Every curse adds heat; each point of heat pays <b style="color:var(--gold)">+10% rust</b>. Highest heat you've escaped: <b>${store.heatMax||0}</b>.${store.diff==='easy'?' <i>Heat records only count on Normal or Cursed.</i>':''}</p><div class="heat">Heat <b>${h}</b> / ${HEAT_MAX}</div><div class="cards curses">${rows}</div><div class="row"><button class="btn" data-act="back">Done</button>${h?'<button class="btn alt" data-act="nocurse">Clear all</button>':''}</div>`)}

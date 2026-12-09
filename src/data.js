@@ -158,7 +158,10 @@ export const ACH=[
  {id:'deep15',n:'Should Have Turned Back',d:'Reach floor 15 in Endless Descent.',need:15,have:cnt('deepest'),skin:'deep'},
  {id:'hidden',n:'Talent Scout',d:'Find all 6 hidden wearers.',need:6,have:s=>(s.unlocked||[]).length},
  {id:'card',n:'Wish You Were Here',d:'Send a death postcard.',need:1,have:cnt('postcards')},
- {id:'fast',n:'Speedrun (Allegedly)',d:'Win a run in under 12 minutes.',need:1,have:R(r=>r.won&&r.time<720?1:0)}];
+ {id:'fast',n:'Speedrun (Allegedly)',d:'Win a run in under 12 minutes.',need:1,have:R(r=>r.won&&r.time<720?1:0)},
+ {id:'heat5',n:'Turning Up the Heat',d:'Win a run at Heat 5 or more.',need:5,have:s=>Math.min(5,s.heatMax||0)},
+ {id:'heat10',n:'Hot Under the Collar',d:'Win a run at Heat 10 or more.',need:10,have:s=>Math.min(10,s.heatMax||0)},
+ {id:'heat15',n:'Forged in Spite',d:'Win a run at Heat 15 or more.',need:15,have:s=>Math.min(15,s.heatMax||0)}];
 // ---- Armour skins (cosmetic only). 'by' is the achievement that unlocks it. ----
 export const SKINS={
  plain:{n:'Standard Issue',d:'Rusty, dented, yours.'},
@@ -169,7 +172,9 @@ export const SKINS={
  shadow:{n:'Hollow King',d:'Darker than it needs to be.',by:'dark',mix:['#2a1240',.55],extra:'crown'},
  plume:{n:'Goose Plume',d:'A single, magnificent feather.',by:'goose',extra:'plume'},
  rainbow:{n:'Everyone\'s Favourite',d:'Slowly shifts colour. Show-off.',by:'cls9',rainbow:1},
- deep:{n:'Abyssal',d:'Still dripping.',by:'deep15',mix:['#2a6ea0',.5]}};
+ deep:{n:'Abyssal',d:'Still dripping.',by:'deep15',mix:['#2a6ea0',.5]},
+ ember:{n:'Ember-Forged',d:'Glows faintly. Smells of toast.',by:'heat5',mix:['#ff7a2e',.45]},
+ void:{n:'Voidplate',d:'Light goes in. Nothing comes out.',by:'heat10',mix:['#3b1d6e',.6],extra:'crown'}};
 
 // ---- Absorb level-ups: souls from kills fill a bar; each level offers a pick of 3 small perks (up to rank 5 each) ----
 export const MI=k=>g&&g.mini&&g.mini[k]||0;
@@ -193,3 +198,17 @@ export const LEG={
  haunt:{n:'Haunted Plate',d:"fallen wearers' ghosts fight beside you for 12 s"},
  furnace:{n:'Soul Furnace',d:'soul wisps are worth double'},
  pockets:{n:'Bottomless Pockets',d:'one extra card in every loot pile'}};
+
+// Curse Levels: stackable challenge modifiers, unlocked by the first escape. Each rank adds heat; heat adds +10% rust.
+export const CURSES={
+ swarm:{n:'Swarming',max:3,h:1,d:r=>`+${15*r}% more monsters`},
+ thick:{n:'Thick-Skinned',max:3,h:1,d:r=>`+${15*r}% monster HP`},
+ teeth:{n:'Sharp Teeth',max:3,h:1,d:r=>`+${15*r}% monster damage`},
+ queue:{n:'Short Queue',max:2,h:2,d:r=>`${r} fewer wearer${r>1?'s':''}`},
+ elite:{n:'Elite Everything',max:2,h:2,d:r=>`${25*r}% of all monsters get an elite trait`},
+ gary:{n:'Hasty Gary',max:2,h:1,d:r=>`Gary has +${25*r}% HP and speed`},
+ noshop:{n:'Closed for Lunch',max:1,h:1,d:()=>'no Shop doors'},
+ loot:{n:'Cursed Loot',max:1,h:2,d:()=>'one card fewer in every loot pile'},
+ fragile:{n:'Fragile',max:1,h:1,d:()=>'no healing when a room is cleared'}};
+export const heatOf=c=>Object.keys(c||{}).reduce((a,k)=>a+(CURSES[k]?Math.min(c[k]||0,CURSES[k].max)*CURSES[k].h:0),0);
+export const HEAT_MAX=heatOf(Object.fromEntries(Object.entries(CURSES).map(([k,v])=>[k,v.max])));
