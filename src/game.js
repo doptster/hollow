@@ -188,7 +188,7 @@ const f1=v=>String(Math.round(v*10)/10);
 export function offers(){const o={attack:[],skill:[],body:[]};
  if(g.arm.gaunt<4){const t=g.arm.gaunt+1;o.attack.push({k:'tier',kind:'attack',slot:'gaunt',title:`${WPN[p.w.cls].n} ${ROMAN[t]}`,desc:`Attack · ${WPN[p.w.cls].d(t)} · +2 damage`,corr:8})}
  for(const k in ATK)if(g.up[k]<3){const t=g.up[k]+1;o.attack.push({k:'atk',kind:'attack',id:k,title:`${ATK[k].n} ${ROMAN[t]}`,desc:`Attack · ${ATK[k].d(1)}`,corr:8})}
- SK[p.w.cls].forEach((S,i)=>{if(g.up.sk[i]<2){const t=g.up.sk[i]+1;o.skill.push({k:'sk',kind:'skill',i,title:`${S.n} ${ROMAN[t]}`,desc:`Skill · ${t===1?`Evolution: ${S.evo}`:'Mastery: +50% power'} · cooldown ${f1(S.cd*.8**(t-1))} → ${f1(S.cd*.8**t)} s · heals 15% now`,corr:8})}});
+ SK[p.w.cls].forEach((S,i)=>{if(g.up.sk[i]<2){const t=g.up.sk[i]+1;o.skill.push({k:'sk',kind:'skill',i,title:`${S.n} ${ROMAN[t]}`,desc:`Skill · ${t===1?`Evolution: ${S.evo}`:'Mastery: +50% power'} · cooldown ${f1(S.cd*.8**(t-1))} → ${f1(S.cd*.8**t)} s · untouchable ${t>=2?'1':'0.6'} s on cast · heals 15% now`,corr:8})}});
  if(g.up.ult<3){const t=g.up.ult+1;o.skill.push({k:'ult',kind:'skill',title:`${CL[p.w.cls].u} ${ROMAN[t]}`,desc:'Ultimate · +25% charge rate · +20% power · fills 50% now',corr:8})}
  for(const k of ['helm','chest','boots'])if(g.arm[k]<4){const t=g.arm[k]+1;o.body.push({k:'tier',kind:'body',slot:k,title:SLOTS[k].tiers[t],desc:`${SLOTS[k].label} · ${SLOTS[k].stat(1)}${k==='chest'?' · heals 20% now':''}`,corr:8})}
  for(const k in SPECIALS)if(!g.sp[k])o.body.push({k:'sp',kind:'body',id:k,title:SPECIALS[k].name,desc:`Special · ${SPECIALS[k].desc}`,corr:14});
