@@ -1,12 +1,12 @@
 // HTML overlays (title, loot, doors, shop, shrine, Armoury, pause, game over, win) and the side panel.
 import {music,sfx,toggleMute} from './audio.js';
-import {ACH,ARM,ATK,CL,COMBOS,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
+import {ACH,ARM,ATK,CL,COMBOS,MINI,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
 import {D,blank,crit,dmg,equip,g,log,maxHp,newRun,offers,p,spd,startFloor,txt,voice} from './game.js';
 import {icon} from './icons.js';
 import {$,clamp,cv,exportSave,importSave,logEl,ov,pick,save,shuffle,store} from './state.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function show(html){ov.innerHTML='<div class="box">'+html+'</div>';ov.classList.add('on');const b=ov.querySelector('.btn');b&&b.focus({preventScroll:true})}
-export function hide(){ov.classList.remove('on');ov.innerHTML=''}
+export function hide(){ov.classList.remove('on','mini');ov.innerHTML=''}
 export function payRust(won){const r=Math.round((g.floor*6+Math.floor(g.kills/4)+(g.garyDead?25:0)+(won?30:0))*D().rust);store.rust+=r;save();return r}
 // Shop and Shrine are side rooms: they don't count as a floor. Leaving one goes back to the doors for the same floor,
 // now offering only the ways down into it (Fight or Elite).
@@ -25,7 +25,7 @@ const f1=v=>String(Math.round(v*10)/10),touch=()=>matchMedia('(pointer:coarse)')
 export function sheet(){const w=p.w,k=w.cls,C=CL[k],L=g.arm.gaunt,aps=1/(C.cd*(k==='goose'?1-.1*L:1)/(1+.2*g.up.swift)),key=(d,t)=>touch()?t:d;
  const sk=SK[k].map((S,i)=>{const t=g.up.sk[i],cd=S.cd*.8**t;return`<li>${icon(S.n)}<div><b>${esc(S.n)}${t?' '+ROMAN[t]:''}</b> <span class="kk">${key(['E','R'][i],'round button')} · ${f1(cd)} s cooldown</span><small>${esc(S.d)}${t?` · <b>Evolved:</b> ${esc(S.evo)}`:''}${t>=2?' · <b>Mastery:</b> +50% power':''}</small></div></li>`}).join('');
  const sp=Object.keys(g.sp).filter(x=>g.sp[x]).map(x=>`<b>${esc(SPECIALS[x].name)}</b>: ${esc(SPECIALS[x].desc)}`);
- const tr=[...Object.keys(ATK).filter(x=>g.up[x]).map(x=>`${ATK[x].n} ${ROMAN[g.up[x]]}: ${ATK[x].d(g.up[x])}`),...Object.keys(g.combo).map(x=>`Combo ${COMBOS[x].n}: ${COMBOS[x].d}`)];
+ const tr=[...Object.keys(ATK).filter(x=>g.up[x]).map(x=>`${ATK[x].n} ${ROMAN[g.up[x]]}: ${ATK[x].d(g.up[x])}`),...Object.keys(g.combo).map(x=>`Combo ${COMBOS[x].n}: ${COMBOS[x].d}`),...MINI.filter(m=>g.mini[m.id]).map(m=>`${m.n} ${ROMAN[g.mini[m.id]]}: ${m.d(g.mini[m.id])}`)];
  return`<div class="sheet"><div class="h3">What ${esc(w.n)} can do · <span style="color:${C.col}">${C.n}</span></div>`+
   `<div class="stats"><span><b>${Math.ceil(p.hp)}/${Math.round(maxHp())}</b>HP</span><span><b>${f1(dmg())}</b>damage per hit</span><span><b>${f1(aps)}</b>attacks/s</span><span><b>${Math.round(crit()*100)}%</b>crit</span><span><b>${Math.round(spd())}</b>move speed</span></div>`+
   `<ul class="abil"><li>${icon('atk')}<div><b>Basic attack</b> <span class="kk">automatic</span><small>${esc(C.d)}${L?` · ${esc(WPN[k].n)} ${ROMAN[L]}: ${esc(WPN[k].d(L))}`:''}</small></div></li>${sk}`+
@@ -105,6 +105,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
  else if(a==='armoury')showArmoury();
  else if(a==='back')showTitle();
  else if(a==='hall')showHall();
+ else if(a==='mini'){const m=MINI.find(x=>x.id===b.dataset.id);if(!m||g.mode!=='mini')return;const before=maxHp();g.mini[m.id]=(g.mini[m.id]||0)+1;p.hp+=maxHp()-before;g.pendingMini=Math.max(0,g.pendingMini-1);sfx('absorb');hide();g.mode='play';renderSide();cv.focus()}
  else if(a==='settings')showSettings();
  else if(a==='howto')showHowTo();
  else if(a==='sback'){if(g&&g.paused)showPause();else if(g&&(g.mode==='over'||g.mode==='won'))showTitle();else showTitle()}
@@ -184,3 +185,7 @@ export function showHowTo(){const t=touch();show(`<h2>How to play</h2><ul class=
  <li><b>Corruption</b> rises with greedy choices: more damage, but above 50% it drains your wearer.</li>
  <li><b>Pause</b> (${t?'❚❚':'P'}) to read exactly what the current wearer can do.</li>
  <li>Every run earns <b>rust</b> for the Armoury, progress towards hidden wearers and achievements, even a lost one.</li></ul><div class="row"><button class="btn" data-act="settings">Back</button></div>`)}
+
+// Absorb level-up: a quick pick of 3 small perks at the bottom of the arena; the run waits
+export function showMini(){const opts=shuffle(MINI.filter(m=>(g.mini[m.id]||0)<5)).slice(0,3);if(!opts.length){g.pendingMini=0;return}g.mode='mini';sfx('skill');
+ show(`<div class="mh">Absorb level ${g.soulLv}! Pick one</div><div class="cards">${opts.map(m=>{const r=(g.mini[m.id]||0)+1;return`<button class="cb" data-act="mini" data-id="${m.id}"><b>${esc(m.n)} ${ROMAN[r]}</b><small>${esc(m.d(r))}</small></button>`}).join('')}</div>`);ov.classList.add('mini')}

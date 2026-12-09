@@ -78,7 +78,7 @@ export const SK={
   {n:'Goose Rush',cd:7,d:'Charge forward · 120% damage to all in the way · steal scrap',f(){let n=0;dashTo(aimA(),.3,4.5,e=>{hit(e,dmg()*1.2,false,1.2);if(++n<=3){g.scrap++;txt(e.x,e.y-e.r-16,'+1 scrap','#f2c14e')}},42);if(E())ally('goose',p.x,p.y,8)},evo:'a goose ally joins you for 8 s'}],
  cleric:[{n:'Holy Nova',cd:7,d:'150% damage within 110 (×2 on skeletons) · heal 3 per enemy',f(){g.rings.push({x:p.x,y:p.y,r:110,t:0,c:'#fff3a0'});burst(p.x,p.y,'#fff3a0',22,200);let n=0;for(const e of inR(110)){hit(e,dmg()*(e.type==='skel'?3:1.5),false,E()?3:1);n++}p.hp=Math.min(maxHp(),p.hp+(E()?6:3)*n)},evo:'heals 6 per monster and knocks them back'},
   {n:'Mend',cd:12,d:'Heal 30% of max HP · 0.8 s untouchable',f(){p.hp=Math.min(maxHp(),p.hp+maxHp()*.3);p.inv=Math.max(p.inv,.8);sfx('heal');txt(p.x,p.y-30,'+'+Math.round(maxHp()*.3),'#5fe3c0');burst(p.x,p.y,'#fff3a0',18,120);if(E())boom(p.x,p.y,90,dmg()*1.5,null,'#fff3a0')},evo:'also a 150% holy blast around you'}]};
-export function skill(i){if(g.mode!=='play'||!p.w||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.8**L;if(g.combo&&g.combo.momentum)p.mom=3;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,S.n,CL[p.w.cls].col);g.skL=L;try{withPow(L>=2?1.5:1,()=>S.f())}finally{g.skL=0}return true}
+export function skill(i){if(g.mode!=='play'||!p.w||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.8**L*(1-.06*MI('cdr'));if(g.combo&&g.combo.momentum)p.mom=3;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,S.n,CL[p.w.cls].col);g.skL=L;try{withPow((L>=2?1.5:1)*(1+.1*MI('skd')),()=>S.f())}finally{g.skL=0}return true}
 export const nb=L=>1+Math.floor((L+1)/2);
 export const WPN={crusader:{n:'Longsword',d:L=>`Reach ${52+10*L} · ${Math.round((1.1+.15*L)*100)}% sword damage`},
  assassin:{n:'Venom Daggers',d:L=>`Poison cloud radius ${18+10*L}`},
@@ -89,7 +89,7 @@ export const WPN={crusader:{n:'Longsword',d:L=>`Reach ${52+10*L} · ${Math.round
  berserker:{n:'Frying Pan',d:L=>`Spin radius ${48+8*L} · ${100+15*L}% spin damage`},
  goose:{n:'Beak',d:L=>`${(1/(.3*(1-.1*L))).toFixed(1)} pecks/s · honk radius ${80+15*L}`},
  cleric:{n:'Holy Symbol',d:L=>`Holy splash radius ${14+8*L}`}};
-export const ROMAN=['','I','II','III','IV'];
+export const ROMAN=['','I','II','III','IV','V'];
 export const CLS_OF={'Sir Brenda':'crusader',Pip:'assassin','Brother Gerald':'cleric',Doug:'ranger','Lute-ella':'bard','Grandma Edna':'necro',Kevin:'mage','Chef Bernard':'berserker','Lady Honk':'goose'};
 export const ULTL={crusader:['BY THE LIGHT! Sorry, was that loud?'],assassin:['Nothing personal.','Now you see me…'],mage:['Is this… the right spell?','I read about this one!'],necro:['Up you get, dearies.','Back to work, boys.'],ranger:['Arrows! Like seeds, but angrier.'],bard:['♪ Everybody DANCE ♪'],berserker:['YES, CHEF!'],goose:['HONK HONK HONK'],cleric:['Smite. Politely.']};
 // Hidden wearers: twists on the classes, unlocked by lifetime milestones (checked at the end of each real run in ui.js).
@@ -170,3 +170,18 @@ export const SKINS={
  plume:{n:'Goose Plume',d:'A single, magnificent feather.',by:'goose',extra:'plume'},
  rainbow:{n:'Everyone\'s Favourite',d:'Slowly shifts colour. Show-off.',by:'cls9',rainbow:1},
  deep:{n:'Abyssal',d:'Still dripping.',by:'deep15',mix:['#2a6ea0',.5]}};
+
+// ---- Absorb level-ups: souls from kills fill a bar; each level offers a pick of 3 small perks (up to rank 5 each) ----
+export const MI=k=>g&&g.mini&&g.mini[k]||0;
+export const MINI=[
+ {id:'dmg',n:'Sharper Edges',d:r=>`+${6*r}% damage`},
+ {id:'haste',n:'Twitchy Gauntlets',d:r=>`+${8*r}% attack speed`},
+ {id:'crit',n:'Lucky Rivets',d:r=>`+${4*r}% crit chance`},
+ {id:'hp',n:'Extra Padding',d:r=>`+${6*r}% max HP`},
+ {id:'speed',n:'Greased Joints',d:r=>`+${6*r}% move speed`},
+ {id:'skd',n:'Loud Skills',d:r=>`+${10*r}% skill damage`},
+ {id:'cdr',n:'Restless Spirit',d:r=>`−${6*r}% skill cooldowns`},
+ {id:'ultc',n:'Hungry Visor',d:r=>`+${15*r}% ultimate charge`},
+ {id:'regen',n:'Self-Polishing',d:r=>`heals ${(.6*r).toFixed(1)} HP/s`},
+ {id:'magnet',n:'Magnetic Personality',d:r=>`+${50*r}% pickup range`}];
+export const soulNeed=lv=>6+3*lv;
