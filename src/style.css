@@ -119,3 +119,11 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 /* Curse Levels picker */
 .heat{font:700 20px 'Pixelify Sans',monospace;color:#ff7a2e;text-align:center;margin:4px 0 8px}.heat b{font-size:28px}
 .cards.curses{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.cb.curse.chosen{border-color:#ff7a2e;background:#3a1d12}.cb.curse em{color:#ff9a5e;letter-spacing:.05em}
+
+/* Wearer bonds and the diary */
+.bond{display:block;color:#ff8fa3;font-size:12px;margin-top:2px}.bond i{color:var(--dim);font-style:normal}
+.bondup{color:var(--ink)}.bondup em{color:#ff8fa3}
+.chapter,.diary{border:1px solid #ff8fa3;border-radius:10px;padding:10px 12px;margin:8px 0;background:#2a1520}.chapter b{color:#ff8fa3;font:700 15px 'Pixelify Sans',monospace}.chapter p,.diary p{margin:4px 0 0;font-style:italic}
+.diary{border-color:var(--gold);background:#2a2210}.diary b{color:var(--gold);font:700 15px 'Pixelify Sans',monospace}
+.diary-list{padding-left:20px;line-height:1.45}.diary-list li{margin:4px 0}.diary-list .locked{color:var(--dim)}
+details.chap{font-size:12px;color:var(--dim);margin-top:4px}details.chap summary{cursor:pointer;color:#ff8fa3}

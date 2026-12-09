@@ -1,7 +1,7 @@
 // HTML overlays (title, loot, doors, shop, shrine, Armoury, pause, game over, win) and the side panel.
 import {buzz,music,sfx,toggleMute} from './audio.js';
-import {CURSES,HEAT_MAX,heatOf,ACH,ARM,ATK,CL,COMBOS,LEG,MINI,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
-import {D,blank,crit,dmg,equip,g,log,maxHp,newRun,offers,p,spd,startFloor,txt,voice} from './game.js';
+import {BONDS,BOND_AT,DIARY,bondLv,CURSES,HEAT_MAX,heatOf,ACH,ARM,ATK,CL,COMBOS,LEG,MINI,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
+import {bondUp,D,blank,crit,dmg,equip,g,log,maxHp,newRun,offers,p,spd,startFloor,txt,voice} from './game.js';
 import {icon} from './icons.js';
 import {$,clamp,cv,exportSave,importSave,logEl,ov,pick,save,shuffle,store} from './state.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,7 +34,7 @@ export function sheet(){const w=p.w,k=w.cls,C=CL[k],L=g.arm.gaunt,aps=1/(C.cd*(k
   `${sp.length?`<p class="small">Specials: ${sp.join(' · ')}</p>`:''}${tr.length?`<p class="small">Training: ${tr.map(esc).join(' · ')}</p>`:''}<p class="small">Corruption ${Math.round(g.corr)}%: +${Math.round(g.corr/2)}% damage, +${Math.round(g.corr)}% ult charge${g.corr>50?', drains HP':''}.</p></div>`}
 // Choosing a wearer: at the start of a run and each time one dies, pick one of the next three in line (the first ever run offers only Sir Brenda).
 const pace=s=>s>=2.5?'very fast':s>=2.2?'fast':s>=1.9?'average speed':'slow';
-export const wearerCard=(w,i)=>{const C=CL[w.cls];return`<button class="cb wc" data-act="wearer" data-i="${i}"><b>${esc(w.n)}${EXTRA.includes(w)?' <span class="new">hidden wearer</span>':''}</b><span class="cls" style="color:${C.col}">${C.n} · ${w.hp} HP · ${pace(w.spd)}</span><small>${esc(C.d)}</small><span class="icons">${SK[w.cls].map(S=>`<i>${icon(S.n)}</i><small>${esc(S.n)}</small>`).join('')}<i>${icon('ult')}</i><small>${esc(C.u)}</small></span></button>`};
+export const wearerCard=(w,i)=>{const C=CL[w.cls];return`<button class="cb wc" data-act="wearer" data-i="${i}"><b>${esc(w.n)}${EXTRA.includes(w)?' <span class="new">hidden wearer</span>':''}</b><span class="cls" style="color:${C.col}">${C.n} · ${w.hp} HP · ${pace(w.spd)}</span>${bondTag(w.n)}<small>${esc(C.d)}</small><span class="icons">${SK[w.cls].map(S=>`<i>${icon(S.n)}</i><small>${esc(S.n)}</small>`).join('')}<i>${icon('ult')}</i><small>${esc(C.u)}</small></span></button>`};
 export function showChoose(){g.mode='choose';const first=g.first,n=first?1:Math.min(3,g.queue.length),dead=g.tr&&g.lost.length?g.lost[g.lost.length-1]:null;
  const head=first?`<h2>Your first wearer</h2><p class="lead">Sir Brenda is sturdy and forgiving, so she's a good first pick. From now on you'll choose from three.</p>`:dead?`<h2>Who gets you next?</h2><p>${esc(dead.n)} is gone. You keep every upgrade you absorbed. ${g.queue.length} adventurers are still in line.</p>`:`<h2>Who puts you on?</h2><p>Three adventurers wander in. Pick one; the others wait their turn in line.</p>`;
  show(head+`<div class="cards">${g.queue.slice(0,n).map(wearerCard).join('')}</div>`)}
@@ -48,8 +48,9 @@ export function endRun(won,clean){if(!store.played){store.played=1;if(store.tips
  if(g.choose){const C=store.combos=store.combos||[];for(const k of Object.keys(g.combo))if(!C.includes(k))C.push(k);if(g.up.sk.some(t=>t>=2))store.mastered=(store.mastered||0)+1;if(won&&!clean)store.darkWins=(store.darkWins||0)+1;
   if(g.daily){const today=g.daily;store.dailies=(store.dailies||0)+1;if(store.dailyLast!==today){const y=dayKey(new Date(Date.now()-864e5));store.dailyStreak=store.dailyLast===y?(store.dailyStreak||0)+1:1;store.dailyLast=today;store.dailyBest=Math.max(store.dailyBest||0,store.dailyStreak)}
    if(!store.daily||store.daily.date!==today){store.daily={date:today,floor:g.floor+1,lost:g.lost.length,won:!!won,kills:g.kills};g.dailyScored=1}}}
- if(g.choose){store.runs=(store.runs||0)+1;store.bestKills=Math.max(store.bestKills||0,g.kills);
+ if(g.choose){store.runs=(store.runs||0)+1;g.newDiary=DIARY.filter(d=>d.at===store.runs);store.bestKills=Math.max(store.bestKills||0,g.kills);
   if(won&&g.heat&&store.diff!=='easy'){store.heatMax=Math.max(store.heatMax||0,g.heat);if(p.w){const H=store.heat=store.heat||{};H[p.w.cls]=Math.max(H[p.w.cls]||0,g.heat)}}
+  if(won&&p.w)bondUp(p.w.n,2);
   if(won){if(store.diff!=='easy')store.hardWins=(store.hardWins||0)+1;if(store.diff==='cursed')store.cursedWins=(store.cursedWins||0)+1;if(clean)store.cleanWins=(store.cleanWins||0)+1;
    if(p.w){const cw=store.classWins=store.classWins||{};cw[p.w.cls]=(cw[p.w.cls]||0)+1;if(p.w.cls==='goose')store.gooseWins=(store.gooseWins||0)+1}}
   const U=store.unlocked=store.unlocked||[];g.newUnlocks=EXTRA.filter(w=>!U.includes(w.n)&&w.unlock.have(store)>=w.unlock.need).map(w=>w.n);U.push(...g.newUnlocks)}
@@ -66,13 +67,13 @@ export function progress(){if(!g.choose)return'';const P=g.prev||{},out=[];
  if(lk){const u=lk.w.unlock;out.push(`Next hidden wearer: ${esc(u.text)} (${Math.min(u.have(store),u.need)}/${u.need})`)}
  for(const a of g.newAch||[])out.push(`<span class="unl">🏆 ${esc(a.n)}</span>: ${esc(a.d)}${a.skin?` <b>New armour skin: ${esc(SKINS[a.skin].n)}</b> (see the Wardrobe)`:''}`);
  const na=nextAch();if(na)out.push(`Closest achievement: <b>${esc(na.a.n)}</b>: ${esc(na.a.d)} (${na.h}/${na.a.need})`);
- return`<div class="prog"><div class="h3">Your progress</div><ul>${out.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+ return story()+`<div class="prog"><div class="h3">Your progress</div><ul>${out.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
 // Hall of the Fallen: every wearer (hidden ones as silhouettes with their unlock condition) and the most recent deaths.
 export function showHall(){const U=store.unlocked||[],F=store.fallen||{};
  const card=w=>{if(EXTRA.includes(w)&&!U.includes(w.n)){const u=w.unlock;return`<div class="hc locked"><span class="sil" aria-hidden="true"></span><b>???</b><small>${CL[w.cls].n}</small><small>${esc(u.text)} · ${Math.min(u.have(store),u.need)}/${u.need}</small></div>`}
-  const f=F[w.n];return`<div class="hc"><b>${esc(w.n)}</b><small style="color:${CL[w.cls].col}">${CL[w.cls].n}${EXTRA.includes(w)?' · found':''}</small><small>${f?`Fell ${f.deaths}× · deepest floor ${f.floor}`:'Never fallen (yet)'}</small>${f?`<em>“${esc(w.die)}”</em>`:''}</div>`};
+  const f=F[w.n];return`<div class="hc"><b>${esc(w.n)}</b><small style="color:${CL[w.cls].col}">${CL[w.cls].n}${EXTRA.includes(w)?' · found':''}</small><small>${f?`Fell ${f.deaths}× · deepest floor ${f.floor}`:'Never fallen (yet)'}</small>${bondTag(w.n)}${f?`<em>“${esc(w.die)}”</em>`:''}${bondLv(w.n)>=3?`<details class="chap"><summary>Last chapter</summary>${esc(BONDS[w.n][2])}</details>`:''}</div>`};
  const gr=(store.graves||[]).slice(-10).reverse().map(x=>`<li><b>${esc(x.n)}</b>, floor ${x.floor}, run ${x.run}: <em>“${esc(x.line)}”</em></li>`).join('');
- show(`<h2>Hall of the Fallen</h2><p>Everyone who ever wore you. Hidden wearers found: ${U.length} of ${EXTRA.length}.</p><div class="hall">${WEARERS.concat(EXTRA).map(card).join('')}</div>${store.heat&&Object.keys(store.heat).length?`<div class="h3">Highest heat escaped</div><p>${Object.entries(store.heat).sort((a,b)=>b[1]-a[1]).map(([c,h])=>`<span style="color:${CL[c].col}">${CL[c].n}</span> ${h}`).join(' · ')}</p>`:''}${gr?`<div class="h3">Recently fallen</div><ul class="graves">${gr}</ul>`:''}${achList()}<div class="row"><button class="btn" data-act="back">Back</button></div>`)}
+ show(`<h2>Hall of the Fallen</h2><p>Everyone who ever wore you. Hidden wearers found: ${U.length} of ${EXTRA.length}.</p><div class="hall">${WEARERS.concat(EXTRA).map(card).join('')}</div>${store.heat&&Object.keys(store.heat).length?`<div class="h3">Highest heat escaped</div><p>${Object.entries(store.heat).sort((a,b)=>b[1]-a[1]).map(([c,h])=>`<span style="color:${CL[c].col}">${CL[c].n}</span> ${h}`).join(' · ')}</p>`:''}${diaryHtml()}${gr?`<div class="h3">Recently fallen</div><ul class="graves">${gr}</ul>`:''}${achList()}<div class="row"><button class="btn" data-act="back">Back</button></div>`)}
 // First-run tips: short notes at the top of the arena, one at a time, triggered by what's happening.
 const sn=()=>p.w?SK[p.w.cls].map(S=>`<b>${esc(S.n)}</b>`).join(' and '):'your skills';
 const TIPS={skills:()=>touch()?`The round buttons are ${sn()}. Use them often: they recharge.`:`<kbd>E</kbd> and <kbd>R</kbd> are ${sn()}. Use them often: they recharge.`,
@@ -200,3 +201,10 @@ export function showMini(){const opts=shuffle(MINI.filter(m=>(g.mini[m.id]||0)<5
 export function showCurses(){const C=store.curses||{},h=heatOf(C);
  const rows=Object.keys(CURSES).map(k=>{const c=CURSES[k],r=Math.min(C[k]||0,c.max);return`<button class="cb curse${r?' chosen':''}" data-act="curse" data-k="${k}"><b>${esc(c.n)} ${r?ROMAN[r]:''}</b><small>${r?esc(c.d(r)):esc(c.d(1))+(c.max>1?` (up to ${c.max} ranks)`:'')}</small><em>${'●'.repeat(r)}${'○'.repeat(c.max-r)} · ${c.h} heat${c.max>1?' each':''}</em></button>`}).join('');
  show(`<h2>Curses</h2><p>Make the dungeon meaner on purpose. Every curse adds heat; each point of heat pays <b style="color:var(--gold)">+10% rust</b>. Highest heat you've escaped: <b>${store.heatMax||0}</b>.${store.diff==='easy'?' <i>Heat records only count on Normal or Cursed.</i>':''}</p><div class="heat">Heat <b>${h}</b> / ${HEAT_MAX}</div><div class="cards curses">${rows}</div><div class="row"><button class="btn" data-act="back">Done</button>${h?'<button class="btn alt" data-act="nocurse">Clear all</button>':''}</div>`)}
+
+// Wearer bonds and the armour's diary: shown on wearer cards, in the Hall, and on the end screen when they grow.
+export function bondTag(n){if(!BONDS[n])return'';const v=(store.bond||{})[n]||0,l=bondLv(n);if(!v)return'';const nx=BOND_AT[l];
+ return`<span class="bond" title="Bond">${'♥'.repeat(l)}${'♡'.repeat(3-l)}${l?` Bond ${ROMAN[l]} · +${5*l}% HP & damage`:''}${nx?` <i>(${v}/${nx})</i>`:''}</span>`}
+export function story(){const out=[];for(const u of g.bondUps||[]){const L=BONDS[u.n];out.push(u.lv>=3?`<div class="chapter"><b>${esc(u.n)}: the last chapter</b><p>${esc(L[2])}</p></div>`:`<p class="bondup">♥ Your bond with <b>${esc(u.n)}</b> grew to ${ROMAN[u.lv]}: <em>“${esc(L[u.lv-1])}”</em></p>`)}
+ for(const d of g.newDiary||[])out.push(`<div class="diary"><b>A new page in the armour's diary</b><p>${esc(d.t)}</p></div>`);return out.join('')}
+export function diaryHtml(){const r=store.runs||0;return`<div class="h3">The armour's diary</div><ol class="diary-list">${DIARY.map(d=>r>=d.at?`<li>${esc(d.t)}</li>`:`<li class="locked">??? (after ${d.at} run${d.at>1?'s':''})</li>`).join('')}</ol>`}

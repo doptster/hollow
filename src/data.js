@@ -1,7 +1,7 @@
 // Game content: difficulties, classes and their skills, weapons, armour slots, specials, perks, rooms, enemies, floors, wearers and their lines.
 import {sfx} from './audio.js';
 import {ally,boom,burst,dmg,g,hit,maxHp,nearest,p,pshot,txt,withPow} from './game.js';
-import {S,X0,X1,Y0,Y1,angd,clamp} from './state.js';
+import {S,X0,X1,Y0,Y1,angd,clamp,store} from './state.js';
 export const DIFF={easy:{n:'Easy',w:8,hp:1.6,dm:1.1,cnt:1.3,spd:1.1,heart:.1,rust:.75,d:'8 wearers · 1.6× monster HP · 1.1× damage · 1.3× monster count'},normal:{n:'Normal',w:6,hp:2.4,dm:1.7,cnt:1.6,spd:1.2,heart:.06,rust:1,d:'6 wearers · 2.4× HP · 1.7× damage · 1.6× count · 20% faster'},cursed:{n:'Cursed',w:4,hp:2.7,dm:2.3,cnt:2.2,spd:1.4,heart:.04,rust:1.5,d:'4 wearers · 2.7× HP · 2.3× damage · 2.2× count · 1.5× rust'}};
 export const PERKS=[{id:'helm',name:'Pre-dented Helm',cost:[20,45]},{id:'chest',name:'Hand-me-down Chest',cost:[20,45]},{id:'gaunt',name:'Sharpened Start',cost:[20,45]},{id:'boots',name:'Broken-in Boots',cost:[20,45]},
  {id:'queue',name:'Louder Rumours',desc:'One more adventurer comes looking for you each run.',cost:[40,80]},{id:'cards',name:'Bigger Loot Pile',desc:'Choose from 4 loot cards instead of 3.',cost:[60]},
@@ -212,3 +212,31 @@ export const CURSES={
  fragile:{n:'Fragile',max:1,h:1,d:()=>'no healing when a room is cleared'}};
 export const heatOf=c=>Object.keys(c||{}).reduce((a,k)=>a+(CURSES[k]?Math.min(c[k]||0,CURSES[k].max)*CURSES[k].h:0),0);
 export const HEAT_MAX=heatOf(Object.fromEntries(Object.entries(CURSES).map(([k,v])=>[k,v.max])));
+
+// Wearer bonds: dying in the armour (+1) or escaping in it (+2) deepens a bond. Each level unlocks a line and
+// +5% HP and damage for that wearer; level III unlocks their last chapter.
+export const BOND_AT=[1,3,5];
+export const bondLv=n=>{const v=(store.bond||{})[n]||0;return BOND_AT.filter(t=>v>=t).length};
+export const BONDS={
+ 'Sir Brenda':["You again. Fine. I'll keep you polished.","My father wore armour like you. He also talked to it. Still does, actually.","She retired to a small farm and named every turnip after a monster she'd slain. The turnips did not fight back, which she found disappointing. Every Sunday she oiled an empty armour stand and said, 'Not you. But close.'"],
+ 'Pip':["I've nicked your polish. Professional courtesy.","Honestly? Best hiding spot I've ever had.","Pip finally pulled off the Big One, the royal treasury, then returned every coin with a note: 'Your locks are rubbish. Hire me.' The Queen did. Pip still steals her biscuits."],
+ 'Brother Gerald':["Still cursed. Still praying. Still here, apparently.","I've grown fond of you, foul vessel. Don't tell the abbot.","He wrote a 900-page treatise called 'On Haunted Ironmongery'. It sold three copies. All three were bought by a suit of armour, which nobody can explain."],
+ 'Doug':["Same hat as last time? Lovely.","Reckon you'd scare crows better than my scarecrow.","Doug went home, planted a field, and put a bucket on his scarecrow in your honour. The crows stayed away. So did the tax collector. Doug calls that a good harvest."],
+ 'Lute-ella':["♪ Back for the sequel, darling ♪","I wrote a ballad about you. It's mostly screaming.","Her ballad 'The Hollow and the Hungry' toured every tavern in the realm. Critics called it 'loud'. Lute-ella printed that on the posters."],
+ 'Grandma Edna':["Ooh, my favourite tin. You've lost weight.","My Harold had armour like you. Smelled better, though.","Edna knitted you a cosy. It is lumpy, mustard yellow and far too small. She insists you wear it in winter. In a way, you haunt it."],
+ 'Kevin':["Is this a permanent position now?","My review says 'dies often, but with enthusiasm'.","Kevin was promoted to Senior Intern. The pay is the same. The title is longer. He framed his helmet dent and hung it in the break room."],
+ 'Chef Bernard':["Ah, my old stockpot! I mean, my armour.","I made a soup of the last slime. Do not ask.","He opened a restaurant called The Rusty Ladle. Its signature dish, Dungeon Stew, has a two-year waiting list and a liability waiver."],
+ 'Lady Honk':["HONK. (Affectionate.)","Honk honk honk. (I have told my flock about you.)","HONK. HONK HONK. (She founded a noble house. The family crest is a goose wearing armour. The motto is 'HONK'.)"],
+ 'Barnaby':["Bucket number two, reporting!","I've upgraded to three buckets. Jealous?","Barnaby became the realm's first Bucket Laureate. His acceptance speech was muffled. Everyone clapped anyway."],
+ 'Madame Fizz':["Darling, you kept the scorch marks. Sentimental.","One more flambé, for old times' sake?","Her farewell show ended in the biggest explosion in theatre history. She took a bow from the rubble. The fire brigade gave her a standing ovation, mostly out of exhaustion."],
+ 'Gravedigger Moss':["Saved you a plot. You don't need it, I know.","You're the only customer who keeps coming back.","Moss dug a grave for every wearer who fell in you and carved one word on each: 'Brave'. On the last stone, Moss carved a second word, for you: 'Thanks'."],
+ 'Twig':["I grew half an inch! Still doesn't fit.","The trees say hello. Well, they rustle. Same thing.","Twig mapped every forest in the realm and named the tallest tree after you. It is hollow inside. Twig thought you'd like that."],
+ 'Sister Agnes':["Have you been behaving? Don't lie to a nun.","I've added you to my prayers. Bottom of the list, mind.","She became Mother Superior and banned swearing, gambling and sarcasm. The abbey is very quiet now. She visits you on feast days to complain about it."],
+ 'Sir Honksalot':["HONK. (Well met again, steel friend.)","Honk. (A knight never forgets a good saddle.)","HONK. (He was knighted a second time for valour. The ceremony was delayed when he bit the King. The King said it was an honour.)"]};
+// The armour's diary: pages unlock with runs played and slowly reveal who cursed it.
+export const DIARY=[
+ {at:1,t:"Day 1. I am armour. I have thoughts. I did not used to have thoughts. I blame the wizard."},
+ {at:5,t:"Day ???. The wizard was called Mortimer. He sharpened my owner's sword, and my owner, Sir Reginald, said 'Put it on my tab.' Mortimer did not have a tab."},
+ {at:15,t:"Mortimer's curse: 'May you never be empty, and never be full.' Reginald took me off that very night and ran. I have been hungry ever since."},
+ {at:30,t:"Found Reginald's name scratched inside my left boot. Under it, smaller: 'Sorry.' I am not sure how I feel. I am armour. I feel hungry."},
+ {at:50,t:"I know where Mortimer lives now. Below Gary. Gary guards the coins, and the coins were always the tab. Next time, I'm going deeper."}];
