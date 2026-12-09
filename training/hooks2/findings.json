@@ -1,0 +1,15 @@
+{
+ "findings": [
+  "**Normal is at the edge of the target.** After cutting Normal to 5 wearers and making Absorb level-ups slower (8+4n souls) and smaller (about two-thirds strength), the average human wins 86% [81–90]. The skill ladder now spreads out: perfect 95%, expert 87.5%, average 86%, casual 74%. Before the Absorb changes it was 93.5% with 5 wearers and 98% with 6.",
+  "**Cursed reached its expert target for the first time.** Expert 27.5% and perfect 33% fall in the 25–35% target; average 20% (rebalance: 16%), casual 16%.",
+  "**Rewards come every ~17 s.** Loot picks and Absorb level-ups together arrive every 16.6 s on average on Normal (goal: under 40 s). Before hooks2 there were about 5 loot picks per run and nothing in between.",
+  "**Skill cards are finally taken.** The retrained bot's loot picks: Body (special, chest, boots, helm) 53%, Skill 22% (target ~15%, was 5.4%), Legendary 11.7%, Weapon and Attack 12.4%. Rare cards carry a free Absorb level, which makes any card kind attractive when it rolls Rare.",
+  "**Skill is still the weakest forced pick.** Card test, Normal: as trained 85.5%, Body 84.5%, Attack 83.5%, Skill 67%. Cursed: as trained 22.5%, Body 20.5%, Attack 17.5%, Skill 10.5% (rebalance: 4.5%).",
+  "**Absorb perks the bot likes:** Self-Polishing regen (449 picks), Restless Spirit cooldowns (340), Greased Joints speed (247), Loud Skills (199), Magnetic Personality (162). It rarely takes flat damage (34) or HP (32)."
+ ],
+ "suggestions": [
+  "Normal sits at 86% for an average player, 1 point above the 70–85% range. A retrain on the new numbers may move it a few points; if it stays above 85%, lower regen to 0.3 HP/s per rank, since it is the most-picked perk.",
+  "Skill as a forced pick still trails by 17 points on Normal; give Skill evolutions a short invulnerability or +1 charge.",
+  "Curse Levels are untested by the bot; train a policy at Heat 5 to check that each curse costs roughly the same win rate per heat point."
+ ]
+}
