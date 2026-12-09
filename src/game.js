@@ -69,7 +69,7 @@ export function update(dt){
  if(g.door&&(g.exitT-=dt)<=0)floorDone();
  if(MI('regen')&&p.w)p.hp=Math.min(maxHp(),p.hp+.6*MI('regen')*dt);
  if(p.hp<=0&&g.mode==='play')die();
- else if(g.pendingMini>0&&g.mode==='play'&&p.w)showMini();
+ else if(g.pendingMini>0&&g.mode==='play'&&p.w&&!window.HOLLOW_NO_MINI)showMini();
 }
 export function nearest(r){let b=null,bd=r;for(const e of g.en){const d=Math.hypot(e.x-p.x,e.y-p.y)-e.r;if(d<bd){bd=d;b=e}}return b}
 export function roll(m){const c=Math.random()<crit(),rage=(p.w.cls==='berserker'?1+(1-clamp(p.hp/maxHp(),0,1))*1.5:1)*(p.rage>0?1.5:1);return[dmg()*m*(c?2+.5*g.up.keen:1)*rage,c]}

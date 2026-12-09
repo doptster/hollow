@@ -3,6 +3,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m)};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1200,height:820}});const pg=await ctx.newPage();
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>m.type()==='error'&&errs.push(m.text()));
 const url='file://'+process.cwd()+'/../dist-test/index.html';
+await pg.addInitScript(()=>{window.HOLLOW_NO_MINI=true});// t17 covers Absorb picks; keep them out of this live-loop test
 await pg.goto(url);await pg.waitForTimeout(300);
 await pg.screenshot({path:'n_title.png'});
 // difficulty persists
