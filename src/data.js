@@ -187,7 +187,7 @@ export const MINI=[
  {id:'skd',n:'Loud Skills',d:r=>`+${7*r}% skill damage`},
  {id:'cdr',n:'Restless Spirit',d:r=>`−${4*r}% skill cooldowns`},
  {id:'ultc',n:'Hungry Visor',d:r=>`+${10*r}% ultimate charge`},
- {id:'regen',n:'Self-Polishing',d:r=>`heals ${(.4*r).toFixed(1)} HP/s`},
+ {id:'regen',n:'Self-Polishing',d:r=>`heals ${(.3*r).toFixed(1)} HP/s`},
  {id:'magnet',n:'Magnetic Personality',d:r=>`+${50*r}% pickup range`}];
 export const soulNeed=lv=>8+4*lv;
 

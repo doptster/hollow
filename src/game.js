@@ -67,7 +67,7 @@ export function update(dt){
  g.drops=g.drops.filter(d=>!d.dead);
  if(!g.door&&!g.spawnQ.length&&!g.en.length){g.door=true;g.exitT=1.3;sfx('door');g.banner={t:1.3,text:'Room cleared!'};if(g.room==='fight'&&p.w&&!g.noheal){const h=Math.min(maxHp()-p.hp,maxHp()*.2);if(h>0){p.hp+=h;txt(p.x,p.y-30,`+${Math.round(h)} HP`,'#7ee081')}}voice(pick(ARM.door))}
  if(g.door&&(g.exitT-=dt)<=0)floorDone();
- if(MI('regen')&&p.w)p.hp=Math.min(maxHp(),p.hp+.4*MI('regen')*dt);
+ if(MI('regen')&&p.w)p.hp=Math.min(maxHp(),p.hp+.3*MI('regen')*dt);
  if(p.hp<=0&&g.mode==='play')die();
  else if(g.pendingMini>0&&g.mode==='play'&&p.w&&!window.HOLLOW_NO_MINI)showMini();
 }
