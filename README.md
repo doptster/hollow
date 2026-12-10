@@ -25,12 +25,13 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Daily Curse:** one run a day on Normal with a twist (The Swarm, Too Much Coffee, Glass Cannons, No Snacks, Bad Influence or Open Auditions). Everyone gets the same line-up of wearers that day. Your first attempt is scored, the result can be shared as text, and playing on consecutive days builds a streak.
 - **Endless Descent:** after a win, keep going down. Floors keep coming, 12% tougher each time, with a new colour every five floors and one of Gary's relatives every fifth floor. Your deepest floor is recorded.
 - **Absorb level-ups:** kills drop soul wisps that fill a bar under the ultimate. Each full bar pauses for a quick pick of 3 small perks (attack speed, crit, skill damage, magnet and more), each stacking to rank V. The armour keeps them when a wearer dies.
+- **Gear tiers:** armour upgrades climb a colour ladder, iron, steel blue, violet, then gold, on the armour itself, the loot cards and the gear slots.
 - **Loot rarity:** every loot card can roll Rare (gives a free Absorb level too), and a loot pile can gain an extra Legendary card: Second Skin, Haunted Plate, Soul Furnace or Bottomless Pockets, each once per run. Cards flip in one at a time, and a Legendary arrives with a gold burst.
 - **Curse Levels:** after your first escape, stack up to 9 curses (Swarming, Thick-Skinned, Short Queue, Hasty Gary…) for up to Heat 27. Each point of heat pays +10% rust. The Hall records your highest heat per class, with heat achievements and two new skins.
 - **Wearer bonds and the diary:** dying in the armour (or escaping in it) deepens a wearer's bond. Each bond level unlocks a new line and +5% HP and damage for that wearer, and Bond III unlocks their last chapter. Five pages of the armour's diary unlock as you play and reveal who cursed it.
 - **Achievements:** 35 jokey achievements ("A Bad Day at the Office": lose 3 wearers on one floor), awarded with a toast, listed with progress bars in the Hall of the Fallen. The end screen shows the closest one.
-- **The Wardrobe:** cosmetic armour skins (The Bucket, Rusty Gold, Bone Plate, Shiny and Righteous, Hollow King, Goose Plume, Everyone's Favourite, Abyssal, Ember-Forged, Voidplate), each earned from an achievement.
-- **Death postcards:** the end screen makes a picture of this run's fallen and their last words, to share or save.
+- **The Wardrobe:** cosmetic armour skins (The Bucket, Rusty Gold, Bone Plate, Shiny and Righteous, Hollow King, Goose Plume, Everyone's Favourite, Abyssal, Ember-Forged, Voidplate), each earned from an achievement. Skins recolour the armour only, so every class keeps its own colours.
+- **Death postcards:** the end screen makes a picture of this run's fallen and their last words, to share or save. Saving also works from the preview pages hosted in Claude.
 - **Settings:** sound, music, vibration, reduce motion (no shake or flashes; wearers appear instantly), manual aim and tips; a How to play page; a save code to back up your progress or move it to another device; and an erase button. Opens from the title screen and the pause menu.
 - **Privacy:** nothing leaves your device: no accounts, ads, analytics or tracking (see `public/privacy.html`).
 - **Music and vibration:** a small synthesised music loop, and short vibrations on hits, deaths and big landings on phones that support it. Both can be turned off in the pause menu.
@@ -40,7 +41,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Difficulty:** Easy (8 wearers; monsters have 1.6× HP, 1.1× damage, 1.3× count), Normal (4 wearers; 2.4× HP, 1.7× damage, 1.6× count, 20% faster) or Cursed (4 wearers; 2.7× HP, 2.3× damage, 2.2× count, 40% faster, ×1.5 rust). Monsters arrive in waves.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
   - **Fight:** a regular floor. Clearing it heals 20% of max HP.
-  - **Elite:** fewer monsters, but fast, tough or splitting ones, for double scrap.
+  - **Elite:** 70% as many monsters, but fast, tough or splitting ones, for double scrap.
   - **Shop:** a side room: spend scrap on healing or an extra wearer, then you still fight the floor.
   - **Shrine:** a side room: trade corruption for power, or pray for another wearer, then you still fight the floor.
 - **Automatic attacks:** your wearer attacks the nearest enemy on their own; you steer. Manual aim is in the pause menu.
@@ -58,6 +59,9 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 | Chef Bernard | Berserker | Frying-pan spins with lifesteal, stronger at low HP | Frenzy |
 | Lady Honk | Goose | Pecks that can steal scrap, stunning honks | The Flock |
 | Brother Gerald | Cleric | Holy bolts that heal him, 2× damage to skeletons | Smite |
+
+- **Class looks:** each class wears its own suit over the armour, so you can tell them apart at a glance: a blue cape (Crusader), a dark hood and strap (Assassin), a violet robe and pointed hat (Mage), a dark hood and green robe (Necromancer), a green mantle and quiver (Ranger), puffed pink sleeves (Bard), red spiked pauldrons (Berserker), white with an orange tail (Goose) and a cream tabard (Cleric). The armour starts with a plain Padded Tunic in a darker shade of the wearer's class colour. A class emblem sits on the helm, on the back, next to the wearer's name in the HUD and on the wearer cards, the Hall of the Fallen, the pause screen and the death postcards.
+- **Monster tells:** modded monsters show an icon for each modifier (chevrons for fast, a shield for tough, three dots for splits). Goblins draw a dashed aim line just before they throw, and Gary flashes a red ring before he attacks.
 - **Sound effects**, synthesised in the browser with no audio files.
 
 Progress is saved in your browser's localStorage.
