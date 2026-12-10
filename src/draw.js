@@ -14,7 +14,8 @@ const ol=(w=1.3)=>{ctx.strokeStyle='#140e19';ctx.lineWidth=w;ctx.stroke()};
 export const CLS_FX={crusader:'#f2d46b',assassin:'#b9a2ff',cleric:'#fff1a8',ranger:'#c7ef7a',bard:'#ff9ccf',necro:'#7dffa0',mage:'#8fd8ff',berserker:'#ff8a66',goose:'#ffd27a'};
 export const CLS_LOOK={crusader:['#3d63b8','#f2d46b'],assassin:['#2e2640','#9b7bff'],cleric:['#f1ead2','#e0b84a'],ranger:['#3f7a34','#d9b46a'],bard:['#c43f8e','#ffd27a'],necro:['#2c6b5e','#7dffa0'],mage:['#4b3a9f','#8fd8ff'],berserker:['#a8322a','#ffb36b'],goose:['#f4f2ea','#f29a2e']};
 // A class emblem, about 8px across at s=1, centred on (x,y).
-export function emblem(cls,x,y,s,c){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=1.6;const B=()=>ctx.beginPath(),F=()=>ctx.fill(),K=()=>ctx.stroke();
+const gctx=()=>ctx;
+export function emblem(cls,x,y,s,c,X){const ctx=X||gctx();ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=1.6;const B=()=>ctx.beginPath(),F=()=>ctx.fill(),K=()=>ctx.stroke();
  if(cls==='crusader'){ctx.fillRect(-.9,-4,1.8,8);ctx.fillRect(-3,-1.6,6,1.8)}
  else if(cls==='assassin'){B();ctx.moveTo(0,-4.5);ctx.lineTo(1.6,1);ctx.lineTo(-1.6,1);F();ctx.fillRect(-2.6,1,5.2,1.2);ctx.fillRect(-.6,2,1.2,2.4)}
  else if(cls==='cleric'){B();ctx.arc(0,0,1.9,0,7);F();for(let i=0;i<8;i++){const a=i*Math.PI/4;B();ctx.moveTo(Math.cos(a)*2.9,Math.sin(a)*2.9);ctx.lineTo(Math.cos(a)*4.2,Math.sin(a)*4.2);ctx.lineWidth=1.1;K()}}
@@ -26,6 +27,9 @@ export function emblem(cls,x,y,s,c){ctx.save();ctx.translate(x,y);ctx.scale(s,s)
  else if(cls==='goose'){B();ctx.arc(0,1.4,1.4,0,7);F();for(const a of[-2.2,-1.57,-.94]){B();ctx.moveTo(0,1.4);ctx.lineTo(Math.cos(a)*4.4,1.4+Math.sin(a)*4.4);ctx.lineWidth=1.3;K()}}
  ctx.restore()}
 const darken=(h,t)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v*(1-t)).toString(16).padStart(2,'0');return'#'+f(n>>16)+f(n>>8&255)+f(n&255)};
+// A class chip (class cloth colour with the emblem), cached as a canvas, for menus and postcards.
+const EMB={};export function emblemCanvas(cls,px=32){const k=cls+px;if(EMB[k])return EMB[k];const L=CLS_LOOK[cls]||['#444','#fff'],c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d'),f=px/16;x.fillStyle=L[0];x.beginPath();x.roundRect(f,f,px-2*f,px-2*f,4*f);x.fill();x.strokeStyle='#140e19';x.lineWidth=f;x.stroke();emblem(cls,px/2,px/2,f*1.25,L[1],x);return EMB[k]=c}
+export const emblemURL=cls=>{const k='u'+cls;return EMB[k]||(EMB[k]=emblemCanvas(cls,32).toDataURL())};
 const hexA=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
 function cape(w,back,walk){const sw=RM()?0:Math.sin(walk)*1.5,b=back?13:12,o=back?10:13;ctx.beginPath();ctx.moveTo(-8,-6);ctx.lineTo(8,-6);ctx.lineTo(o-sw,b);ctx.quadraticCurveTo(0,b+3,-o-sw,b);ctx.closePath();const L=CLS_LOOK[w.cls]||[w.col,'#ffffff'];ctx.fillStyle=L[0];ctx.fill();ol();ctx.save();ctx.clip();ctx.fillStyle=L[1];ctx.fillRect(-14,b-2.2,28,4);ctx.restore();if(back){circ(0,7,4.8,'#140e19');emblem(w.cls,0,7,.95,L[1])}if(back){ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(-4-sw,b);ctx.moveTo(3,-2);ctx.lineTo(4-sw,b);ctx.stroke()}}
 // Class suits: the cursed armour reshapes to each wearer. Shapes come from the class; armour parts keep the looted colours.
@@ -135,7 +139,7 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  if(cls)classMark(cls,fx,back,g.t);
  ctx.restore();
  if(sw>0&&w){const a0=p.swAng-p.swA,tip=a0+(1-sw*sw)*2*p.swA,n=7;ctx.lineCap='round';for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n;ctx.strokeStyle=hexA(CLS_FX[w.cls]||'#ffffff',sw*.6*u1);ctx.lineWidth=1+3*u1;ctx.beginPath();ctx.arc(x,y-2,p.swR,a0+(tip-a0)*u0,a0+(tip-a0)*u1);ctx.stroke()}ctx.lineCap='butt'}}
-export function drawPerson(x,y,w,walk){ctx.save();ctx.translate(x,y);softShadow(0,12,9,3,.35);const s=Math.sin(walk)*2.5;rect(-5,4+s,3,8,'#3a2a1a');rect(2,4-s,3,8,'#3a2a1a');rr(-7,-6,14,12,3,w.col);circ(0,-12,6.5,w.skin);ctx.fillStyle=w.hair;ctx.beginPath();ctx.arc(0,-13,7,Math.PI,0);ctx.fill();circ(-2,-11,1,'#140e19');circ(2,-11,1,'#140e19');ctx.translate(8,0);ctx.rotate(-1.2);weapon(w.wpn);ctx.restore()}
+export function drawPerson(x,y,w,walk){ctx.save();ctx.translate(x,y);softShadow(0,12,9,3,.35);const s=Math.sin(walk)*2.5;rect(-5,4+s,3,8,'#3a2a1a');rect(2,4-s,3,8,'#3a2a1a');rr(-7,-6,14,12,3,w.col);const L=CLS_LOOK[w.cls];if(L){ctx.save();ctx.beginPath();ctx.roundRect(-7,-6,14,12,3);ctx.clip();ctx.strokeStyle=L[0];ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(8,7);ctx.stroke();ctx.strokeStyle=L[1];ctx.lineWidth=.8;ctx.stroke();ctx.restore()}circ(0,-12,6.5,w.skin);ctx.fillStyle=w.hair;ctx.beginPath();ctx.arc(0,-13,7,Math.PI,0);ctx.fill();circ(-2,-11,1,'#140e19');circ(2,-11,1,'#140e19');if(L&&w.cls!=='goose'){ctx.save();ctx.translate(0,4);classMark0(w.cls,1,false,g?g.t:0);ctx.restore()}ctx.translate(8,0);ctx.rotate(-1.2);weapon(w.wpn);ctx.restore()}
 export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e.x)||1;ctx.save();ctx.translate(e.x,e.y);
  if(e.type!=='gary')softShadow(0,e.r*.85,e.r,e.r*.35,.4);
  if(!RM()){const a=e.age??1,pop=a<.32?1-Math.pow(1-a/.32,3)*.9+Math.sin(a/.32*Math.PI)*.25:1,k=e.flash>0?e.flash/.12:0,f=e.type==='gary'?.12:.32,v=k>0?f*Math.cos((1-k)*Math.PI*1.5)*(1-(1-k)*.6):0;if(pop!==1||k>0){ctx.translate(0,e.r*.85);ctx.scale(pop*(1+v),pop*(1-v));ctx.translate(0,-e.r*.85)}}
