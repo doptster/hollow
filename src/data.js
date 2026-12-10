@@ -19,7 +19,8 @@ export const SLOTS={
  gaunt:{label:'Weapon',tiers:['Bare hands','Weapon I','Weapon II','Weapon III','Weapon IV'],stat:t=>`+${t*2} damage`+(p&&p.w&&t?` · ${WPN[p.w.cls].d(t)}`:''),c0:'#d64545'},
  boots:{label:'Boots',tiers:['Socks','Sandals','Greaves','Swift Boots','Seven-League Boots'],stat:t=>`+${t*12}% speed, +${f1(t*.1)} s safety after a hit`,c0:'#efe6d6'}
 };
-export const TC=[null,'#b0824f','#c9d1d8','#6fb3d2','#a27bff'];
+// Armour tier colours, a rarity ladder: iron, steel blue, violet, gold.
+export const TC=[null,'#b9c2cc','#6fa8dc','#a27bff','#f2c14e'];
 // Combo cards: offered as an extra card once you own both halves (effects in game.js)
 export const COMBOS={
  wildfire:{n:'Wildfire',d:'Critical hits set monsters nearby on fire',need:'Keen Edge + Smouldering Knuckle',req:()=>g.up.keen>0&&!!g.sp.fire},
