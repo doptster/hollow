@@ -78,7 +78,7 @@ export const SK={
   {n:'Goose Rush',cd:7,d:'Charge forward · 120% damage to all in the way · steal scrap',f(){let n=0;dashTo(aimA(),.3,4.5,e=>{hit(e,dmg()*1.2,false,1.2);if(++n<=3){g.scrap++;txt(e.x,e.y-e.r-16,'+1 scrap','#f2c14e')}},42);if(E())ally('goose',p.x,p.y,8)},evo:'a goose ally joins you for 8 s'}],
  cleric:[{n:'Holy Nova',cd:7,d:'150% damage within 110 (×2 on skeletons) · heal 3 per enemy',f(){g.rings.push({x:p.x,y:p.y,r:110,t:0,c:'#fff3a0'});burst(p.x,p.y,'#fff3a0',22,200);let n=0;for(const e of inR(110)){hit(e,dmg()*(e.type==='skel'?3:1.5),false,E()?3:1);n++}p.hp=Math.min(maxHp(),p.hp+(E()?6:3)*n)},evo:'heals 6 per monster and knocks them back'},
   {n:'Mend',cd:12,d:'Heal 30% of max HP · 0.8 s untouchable',f(){p.hp=Math.min(maxHp(),p.hp+maxHp()*.3);p.inv=Math.max(p.inv,.8);sfx('heal');txt(p.x,p.y-30,'+'+Math.round(maxHp()*.3),'#5fe3c0');burst(p.x,p.y,'#fff3a0',18,120);if(E())boom(p.x,p.y,90,dmg()*1.5,null,'#fff3a0')},evo:'also a 150% holy blast around you'}]};
-export function skill(i){if(g.mode!=='play'||!p.w||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.8**L*(1-.04*MI('cdr'));if(g.combo&&g.combo.momentum)p.mom=3;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,S.n,CL[p.w.cls].col);if(L)p.inv=Math.max(p.inv,L>=2?1:.6);g.skL=L;try{withPow((L>=2?1.5:1)*(1+.07*MI('skd')),()=>S.f())}finally{g.skL=0}return true}
+export function skill(i){if(g.mode!=='play'||!p.w||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.8**L*(1-.04*MI('cdr'));if(g.combo&&g.combo.momentum)p.mom=3;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,S.n,CL[p.w.cls].col);if(L)p.inv=Math.max(p.inv,L>=2?.5:.3);g.skL=L;try{withPow((L>=2?1.5:1)*(1+.07*MI('skd')),()=>S.f())}finally{g.skL=0}return true}
 export const nb=L=>1+Math.floor((L+1)/2);
 export const WPN={crusader:{n:'Longsword',d:L=>`Reach ${52+10*L} · ${Math.round((1.1+.15*L)*100)}% sword damage`},
  assassin:{n:'Venom Daggers',d:L=>`Poison cloud radius ${18+10*L}`},
@@ -202,14 +202,14 @@ export const LEG={
 // Curse Levels: stackable challenge modifiers, unlocked by the first escape. Each rank adds heat; heat adds +10% rust.
 export const CURSES={
  swarm:{n:'Swarming',max:3,h:1,d:r=>`+${15*r}% more monsters`},
- thick:{n:'Thick-Skinned',max:3,h:1,d:r=>`+${15*r}% monster HP`},
- teeth:{n:'Sharp Teeth',max:3,h:1,d:r=>`+${15*r}% monster damage`},
+ thick:{n:'Thick-Skinned',max:3,h:1,d:r=>`+${10*r}% monster HP`},
+ teeth:{n:'Sharp Teeth',max:3,h:1,d:r=>`+${10*r}% monster damage`},
  queue:{n:'Short Queue',max:2,h:2,d:r=>`${r} fewer wearer${r>1?'s':''}`},
- elite:{n:'Elite Everything',max:2,h:2,d:r=>`${25*r}% of all monsters get an elite trait`},
+ elite:{n:'Elite Everything',max:2,h:2,d:r=>`${25*r}% of all monsters get an elite trait and +50% HP`},
  gary:{n:'Hasty Gary',max:2,h:1,d:r=>`Gary has +${25*r}% HP and speed`},
  noshop:{n:'Closed for Lunch',max:1,h:1,d:()=>'no Shop doors'},
- loot:{n:'Cursed Loot',max:1,h:2,d:()=>'one card fewer in every loot pile'},
- fragile:{n:'Fragile',max:1,h:1,d:()=>'no healing when a room is cleared'}};
+ loot:{n:'Cursed Loot',max:1,h:2,d:()=>'one card fewer in every loot pile, and no Gleaming cards'},
+ fragile:{n:'Fragile',max:1,h:1,d:()=>'no healing when a room is cleared · hearts and the Shop heal half'}};
 export const heatOf=c=>Object.keys(c||{}).reduce((a,k)=>a+(CURSES[k]?Math.min(c[k]||0,CURSES[k].max)*CURSES[k].h:0),0);
 export const HEAT_MAX=heatOf(Object.fromEntries(Object.entries(CURSES).map(([k,v])=>[k,v.max])));
 

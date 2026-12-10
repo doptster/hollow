@@ -48,9 +48,9 @@ ok(hw.afterTrain===0,'bot runs (playRun) always use the base wearers');
 const skp=await pg.evaluate(()=>{T.store.diff='normal';T.newRun();const g=T.g,p=T.p;g.mode='between';g.picked=false;g.floor=1;let i=-1;for(let k=0;k<40&&i<0;k++){g.offers=T.offers();i=g.offers.findIndex(o=>o.k==='sk')}
  if(i<0)return{none:true};const o=g.offers[i],mx=p.w.hp+g.arm.chest*50;p.hp=mx*.5;p.scd=[5,5];T.showBetween();document.querySelector(`[data-act="pick"][data-i="${i}"]`).click();return{txt:/heals 15% now/.test(o.desc),hp:Math.round(p.hp/mx*100),cd:p.scd[o.i]}});
 console.log(JSON.stringify(skp));ok(skp.txt&&skp.hp===65&&skp.cd===0,'a Skill card heals 15% and resets that skill\'s cooldown');
-// casting an evolved skill makes the wearer briefly untouchable (0.6 s, 1 s once mastered); a plain skill does not
+// casting an evolved skill makes the wearer briefly untouchable (0.3 s, 0.5 s once mastered); a plain skill does not
 const inv=await pg.evaluate(()=>{T.newRun();const g=T.g,p=T.p;g.mode='play';const cast=L=>{g.up.sk[0]=L;p.scd[0]=0;p.inv=0;T.skill(0);return +p.inv.toFixed(2)};return[cast(0),cast(1),cast(2)]});
-ok(inv[0]===0&&inv[1]===.6&&inv[2]===1,'evolved skills give 0.6 s of invulnerability on cast, mastered 1 s ('+inv+')');
+ok(inv[0]===0&&inv[1]===.3&&inv[2]===.5,'evolved skills give 0.3 s of invulnerability on cast, mastered 0.5 s ('+inv+')');
 const hall=await pg.evaluate(()=>{T.showHall();const t=document.querySelector('#ov').textContent;return{cards:document.querySelectorAll('.hc').length,locked:document.querySelectorAll('.hc.locked').length,exp:6-T.store.unlocked.length,t:/Hall of the Fallen/.test(t)}});
 console.log(JSON.stringify(hall));
 ok(hall.t&&hall.cards===15&&hall.locked===hall.exp&&hall.locked<6,'Hall of the Fallen: 15 wearers, '+hall.locked+' still hidden');
