@@ -12,7 +12,7 @@ let SHD=null;function softShadow(x,y,rx,ry,a){if(!SHD){SHD=document.createElemen
 const ol=(w=1.3)=>{ctx.strokeStyle='#140e19';ctx.lineWidth=w;ctx.stroke()};
 // Class looks: each class's accent colour (swing trail, hit spark) and the marks drawn on the armour.
 export const CLS_FX={crusader:'#f2d46b',assassin:'#b9a2ff',cleric:'#fff1a8',ranger:'#c7ef7a',bard:'#ff9ccf',necro:'#7dffa0',mage:'#8fd8ff',berserker:'#ff8a66',goose:'#ffd27a'};
-export const CLS_LOOK={crusader:['#3d63b8','#f2d46b'],assassin:['#2e2640','#9b7bff'],cleric:['#f1ead2','#e0b84a'],ranger:['#3f7a34','#d9b46a'],bard:['#c43f8e','#ffd27a'],necro:['#1f4a45','#7dffa0'],mage:['#4b3a9f','#8fd8ff'],berserker:['#a8322a','#ffb36b'],goose:['#f4f2ea','#f29a2e']};
+export const CLS_LOOK={crusader:['#3d63b8','#f2d46b'],assassin:['#2e2640','#9b7bff'],cleric:['#f1ead2','#e0b84a'],ranger:['#3f7a34','#d9b46a'],bard:['#c43f8e','#ffd27a'],necro:['#2c6b5e','#7dffa0'],mage:['#4b3a9f','#8fd8ff'],berserker:['#a8322a','#ffb36b'],goose:['#f4f2ea','#f29a2e']};
 // A class emblem, about 8px across at s=1, centred on (x,y).
 export function emblem(cls,x,y,s,c){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=1.6;const B=()=>ctx.beginPath(),F=()=>ctx.fill(),K=()=>ctx.stroke();
  if(cls==='crusader'){ctx.fillRect(-.9,-4,1.8,8);ctx.fillRect(-3,-1.6,6,1.8)}
@@ -27,6 +27,21 @@ export function emblem(cls,x,y,s,c){ctx.save();ctx.translate(x,y);ctx.scale(s,s)
  ctx.restore()}
 const hexA=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
 function cape(w,back,walk){const sw=RM()?0:Math.sin(walk)*1.5,b=back?13:12,o=back?10:13;ctx.beginPath();ctx.moveTo(-8,-6);ctx.lineTo(8,-6);ctx.lineTo(o-sw,b);ctx.quadraticCurveTo(0,b+3,-o-sw,b);ctx.closePath();const L=CLS_LOOK[w.cls]||[w.col,'#ffffff'];ctx.fillStyle=L[0];ctx.fill();ol();ctx.save();ctx.clip();ctx.fillStyle=L[1];ctx.fillRect(-14,b-2.2,28,4);ctx.restore();if(back){circ(0,7,4.8,'#140e19');emblem(w.cls,0,7,.95,L[1])}if(back){ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(-4-sw,b);ctx.moveTo(3,-2);ctx.lineTo(4-sw,b);ctx.stroke()}}
+// Class suits: the cursed armour reshapes to each wearer. Shapes come from the class; armour parts keep the looted colours.
+const CHEST_W={crusader:20,berserker:20,assassin:14,mage:16,necro:16};
+function skirt(cls,L,walk){const sw=RM()?0:Math.sin(walk)*1;ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(8,1);
+ if(cls==='necro'){ctx.lineTo(13-sw,14);for(let i=0;i<6;i++){const x=13-sw-(i+1)*26/6;ctx.lineTo(x+26/12,i%2?14:10.5);ctx.lineTo(x,i%2?10.5:14)}}
+ else{ctx.lineTo(12-sw,13);ctx.quadraticCurveTo(0,15.5,-12-sw,13)}
+ ctx.closePath();ctx.fillStyle=L[0];ctx.fill();ol();ctx.save();ctx.clip();if(cls==='mage'){ctx.fillStyle=L[1];ctx.fillRect(-14,11.2,28,3);ctx.fillRect(-.7,1,1.4,13)}else{ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(-14,1,28,2.5)}ctx.restore()}
+function gooseTail(){ctx.fillStyle='#f4f2ea';for(const a of[-.5,0,.5]){ctx.save();ctx.translate(0,7);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,5,2.6,6,0,0,7);ctx.fill();ol(1.1);ctx.restore()}}
+function suitOver(cls,L,cc,back){
+ if(cls==='crusader'){for(const s of[-1,1]){rr(s>0?5:-13,-9,8,6,3,cc);ol(1.2);rect(s>0?6:-12,-8,6,1.6,'rgba(255,255,255,.3)')}}
+ else if(cls==='berserker'){for(const s of[-1,1]){circ(s*9.5,-5,3.8,cc);ol(1.2);ctx.fillStyle='#efe6d6';ctx.beginPath();ctx.moveTo(s*8,-8);ctx.lineTo(s*9,-14);ctx.lineTo(s*11,-8.5);ctx.moveTo(s*11,-6.5);ctx.lineTo(s*16,-9);ctx.lineTo(s*12.5,-3.5);ctx.fill();ol(1)}}
+ else if(cls==='bard'){for(const s of[-1,1]){circ(s*9.5,-3.5,4.6,L[0]);ol(1.2);ctx.save();ctx.beginPath();ctx.arc(s*9.5,-3.5,4.6,0,7);ctx.clip();rect(s*9.5-.8,-9,1.6,11,L[1]);rect(s*9.5-3.6,-9,1.3,11,L[1]);rect(s*9.5+2.3,-9,1.3,11,L[1]);ctx.restore()}}
+ else if(cls==='cleric'){rr(-5.5,-6,11,20,2,L[0]);ol(1.2);rect(-5.5,-6,1.6,20,L[1]);rect(3.9,-6,1.6,20,L[1]);emblem('cleric',0,back?2:10,back?.9:.6,L[1])}
+ else if(cls==='ranger'){ctx.beginPath();ctx.moveTo(-10.5,-7);ctx.lineTo(10.5,-7);ctx.lineTo(10,-1);ctx.quadraticCurveTo(0,2,-10,-1);ctx.closePath();ctx.fillStyle=L[0];ctx.fill();ol(1.2);if(!back){ctx.fillStyle='#2c5a26';ctx.beginPath();ctx.ellipse(0,-7,6,2,0,0,7);ctx.fill()}}
+ else if(cls==='assassin'){ctx.save();ctx.beginPath();ctx.rect(-7,-6,14,14);ctx.clip();ctx.strokeStyle=L[1];ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,-6);ctx.lineTo(8,8);ctx.stroke();ctx.restore();rect(-7,3,14,2,'#140e19')}}
+function hood(L,back){if(back){rr(-10,-27,20,19,8,L);ol()}else{ctx.beginPath();ctx.moveTo(-11,-9);ctx.quadraticCurveTo(-12,-28,0,-31);ctx.quadraticCurveTo(12,-28,11,-9);ctx.closePath();ctx.fillStyle=L;ctx.fill();ol()}}
 function quiver(){ctx.save();ctx.translate(6,-6);ctx.rotate(.45);rr(-2.5,-11,5,15,2,'#7a4a24');ol(1.1);for(const x of[-1.2,0,1.2]){rect(x-.5,-15,1,4,'#e8e2c8');rect(x-.9,-16,1.8,2,'#c8402e')}ctx.restore()}
 function classMark(cls,fx,back,t){ctx.save();ctx.translate(0,-22);ctx.scale(1.3,1.3);ctx.translate(0,22);classMark0(cls,fx,back,t);ctx.restore()}
 function classMark0(cls,fx,back,t){const lx=fx>=0?1:-1,bob=RM()?0:Math.sin(t*3)*1;
@@ -87,24 +102,28 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  if(p.inv>0&&w&&Math.floor(g.t*20)%2)ctx.globalAlpha=.55;if(p.stealth>0&&w)ctx.globalAlpha=.3;
  const st=w?Math.sin(walk)*2.5:0,back=fy<-.3,cls=w&&w.cls;
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
- if(w&&!back){cape(w,false,walk);if(cls==='ranger')quiver()}
+ const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;
+ if(w&&!back){if(cls==='crusader')cape(w,false,walk);if(cls==='ranger')quiver();if(cls==='goose')gooseTail()}
+ if(cls==='mage'||cls==='necro')skirt(cls,L,walk);
  rr(-7,5+st,6,7,2,col('boots'));ctx.strokeStyle='#140e19';ctx.lineWidth=1.3;ctx.stroke();rr(1,5-st,6,7,2,col('boots'));ctx.strokeStyle='#140e19';ctx.lineWidth=1.3;ctx.stroke();
  if(g.sp.rocket){rect(-7,11+st,6,2,'#ff6b2b');rect(1,11-st,6,2,'#ff6b2b')}
  const wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*11,hy=1+fy*5;
  const wpn=()=>{if(!w)return;ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);if(w.cls==='crusader'||w.cls==='berserker'){const sc=1+g.arm.gaunt*.18;ctx.scale(sc,sc)}weapon(w.wpn);ctx.restore()};
  if(fy<-.3)wpn();
- rr(-9,-6,18,14,4,col('chest'));ctx.strokeStyle='#140e19';ctx.lineWidth=1.3;ctx.stroke();
- if(!A.chest){rect(-9,-3,18,2,'#5a3a1a');rect(-9,4,18,2,'#5a3a1a')}else{rect(-9,-6,18,3,'rgba(255,255,255,.25)');rect(-1,-4,2,10,'rgba(0,0,0,.15)')}
+ const cw=CHEST_W[cls]||18,ch=cw/2;rr(-ch,-6,cw,14,cls==='goose'?7:4,col('chest'));ctx.strokeStyle='#140e19';ctx.lineWidth=1.3;ctx.stroke();
+ if(!A.chest){rect(-ch,-3,cw,2,'#5a3a1a');rect(-ch,4,cw,2,'#5a3a1a')}else{rect(-ch+(cls==='goose'?2:0),-6,cw-(cls==='goose'?4:0),3,'rgba(255,255,255,.25)');rect(-1,-4,2,10,'rgba(0,0,0,.15)')}
+ if(cls)suitOver(cls,L,col('chest'),back);
  if(A.chest>=4)for(let i=-6;i<=6;i+=4)for(let j=-2;j<=5;j+=4)circ(i,j,1.2,'rgba(0,0,0,.25)');
  if(g.sp.thorns){ctx.fillStyle='#d9dde0';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*9,-6);ctx.lineTo(s*14,-9);ctx.lineTo(s*8,-2);ctx.fill()}}
  const gc=col('gaunt');circ(-fx*9,2-fy*2,4,gc);ctx.strokeStyle='#140e19';ctx.lineWidth=1.3;ctx.stroke();if(w&&w.cls==='crusader'){ctx.save();ctx.translate(-fx*10,1-fy*3);const sk=1+.2*g.arm.chest;ctx.scale(sk,sk);rr(-5,-6,10,12,[2,2,5,5],'#d9dde0');ctx.strokeStyle='#140e19';ctx.lineWidth=1.2/sk;ctx.stroke();rect(-.8,-4,1.6,8,'#c9a227');rect(-3,-1.5,6,1.6,'#c9a227');ctx.restore()}
- if(w&&back){cape(w,true,walk);if(cls==='ranger')quiver()}
+ if(w&&back){if(cls==='crusader')cape(w,true,walk);else if(cls!=='cleric'){circ(0,4.5,4.4,'#140e19');emblem(cls,0,4.5,.85,L[1])}if(cls==='ranger')quiver();if(cls==='goose')gooseTail()}
  if(fy>=-.3)wpn();
  circ(hx,hy,4.2,gc);ctx.strokeStyle='#140e19';ctx.lineWidth=1.3;ctx.stroke();if(g.sp.fire){const f=Math.random()*2;circ(hx,hy-3,2.5+f,'rgba(255,140,40,.7)')}
  const hc=col('helm');
- if(cls==='necro'){ctx.beginPath();ctx.moveTo(-11,-9);ctx.quadraticCurveTo(-12,-28,0,-31);ctx.quadraticCurveTo(12,-28,11,-9);ctx.closePath();ctx.fillStyle='#2b2236';ctx.fill();ol()}
+ const hoodC=cls==='necro'?'#2b2236':cls==='assassin'?L[0]:null;if(hoodC&&!back)hood(hoodC,false);
  if(!A.helm){rr(-8,-24,16,15,2,hc);ctx.strokeStyle='#140e19';ctx.lineWidth=1.3;ctx.stroke();rect(-9,-11,18,2,'#6e6e6e');ctx.strokeStyle='#6e6e6e';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-24,7,Math.PI,0);ctx.stroke()}
  else{circ(0,-15,9,hc);ctx.strokeStyle='#140e19';ctx.lineWidth=1.3;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(-2,-17,6,3.6,4.8);ctx.lineTo(-2,-17);ctx.fill()}
+ if(hoodC&&back)hood(hoodC,true);
  if(A.helm>=3){ctx.fillStyle='#efe6d6';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*7,-19);ctx.lineTo(s*14,-28);ctx.lineTo(s*9,-15);ctx.fill()}}
  if(A.helm>=4){ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.moveTo(-7,-22);for(let i=0;i<5;i++){ctx.lineTo(-7+i*3.5+1.75,-29);ctx.lineTo(-7+(i+1)*3.5,-23)}ctx.fill()}
  if(g.sp.mirror)rect(-6,-21,12,2,'#ffffff');
