@@ -16,7 +16,7 @@ const md=await pg.evaluate(()=>{const s=T.store;s.curses={};T.newRun();const b={
  const p=T.p;g.mode='play';g.en=[];g.spawnQ=[];p.hp=10;g.drops=[{x:p.x,y:p.y,k:'heart',t:0}];T.update(.001);const heart=Math.round(p.hp-10);
  return{heart,heat:g.heat,n:d.n,hp:d.hp/b.hp,cnt:d.cnt/b.cnt,dm:d.dm/b.dm,rust:d.rust/b.rust,w:g.queue.length+1,w0,noheal:g.noheal,shop}});
 console.log(JSON.stringify(md));
-ok(md.heat===16&&/Heat 16/.test(md.n)&&Math.abs(md.hp-1.45)<1e-9&&Math.abs(md.cnt-1.3)<1e-9&&Math.abs(md.dm-1.1)<1e-9,'Swarming and Thick-Skinned (+15%) and Sharp Teeth (+10%) scale monsters');
+ok(md.heat===16&&/Heat 16/.test(md.n)&&Math.abs(md.hp-1.45)<1e-9&&Math.abs(md.cnt-1.4)<1e-9&&Math.abs(md.dm-1.1)<1e-9,'Swarming (+20%) and Thick-Skinned (+15%) and Sharp Teeth (+10%) scale monsters');
 ok(md.w===md.w0-2&&md.noheal&&md.heart===10&&md.shop===0,'Short Queue removes wearers, Fragile stops room healing and halves hearts, Closed for Lunch removes Shops ('+md.heart+')');
 ok(Math.abs(md.rust-2.6)<1e-9,'each heat adds +10% rust (Heat 16 → ×2.6)');
 // Elite Everything, Hasty Gary, Cursed Loot
