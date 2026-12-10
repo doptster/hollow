@@ -22,8 +22,10 @@ ok(nd[0]<nd[1]&&nd[1]<nd[2]&&nd[2]<nd[3],'each level needs more souls ('+nd+')')
 // levels and perks survive a wearer dying
 const dd=await pg.evaluate(()=>{T.newRun();const g=T.g,p=T.p;g.mini={dmg:2};g.soulLv=3;g.en=[];g.spawnQ=['slime'];p.hp=-1;let n=0;T.update(.017);while(g.mode==='transfer'&&n<600){T.update(.017);n++}return{mode:g.mode,mini:g.mini.dmg,lv:g.soulLv}});
 ok(dd.mini===2&&dd.lv===3,'the armour keeps its perks when the wearer dies');
-// the bot plays through mini picks and rewards come every ~30 s
-const runs=await pg.evaluate(()=>{const P=T.decode(T.BASELINE);return[11,12,13].map(seed=>{const r=T.playRun(P,{seed,human:'average'});return{lv:T.g.soulLv,mini:Object.keys(r.choices).filter(k=>k.startsWith('mini:')).reduce((a,k)=>a+r.choices[k],0),gaps:r.rewardGaps,min:r.minutes}})});
+// the bot plays through mini picks and rewards come every ~30 s. It uses the shipped bot's trained policy:
+// the hand-written Simple bot no longer survives long enough on 4-wearer Normal to reach several level-ups.
+const TRAINED=require('../training/tuned/best-policy.json');
+const runs=await pg.evaluate(tp=>{const P=Object.assign(T.decode(T.BASELINE),tp);return[11,12,13].map(seed=>{const r=T.playRun(P,{seed,human:'average'});return{lv:T.g.soulLv,mini:Object.keys(r.choices).filter(k=>k.startsWith('mini:')).reduce((a,k)=>a+r.choices[k],0),gaps:r.rewardGaps,min:r.minutes}})},TRAINED.params);
 const gaps=runs.flatMap(r=>r.gaps.slice(0,-1));const avg=gaps.reduce((a,b)=>a+b,0)/Math.max(1,gaps.length);
 console.log(JSON.stringify(runs.map(r=>({lv:r.lv,mini:r.mini,min:r.min}))),'avg gap',avg.toFixed(1)+'s');
 ok(runs.every(r=>r.mini>=2&&r.mini===r.lv),'the bot takes every level-up it earns');
