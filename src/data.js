@@ -15,7 +15,7 @@ export const ATK={swift:{n:'Quick Hands',d:L=>`+${L*20}% attack speed`},keen:{n:
 export const HIT=new Set(['Shield Bash','Fan of Knives','Smoke Bomb','Frost Nova','Blink','Bone Spear','Soul Drain','Explosive Arrow','Power Chord','Leap Slam','Goose Rush','Holy Nova']);
 export const SLOTS={
  helm:{label:'Helm',tiers:['Bucket','Pot Helm','Iron Helm','Horned Helm','Crown of Spite'],stat:t=>`+${t*15}% crit, +${t*25}% ult charge`,c0:'#8d8d8d'},
- chest:{label:'Chest',tiers:['Barrel','Chain Vest','Iron Plate','Spiked Plate','Dragonhide'],stat:t=>`+${t*50} max HP`+(p&&p.w&&p.w.cls==='crusader'&&t?` · shield ${100+20*t}% size`:''),c0:'#8b5a2b'},
+ chest:{label:'Chest',tiers:['Padded Tunic','Chain Vest','Iron Plate','Spiked Plate','Dragonhide'],stat:t=>`+${t*50} max HP`+(p&&p.w&&p.w.cls==='crusader'&&t?` · shield ${100+20*t}% size`:''),c0:'#6b6475'},
  gaunt:{label:'Weapon',tiers:['Bare hands','Weapon I','Weapon II','Weapon III','Weapon IV'],stat:t=>`+${t*2} damage`+(p&&p.w&&t?` · ${WPN[p.w.cls].d(t)}`:''),c0:'#d64545'},
  boots:{label:'Boots',tiers:['Socks','Sandals','Greaves','Swift Boots','Seven-League Boots'],stat:t=>`+${t*12}% speed, +${f1(t*.1)} s safety after a hit`,c0:'#efe6d6'}
 };
