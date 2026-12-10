@@ -19,10 +19,10 @@
   "thick": {
    "rank": 3,
    "heat": 3,
-   "win": 90.5,
-   "lo": 86,
-   "hi": 94,
-   "perHeat": 0.7
+   "win": 85,
+   "lo": 79,
+   "hi": 89,
+   "perHeat": 2.5
   },
   "teeth": {
    "rank": 3,
@@ -34,19 +34,19 @@
   },
   "queue": {
    "rank": 2,
-   "heat": 4,
+   "heat": 6,
    "win": 70,
    "lo": 63,
    "hi": 76,
-   "perHeat": 5.6
+   "perHeat": 3.8
   },
   "elite": {
    "rank": 2,
    "heat": 4,
-   "win": 95.5,
-   "lo": 92,
-   "hi": 98,
-   "perHeat": -0.8
+   "win": 92.5,
+   "lo": 88,
+   "hi": 95,
+   "perHeat": 0
   },
   "gary": {
    "rank": 2,
@@ -58,11 +58,11 @@
   },
   "noshop": {
    "rank": 1,
-   "heat": 1,
+   "heat": 3,
    "win": 77.5,
    "lo": 71,
    "hi": 83,
-   "perHeat": 15
+   "perHeat": 5
   },
   "loot": {
    "rank": 1,
@@ -88,30 +88,28 @@
     "thick": 2,
     "teeth": 1
    },
-   "win": 82.5,
-   "lo": 77,
-   "hi": 87
+   "win": 75.5,
+   "lo": 69,
+   "hi": 81
   },
   "Heat 5 (resources)": {
    "curses": {
     "queue": 1,
-    "loot": 1,
-    "fragile": 1
+    "loot": 1
    },
-   "win": 77,
-   "lo": 71,
-   "hi": 82
+   "win": 79.5,
+   "lo": 73,
+   "hi": 85
   },
   "Heat 5 (mixed)": {
    "curses": {
     "swarm": 1,
-    "elite": 1,
     "gary": 1,
     "noshop": 1
    },
-   "win": 69,
-   "lo": 62,
-   "hi": 75
+   "win": 70,
+   "lo": 63,
+   "hi": 76
   }
  }
 }

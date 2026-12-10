@@ -6,7 +6,7 @@ const sarg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[
 const N=+sarg('seeds',200),DIFF=sarg('diff','normal'),HUM=sarg('human','expert'),DIR=path.resolve(__dirname,'../..',sarg('dir','training'));
 const wilson=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[c-h,c+h]};
 // mirrors CURSES in src/data.js: [id, max rank, heat per rank]
-const CUR=[['swarm',3,1],['thick',3,1],['teeth',3,1],['queue',2,2],['elite',2,2],['gary',2,1],['noshop',1,1],['loot',1,2],['fragile',1,1]];
+const CUR=[['swarm',3,1],['thick',3,1],['teeth',3,1],['queue',2,3],['elite',2,2],['gary',2,1],['noshop',1,3],['loot',1,2],['fragile',1,1]];
 // three different Heat 5 stacks a player might pick
 const STACKS={'Heat 5 (monsters)':{swarm:2,thick:2,teeth:1},'Heat 5 (resources)':{queue:1,loot:1},'Heat 5 (mixed)':{swarm:1,gary:1,noshop:1}};
 (async()=>{const pool=await makePool(Math.min(4,os.cpus().length));const {BASELINE}=pool.spec;
