@@ -2,7 +2,7 @@
 import {sfx} from './audio.js';
 import {ally,boom,burst,dmg,g,hit,maxHp,nearest,p,pshot,txt,withPow} from './game.js';
 import {S,X0,X1,Y0,Y1,angd,clamp,store} from './state.js';
-export const DIFF={easy:{n:'Easy',w:8,hp:1.6,dm:1.1,cnt:1.3,spd:1.1,heart:.1,rust:.75,d:'8 wearers · 1.6× monster HP · 1.1× damage · 1.3× monster count'},normal:{n:'Normal',w:5,hp:2.4,dm:1.7,cnt:1.6,spd:1.2,heart:.06,rust:1,d:'5 wearers · 2.4× HP · 1.7× damage · 1.6× count · 20% faster'},cursed:{n:'Cursed',w:4,hp:2.7,dm:2.3,cnt:2.2,spd:1.4,heart:.04,rust:1.5,d:'4 wearers · 2.7× HP · 2.3× damage · 2.2× count · 1.5× rust'}};
+export const DIFF={easy:{n:'Easy',w:8,hp:1.6,dm:1.1,cnt:1.3,spd:1.1,heart:.1,rust:.75,d:'8 wearers · 1.6× monster HP · 1.1× damage · 1.3× monster count'},normal:{n:'Normal',w:4,hp:2.4,dm:1.7,cnt:1.6,spd:1.2,heart:.06,rust:1,d:'4 wearers · 2.4× HP · 1.7× damage · 1.6× count · 20% faster'},cursed:{n:'Cursed',w:4,hp:2.7,dm:2.3,cnt:2.2,spd:1.4,heart:.04,rust:1.5,d:'4 wearers · 2.7× HP · 2.3× damage · 2.2× count · 1.5× rust'}};
 export const PERKS=[{id:'helm',name:'Pre-dented Helm',cost:[20,45]},{id:'chest',name:'Hand-me-down Chest',cost:[20,45]},{id:'gaunt',name:'Sharpened Start',cost:[20,45]},{id:'boots',name:'Broken-in Boots',cost:[20,45]},
  {id:'queue',name:'Louder Rumours',desc:'One more adventurer comes looking for you each run.',cost:[40,80]},{id:'cards',name:'Bigger Loot Pile',desc:'Choose from 4 loot cards instead of 3.',cost:[60]},
  {id:'special',name:'Heirloom',desc:'Start every run with a random special piece.',cost:[90]},{id:'scrap',name:'Scavenger',desc:'+25% scrap from every coin.',cost:[30,60]}];
