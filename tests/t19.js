@@ -20,9 +20,10 @@ ok(md.heat===16&&/Heat 16/.test(md.n)&&Math.abs(md.hp-1.45)<1e-9&&Math.abs(md.cn
 ok(md.w===md.w0-2&&md.noheal&&md.heart===10&&md.shop===0,'Short Queue removes wearers, Fragile stops room healing and halves hearts, Closed for Lunch removes Shops ('+md.heart+')');
 ok(Math.abs(md.rust-2.6)<1e-9,'each heat adds +10% rust (Heat 16 → ×2.6)');
 // Elite Everything, Hasty Gary, Cursed Loot
-const ex=await pg.evaluate(()=>{const s=T.store;s.curses={};T.newRun();const g=T.g;let n0=0;for(let i=0;i<20;i++)n0+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;
+// 200 piles: a legendary joins some piles at random, so 20 piles was too few to see the one-card drop reliably
+const ex=await pg.evaluate(()=>{const s=T.store;s.curses={};T.newRun();const g=T.g;let n0=0;for(let i=0;i<200;i++)n0+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;
  s.curses={elite:2,gary:2,loot:1};T.newRun();
- let n1=0,gl=0;for(let i=0;i<20;i++){const o=T.offers();n1+=o.filter(o=>o.k!=='heal'&&o.k!=='combo').length;gl+=o.filter(o=>o.rar==='r').length}return{n0:n0/20,n1:n1/20,gl}});
+ let n1=0,gl=0;for(let i=0;i<200;i++){const o=T.offers();n1+=o.filter(o=>o.k!=='heal'&&o.k!=='combo').length;gl+=o.filter(o=>o.rar==='r').length}return{n0:n0/200,n1:n1/200,gl}});
 ok(ex.n1<=ex.n0-.9&&ex.gl===0,'Cursed Loot removes a card from every pile and all Gleaming rolls ('+ex.n0+' → '+ex.n1+', '+ex.gl+')');
 const el=await pg.evaluate(()=>{const s=T.store;s.curses={elite:2,gary:2};T.newRun();const g=T.g;g.room='fight';g.en=[];for(let i=0;i<400;i++)T.spawnE('slime');const mods=g.en.filter(e=>e.mod).length,base=g.en.find(e=>!e.mod).max,ehp=g.en.filter(e=>e.mod&&e.mod!=='tough').every(e=>Math.abs(e.max/base-1.5)<1e-6);const ce=g.en.find(e=>e.ce);g.drops=[];T.hit(ce,1e9);const soul=(g.drops.find(d=>d.k==='soul')||{}).v;g.en=[];T.spawnE('gary');const gh=g.en[0].max;s.curses={};T.newRun();T.g.en=[];T.spawnE('gary');return{mods,ehp,soul,gh:gh/T.g.en[0].max}});
 ok(el.mods>140&&el.mods<260&&el.ehp&&el.soul===1&&Math.abs(el.gh-1.5)<1e-9,'Elite Everything gives ~50% of monsters a trait, +50% HP and no bonus souls; Hasty Gary +50% HP ('+JSON.stringify(el)+')');
