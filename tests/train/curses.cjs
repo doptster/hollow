@@ -8,7 +8,7 @@ const wilson=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqr
 // mirrors CURSES in src/data.js: [id, max rank, heat per rank]
 const CUR=[['swarm',3,1],['thick',3,1],['teeth',3,1],['queue',2,2],['elite',2,2],['gary',2,1],['noshop',1,1],['loot',1,2],['fragile',1,1]];
 // three different Heat 5 stacks a player might pick
-const STACKS={'Heat 5 (monsters)':{swarm:2,thick:2,teeth:1},'Heat 5 (resources)':{queue:1,loot:1,fragile:1},'Heat 5 (mixed)':{swarm:1,elite:1,gary:1,noshop:1}};
+const STACKS={'Heat 5 (monsters)':{swarm:2,thick:2,teeth:1},'Heat 5 (resources)':{queue:1,loot:1},'Heat 5 (mixed)':{swarm:1,gary:1,noshop:1}};
 (async()=>{const pool=await makePool(Math.min(4,os.cpus().length));const {BASELINE}=pool.spec;
  const P={...BASELINE,...JSON.parse(fs.readFileSync(path.join(DIR,'best-policy.json'),'utf8')).params};
  const seeds=Array.from({length:N},(_,k)=>777000001+k*104729),chunks=[];for(let k=0;k<N;k+=25)chunks.push(seeds.slice(k,k+25));

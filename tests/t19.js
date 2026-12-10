@@ -9,23 +9,23 @@ ok(!lk.a&&lk.b,'Curses unlock after the first escape');
 // picker: tapping raises rank and wraps; heat adds up
 const pk=await pg.evaluate(()=>{document.querySelector('[data-act="curses"]').click();const n=document.querySelectorAll('[data-act="curse"]').length;const tap=k=>document.querySelector(`[data-k="${k}"]`).click();
  tap('swarm');tap('swarm');tap('queue');tap('noshop');const h1=document.querySelector('.heat b').textContent;tap('noshop');tap('noshop');return{n,cur:{...T.store.curses},h1,h2:document.querySelector('.heat b').textContent}});
-ok(pk.n===9&&pk.cur.swarm===2&&pk.cur.queue===1&&pk.cur.noshop===1&&pk.h1==='5'&&pk.h2==='5','the picker stacks ranks, wraps at the max, and totals heat ('+JSON.stringify(pk)+')');
+ok(pk.n===9&&pk.cur.swarm===2&&pk.cur.queue===1&&pk.cur.noshop===1&&pk.h1==='8'&&pk.h2==='8','the picker stacks ranks, wraps at the max, and totals heat ('+JSON.stringify(pk)+')');
 // modifiers change difficulty, wearers, rust and the doors
 const md=await pg.evaluate(()=>{const s=T.store;s.curses={};T.newRun();const b={...T.D()},w0=T.g.queue.length+1;
  s.curses={swarm:2,thick:3,teeth:1,queue:2,noshop:1,fragile:1};T.newRun();const d=T.D(),g=T.g;let shop=0;for(let i=0;i<60;i++){g.doorOpts=null;g.lastRoom='fight';T.showDoors();if(g.doorOpts.r.includes('shop'))shop++}
  const p=T.p;g.mode='play';g.en=[];g.spawnQ=[];p.hp=10;g.drops=[{x:p.x,y:p.y,k:'heart',t:0}];T.update(.001);const heart=Math.round(p.hp-10);
  return{heart,heat:g.heat,n:d.n,hp:d.hp/b.hp,cnt:d.cnt/b.cnt,dm:d.dm/b.dm,rust:d.rust/b.rust,w:g.queue.length+1,w0,noheal:g.noheal,shop}});
 console.log(JSON.stringify(md));
-ok(md.heat===12&&/Heat 12/.test(md.n)&&Math.abs(md.hp-1.3)<1e-9&&Math.abs(md.cnt-1.3)<1e-9&&Math.abs(md.dm-1.1)<1e-9,'Swarming (+15%), Thick-Skinned and Sharp Teeth (+10%) scale monsters');
+ok(md.heat===16&&/Heat 16/.test(md.n)&&Math.abs(md.hp-1.45)<1e-9&&Math.abs(md.cnt-1.3)<1e-9&&Math.abs(md.dm-1.1)<1e-9,'Swarming and Thick-Skinned (+15%) and Sharp Teeth (+10%) scale monsters');
 ok(md.w===md.w0-2&&md.noheal&&md.heart===10&&md.shop===0,'Short Queue removes wearers, Fragile stops room healing and halves hearts, Closed for Lunch removes Shops ('+md.heart+')');
-ok(Math.abs(md.rust-2.2)<1e-9,'each heat adds +10% rust (Heat 12 → ×2.2)');
+ok(Math.abs(md.rust-2.6)<1e-9,'each heat adds +10% rust (Heat 16 → ×2.6)');
 // Elite Everything, Hasty Gary, Cursed Loot
 const ex=await pg.evaluate(()=>{const s=T.store;s.curses={};T.newRun();const g=T.g;let n0=0;for(let i=0;i<20;i++)n0+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;
  s.curses={elite:2,gary:2,loot:1};T.newRun();
  let n1=0,gl=0;for(let i=0;i<20;i++){const o=T.offers();n1+=o.filter(o=>o.k!=='heal'&&o.k!=='combo').length;gl+=o.filter(o=>o.rar==='r').length}return{n0:n0/20,n1:n1/20,gl}});
 ok(ex.n1<=ex.n0-.9&&ex.gl===0,'Cursed Loot removes a card from every pile and all Gleaming rolls ('+ex.n0+' → '+ex.n1+', '+ex.gl+')');
-const el=await pg.evaluate(()=>{const s=T.store;s.curses={elite:2,gary:2};T.newRun();const g=T.g;g.room='fight';g.en=[];for(let i=0;i<400;i++)T.spawnE('slime');const mods=g.en.filter(e=>e.mod).length,base=g.en.find(e=>!e.mod).max,ehp=g.en.filter(e=>e.mod&&e.mod!=='tough').every(e=>Math.abs(e.max/base-1.5)<1e-6);g.en=[];T.spawnE('gary');const gh=g.en[0].max;s.curses={};T.newRun();T.g.en=[];T.spawnE('gary');return{mods,ehp,gh:gh/T.g.en[0].max}});
-ok(el.mods>140&&el.mods<260&&el.ehp&&Math.abs(el.gh-1.5)<1e-9,'Elite Everything gives ~50% of monsters a trait and +50% HP; Hasty Gary +50% HP ('+JSON.stringify(el)+')');
+const el=await pg.evaluate(()=>{const s=T.store;s.curses={elite:2,gary:2};T.newRun();const g=T.g;g.room='fight';g.en=[];for(let i=0;i<400;i++)T.spawnE('slime');const mods=g.en.filter(e=>e.mod).length,base=g.en.find(e=>!e.mod).max,ehp=g.en.filter(e=>e.mod&&e.mod!=='tough').every(e=>Math.abs(e.max/base-1.5)<1e-6);const ce=g.en.find(e=>e.ce);g.drops=[];T.hit(ce,1e9);const soul=(g.drops.find(d=>d.k==='soul')||{}).v;g.en=[];T.spawnE('gary');const gh=g.en[0].max;s.curses={};T.newRun();T.g.en=[];T.spawnE('gary');return{mods,ehp,soul,gh:gh/T.g.en[0].max}});
+ok(el.mods>140&&el.mods<260&&el.ehp&&el.soul===1&&Math.abs(el.gh-1.5)<1e-9,'Elite Everything gives ~50% of monsters a trait, +50% HP and no bonus souls; Hasty Gary +50% HP ('+JSON.stringify(el)+')');
 // winning records heat per class and unlocks the heat achievement + skin
 const wn=await pg.evaluate(()=>{const s=T.store;s.curses={swarm:3,thick:2};s.heatMax=0;s.heat={};T.startRun();document.querySelector('[data-act="wearer"]').click();const cls=T.p.w.cls;T.win();return{heat:s.heat[cls],max:s.heatMax,ach:!!(s.ach||{}).heat5,cls}});
 ok(wn.heat===5&&wn.max===5&&wn.ach,'an escape records the heat for the winning class and unlocks Turning Up the Heat');

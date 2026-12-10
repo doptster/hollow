@@ -202,12 +202,12 @@ export const LEG={
 // Curse Levels: stackable challenge modifiers, unlocked by the first escape. Each rank adds heat; heat adds +10% rust.
 export const CURSES={
  swarm:{n:'Swarming',max:3,h:1,d:r=>`+${15*r}% more monsters`},
- thick:{n:'Thick-Skinned',max:3,h:1,d:r=>`+${10*r}% monster HP`},
+ thick:{n:'Thick-Skinned',max:3,h:1,d:r=>`+${15*r}% monster HP`},
  teeth:{n:'Sharp Teeth',max:3,h:1,d:r=>`+${10*r}% monster damage`},
- queue:{n:'Short Queue',max:2,h:2,d:r=>`${r} fewer wearer${r>1?'s':''}`},
- elite:{n:'Elite Everything',max:2,h:2,d:r=>`${25*r}% of all monsters get an elite trait and +50% HP`},
+ queue:{n:'Short Queue',max:2,h:3,d:r=>`${r} fewer wearer${r>1?'s':''}`},
+ elite:{n:'Elite Everything',max:2,h:2,d:r=>`${25*r}% of all monsters get an elite trait and +50% HP (no bonus souls)`},
  gary:{n:'Hasty Gary',max:2,h:1,d:r=>`Gary has +${25*r}% HP and speed`},
- noshop:{n:'Closed for Lunch',max:1,h:1,d:()=>'no Shop doors'},
+ noshop:{n:'Closed for Lunch',max:1,h:3,d:()=>'no Shop doors'},
  loot:{n:'Cursed Loot',max:1,h:2,d:()=>'one card fewer in every loot pile, and no Gleaming cards'},
  fragile:{n:'Fragile',max:1,h:1,d:()=>'no healing when a room is cleared · hearts and the Shop heal half'}};
 export const heatOf=c=>Object.keys(c||{}).reduce((a,k)=>a+(CURSES[k]?Math.min(c[k]||0,CURSES[k].max)*CURSES[k].h:0),0);
