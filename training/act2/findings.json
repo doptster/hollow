@@ -1,0 +1,9 @@
+[
+ {"title":"Act I is unchanged.","text":"Expert bots on Normal still win Act I 91.5% of the time (87-95%), inside the 87-93% target, as are the average and casual bots (89.5% and 80.5%). Going deeper only adds floors after Gary."},
+ {"title":"Act II is a little easier than planned for experts.","text":"After the one tuning pass, expert bots on Normal clear Act II 68% of the time (61-74%). That is down from 73% but still above the 50-65% target, although the range overlaps it. Average bots clear it 59% of the time, inside the target. Per the plan, there was no second pass."},
+ {"title":"The Landlord is the wall, as intended.","text":"81% of expert Act II losses on Normal now happen on his floor (38 of 47), and 88 of 105 for casual bots. Floors 6-8 cost few lives: the new monsters' warnings are readable even to the bot."},
+ {"title":"The tuning pass: Landlord 800 to 1000 hp, 18 to 22 damage.","text":"It moved expert clears from 73% to 68%, average from 65% to 59%, and casual from 41.5% to 28%. The weaker the player, the more the extra hp and damage hurt, because the fight lasts longer."},
+ {"title":"Cursed Act II is for the very best.","text":"On Cursed, expert bots clear Act II 10.5% of the time (23% of those who beat Gary), and casual bots 1%. Act II is optional, so this is an extra challenge rather than a wall."},
+ {"title":"The acolyte fix removed the stalemates.","text":"Before acolytes stopped healing each other, 16 of 200 expert runs timed out at 45 minutes in the Candle Chapel. Now 1 of 200 does on Normal (3 casual), and runs take about 8.5 minutes."},
+ {"title":"Class spread carries over.","text":"In Act II runs, Crusader (1.90 floors per life), Assassin (1.51) and Cleric (1.42) lead, and Mage (0.33) and Goose (0.26) still trail, as in Act I."}
+]
