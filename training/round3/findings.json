@@ -1,0 +1,15 @@
+{
+ "findings": [
+  "**This round's changes:** the Goose's peck reaches 40 px (was 30) and deals 0.75× damage per peck (was 0.5×). The policy is the same as `training/tuned`; nothing was retrained.",
+  "**The Goose nearly tripled, but is still last.** Floors cleared per life: Crusader 2.07, Assassin 1.96, Cleric 1.79, Berserker 1.63, Necromancer 0.98, Ranger 0.93, Bard 0.90, Mage 0.81, Goose 0.40 (was 0.14 in round 2, 0.20 with the longer reach alone).",
+  "**Normal held steady.** Trained-bot wins over 200 seeds: perfect 90.5%, expert 91.5% (95% CI 87–95%), average 89.5%, casual 80.5%. Round 2 had expert at 90%.",
+  "**Cursed is unchanged within noise:** perfect 57.5%, expert 46%, average 39%, casual 28%.",
+  "**The Elite door was never about scrap.** The tuned policy's door weights are Fight −2, Elite −2, Shop +2, Shrine +1.2: Fight and Elite are tied, so after the side rooms the bot picks between them at random (557 Elite, 39 Fight of 1,087 doors; the ratio comes from which doors are offered). Cutting elite scrap to 1.5× changed nothing, so double scrap was restored.",
+  "**Tried and reverted:** monsters with a trait dropping 1.5× scrap instead of 2×."
+ ],
+ "suggestions": [
+  "Goose: if it should catch up further, the next lever is survival in melee (for example 20% less damage taken), not more reach or damage.",
+  "Elite door: judge it by forcing the bot through Elite or Fight rooms (as `cards.cjs` does for cards) before changing its rewards again.",
+  "Retraining the policy would let it learn a real Fight/Elite preference; the current one was trained before several balance rounds."
+ ]
+}
