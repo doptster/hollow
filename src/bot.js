@@ -10,10 +10,10 @@ import {BASELINE,humanStep,makeHuman,menuStep} from './policy.js';
 import trained from '../training/tuned/best-policy.json';
 export function installBot(){
 document.title='HOLLOW: watch the bot';
-document.querySelector('header.band').innerHTML='<h1>HOLLOW: bot demo</h1><p>A bot playing Normal live. <b>Trained</b> uses the settings it taught itself over thousands of games; <b>Simple</b> is the hand-written kiting bot. <b>Reflexes</b> sets how human it plays: reaction time, steering precision, missed shots. Pick a class to watch only that class.</p><p class="botctl">Bot: <span id="pol"></span> Speed: <span id="spd"></span></p><p class="botctl">Reflexes: <span id="hum"></span></p><p class="botctl">Class: <span id="cls"></span></p><p class="botctl" id="botlog" style="font-size:12px;color:#5fe3c0;min-height:1.2em"></p>';
+document.querySelector('header.band').innerHTML='<h1>HOLLOW: bot demo</h1><p>A bot playing Normal live. After beating Gary it goes deeper into Act II. <b>Trained</b> uses the settings it taught itself over thousands of games; <b>Simple</b> is the hand-written kiting bot. <b>Reflexes</b> sets how human it plays: reaction time, steering precision, missed shots. Pick a class to watch only that class.</p><p class="botctl">Bot: <span id="pol"></span> Speed: <span id="spd"></span></p><p class="botctl">Reflexes: <span id="hum"></span></p><p class="botctl">Class: <span id="cls"></span></p><p class="botctl" id="botlog" style="font-size:12px;color:#5fe3c0;min-height:1.2em"></p>';
 {const st=document.createElement('style');st.textContent='header p.botctl{font-size:13px;max-width:none}header p.botctl button{margin:2px 3px!important}@media(max-width:700px){header p.botctl{display:block}}';document.head.appendChild(st)}
 store.diff='normal';
-const BOT={speed:1,P:{...BASELINE,...trained.params},name:'trained',last:{vx:0,vy:0,threats:0,dodges:0},runs:0,wins:0,cls:'random',human:'average',H:makeHuman('average',Date.now())};
+const BOT={speed:1,P:{...BASELINE,...trained.params},name:'trained',last:{vx:0,vy:0,threats:0,dodges:0},runs:0,wins:0,land:0,cls:'random',human:'average',H:makeHuman('average',Date.now())};
 const ROMAN=['','',' II',' III',' IV',' V',' VI',' VII',' VIII',' IX',' X',' XI',' XII'];
 // lock the run that just started to one class: every wearer (queue, shop hires, shrine recruits) becomes a numbered copy of that class's wearer
 function lockClass(){if(BOT.cls==='random'||!g||g.mode==='title')return;const base=WEARERS.find(w=>w.cls===BOT.cls);let k=1;const copy=()=>{const w={...base,n:base.n+(ROMAN[k]??' '+k)};k++;return w};
@@ -30,13 +30,15 @@ function draw(){if(!g||g.mode!=='play'||!p.w)return;const r=BOT.last,P=BOT.P,c=p
  ctx.fillStyle='rgba(16,10,21,.75)';ctx.fillRect(0,H-22,W,22);ctx.fillStyle='#5fe3c0';ctx.font='700 11px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText(`${BOT.name.toUpperCase()} BOT (${BOT.human}): ${why}`,W/2,H-7);ctx.restore()}
 // menus are clicked a beat later so you can read them
 setInterval(()=>{if(!ov.classList.contains('on'))return;
+ const deep=ov.querySelector('[data-act="act2"]');
+ if(deep&&g&&g.mode==='won'){BOT.wins++;say('beat Gary: going deeper into Act II');deep.click();return}
  const start=ov.querySelector('[data-act="start"],[data-act="restart"]');
- if(start&&(!g||g.mode==='title'||g.mode==='over'||g.mode==='won')){if(g&&g.mode==='won')BOT.wins++;if(g&&(g.mode==='won'||g.mode==='over'))BOT.runs++;say(BOT.runs?`starting a new run${asCls()} (${BOT.wins} wins in ${BOT.runs} runs${asCls()} so far)`:`starting a run on Normal${asCls()}`);start.click();lockClass();return}
+ if(start&&(!g||g.mode==='title'||g.mode==='over'||g.mode==='won')){if(g&&g.mode==='won'&&!g.act2)BOT.wins++;if(g&&g.mode==='won'&&g.act2)BOT.land++;if(g&&(g.mode==='won'||g.mode==='over'))BOT.runs++;say(BOT.runs?`starting a new run${asCls()} (Gary beaten in ${BOT.wins} of ${BOT.runs} runs, the Landlord in ${BOT.land}${asCls()} so far)`:`starting a run on Normal${asCls()}`);start.click();lockClass();return}
  const m=menuStep(BOT.P,Math.random,BOT.human==='perfect'?null:BOT.H);if(m&&m.why)say(m.why)},2200);
 const group=(id,opts,cur,set)=>{const el=document.getElementById(id);opts.forEach(([label,v])=>{const b=document.createElement('button');b.textContent=label;b.className='btn alt';b.style.cssText='padding:2px 10px;margin:0 3px;font-size:12px';
  b.onclick=()=>{set(v);[...el.children].forEach(x=>x.style.outline='');b.style.outline='2px solid #5fe3c0'};el.appendChild(b);if(v===cur)b.style.outline='2px solid #5fe3c0'})};
 group('pol',[['Trained','trained'],['Simple','simple']],'trained',v=>{BOT.name=v;BOT.P=v==='trained'?{...BASELINE,...trained.params}:{...BASELINE}});
-group('cls',[['Random','random'],...Object.keys(CL).map(k=>[CL[k].n,k])],'random',v=>{BOT.cls=v;BOT.runs=BOT.wins=0;
+group('cls',[['Random','random'],...Object.keys(CL).map(k=>[CL[k].n,k])],'random',v=>{BOT.cls=v;BOT.runs=BOT.wins=BOT.land=0;
  if(g&&g.mode!=='title'){newRun();lockClass();say(`switched: starting a new run${asCls()||' with random wearers'}`)}});
 group('hum',[['Perfect','perfect'],['Expert','expert'],['Average','average'],['Casual','casual']],'average',v=>{BOT.human=v;BOT.H=makeHuman(v,Date.now());say(v==='perfect'?'perfect reflexes: sees everything instantly':`playing like ${v==='average'?'an average':'a'+(v==='expert'?'n expert':' casual')} player`)});
 group('spd',[['1×',1],['2×',2],['4×',4]],1,v=>BOT.speed=v);
