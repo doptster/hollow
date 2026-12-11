@@ -2,7 +2,7 @@
 
 A browser action RPG where you play a cursed suit of armour. Adventurers keep putting you on, and when one dies, the next one picks you up. You choose who: each time, pick one of the next three adventurers in line.
 
-- Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly).
+- Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly). Then escape, or go deeper into Act II.
 - After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
   - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
   - **Skill:** evolve one of your two skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 18 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
@@ -23,14 +23,25 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Hall of the Fallen:** every wearer who ever wore you, how often they fell, their deepest floor and their last words, plus your ten most recent deaths. Hidden wearers show as silhouettes with their unlock condition.
 - **Class entrances:** each new wearer arrives in style: a superhero landing that cracks the floor (Crusader), a portal (Mage), rising from a grave (Necromancer), a smoke bomb (Assassin), a leap (Ranger), a spotlight (Bard), a charge and skid (Berserker), flying in (Goose) or a beam of holy light (Cleric). Tap or press any key to skip.
 - **Daily Curse:** one run a day on Normal with a twist (The Swarm, Too Much Coffee, Glass Cannons, No Snacks, Bad Influence or Open Auditions). Everyone gets the same line-up of wearers that day. Your first attempt is scored, the result can be shared as text, and playing on consecutive days builds a streak.
-- **Endless Descent:** after a win, keep going down. Floors keep coming, 12% tougher each time, with a new colour every five floors and one of Gary's relatives every fifth floor. Your deepest floor is recorded.
+- **Act II, The Undercroft:** after beating Gary, choose **Go deeper** to carry on the same run, with the same wearers, gear and souls, through four more floors: The Wet Cellar, Beetle Run, Candle Chapel and The Counting House. The last floor ends at a new boss, **The Landlord**. He has three attacks, each with a warning first:
+  - **Eviction notices:** a fan of paper.
+  - **Bailiffs:** beetles charge in from the walls.
+  - **Lockout:** a ring of keys closes in, with one marked gap.
+
+  Below half health he attacks faster. Beating him earns the "With Interest" ending, ×1.5 rust for Act II and two achievements, and the Hall records who has beaten him per class. Act II has a brown tint, and the HUD reads `Act II · floor 7/9`.
+- **New monsters:** four join the old ones in Act II and in Endless Descent, each with a warning first:
+  - **Bull Beetle:** paws the ground, shows a red lane, then charges and stuns itself on a wall.
+  - **Tunnel Mole:** burrows (it can't be hit), and a crack opens under you before it bites.
+  - **Candle Acolyte:** keeps away and heals a hurt monster every few seconds, with a glowing line to its target. Kill it first.
+  - **Coin Mimic:** looks like a scrap pile until you come close, then twitches and lunges.
+- **Endless Descent:** after a win (or after Act II), keep going down. Floors keep coming, 12% tougher each time, with a new colour every five floors and one of Gary's relatives every fifth floor. Your deepest floor is recorded.
 - **Absorb level-ups:** kills drop soul wisps that fill a bar under the ultimate. Each full bar pauses for a quick pick of 3 small perks (attack speed, crit, skill damage, magnet and more), each stacking to rank V. The armour keeps them when a wearer dies.
 - **Gear tiers:** armour upgrades climb a colour ladder, iron, steel blue, violet, then gold, on the armour itself, the loot cards and the gear slots.
 - **Loot rarity:** every loot card can roll Rare (gives a free Absorb level too), and a loot pile can gain an extra Legendary card: Second Skin, Haunted Plate, Soul Furnace or Bottomless Pockets, each once per run. Cards flip in one at a time, and a Legendary arrives with a gold burst.
 - **Curse Levels:** after your first escape, stack up to 9 curses (Swarming, Thick-Skinned, Short Queue, Hasty Gary…) for up to Heat 27. Each point of heat pays +10% rust. The Hall records your highest heat per class, with heat achievements and two new skins.
 - **Wearer bonds and the diary:** dying in the armour (or escaping in it) deepens a wearer's bond. Each bond level unlocks a new line and +5% HP and damage for that wearer, and Bond III unlocks their last chapter. Five pages of the armour's diary unlock as you play and reveal who cursed it.
-- **Achievements:** 35 jokey achievements ("A Bad Day at the Office": lose 3 wearers on one floor), awarded with a toast, listed with progress bars in the Hall of the Fallen. The end screen shows the closest one.
-- **The Wardrobe:** cosmetic armour skins (The Bucket, Rusty Gold, Bone Plate, Shiny and Righteous, Hollow King, Goose Plume, Everyone's Favourite, Abyssal, Ember-Forged, Voidplate), each earned from an achievement. Skins recolour the armour only, so every class keeps its own colours.
+- **Achievements:** 47 jokey achievements ("A Bad Day at the Office": lose 3 wearers on one floor), awarded with a toast, listed with progress bars in the Hall of the Fallen. The end screen shows the closest one.
+- **The Wardrobe:** cosmetic armour skins (The Bucket, Rusty Gold, Bone Plate, Shiny and Righteous, Hollow King, Goose Plume, Everyone's Favourite, Abyssal, Ember-Forged, Voidplate, Master Key), each earned from an achievement. Skins recolour the armour only, so every class keeps its own colours.
 - **Death postcards:** the end screen makes a picture of this run's fallen and their last words, to share or save. Saving also works from the preview pages hosted in Claude.
 - **Settings:** sound, music, vibration, reduce motion (no shake or flashes; wearers appear instantly), manual aim and tips; a How to play page; a save code to back up your progress or move it to another device; and an erase button. Opens from the title screen and the pause menu.
 - **Privacy:** nothing leaves your device: no accounts, ads, analytics or tracking (see `public/privacy.html`).
@@ -61,7 +72,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 | Brother Gerald | Cleric | Holy bolts that heal him, 2× damage to skeletons | Smite |
 
 - **Class looks:** each class wears its own suit over the armour, so you can tell them apart at a glance: a blue cape (Crusader), a dark hood and strap (Assassin), a violet robe and pointed hat (Mage), a dark hood and green robe (Necromancer), a green mantle and quiver (Ranger), puffed pink sleeves (Bard), red spiked pauldrons (Berserker), white with an orange tail (Goose) and a cream tabard (Cleric). The armour starts with a plain Padded Tunic in a darker shade of the wearer's class colour. A class emblem sits on the helm, on the back, next to the wearer's name in the HUD and on the wearer cards, the Hall of the Fallen, the pause screen and the death postcards.
-- **Monster tells:** modded monsters show an icon for each modifier (chevrons for fast, a shield for tough, three dots for splits). Goblins draw a dashed aim line just before they throw, and Gary flashes a red ring before he attacks.
+- **Monster tells:** modded monsters show an icon for each modifier (chevrons for fast, a shield for tough, three dots for splits). Goblins draw a dashed aim line just before they throw, Gary flashes a red ring before he attacks, and the Landlord winds up each attack.
 - **Sound effects**, synthesised in the browser with no audio files.
 
 Progress is saved in your browser's localStorage.
