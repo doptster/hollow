@@ -56,7 +56,7 @@ export const CL={
  goose:{n:'Goose',range:40,cd:.3,melee:1,col:'#f7f7f2',u:'The Flock',d:'Rapid pecks · 15% chance to steal 1 scrap',ud:'Six geese join the fight.'},
  cleric:{n:'Cleric',range:240,cd:.7,col:'#fff3a0',u:'Smite',d:'Holy bolts · +1.5 HP per hit · 2× damage to skeletons · slow regen',ud:'Smites every enemy on screen and heals 30%.'}};
 export const ULOCK=25;
-export const inR=r=>g.en.filter(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<r+e.r),isB=e=>e.type==='gary',aimA=()=>{const t=nearest(420);return t?Math.atan2(t.y-p.y,t.x-p.x):p.face},awayA=()=>{const t=nearest(320);return t?Math.atan2(p.y-t.y,p.x-t.x):p.face+Math.PI},dashTo=(a,t,v,fn,r)=>{p.dashA=a;p.face=a;p.dash=t;p.dashV=v;p.inv=Math.max(p.inv,t);p.dhit=fn?{hits:[],fn,r:r||40,pow:g.pow||1}:null};
+export const inR=r=>g.en.filter(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<r+e.r),isB=e=>!!(EN[e.type]&&EN[e.type].boss),aimA=()=>{const t=nearest(420);return t?Math.atan2(t.y-p.y,t.x-p.x):p.face},awayA=()=>{const t=nearest(320);return t?Math.atan2(p.y-t.y,p.x-t.x):p.face+Math.PI},dashTo=(a,t,v,fn,r)=>{p.dashA=a;p.face=a;p.dash=t;p.dashV=v;p.inv=Math.max(p.inv,t);p.dhit=fn?{hits:[],fn,r:r||40,pow:g.pow||1}:null};
 // Skill tiers: I = Evolution (new behaviour, evo text), II = Mastery (+50% power). E() is true while an evolved skill is cast.
 const E=()=>g.skL>=1;
 export const SK={
@@ -103,7 +103,7 @@ export const EXTRA=[
  {n:'Sister Agnes',c:'Nun',cls:'cleric',col:'#cfd6e8',hp:80,spd:1.9,dmg:.95,regen:4,skin:'#f0cdb4',hair:'#1d1d2a',wpn:'mace',hi:['Hm. A tin confessional.','Behave, armour.'],hurt:['Language!','Mind your manners!'],kill:['Repent.','Shoo.'],die:'I forgive you. Mostly.',unlock:{text:'Win with the "A Decent Bucket" ending',need:1,have:s=>s.cleanWins||0}},
  {n:'Sir Honksalot',c:'Goose Knight',cls:'goose',col:'#e8e2c8',hp:120,spd:2.2,dmg:.9,skin:'#ffffff',hair:'#f29a2e',wpn:'beak',hi:['HONK. (Knightly.)','Honk honk. (Chivalry.)'],hurt:['HONK!','*indignant flapping*'],kill:['Honk.','*victory waddle*'],die:'…honourable honk.',unlock:{text:'Win a run while a Goose wears you',need:1,have:s=>s.gooseWins||0}}];
 WEARERS.concat(EXTRA).forEach(w=>{w.cls=w.cls||CLS_OF[w.n];const c=CL[w.cls];w.c=c.n;w.perk=`${c.d}. Skills: ${SK[w.cls][0].n}, ${SK[w.cls][1].n}. Ultimate: ${c.u}.`;delete w.leech;delete w.reach;delete w.atkSpd;if(w.cls==='bard')w.regen=2});
-export const EN={slime:{hp:22,spd:.7,r:11,dmg:8,sc:2},skel:{hp:34,spd:1.15,r:10,dmg:12,sc:3},bat:{hp:14,spd:2,r:8,dmg:6,sc:2},gob:{hp:26,spd:.9,r:10,dmg:9,sc:4},beetle:{hp:48,spd:.55,r:13,dmg:14,sc:4},mole:{hp:30,spd:.8,r:10,dmg:12,sc:3},acolyte:{hp:24,spd:.8,r:10,dmg:6,sc:4},mimic:{hp:40,spd:1,r:11,dmg:14,sc:8},gary:{hp:700,spd:.85,r:30,dmg:18,sc:60}};
+export const EN={slime:{hp:22,spd:.7,r:11,dmg:8,sc:2},skel:{hp:34,spd:1.15,r:10,dmg:12,sc:3},bat:{hp:14,spd:2,r:8,dmg:6,sc:2},gob:{hp:26,spd:.9,r:10,dmg:9,sc:4},beetle:{hp:48,spd:.55,r:13,dmg:14,sc:4},mole:{hp:30,spd:.8,r:10,dmg:12,sc:3},acolyte:{hp:24,spd:.8,r:10,dmg:6,sc:4},mimic:{hp:40,spd:1,r:11,dmg:14,sc:8},landlord:{hp:800,spd:.7,r:26,dmg:18,sc:90,boss:1},gary:{boss:1,hp:700,spd:.85,r:30,dmg:18,sc:60}};
 export const FLOORS=[{name:'The Damp Foyer',sp:[['slime',6]]},{name:'The Bone Pantry',sp:[['slime',4],['skel',4],['bat',3]]},{name:'Goblin Book Club',sp:[['gob',4],['skel',4],['bat',4]]},{name:'Hall of Mild Peril',sp:[['skel',6],['gob',5],['bat',5],['slime',4]]},{name:"Gary's Lair",sp:[['gary',1]]}];
 export const GARY=['You touched my coins?',"I'm not a chest, I'm a lifestyle.",'Open wide!','Rent is DUE.'];
 // ---- Daily Curse: one run a day, the same wearers and the same twist for everyone (seeded from the date) ----
@@ -120,9 +120,14 @@ export const seeded=s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|
 export const dailyMut=k=>{const ks=Object.keys(MUTS);return ks[daySeed(k)%ks.length]};
 // ---- Endless Descent: after a win you can keep going down; every fifth floor is one of Gary's relatives ----
 const DEEP=['The Damp Laundry','Moist Archives','The Sulking Caves','A Very Dark Bit','The Lost Socks Vault','Basement of the Basement','The Echoing Pantry','Hall of Major Peril'];
-const KIN=["Gary's Cousin","Gary's Landlord","Gary's Accountant","Gary's Mum"];
-export function floorAt(i){if(i<FLOORS.length)return FLOORS[i];const k=i-FLOORS.length,b=Math.floor(k/5),mix=[...FLOORS[3].sp,['beetle',2],['mole',2],['acolyte',1],['mimic',1]].map(([t,n])=>[t,Math.round(n*(1+.08*k))]);
- if((i+1)%5===0)return{name:KIN[b%KIN.length],sp:[['gary',1],['skel',3+b],['bat',3+b]],boss:1};return{name:DEEP[k%DEEP.length],sp:mix}}
+const KIN=["Gary's Cousin","Gary's Lawyer","Gary's Accountant","Gary's Mum"];
+// Act 2 (The Undercroft): optional floors 6-9 after Gary, ending at The Landlord.
+export const FLOORS2=[{name:'The Wet Cellar',sp:[['slime',6],['mole',4]]},{name:'Beetle Run',sp:[['beetle',4],['skel',4],['bat',4]]},{name:'Candle Chapel',sp:[['acolyte',3],['gob',4],['skel',5]]},{name:'The Counting House',sp:[['landlord',1],['mimic',2]],boss:1}];
+export const LANDLORD=['Rent is DUE.','That armour is a sublet.','No pets. No geese.','I\'m keeping the deposit.','Sign here. And here. And here.'];
+// where Endless Descent starts: after Gary, or after the Landlord once a run has gone deeper
+export const EB=()=>g.act2?FLOORS.length+FLOORS2.length:FLOORS.length;
+export function floorAt(i){if(i<FLOORS.length)return FLOORS[i];if(g.act2&&i<EB())return FLOORS2[i-FLOORS.length];const k=i-EB(),b=Math.floor(k/5),mix=[...FLOORS[3].sp,['beetle',2],['mole',2],['acolyte',1],['mimic',1]].map(([t,n])=>[t,Math.round(n*(1+.08*k))]);
+ if((k+1)%5===0)return{name:KIN[b%KIN.length],sp:[['gary',1],['skel',3+b],['bat',3+b]],boss:1};return{name:DEEP[k%DEEP.length],sp:mix}}
 export const BIOME=['rgba(0,0,0,0)','rgba(40,110,160,.16)','rgba(170,60,40,.15)','rgba(60,160,80,.14)','rgba(150,80,200,.18)'];
 // ---- Achievements: checked at the end of each run (and when floors are cleared). Some award armour skins. ----
 // have(s,r): progress towards need; s is the save file, r a summary of the run that just ended (null mid-run).
@@ -162,7 +167,9 @@ export const ACH=[
  {id:'fast',n:'Speedrun (Allegedly)',d:'Win a run in under 12 minutes.',need:1,have:R(r=>r.won&&r.time<720?1:0)},
  {id:'heat5',n:'Turning Up the Heat',d:'Win a run at Heat 5 or more.',need:5,have:s=>Math.min(5,s.heatMax||0)},
  {id:'heat10',n:'Hot Under the Collar',d:'Win a run at Heat 10 or more.',need:10,have:s=>Math.min(10,s.heatMax||0)},
- {id:'heat15',n:'Forged in Spite',d:'Win a run at Heat 15 or more.',need:15,have:s=>Math.min(15,s.heatMax||0)}];
+ {id:'heat15',n:'Forged in Spite',d:'Win a run at Heat 15 or more.',need:15,have:s=>Math.min(15,s.heatMax||0)},
+ {id:'act2',n:'Paid in Full',d:'Beat the Landlord at the bottom of Act II.',need:1,have:cnt('act2Wins'),skin:'keys'},
+ {id:'act2goose',n:'No Pets Allowed',d:'Beat the Landlord while a Goose wears you.',need:1,have:cnt('act2Goose')}];
 // ---- Armour skins (cosmetic only). 'by' is the achievement that unlocks it. ----
 export const SKINS={
  plain:{n:'Standard Issue',d:'Rusty, dented, yours.'},
@@ -175,7 +182,8 @@ export const SKINS={
  rainbow:{n:'Everyone\'s Favourite',d:'Slowly shifts colour. Show-off.',by:'cls9',rainbow:1},
  deep:{n:'Abyssal',d:'Still dripping.',by:'deep15',mix:['#2a6ea0',.5]},
  ember:{n:'Ember-Forged',d:'Glows faintly. Smells of toast.',by:'heat5',mix:['#ff7a2e',.45]},
- void:{n:'Voidplate',d:'Light goes in. Nothing comes out.',by:'heat10',mix:['#3b1d6e',.6],extra:'crown'}};
+ void:{n:'Voidplate',d:'Light goes in. Nothing comes out.',by:'heat10',mix:['#3b1d6e',.6],extra:'crown'},
+ keys:{n:'Master Key',d:'Brass trim and a jangling key ring. The building is yours now.',by:'act2',mix:['#c9a227',.4],extra:'keys'}};
 
 // ---- Absorb level-ups: souls from kills fill a bar; each level offers a pick of 3 small perks (up to rank 5 each) ----
 export const MI=k=>g&&g.mini&&g.mini[k]||0;
