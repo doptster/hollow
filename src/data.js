@@ -103,7 +103,7 @@ export const EXTRA=[
  {n:'Sister Agnes',c:'Nun',cls:'cleric',col:'#cfd6e8',hp:80,spd:1.9,dmg:.95,regen:4,skin:'#f0cdb4',hair:'#1d1d2a',wpn:'mace',hi:['Hm. A tin confessional.','Behave, armour.'],hurt:['Language!','Mind your manners!'],kill:['Repent.','Shoo.'],die:'I forgive you. Mostly.',unlock:{text:'Win with the "A Decent Bucket" ending',need:1,have:s=>s.cleanWins||0}},
  {n:'Sir Honksalot',c:'Goose Knight',cls:'goose',col:'#e8e2c8',hp:120,spd:2.2,dmg:.9,skin:'#ffffff',hair:'#f29a2e',wpn:'beak',hi:['HONK. (Knightly.)','Honk honk. (Chivalry.)'],hurt:['HONK!','*indignant flapping*'],kill:['Honk.','*victory waddle*'],die:'…honourable honk.',unlock:{text:'Win a run while a Goose wears you',need:1,have:s=>s.gooseWins||0}}];
 WEARERS.concat(EXTRA).forEach(w=>{w.cls=w.cls||CLS_OF[w.n];const c=CL[w.cls];w.c=c.n;w.perk=`${c.d}. Skills: ${SK[w.cls][0].n}, ${SK[w.cls][1].n}. Ultimate: ${c.u}.`;delete w.leech;delete w.reach;delete w.atkSpd;if(w.cls==='bard')w.regen=2});
-export const EN={slime:{hp:22,spd:.7,r:11,dmg:8,sc:2},skel:{hp:34,spd:1.15,r:10,dmg:12,sc:3},bat:{hp:14,spd:2,r:8,dmg:6,sc:2},gob:{hp:26,spd:.9,r:10,dmg:9,sc:4},gary:{hp:700,spd:.85,r:30,dmg:18,sc:60}};
+export const EN={slime:{hp:22,spd:.7,r:11,dmg:8,sc:2},skel:{hp:34,spd:1.15,r:10,dmg:12,sc:3},bat:{hp:14,spd:2,r:8,dmg:6,sc:2},gob:{hp:26,spd:.9,r:10,dmg:9,sc:4},beetle:{hp:48,spd:.55,r:13,dmg:14,sc:4},mole:{hp:30,spd:.8,r:10,dmg:12,sc:3},acolyte:{hp:24,spd:.8,r:10,dmg:6,sc:4},mimic:{hp:40,spd:1,r:11,dmg:14,sc:8},gary:{hp:700,spd:.85,r:30,dmg:18,sc:60}};
 export const FLOORS=[{name:'The Damp Foyer',sp:[['slime',6]]},{name:'The Bone Pantry',sp:[['slime',4],['skel',4],['bat',3]]},{name:'Goblin Book Club',sp:[['gob',4],['skel',4],['bat',4]]},{name:'Hall of Mild Peril',sp:[['skel',6],['gob',5],['bat',5],['slime',4]]},{name:"Gary's Lair",sp:[['gary',1]]}];
 export const GARY=['You touched my coins?',"I'm not a chest, I'm a lifestyle.",'Open wide!','Rent is DUE.'];
 // ---- Daily Curse: one run a day, the same wearers and the same twist for everyone (seeded from the date) ----
@@ -121,7 +121,7 @@ export const dailyMut=k=>{const ks=Object.keys(MUTS);return ks[daySeed(k)%ks.len
 // ---- Endless Descent: after a win you can keep going down; every fifth floor is one of Gary's relatives ----
 const DEEP=['The Damp Laundry','Moist Archives','The Sulking Caves','A Very Dark Bit','The Lost Socks Vault','Basement of the Basement','The Echoing Pantry','Hall of Major Peril'];
 const KIN=["Gary's Cousin","Gary's Landlord","Gary's Accountant","Gary's Mum"];
-export function floorAt(i){if(i<FLOORS.length)return FLOORS[i];const k=i-FLOORS.length,b=Math.floor(k/5),mix=FLOORS[3].sp.map(([t,n])=>[t,Math.round(n*(1+.08*k))]);
+export function floorAt(i){if(i<FLOORS.length)return FLOORS[i];const k=i-FLOORS.length,b=Math.floor(k/5),mix=[...FLOORS[3].sp,['beetle',2],['mole',2],['acolyte',1],['mimic',1]].map(([t,n])=>[t,Math.round(n*(1+.08*k))]);
  if((i+1)%5===0)return{name:KIN[b%KIN.length],sp:[['gary',1],['skel',3+b],['bat',3+b]],boss:1};return{name:DEEP[k%DEEP.length],sp:mix}}
 export const BIOME=['rgba(0,0,0,0)','rgba(40,110,160,.16)','rgba(170,60,40,.15)','rgba(60,160,80,.14)','rgba(150,80,200,.18)'];
 // ---- Achievements: checked at the end of each run (and when floors are cleared). Some award armour skins. ----
