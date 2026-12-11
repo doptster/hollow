@@ -6,7 +6,7 @@ export const DIFF={easy:{n:'Easy',w:8,hp:1.6,dm:1.1,cnt:1.3,spd:1.1,heart:.1,rus
 export const PERKS=[{id:'helm',name:'Pre-dented Helm',cost:[20,45]},{id:'chest',name:'Hand-me-down Chest',cost:[20,45]},{id:'gaunt',name:'Sharpened Start',cost:[20,45]},{id:'boots',name:'Broken-in Boots',cost:[20,45]},
  {id:'queue',name:'Louder Rumours',desc:'One more adventurer comes looking for you each run.',cost:[40,80]},{id:'cards',name:'Bigger Loot Pile',desc:'Choose from 4 loot cards instead of 3.',cost:[60]},
  {id:'special',name:'Heirloom',desc:'Start every run with a random special piece.',cost:[90]},{id:'scrap',name:'Scavenger',desc:'+25% scrap from every coin.',cost:[30,60]}];
-export const ROOMS={fight:{n:'Fight',d:'A regular floor full of monsters.'},elite:{n:'Elite',d:'Fewer monsters, but each has a nasty trait. +50% scrap.'},shop:{n:'Shop',d:'A side room: spend scrap on healing and new wearers. You still fight this floor after.'},shrine:{n:'Shrine',d:'A side room with something old and hungry. Make a deal, or pray. You still fight this floor after.'}};
+export const ROOMS={fight:{n:'Fight',d:'A regular floor full of monsters.'},elite:{n:'Elite',d:'Fewer monsters, but each has a nasty trait. Double scrap.'},shop:{n:'Shop',d:'A side room: spend scrap on healing and new wearers. You still fight this floor after.'},shrine:{n:'Shrine',d:'A side room with something old and hungry. Make a deal, or pray. You still fight this floor after.'}};
 export const MODC={fast:'#5fe3c0',tough:'#ef6a47',splits:'#7bd35a'};
 const f1=v=>String(Math.round(v*10)/10);
 // Attack upgrades: the other Attack cards next to the weapon tier (each up to tier III; effects in game.js)
