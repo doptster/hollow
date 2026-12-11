@@ -108,16 +108,19 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  return null}
 
 // Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
-export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={}}){const H=human==='perfect'?null:makeHuman(human,seed);
+export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false}){const H=human==='perfect'?null:makeHuman(human,seed);
  const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
  try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0};store.unlocked=[];const cur0=store.curses,w0=store.wins;store.curses=curses;if(Object.keys(curses).length)store.wins=Math.max(1,w0||0);newRun();store.curses=cur0;store.wins=w0;
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
   let steps=0,menuGuard=0;const choices={},rw=[0];const cap=maxMinutes*3600;
-  while(steps<cap&&g.mode!=='over'&&g.mode!=='won'){note();
+  let won1=false;
+  while(steps<cap&&g.mode!=='over'&&!(g.mode==='won'&&(!deeper||g.act2))){note();
+   // deeper: after beating Gary, go on into Act II instead of escaping
+   if(g.mode==='won'){won1=true;const b=document.querySelector('[data-act="act2"]');if(!b)break;b.click();continue}
    if(ov.classList.contains('on')&&g.mode!=='play'&&g.mode!=='transfer'){const m=menuStep(P,Math.random,H);if(m&&m.key){choices[m.key]=(choices[m.key]||0)+1;if(/^(loot|mini):/.test(m.key))rw.push(steps)}if(++menuGuard>50)break;continue}menuGuard=0;
    if(H)humanStep(P,H);else fightStep(P);update(1/60);steps++}
-  const won=g.mode==='won';wearers.forEach((w,i)=>{w.to=i<wearers.length-1?wearers[i+1].from:g.floor;w.died=i<g.lost.length;w.kills=(i<wearers.length-1?wearers[i+1].kills0:g.kills)-w.kills0;delete w.kills0});
-  return {human,floors:g.floor,won,lost:g.lost.length,kills:g.kills,corr:Math.round(g.corr),minutes:+(steps/3600).toFixed(1),timeout:steps>=cap,wearers,choices,
+  const won=won1||(g.mode==='won'&&!g.act2),won2=g.mode==='won'&&!!g.act2;wearers.forEach((w,i)=>{w.to=i<wearers.length-1?wearers[i+1].from:g.floor;w.died=i<g.lost.length;w.kills=(i<wearers.length-1?wearers[i+1].kills0:g.kills)-w.kills0;delete w.kills0});
+  return {human,floors:g.floor,won,won2,act2:!!g.act2,lost:g.lost.length,kills:g.kills,corr:Math.round(g.corr),minutes:+(steps/3600).toFixed(1),timeout:steps>=cap,wearers,choices,
    rewardGaps:rw.concat(steps).slice(1).map((t,i,a2)=>+((t-(i?a2[i-1]:0))/60).toFixed(1)),
-   score:g.floor+(won?3:0)-.2*g.lost.length}}
+   score:g.floor+(won?3:0)+(won2?3:0)-.2*g.lost.length}}
  finally{Math.random=rnd0}}

@@ -9,7 +9,7 @@ async function makePool(n){
  // jobs: [{P, seeds, diff, human, curses?}] -> results arrays, in order
  async function run(jobs){const out=new Array(jobs.length);let next=0;
   await Promise.all(workers.map(async w=>{while(next<jobs.length){const k=next++;const j=jobs[k];
-   out[k]=await w.pg.evaluate(({P,seeds,diff,human,curses})=>seeds.map(seed=>{const r=T.playRun(P,{seed,diff,human:human||'perfect',curses:curses||{}});return {...r,wearers:r.wearers}}),j);
+   out[k]=await w.pg.evaluate(({P,seeds,diff,human,curses,deeper,maxMinutes})=>seeds.map(seed=>{const r=T.playRun(P,{seed,diff,human:human||'perfect',curses:curses||{},deeper:!!deeper,maxMinutes:maxMinutes||25});return {...r,wearers:r.wearers}}),j);
    if(w.errs.length)throw new Error('page error: '+w.errs[0])}}));return out}
  return {run,spec,close:()=>Promise.all(workers.map(w=>w.b.close()))}}
 module.exports={makePool};
