@@ -1,0 +1,424 @@
+{
+ "seeds": 200,
+ "policy": "training/tuned/best-policy.json",
+ "runs": {
+  "normal": {
+   "expert": {
+    "act1": {
+     "rate": 0.915,
+     "ci95": [
+      0.8681031145576462,
+      0.9462547005301477
+     ]
+    },
+    "act2": {
+     "rate": 0.73,
+     "ci95": [
+      0.664564384587978,
+      0.7867664526895944
+     ]
+    },
+    "act2GivenAct1": {
+     "rate": 0.7978142076502732,
+     "ci95": [
+      0.7337765250452963,
+      0.8496053342408585
+     ]
+    },
+    "endsOnFloor": {
+     "6": 2,
+     "7": 2,
+     "8": 5,
+     "9": 28
+    },
+    "minutes": 8.4485,
+    "timeouts": 1,
+    "classes": {
+     "crusader": {
+      "lives": 81,
+      "floorsPerLife": 1.9753086419753085
+     },
+     "ranger": {
+      "lives": 49,
+      "floorsPerLife": 0.8163265306122449
+     },
+     "assassin": {
+      "lives": 80,
+      "floorsPerLife": 1.5375
+     },
+     "berserker": {
+      "lives": 66,
+      "floorsPerLife": 1.5
+     },
+     "cleric": {
+      "lives": 70,
+      "floorsPerLife": 1.6142857142857143
+     },
+     "bard": {
+      "lives": 62,
+      "floorsPerLife": 1.3387096774193548
+     },
+     "necro": {
+      "lives": 53,
+      "floorsPerLife": 0.7169811320754716
+     },
+     "mage": {
+      "lives": 47,
+      "floorsPerLife": 0.3191489361702128
+     },
+     "goose": {
+      "lives": 39,
+      "floorsPerLife": 0.23076923076923078
+     }
+    }
+   },
+   "average": {
+    "act1": {
+     "rate": 0.895,
+     "ci95": [
+      0.8448186177864638,
+      0.9302930375380627
+     ]
+    },
+    "act2": {
+     "rate": 0.65,
+     "ci95": [
+      0.5816333576186576,
+      0.712712840605846
+     ]
+    },
+    "act2GivenAct1": {
+     "rate": 0.7262569832402235,
+     "ci95": [
+      0.6566984469671839,
+      0.7863079585772874
+     ]
+    },
+    "endsOnFloor": {
+     "6": 1,
+     "7": 6,
+     "8": 2,
+     "9": 40
+    },
+    "minutes": 8.048,
+    "timeouts": 0,
+    "classes": {
+     "cleric": {
+      "lives": 86,
+      "floorsPerLife": 1.1627906976744187
+     },
+     "ranger": {
+      "lives": 75,
+      "floorsPerLife": 0.9066666666666666
+     },
+     "crusader": {
+      "lives": 74,
+      "floorsPerLife": 1.864864864864865
+     },
+     "goose": {
+      "lives": 46,
+      "floorsPerLife": 0.15217391304347827
+     },
+     "assassin": {
+      "lives": 78,
+      "floorsPerLife": 1.3333333333333333
+     },
+     "berserker": {
+      "lives": 79,
+      "floorsPerLife": 1.139240506329114
+     },
+     "mage": {
+      "lives": 50,
+      "floorsPerLife": 0.4
+     },
+     "necro": {
+      "lives": 62,
+      "floorsPerLife": 0.8225806451612904
+     },
+     "bard": {
+      "lives": 57,
+      "floorsPerLife": 1.263157894736842
+     }
+    }
+   },
+   "casual": {
+    "act1": {
+     "rate": 0.805,
+     "ci95": [
+      0.744558352034882,
+      0.8539455843549424
+     ]
+    },
+    "act2": {
+     "rate": 0.415,
+     "ci95": [
+      0.3489416917324964,
+      0.48426212927361817
+     ]
+    },
+    "act2GivenAct1": {
+     "rate": 0.515527950310559,
+     "ci95": [
+      0.43887249046507,
+      0.5914596587011599
+     ]
+    },
+    "endsOnFloor": {
+     "6": 7,
+     "7": 2,
+     "8": 8,
+     "9": 61
+    },
+    "minutes": 7.839000000000003,
+    "timeouts": 3,
+    "classes": {
+     "necro": {
+      "lives": 60,
+      "floorsPerLife": 0.7166666666666667
+     },
+     "cleric": {
+      "lives": 76,
+      "floorsPerLife": 0.9868421052631579
+     },
+     "ranger": {
+      "lives": 59,
+      "floorsPerLife": 0.8135593220338984
+     },
+     "crusader": {
+      "lives": 73,
+      "floorsPerLife": 1.3424657534246576
+     },
+     "goose": {
+      "lives": 46,
+      "floorsPerLife": 0.21739130434782608
+     },
+     "assassin": {
+      "lives": 73,
+      "floorsPerLife": 1.082191780821918
+     },
+     "berserker": {
+      "lives": 75,
+      "floorsPerLife": 1.2666666666666666
+     },
+     "mage": {
+      "lives": 62,
+      "floorsPerLife": 0.5
+     },
+     "bard": {
+      "lives": 59,
+      "floorsPerLife": 0.9152542372881356
+     }
+    }
+   }
+  },
+  "cursed": {
+   "expert": {
+    "act1": {
+     "rate": 0.46,
+     "ci95": [
+      0.39232931140961247,
+      0.5291783690638533
+     ]
+    },
+    "act2": {
+     "rate": 0.14,
+     "ci95": [
+      0.09866918625271481,
+      0.19489993800847627
+     ]
+    },
+    "act2GivenAct1": {
+     "rate": 0.30434782608695654,
+     "ci95": [
+      0.2197355752358598,
+      0.4046446521393093
+     ]
+    },
+    "endsOnFloor": {
+     "6": 15,
+     "7": 11,
+     "8": 12,
+     "9": 26
+    },
+    "minutes": 5.377999999999998,
+    "timeouts": 0,
+    "classes": {
+     "ranger": {
+      "lives": 26,
+      "floorsPerLife": 0.5769230769230769
+     },
+     "mage": {
+      "lives": 26,
+      "floorsPerLife": 0.4230769230769231
+     },
+     "berserker": {
+      "lives": 30,
+      "floorsPerLife": 1.2333333333333334
+     },
+     "goose": {
+      "lives": 22,
+      "floorsPerLife": 0.13636363636363635
+     },
+     "cleric": {
+      "lives": 34,
+      "floorsPerLife": 0.9117647058823529
+     },
+     "assassin": {
+      "lives": 28,
+      "floorsPerLife": 1.2142857142857142
+     },
+     "necro": {
+      "lives": 31,
+      "floorsPerLife": 0.45161290322580644
+     },
+     "bard": {
+      "lives": 30,
+      "floorsPerLife": 0.7666666666666667
+     },
+     "crusader": {
+      "lives": 34,
+      "floorsPerLife": 1.6764705882352942
+     }
+    }
+   },
+   "average": {
+    "act1": {
+     "rate": 0.39,
+     "ci95": [
+      0.325082297194914,
+      0.45906382410711677
+     ]
+    },
+    "act2": {
+     "rate": 0.06,
+     "ci95": [
+      0.0346518499012715,
+      0.10193263530685089
+     ]
+    },
+    "act2GivenAct1": {
+     "rate": 0.15384615384615385,
+     "ci95": [
+      0.09025416205339185,
+      0.2499346905594603
+     ]
+    },
+    "endsOnFloor": {
+     "6": 11,
+     "7": 16,
+     "8": 15,
+     "9": 24
+    },
+    "minutes": 4.801499999999999,
+    "timeouts": 0,
+    "classes": {
+     "mage": {
+      "lives": 23,
+      "floorsPerLife": 0.2608695652173913
+     },
+     "berserker": {
+      "lives": 24,
+      "floorsPerLife": 1.0416666666666667
+     },
+     "goose": {
+      "lives": 22,
+      "floorsPerLife": 0.2727272727272727
+     },
+     "cleric": {
+      "lives": 34,
+      "floorsPerLife": 0.7647058823529411
+     },
+     "assassin": {
+      "lives": 25,
+      "floorsPerLife": 0.8
+     },
+     "necro": {
+      "lives": 25,
+      "floorsPerLife": 0.68
+     },
+     "ranger": {
+      "lives": 24,
+      "floorsPerLife": 0.75
+     },
+     "bard": {
+      "lives": 33,
+      "floorsPerLife": 0.6060606060606061
+     },
+     "crusader": {
+      "lives": 22,
+      "floorsPerLife": 1.2727272727272727
+     }
+    }
+   },
+   "casual": {
+    "act1": {
+     "rate": 0.28,
+     "ci95": [
+      0.22236792842635128,
+      0.34592431417771
+     ]
+    },
+    "act2": {
+     "rate": 0.005,
+     "ci95": [
+      0.0008831459893662054,
+      0.02777439986977148
+     ]
+    },
+    "act2GivenAct1": {
+     "rate": 0.017857142857142856,
+     "ci95": [
+      0.003159128964463985,
+      0.0944585817919329
+     ]
+    },
+    "endsOnFloor": {
+     "6": 13,
+     "7": 15,
+     "8": 8,
+     "9": 19
+    },
+    "minutes": 4.006499999999997,
+    "timeouts": 0,
+    "classes": {
+     "berserker": {
+      "lives": 14,
+      "floorsPerLife": 1.2857142857142858
+     },
+     "cleric": {
+      "lives": 15,
+      "floorsPerLife": 0.7333333333333333
+     },
+     "ranger": {
+      "lives": 14,
+      "floorsPerLife": 0.6428571428571429
+     },
+     "mage": {
+      "lives": 13,
+      "floorsPerLife": 0.6153846153846154
+     },
+     "bard": {
+      "lives": 17,
+      "floorsPerLife": 0.5882352941176471
+     },
+     "crusader": {
+      "lives": 16,
+      "floorsPerLife": 1.3125
+     },
+     "goose": {
+      "lives": 14,
+      "floorsPerLife": 0.21428571428571427
+     },
+     "assassin": {
+      "lives": 16,
+      "floorsPerLife": 0.4375
+     },
+     "necro": {
+      "lives": 12,
+      "floorsPerLife": 0.4166666666666667
+     }
+    }
+   }
+  }
+ }
+}

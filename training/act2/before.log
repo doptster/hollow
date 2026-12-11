@@ -1,0 +1,8 @@
+normal  expert   Act I 91.5% [87-95]  Act II 73.0% [66-79]  (of Act I winners 79.8% [73-85])  ends {"6":2,"7":2,"8":5,"9":28}  8.4 min  timeouts 1
+normal  average  Act I 89.5% [84-93]  Act II 65.0% [58-71]  (of Act I winners 72.6% [66-79])  ends {"6":1,"7":6,"8":2,"9":40}  8.0 min  timeouts 0
+normal  casual   Act I 80.5% [74-85]  Act II 41.5% [35-48]  (of Act I winners 51.6% [44-59])  ends {"6":7,"7":2,"8":8,"9":61}  7.8 min  timeouts 3
+cursed  expert   Act I 46.0% [39-53]  Act II 14.0% [10-19]  (of Act I winners 30.4% [22-40])  ends {"6":15,"7":11,"8":12,"9":26}  5.4 min  timeouts 0
+cursed  average  Act I 39.0% [33-46]  Act II 6.0% [3-10]  (of Act I winners 15.4% [9-25])  ends {"6":11,"7":16,"8":15,"9":24}  4.8 min  timeouts 0
+cursed  casual   Act I 28.0% [22-35]  Act II 0.5% [0-3]  (of Act I winners 1.8% [0-9])  ends {"6":13,"7":15,"8":8,"9":19}  4.0 min  timeouts 0
+wrote training/act2/act2.json
+EXIT 0
