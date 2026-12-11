@@ -150,9 +150,9 @@ export function updEnemy(e,dt){
   else if(e.mode==='charge'){vx=e.vx;vy=e.vy;e.mt-=dt;const nx=e.x+vx*dt,ny=e.y+vy*dt;if(nx<X0+e.r||nx>X1-e.r||ny<Y0+e.r*.6||ny>Y1-e.r){e.mode='walk';e.stun=1.2;e.cd=rnd(2.4,3.2);g.shake=Math.max(g.shake,4);burst(e.x,e.y,'#c9b8a0',10,110);vx=vy=0}else if(e.mt<=0){e.mode='walk';e.cd=rnd(2.4,3.2)}}
   else{vx=ux*s*.6;vy=uy*s*.6;if((e.cd-=dt)<=0&&d<260){e.mode='aim';e.mt=.6;e.ax=ux;e.ay=uy}}}
  else if(e.type==='mole'){vx=ux*s;vy=uy*s;if((e.up-=dt)<=0){e.under=1;e.mode='dig';e.mt=2;burst(e.x,e.y+6,'#8a6a45',12,90)}}
- else if(e.type==='acolyte'){const k=d<150?-1:d>230?1:0;vx=(ux*k-uy*.35)*s;vy=(uy*k+ux*.35)*s;
-  if(e.mode==='cast'){vx*=.3;vy*=.3;const t=e.tg;if(!t||t.dead||t.under)e.mode='walk';else if((e.mt-=dt)<=0){t.hp=Math.min(t.max,t.hp+t.max*.3);burst(t.x,t.y,'#7dffa0',10,80);txt(t.x,t.y-t.r-6,'+','#7dffa0');e.mode='walk'}}
-  else if((e.cd-=dt)<=0){e.cd=rnd(2.6,3.2);let b=null,bd=190;for(const o of g.en)if(o!==e&&!o.dead&&o.type!=='gary'&&o.hp<o.max*.9){const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<bd){bd=dd;b=o}}if(b){e.mode='cast';e.mt=.6;e.tg=b}}}
+ else if(e.type==='acolyte'){const k=d<150?-.6:d>230?1:0;vx=(ux*k-uy*.35)*s;vy=(uy*k+ux*.35)*s;
+  if(e.mode==='cast'){vx*=.3;vy*=.3;const t=e.tg;if(!t||t.dead||t.under)e.mode='walk';else if((e.mt-=dt)<=0){t.hp=Math.min(t.max,t.hp+t.max*.25);burst(t.x,t.y,'#7dffa0',10,80);txt(t.x,t.y-t.r-6,'+','#7dffa0');e.mode='walk'}}
+  else if((e.cd-=dt)<=0){e.cd=rnd(3,3.6);let b=null,bd=190;for(const o of g.en)if(o!==e&&!o.dead&&o.type!=='acolyte'&&o.type!=='gary'&&o.hp<o.max*.9){const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<bd){bd=dd;b=o}}if(b){e.mode='cast';e.mt=.6;e.tg=b}}}
  else if(e.type==='mimic'){if(e.mode==='lunge'){vx=e.vx;vy=e.vy;if((e.mt-=dt)<=0){e.mode='walk';e.cd=rnd(.9,1.3)}}
   else if(e.mode==='wind'){if((e.mt-=dt)<=0){e.mode='lunge';e.mt=.28;e.vx=e.ax*420;e.vy=e.ay*420}}
   else{vx=ux*s*.5;vy=uy*s*.5;if((e.cd-=dt)<=0&&d<170){e.mode='wind';e.mt=.35;e.ax=ux;e.ay=uy}}}

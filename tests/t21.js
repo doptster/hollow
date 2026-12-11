@@ -25,7 +25,10 @@ ok(ml.tellAt>=0&&ml.crackDist<30&&ml.upAt>=35&&ml.back,'the mole cracks the grou
 // Acolyte: heals the nearest hurt monster after a 0.6 s line
 const ac=await pg.evaluate(new Function(setup+`T.spawnE('acolyte');T.spawnE('skel');const a=g.en[0],s=g.en[1];a.x=180;a.y=200;s.x=240;s.y=200;s.spd=0;a.cd=0;s.hp=s.max*.4;const h0=s.hp;
  const castAt=step(10,()=>a.mode==='cast');const tg=a.tg===s;const hpMid=s.hp;const healAt=step(60,()=>s.hp>hpMid+1);return{castAt,tg,healAt,gain:Math.round((s.hp-h0)/s.max*100)}`));
-ok(ac.castAt>=0&&ac.tg&&ac.healAt>=30&&ac.gain>=25,'the acolyte marks a hurt monster, then heals it by 30% ('+JSON.stringify(ac)+')');
+ok(ac.castAt>=0&&ac.tg&&ac.healAt>=30&&ac.gain>=22,'the acolyte marks a hurt monster, then heals it by 25% ('+JSON.stringify(ac)+')');
+// Acolytes never heal each other (a group of them could otherwise out-heal the wearer forever)
+const ac2=await pg.evaluate(new Function(setup+`T.spawnE('acolyte');T.spawnE('acolyte');const a=g.en[0],b2=g.en[1];a.x=180;a.y=200;b2.x=230;b2.y=200;b2.spd=0;a.cd=0;b2.hp=b2.max*.4;const h=b2.hp;step(120);return{healed:b2.hp>h+1}`));
+ok(!ac2.healed,'acolytes do not heal other acolytes');
 // Mimic: hidden until the wearer comes close, then twitches and wakes
 const mm=await pg.evaluate(new Function(setup+`T.spawnE('mimic');T.spawnE('skel');const m=g.en.find(e=>e.type==='mimic'),s=g.en.find(e=>e.type==='skel');s.x=40;s.y=200;s.spd=0;s.hp=s.max=1e6;m.x=180;m.y=300;
  step(30);const hidden=g.under.includes(m)&&m.mode==='hide';p.y=340;const tellAt=step(10,()=>m.mode==='tell');const wakeAt=step(60,()=>!m.under);
