@@ -8,7 +8,7 @@ const q=s=>!!document.querySelector(s);
 // beat Gary: the win screen offers Act II instead of Endless
 const w=await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,diff:'normal',curses:{},wins:0,rust:0});T.newRun();const g=T.g;g.choose=true;g.floor=4;g.garyDead=true;g.kills=40;g.scrap=33;const q0=g.queue.length;T.floorDone();
  const has=s=>!!document.querySelector(s);return{mode:g.mode,act2:has('[data-act="act2"]'),endless:has('[data-act="endless"]'),q0,rust:T.store.rust}});
-ok(w.mode==='won'&&w.act2&&!w.endless,'beating Gary wins the run and offers "Go deeper: Act II" ('+JSON.stringify(w)+')');
+ok(w.mode==='won'&&w.act2&&w.endless,'beating Gary wins the run and offers "Go deeper: Act II" next to Endless ('+JSON.stringify(w)+')');
 // go deeper: same run, floor 6 is The Wet Cellar, HUD says Act II
 const d=await pg.evaluate(()=>{const g=T.g,sc=g.scrap,q=g.queue.length;document.querySelector('[data-act="act2"]').click();const between=g.mode==='between'&&!!document.querySelector('[data-act="pick"]');
  document.querySelector('[data-act="pick"]').click();const go=document.querySelector('[data-act="doors"]')||document.querySelector('[data-act="go"]');go.click();const room=document.querySelector('[data-act="room"]');if(room)room.click();
