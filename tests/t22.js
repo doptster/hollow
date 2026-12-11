@@ -11,14 +11,15 @@ const w=await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,diff:'
 ok(w.mode==='won'&&w.act2&&w.endless,'beating Gary wins the run and offers "Go deeper: Act II" next to Endless ('+JSON.stringify(w)+')');
 // go deeper: same run, floor 6 is The Wet Cellar, HUD says Act II
 const d=await pg.evaluate(()=>{const g=T.g,sc=g.scrap,q=g.queue.length;document.querySelector('[data-act="act2"]').click();const between=g.mode==='between'&&!!document.querySelector('[data-act="pick"]');
- document.querySelector('[data-act="pick"]').click();const go=document.querySelector('[data-act="doors"]')||document.querySelector('[data-act="go"]');go.click();const room=document.querySelector('[data-act="room"]');if(room)room.click();
+ document.querySelector('[data-act="pick"]').click();g.doorOpts={floor:g.floor,r:['fight','elite']};const go=document.querySelector('[data-act="doors"]')||document.querySelector('[data-act="go"]');go.click();const room=document.querySelector('[data-act="room"]');if(room)room.click();
  return{between,act2:g.act2,floor:g.floor,name:T.floorAt(g.floor).name,mode:g.mode,keptScrap:g.scrap>=sc-0,keptQueue:g.queue.length===q,types:[...new Set(T.floorAt(5).sp.map(s=>s[0]))]}});
 ok(d.between&&d.act2&&d.floor===5&&d.name==='The Wet Cellar'&&d.mode==='play'&&d.keptQueue,'"Go deeper" continues the same run into floor 6, The Wet Cellar ('+JSON.stringify(d)+')');
 const names=await pg.evaluate(()=>[5,6,7,8].map(i=>T.floorAt(i).name+(T.floorAt(i).boss?'*':'')));
 ok(names.join('|')==="The Wet Cellar|Beetle Run|Candle Chapel|The Counting House*",'Act II has four floors and ends at The Counting House boss floor ('+names.join(', ')+')');
 // the Landlord: three attacks, each with a wind-up first
 const L=await pg.evaluate(()=>{const g=T.g,p=T.p;g.floor=8;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];g.under=[];g.shots=[];p.hp=p.max=1e6;p.x=180;p.y=520;T.spawnE('landlord');const e=g.en[0];e.hp=e.max=1e7;e.spd=0;
- const step=n=>{for(let i=0;i<n;i++){T.update(1/60);p.hp=1e6;p.inv=1}};const out={};
+ const step=n=>{for(let i=0;i<n;i++){g.pendingMini=0;g.mode='play';T.update(1/60);p.hp=1e6;p.inv=1}};// keep a soul level-up pick from pausing the fight
+ const out={};
  for(const atk of['notes','bailiffs','lockout']){g.shots=[];g.en=[e];const r0=Math.random;Math.random=()=>atk==='notes'?.1:atk==='bailiffs'?.6:.9;e.cd=0;step(1);Math.random=r0;e.cd=99;
   const wind=e.mode==='wind'&&e.atk===atk,before=g.shots.length+g.en.length;step(atk==='lockout'?52:32);
   out[atk]={wind,before,papers:g.shots.filter(s=>s.kind==='paper').length,keys:g.shots.filter(s=>s.kind==='key').length,beetles:g.en.filter(o=>o.type==='beetle').length};
