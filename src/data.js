@@ -6,7 +6,7 @@ export const DIFF={easy:{n:'Easy',w:8,hp:1.6,dm:1.1,cnt:1.3,spd:1.1,heart:.1,rus
 export const PERKS=[{id:'helm',name:'Pre-dented Helm',cost:[20,45]},{id:'chest',name:'Hand-me-down Chest',cost:[20,45]},{id:'gaunt',name:'Sharpened Start',cost:[20,45]},{id:'boots',name:'Broken-in Boots',cost:[20,45]},
  {id:'queue',name:'Louder Rumours',desc:'One more adventurer comes looking for you each run.',cost:[40,80]},{id:'cards',name:'Bigger Loot Pile',desc:'Choose from 4 loot cards instead of 3.',cost:[60]},
  {id:'special',name:'Heirloom',desc:'Start every run with a random special piece.',cost:[90]},{id:'scrap',name:'Scavenger',desc:'+25% scrap from every coin.',cost:[30,60]}];
-export const ROOMS={fight:{n:'Fight',d:'A regular floor full of monsters.'},elite:{n:'Elite',d:'Fewer monsters, but each has a nasty trait. Double scrap.'},shop:{n:'Shop',d:'A side room: spend scrap on healing and new wearers. You still fight this floor after.'},shrine:{n:'Shrine',d:'A side room with something old and hungry. Make a deal, or pray. You still fight this floor after.'}};
+export const ROOMS={fight:{n:'Fight',d:'A regular floor full of monsters.'},elite:{n:'Elite',d:'Fewer monsters, but each has a nasty trait. +50% scrap.'},shop:{n:'Shop',d:'A side room: spend scrap on healing and new wearers. You still fight this floor after.'},shrine:{n:'Shrine',d:'A side room with something old and hungry. Make a deal, or pray. You still fight this floor after.'}};
 export const MODC={fast:'#5fe3c0',tough:'#ef6a47',splits:'#7bd35a'};
 const f1=v=>String(Math.round(v*10)/10);
 // Attack upgrades: the other Attack cards next to the weapon tier (each up to tier III; effects in game.js)
@@ -53,7 +53,7 @@ export const CL={
  ranger:{n:'Ranger',range:260,cd:.7,col:'#c9a26b',u:'Volley',d:'Piercing arrows · 25% chance to pin for 0.8 s',ud:'Three rings of piercing arrows in every direction.'},
  bard:{n:'Bard',range:210,cd:.45,col:'#ff7ac0',u:'Encore',d:'Notes · +1 HP per hit · 15% chance to make a monster dance · +15% speed',ud:'Every monster dances helplessly, and she heals 25%.'},
  berserker:{n:'Berserker',range:48,cd:.6,melee:1,col:'#ef6a47',u:'Frenzy',d:'360° pan spin · +2 HP per hit · more damage at low HP',ud:'6 s of double-speed spins that heal on hit.'},
- goose:{n:'Goose',range:30,cd:.3,melee:1,col:'#f7f7f2',u:'The Flock',d:'Rapid pecks · 15% chance to steal 1 scrap',ud:'Six geese join the fight.'},
+ goose:{n:'Goose',range:40,cd:.3,melee:1,col:'#f7f7f2',u:'The Flock',d:'Rapid pecks · 15% chance to steal 1 scrap',ud:'Six geese join the fight.'},
  cleric:{n:'Cleric',range:240,cd:.7,col:'#fff3a0',u:'Smite',d:'Holy bolts · +1.5 HP per hit · 2× damage to skeletons · slow regen',ud:'Smites every enemy on screen and heals 30%.'}};
 export const ULOCK=25;
 export const inR=r=>g.en.filter(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<r+e.r),isB=e=>e.type==='gary',aimA=()=>{const t=nearest(420);return t?Math.atan2(t.y-p.y,t.x-p.x):p.face},awayA=()=>{const t=nearest(320);return t?Math.atan2(p.y-t.y,p.x-t.x):p.face+Math.PI},dashTo=(a,t,v,fn,r)=>{p.dashA=a;p.face=a;p.dash=t;p.dashV=v;p.inv=Math.max(p.inv,t);p.dhit=fn?{hits:[],fn,r:r||40,pow:g.pow||1}:null};

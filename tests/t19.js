@@ -34,4 +34,11 @@ const hl=await pg.evaluate(()=>{T.showHall();return /Highest heat escaped/.test(
 // bot runs ignore the player's curses unless asked
 const bt=await pg.evaluate(()=>{const P=T.decode(T.BASELINE);T.store.curses={swarm:3};const a=T.playRun(P,{seed:5,human:'average'});const ha=T.g.heat||0;const c=T.playRun(P,{seed:5,human:'average',curses:{thick:3}});return{ha,hc:T.g.heat,cur:T.store.curses.swarm}});
 ok(bt.ha===0&&bt.hc===3&&bt.cur===3,'bot runs use only the curses they are given');
+// Goose reach (40 px) and trait scrap (1.5x)
+const gz=await pg.evaluate(()=>{T.store.manual=false;T.store.curses={};T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls:'goose'});g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];p.hp=p.max=1e6;
+ T.spawnE('slime');const e=g.en[0];e.spd=0;e.hp=e.max=1e6;p.x=180;p.y=400;e.x=p.x+35+e.r;e.y=p.y;p.atk=0;let hit=false;for(let i=0;i<20;i++){T.update(1/60);e.x=p.x+35+e.r;e.y=p.y;if(e.hp<1e6)hit=true}
+ const coins=mod=>{const r0=Math.random;let s=1;Math.random=()=>(s=(s*16807)%2147483647)/2147483647;try{g.en=[];g.drops=[];T.spawnE('slime');const m=g.en[0];m.mod=mod;T.hit(m,1e9,false);return g.drops.filter(d=>d.k==='coin').reduce((a,d)=>a+d.v,0)}finally{Math.random=r0}};
+ return{hit,plain:coins(undefined),mod:coins('tough')}});
+ok(gz.hit,'the Goose pecks a monster whose edge is 35 px away');
+ok(gz.plain>0&&gz.mod/gz.plain>1.3&&gz.mod/gz.plain<1.7,'monsters with a trait drop about 1.5x scrap ('+JSON.stringify({plain:gz.plain,mod:gz.mod})+')');
 console.log('errors',errs.length?errs:'none');ok(!errs.length,'no page errors');await b.close()})();

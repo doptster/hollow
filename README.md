@@ -41,7 +41,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Difficulty:** Easy (8 wearers; monsters have 1.6× HP, 1.1× damage, 1.3× count), Normal (4 wearers; 2.4× HP, 1.7× damage, 1.6× count, 20% faster) or Cursed (4 wearers; 2.7× HP, 2.3× damage, 2.2× count, 40% faster, ×1.5 rust). Monsters arrive in waves.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
   - **Fight:** a regular floor. Clearing it heals 20% of max HP.
-  - **Elite:** 70% as many monsters, but fast, tough or splitting ones, for double scrap.
+  - **Elite:** 70% as many monsters, but fast, tough or splitting ones, for +50% scrap.
   - **Shop:** a side room: spend scrap on healing or an extra wearer, then you still fight the floor.
   - **Shrine:** a side room: trade corruption for power, or pray for another wearer, then you still fight the floor.
 - **Automatic attacks:** your wearer attacks the nearest enemy on their own; you steer. Manual aim is in the pause menu.
