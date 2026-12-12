@@ -121,13 +121,15 @@ export const dailyMut=k=>{const ks=Object.keys(MUTS);return ks[daySeed(k)%ks.len
 // ---- Endless Descent: after a win you can keep going down; every fifth floor is one of Gary's relatives ----
 const DEEP=['The Damp Laundry','Moist Archives','The Sulking Caves','A Very Dark Bit','The Lost Socks Vault','Basement of the Basement','The Echoing Pantry','Hall of Major Peril'];
 const KIN=["Gary's Cousin","Gary's Lawyer","Gary's Accountant","Gary's Mum"];
+// Endless boss floors alternate: a Gary relative, then a Landlord relative, and so on.
+const LKIN=["The Landlord's Nephew","The Letting Agent","The Landlord's Landlord","The Bailiff-in-Chief"];
 // Act 2 (The Undercroft): optional floors 6-9 after Gary, ending at The Landlord.
 export const FLOORS2=[{name:'The Wet Cellar',sp:[['slime',6],['mole',4]]},{name:'Beetle Run',sp:[['beetle',4],['skel',4],['bat',4]]},{name:'Candle Chapel',sp:[['acolyte',3],['gob',4],['skel',5]]},{name:'The Counting House',sp:[['landlord',1],['mimic',2]],boss:1}];
 export const LANDLORD=['Rent is DUE.','That armour is a sublet.','No pets. No geese.','I\'m keeping the deposit.','Sign here. And here. And here.'];
 // where Endless Descent starts: after Gary, or after the Landlord once a run has gone deeper
 export const EB=()=>g.act2?FLOORS.length+FLOORS2.length:FLOORS.length;
 export function floorAt(i){if(i<FLOORS.length)return FLOORS[i];if(g.act2&&i<EB())return FLOORS2[i-FLOORS.length];const k=i-EB(),b=Math.floor(k/5),mix=[...FLOORS[3].sp,['beetle',2],['mole',2],['acolyte',1],['mimic',1]].map(([t,n])=>[t,Math.round(n*(1+.08*k))]);
- if((k+1)%5===0)return{name:KIN[b%KIN.length],sp:[['gary',1],['skel',3+b],['bat',3+b]],boss:1};return{name:DEEP[k%DEEP.length],sp:mix}}
+ if((k+1)%5===0){const j=b>>1;return b%2?{name:LKIN[j%LKIN.length],sp:[['landlord',1],['mimic',2],['skel',2+j]],boss:1}:{name:KIN[j%KIN.length],sp:[['gary',1],['skel',3+j],['bat',3+j]],boss:1}}return{name:DEEP[k%DEEP.length],sp:mix}}
 export const BIOME=['rgba(0,0,0,0)','rgba(40,110,160,.16)','rgba(170,60,40,.15)','rgba(60,160,80,.14)','rgba(150,80,200,.18)'];
 // ---- Achievements: checked at the end of each run (and when floors are cleared). Some award armour skins. ----
 // have(s,r): progress towards need; s is the save file, r a summary of the run that just ended (null mid-run).

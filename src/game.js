@@ -25,7 +25,7 @@ export function startFloor(){const f=floorAt(g.floor);g.en=[];g.under=[];g.shots
  if(g.room==='shop'||g.room==='shrine'){g.mode='between';renderSide();return g.room==='shop'?showShop():showShrine()}
  for(const[t,n]of f.sp)for(let i=0;i<Math.round(n*(EN[t].boss?1:D().cnt));i++)g.spawnQ.push(t);shuffle(g.spawnQ);const el=g.room==='elite';if(el)g.spawnQ=g.spawnQ.slice(0,Math.max(2,Math.round(g.spawnQ.length*.7)));
  g.spT=1;g.mode='play';const tip=g.floor===0&&store.mourned===0;g.banner={t:tip||el?4.5:2.6,text:`Floor ${g.floor+1}: ${f.name}${el?' (Elite)':''}`,sub:tip?(matchMedia('(pointer:coarse)').matches?'Drag anywhere to move. You attack automatically. Tap your two skill buttons, and Ult when its bar is full.':'Move with WASD. You attack automatically. E and R cast your two class skills. Space unleashes your ultimate when its bar is full.'):el?'Teal ring: fast. Red ring: tough. Green ring: splits.':''};renderSide()}
-export function spawn(type){const d=EN[type],m=(type==='gary'?(g.floor>=EB()?g.mult/2.2:1):g.mult)*D().hp;let x,y,k=0;do{x=rnd(X0+20,X1-20);y=rnd(Y0+20,Y1-20);k++}while(Math.hypot(x-p.x,y-p.y)<170&&k<40);if(d.boss){x=W/2;y=Y0+70}g.en.push({type,x,y,hp:d.hp*m,max:d.hp*m,spd:d.spd*D().spd,r:d.r,dmg:d.dmg*(1+g.floor*.1)*D().dm,t:rnd(0,3),cd:rnd(1.2,2.6),kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,mode:'walk',mt:0,say:null,age:0});const e=g.en[g.en.length-1];if(type==='beetle')e.cd=rnd(1.5,2.5);else if(type==='mole')e.up=rnd(1.2,2.2);else if(type==='acolyte')e.cd=rnd(1.5,2.5);else if(type==='mimic'){e.under=1;e.mode='hide'}if(type==='gary'&&g.cur&&g.cur.gary){const k=1+.25*g.cur.gary;e.hp*=k;e.max*=k;e.spd*=k}const ce=!d.boss&&g.room!=='elite'&&g.cur&&Math.random()<.25*(g.cur.elite||0);if(!d.boss&&(g.room==='elite'||ce)){e.mod=pick(['fast','tough','splits']);if(e.mod==='fast')e.spd*=1.6;if(e.mod==='tough'){e.hp*=2;e.max*=2}if(ce){e.hp*=1.5;e.max*=1.5;e.dmg*=1.2;e.ce=1}}burst(x,y,'#b08bd1',10,80)}
+export function spawn(type){const d=EN[type],m=(d.boss&&g.floor>=EB()?g.mult/2.2:type==='gary'?1:g.mult)*D().hp;let x,y,k=0;do{x=rnd(X0+20,X1-20);y=rnd(Y0+20,Y1-20);k++}while(Math.hypot(x-p.x,y-p.y)<170&&k<40);if(d.boss){x=W/2;y=Y0+70}g.en.push({type,x,y,hp:d.hp*m,max:d.hp*m,spd:d.spd*D().spd,r:d.r,dmg:d.dmg*(1+g.floor*.1)*D().dm,t:rnd(0,3),cd:rnd(1.2,2.6),kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,mode:'walk',mt:0,say:null,age:0});const e=g.en[g.en.length-1];if(type==='beetle')e.cd=rnd(1.5,2.5);else if(type==='mole')e.up=rnd(1.2,2.2);else if(type==='acolyte')e.cd=rnd(1.5,2.5);else if(type==='mimic'){e.under=1;e.mode='hide'}if(type==='gary'&&g.cur&&g.cur.gary){const k=1+.25*g.cur.gary;e.hp*=k;e.max*=k;e.spd*=k}const ce=!d.boss&&g.room!=='elite'&&g.cur&&Math.random()<.25*(g.cur.elite||0);if(!d.boss&&(g.room==='elite'||ce)){e.mod=pick(['fast','tough','splits']);if(e.mod==='fast')e.spd*=1.6;if(e.mod==='tough'){e.hp*=2;e.max*=2}if(ce){e.hp*=1.5;e.max*=1.5;e.dmg*=1.2;e.ce=1}}burst(x,y,'#b08bd1',10,80)}
 // cosmetic-only randomness, kept off Math.random so seeded runs (bot, tests) are unchanged
 let cseed=7;const crnd=()=>(cseed=(cseed*16807)%2147483647)/2147483647;
 export function burst(x,y,c,n,s){for(let i=0;i<n;i++){const a=rnd(0,7),v=rnd(.3,1)*s;g.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:rnd(.3,.7),c,r:rnd(1.5,3)})}}
@@ -53,7 +53,7 @@ export function update(dt){
  classTick(dt);updAllies(dt);
  for(const t of g.timers){t.t-=dt;if(t.t<=0){t.done=1;t.f()}}g.timers=g.timers.filter(t=>!t.done);
  for(const b of g.bombs){b.t-=dt;if(b.t<=0){b.dead=1;boom(b.x,b.y,50,b.d);g.shake=Math.max(g.shake,6);sfx('kill')}}g.bombs=g.bombs.filter(b=>!b.dead);
- for(const s of g.ps){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x<X0||s.x>X1||s.y<Y0||s.y>Y1){if(s.aoe)boom(s.x,s.y,s.aoe,s.d*.6,null,s.ac);s.dead=1;continue}
+ for(const s of g.ps){if(s.home)steer(s,dt);s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x<X0||s.x>X1||s.y<Y0||s.y>Y1){if(s.aoe)boom(s.x,s.y,s.aoe,s.d*.6,null,s.ac);s.dead=1;continue}
   for(const e of g.en){if(e.dead||s.hits.includes(e))continue;if(Math.hypot(e.x-s.x,e.y-s.y)<e.r+5){s.hits.push(e);if(s.raise)e.raise=1;if(s.pois){e.pois=Math.min(5,(e.pois||0)+1);e.poisT=4;e.poisD=s.d*.65}hit(e,s.d*(s.kind==='holy'&&e.type==='skel'?2:1),s.c,.35);onHit(e);if(s.aoe)boom(s.x,s.y,s.aoe,s.d*.6,e,s.ac);if(s.cloud)addCloud(e.x,e.y,s.cloud,s.d*.65);if(s.kind==='fire')e.burn=Math.max(e.burn,3);if(s.pierce--<=0){s.dead=1;break}}}}
  g.ps=g.ps.filter(s=>!s.dead);
  for(const c of g.clouds){c.t-=dt;if(c.heal&&Math.hypot(p.x-c.x,p.y-c.y)<c.r)p.hp=Math.min(maxHp(),p.hp+c.heal*dt);if((c.tick-=dt)<=0){c.tick=.5;for(const e of g.en)if(!e.dead&&Math.hypot(e.x-c.x,e.y-c.y)<c.r+e.r){if(c.fire){e.burn=Math.max(e.burn||0,1.5);continue}e.pois=Math.min(5,(e.pois||0)+1);e.poisT=4;e.poisD=Math.max(e.poisD||0,c.d)}}}g.clouds=g.clouds.filter(c=>c.t>0);
@@ -83,7 +83,7 @@ export function melee(ang,range,arc,m){p.sw=1;p.swR=range;p.swA=arc;p.swAng=ang;
  for(const s of g.shots)if(!s.fr&&Math.hypot(s.x-p.x,s.y-p.y)<range){s.dead=1;burst(s.x,s.y,'#ddd',4,60)}
  if(any)g.shake=Math.max(g.shake,3)}
 export function fire(ang){const k=p.w.cls,C=CL[k],L=g.arm.gaunt;p.face=ang;p.atk=C.cd*(p.frenzy>0?.45:1)*(p.rage>0?.7:1)*(k==='goose'?1-.1*L:1)/(1+.2*g.up.swift+.05*MI('haste'))/(p.mom>0?1.3:1);sfx(C.melee?'swing':'shoot');
- const fan=(n,sp,fn)=>{for(let i=0;i<n;i++)fn(ang+(i-(n-1)/2)*sp)},mm=n=>1-.12*(n-1);
+ const fan=(n,sp,fn)=>{for(let i=0;i<n;i++)fn(ang+(i-(n-1)/2)*sp)},mm=n=>1-.12*(n-1),n0=g.ps.length;
  if(k==='crusader')melee(ang,52+10*L,1.15,1.1+.15*L);
  else if(k==='berserker')melee(ang,48+8*L,Math.PI,1+.15*L);
  else if(k==='goose')melee(ang,40,.9,.75);
@@ -92,7 +92,17 @@ export function fire(ang){const k=p.w.cls,C=CL[k],L=g.arm.gaunt;p.face=ang;p.atk
  else if(k==='necro'){const n=nb(L);fan(n,.2,a=>pshot(a,200,'bone',.95*mm(n)))}
  else if(k==='ranger'){const n=1+L;fan(n,.12,a=>pshot(a,360,'arrow',.75*mm(n),{pierce:99}))}
  else if(k==='bard'){const n=1+L;fan(n,.25,a=>pshot(a+rnd(-.08,.08),220,'note',.62*mm(n)))}
- else pshot(ang,260,'holy',.95,L?{aoe:14+8*L,ac:'#fff3a0'}:{})}
+ else pshot(ang,260,'holy',.95,L?{aoe:14+8*L,ac:'#fff3a0'}:{});
+ const taken=[];for(let i=n0;i<g.ps.length;i++){const s=g.ps[i];s.home=1;s.tg=seekTarget(s,taken);if(s.tg)taken.push(s.tg)}}
+// Homing basic attacks: each shot locks onto the closest monster roughly ahead of it, preferring one its
+// siblings in the same fan have not taken (so a fan still spreads),
+// then turns towards it. A shot whose target dies or burrows (or that pierced it) looks for the next one ahead.
+export function seekTarget(s,taken){const a=Math.atan2(s.vy,s.vx),reach=Math.hypot(s.vx,s.vy)*s.life+30;let b=null,bs=1e9;
+ for(const e of g.en){if(e.dead||e.under||s.hits.includes(e))continue;const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy);if(d>reach+e.r)continue;
+  let da=Math.abs(Math.atan2(dy,dx)-a);if(da>Math.PI)da=2*Math.PI-da;if(da>.7&&d>e.r+10)continue;const sc=d*(1+2*da)*(taken&&taken.includes(e)?3:1);if(sc<bs){bs=sc;b=e}}return b}
+function steer(s,dt){let e=s.tg;if(!e||e.dead||e.under||s.hits.includes(e))e=s.tg=seekTarget(s);if(!e)return;
+ const v=Math.hypot(s.vx,s.vy),a=Math.atan2(s.vy,s.vx),dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy);let da=Math.atan2(dy,dx)-a;
+ if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;const tr=(d<70?18:7)*dt,na=a+Math.max(-tr,Math.min(tr,da));s.vx=Math.cos(na)*v;s.vy=Math.sin(na)*v}
 export function addCloud(x,y,r,d){const c=g.clouds.find(c=>Math.hypot(c.x-x,c.y-y)<r*.6);if(c){c.t=2;c.r=r;c.d=Math.max(c.d,d);return}g.clouds.push({x,y,r,d,t:2,tick:0});if(g.clouds.length>6)g.clouds.shift()}
 export function onHit(e){if(!p.w)return;const k=p.w.cls,boss=isB(e),heal=v=>{p.hp=Math.min(maxHp(),p.hp+v)};
  if(k==='crusader')e.stun=Math.max(e.stun||0,boss?.1:.35);

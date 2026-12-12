@@ -34,7 +34,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   - **Tunnel Mole:** burrows (it can't be hit), and a crack opens under you before it bites.
   - **Candle Acolyte:** keeps away and heals a hurt monster every few seconds, with a glowing line to its target. Kill it first.
   - **Coin Mimic:** looks like a scrap pile until you come close, then twitches and lunges.
-- **Endless Descent:** after a win (or after Act II), keep going down. Floors keep coming, 12% tougher each time, with a new colour every five floors and one of Gary's relatives every fifth floor. Your deepest floor is recorded.
+- **Endless Descent:** after a win (or after Act II), keep going down. Floors keep coming, 12% tougher each time, with a new colour every five floors and a boss every fifth floor, alternating Gary's relatives and the Landlord's (The Landlord's Nephew, The Letting Agent…). Your deepest floor is recorded.
 - **Absorb level-ups:** kills drop soul wisps that fill a bar under the ultimate. Each full bar pauses for a quick pick of 3 small perks (attack speed, crit, skill damage, magnet and more), each stacking to rank V. The armour keeps them when a wearer dies.
 - **Gear tiers:** armour upgrades climb a colour ladder, iron, steel blue, violet, then gold, on the armour itself, the loot cards and the gear slots.
 - **Loot rarity:** every loot card can roll Rare (gives a free Absorb level too), and a loot pile can gain an extra Legendary card: Second Skin, Haunted Plate, Soul Furnace or Bottomless Pockets, each once per run. Cards flip in one at a time, and a Legendary arrives with a gold burst.
@@ -72,6 +72,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 | Brother Gerald | Cleric | Holy bolts that heal him, 2× damage to skeletons | Smite |
 
 - **Class looks:** each class wears its own suit over the armour, so you can tell them apart at a glance: a blue cape (Crusader), a dark hood and strap (Assassin), a violet robe and pointed hat (Mage), a dark hood and green robe (Necromancer), a green mantle and quiver (Ranger), puffed pink sleeves (Bard), red spiked pauldrons (Berserker), white with an orange tail (Goose) and a cream tabard (Cleric). The armour starts with a plain Padded Tunic in a darker shade of the wearer's class colour. A class emblem sits on the helm, on the back, next to the wearer's name in the HUD and on the wearer cards, the Hall of the Fallen, the pause screen and the death postcards.
+- **Homing shots:** basic ranged attacks (fireballs, bones, arrows, notes, holy bolts and daggers) curve towards the monster ahead of them, so a dodging bat or a sidestepping skeleton still gets hit. A fan of shots spreads over different monsters. Ultimates fly straight.
 - **Monster tells:** modded monsters show an icon for each modifier (chevrons for fast, a shield for tough, three dots for splits). Goblins draw a dashed aim line just before they throw, Gary flashes a red ring before he attacks, and the Landlord winds up each attack.
 - **Sound effects**, synthesised in the browser with no audio files.
 
