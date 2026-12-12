@@ -5,5 +5,6 @@ import {SPEC,BASELINE,HUMAN,decode,encode,playRun} from './policy.js';
 import {bondUp,spawn,D,fire,floorDone,gainSoul,rollRarity,maxHp,g,hit,newRun,offers,p,startFloor,ult,update} from './game.js';
 import {floorAt} from './data.js';
 import {store} from './state.js';
+import {spriteFrames} from './draw.js';
 import {showDoors,showMini,checkAch,gameOver,postcardCanvas,renderSide,showBetween,showDaily,showHall,showSettings,showTitle,showWardrobe,startRun,win} from './ui.js';
-export function installHooks(){window.T={get g(){return g},get p(){return p},get store(){return store},floorDone,gainSoul,rollRarity,showDoors,bondUp,spawnE:spawn,maxHp,showMini,MINI,soulNeed,startFloor,update,newRun,startRun,hit,offers,win,showHall,gameOver,checkAch,postcardCanvas,showBetween,showDaily,showSettings,showTitle,showWardrobe,floorAt,D,ult,fire,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}
+export function installHooks(){window.T={get spriteFrames(){return spriteFrames},get g(){return g},get p(){return p},get store(){return store},floorDone,gainSoul,rollRarity,showDoors,bondUp,spawnE:spawn,maxHp,showMini,MINI,soulNeed,startFloor,update,newRun,startRun,hit,offers,win,showHall,gameOver,checkAch,postcardCanvas,showBetween,showDaily,showSettings,showTitle,showWardrobe,floorAt,D,ult,fire,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}

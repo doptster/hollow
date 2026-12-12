@@ -2,6 +2,12 @@
 import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,rnd,store} from './state.js';
+import knightURL from './sprites/knight-0x72.png';
+// Sprite art trial (Settings > Sprite art): the Crusader is drawn with 0x72's CC0 knight frames
+// (src/sprites/CREDITS.md) instead of the drawn armour. Frames: idle 0-3, run 4-7, hit 8; 16 x 28 each.
+const KNIGHT=new Image();KNIGHT.src=knightURL;
+export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
+export const spriteHero=w=>!!(store.sprites&&w&&w.cls==='crusader'&&KNIGHT.complete&&KNIGHT.naturalWidth);
 export const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},circ=(x,y,r,c)=>ell(x,y,r,r,c);
 export const rr=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
 export const seed=[];
@@ -106,6 +112,10 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  if(dropped){ctx.translate(0,8);ctx.rotate(-1.45);ctx.translate(0,-8)}
  if(p.inv>0&&w&&Math.floor(g.t*20)%2)ctx.globalAlpha=.55;if(p.stealth>0&&w)ctx.globalAlpha=.3;
  const st=w?Math.sin(walk)*2.5:0,back=fy<-.3,cls=w&&w.cls;
+ if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,fr=hurt?8:moving?4+Math.floor(g.t*10)%4:Math.floor(g.t*6)%4,sc=2,wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
+  const sword=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);const k=1+g.arm.gaunt*.18;ctx.scale(k,k);weapon(w.wpn);ctx.restore()};
+  if(back)sword();ctx.save();if(fx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(KNIGHT,fr*16,0,16,28,-8*sc,12-28*sc,16*sc,28*sc);ctx.restore();if(!back)sword();spriteFrames++;
+  ctx.restore();swingFx(x,y,sw,w);return}
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
  const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;
  if(w&&!back){if(cls==='crusader')cape(w,false,walk);if(cls==='ranger')quiver();if(cls==='goose')gooseTail()}
@@ -138,7 +148,8 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  if(cls&&!back){const vx=fx*2.5;emblem(cls,vx,-20,.72,(CLS_LOOK[cls]||[0,'#fff'])[1])}
  if(cls)classMark(cls,fx,back,g.t);
  ctx.restore();
- if(sw>0&&w){const a0=p.swAng-p.swA,tip=a0+(1-sw*sw)*2*p.swA,n=7;ctx.lineCap='round';for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n;ctx.strokeStyle=hexA(CLS_FX[w.cls]||'#ffffff',sw*.6*u1);ctx.lineWidth=1+3*u1;ctx.beginPath();ctx.arc(x,y-2,p.swR,a0+(tip-a0)*u0,a0+(tip-a0)*u1);ctx.stroke()}ctx.lineCap='butt'}}
+ swingFx(x,y,sw,w)}
+function swingFx(x,y,sw,w){if(sw>0&&w){const a0=p.swAng-p.swA,tip=a0+(1-sw*sw)*2*p.swA,n=7;ctx.lineCap='round';for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n;ctx.strokeStyle=hexA(CLS_FX[w.cls]||'#ffffff',sw*.6*u1);ctx.lineWidth=1+3*u1;ctx.beginPath();ctx.arc(x,y-2,p.swR,a0+(tip-a0)*u0,a0+(tip-a0)*u1);ctx.stroke()}ctx.lineCap='butt'}}
 export function drawPerson(x,y,w,walk){ctx.save();ctx.translate(x,y);softShadow(0,12,9,3,.35);const s=Math.sin(walk)*2.5;rect(-5,4+s,3,8,'#3a2a1a');rect(2,4-s,3,8,'#3a2a1a');rr(-7,-6,14,12,3,w.col);const L=CLS_LOOK[w.cls];if(L){ctx.save();ctx.beginPath();ctx.roundRect(-7,-6,14,12,3);ctx.clip();ctx.strokeStyle=L[0];ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(8,7);ctx.stroke();ctx.strokeStyle=L[1];ctx.lineWidth=.8;ctx.stroke();ctx.restore()}circ(0,-12,6.5,w.skin);ctx.fillStyle=w.hair;ctx.beginPath();ctx.arc(0,-13,7,Math.PI,0);ctx.fill();circ(-2,-11,1,'#140e19');circ(2,-11,1,'#140e19');if(L&&w.cls!=='goose'){ctx.save();ctx.translate(0,4);classMark0(w.cls,1,false,g?g.t:0);ctx.restore()}ctx.translate(8,0);ctx.rotate(-1.2);weapon(w.wpn);ctx.restore()}
 // What is left visible of a burrowed mole (a moving dirt mound, then a growing crack) or a hidden mimic (a scrap pile that twitches).
 export function drawUnder(e){ctx.save();ctx.translate(e.x,e.y);
