@@ -7,7 +7,7 @@ await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,rust:77});T.sh
 // Settings opens from the title and its toggles change the save
 const st=await pg.evaluate(()=>{document.querySelector('[data-act="settings"]').click();const n=document.querySelectorAll('[data-act="set"]').length;const flip=k=>{const v=JSON.stringify(T.store[k]);document.querySelector(`[data-k="${k}"]`).click();return v!==JSON.stringify(T.store[k])};
  const r={n,haptics:flip('haptics'),motion:flip('reduceMotion'),manual:flip('manual'),music:flip('music')};flip('haptics');flip('manual');flip('music');return r});
-console.log(JSON.stringify(st));ok(st.n===6&&st.haptics&&st.motion&&st.manual&&st.music,'Settings: sound, music, vibration, reduce motion, aim and tips toggles');
+console.log(JSON.stringify(st));ok(st.n===7&&st.haptics&&st.motion&&st.manual&&st.music,'Settings: sound, music, vibration, reduce motion, aim, sprite art and tips toggles');
 // reduce motion: new wearers appear instantly
 const rm=await pg.evaluate(()=>{T.store.reduceMotion=true;T.newRun();const g=T.g;g.en=[];g.spawnQ=['slime'];g.paused=true;T.p.hp=-1;let n=0;T.update(.017);while(g.mode==='transfer'&&n<400){T.update(.017);n++}T.store.reduceMotion=false;return{mode:g.mode,frames:n}});
 ok(rm.mode==='play'&&rm.frames<110,'reduce motion skips entrances ('+rm.frames+' frames)');

@@ -6,6 +6,7 @@ import knightURL from './sprites/knight-0x72.png';
 // Sprite art trial (Settings > Sprite art): the Crusader is drawn with 0x72's CC0 knight frames
 // (src/sprites/CREDITS.md) instead of the drawn armour. Frames: idle 0-3, run 4-7, hit 8; 16 x 28 each.
 const KNIGHT=new Image();KNIGHT.src=knightURL;
+export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
 export const spriteHero=w=>!!(store.sprites&&w&&w.cls==='crusader'&&KNIGHT.complete&&KNIGHT.naturalWidth);
 export const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},circ=(x,y,r,c)=>ell(x,y,r,r,c);
 export const rr=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
@@ -113,7 +114,7 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  const st=w?Math.sin(walk)*2.5:0,back=fy<-.3,cls=w&&w.cls;
  if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,fr=hurt?8:moving?4+Math.floor(g.t*10)%4:Math.floor(g.t*6)%4,sc=2,wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
   const sword=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);const k=1+g.arm.gaunt*.18;ctx.scale(k,k);weapon(w.wpn);ctx.restore()};
-  if(back)sword();ctx.save();if(fx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(KNIGHT,fr*16,0,16,28,-8*sc,12-28*sc,16*sc,28*sc);ctx.restore();if(!back)sword();
+  if(back)sword();ctx.save();if(fx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(KNIGHT,fr*16,0,16,28,-8*sc,12-28*sc,16*sc,28*sc);ctx.restore();if(!back)sword();spriteFrames++;
   ctx.restore();swingFx(x,y,sw,w);return}
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
  const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;
