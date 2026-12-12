@@ -1,0 +1,14 @@
+{
+ "findings": [
+  "**This round's change:** basic ranged attacks home in. Each shot locks onto the nearest monster within about 40 degrees of its path and turns towards it; a fan spreads over different monsters, and ultimates still fly straight. The policy is the same as `training/tuned`; nothing was retrained, so the learning curve is the original one.",
+  "**Normal stays in range.** Expert 94.0% [90-97] (was 91.5%), perfect 92.5%, average 91.0% (was 89.5%), casual 83.5% (was 80.5%). That is within 3 points of 90% for the expert, the line the balance rounds hold to.",
+  "**Cursed got easier.** Expert 52% (was 46%), average 48%, casual 33.5%. Cursed has more and faster monsters, so missed shots cost more there, and homing helps most.",
+  "**The Ranger gains most.** Floors cleared per life: Ranger 0.93 to 1.34, Necromancer 0.98 to 1.09, Mage 0.81 to 0.90, Goose 0.40 to 0.44 (melee, so unchanged in effect), Bard 0.90 to 0.90, Cleric 1.79 to 1.80. Piercing arrows benefit twice, because after passing through one monster they find the next one ahead. The Bard does not improve: its notes are slow and wobble, and the bot already fought up close with it.",
+  "**Melee classes are flat** (Crusader 2.07 to 2.22, Assassin 1.96 to 2.00, Berserker 1.63 to 1.65), within run-to-run noise. The Assassin's daggers home too, but they only fly 0.45 s."
+ ],
+ "suggestions": [
+  "**Leave Normal alone.** Expert 94% is inside the 3-point band; no retune needed for homing.",
+  "**If Cursed should stay harder,** raise its monster count a little (2.2x to about 2.35x) rather than weakening homing.",
+  "**The Bard is now the weakest ranged class** (0.90 floors per life). Faster notes (220 to about 260) would let homing help it as it helps the others."
+ ]
+}
