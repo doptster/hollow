@@ -7,7 +7,7 @@ const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+D
 const setup=`Object.assign(T.store,{played:1,tips:false,diff:'normal',curses:{}});T.newRun();const g=T.g,p=T.p;g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];g.under=[];p.hp=p.max=1e6;p.inv=0;p.x=180;p.y=520;
  const step=(n,f)=>{for(let i=0;i<n;i++){T.update(1/60);p.hp=Math.max(p.hp,1e5);if(f&&f())return i}return -1};`;
 // Beetle: aim lane first, then a fast charge; hitting a wall stuns it
-const bt=await pg.evaluate(new Function(setup+`T.spawnE('beetle');const e=g.en[0];e.x=180;e.y=440;p.y=560;e.cd=0;e.hp=e.max=1e6;
+const bt=await pg.evaluate(new Function(setup+`T.spawnE('beetle');const e=g.en[0];e.x=180;e.y=440;p.y=560;e.cd=0;e.hp=e.max=1e6;p.atk=1e9;// the player holds fire: a hit stuns the beetle and would interrupt its wind-up
  const aimAt=step(30,()=>e.mode==='aim');const lane=e.mode==='aim'&&Math.hypot(e.ax,e.ay)>.99;const before=e.mode;
  const chargeAt=step(60,()=>e.mode==='charge');const sp=Math.hypot(e.vx,e.vy);
  const stunAt=step(120,()=>e.stun>0);return{aimAt,lane,before,chargeAt,sp,stunned:stunAt>=0}`));
