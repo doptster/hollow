@@ -1,4 +1,4 @@
-// Sprite art trial: Settings > "Sprite art (trial)" draws the Crusader with 0x72's CC0 knight frames.
+// Sprite art trial: Settings > "Sprite art (trial)" draws the Crusader, Ranger, Mage, Assassin, Necromancer minions and all monsters with 0x72's CC0 frames.
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:420,height:760}});const errs=[];pg.on('pageerror',e=>errs.push(String(e.stack||e.message||e).slice(0,300)));
@@ -6,9 +6,15 @@ const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+D
 // frames drawn with the knight sprite while this wearer stands in the arena
 const drawn=async(cls,on)=>{await pg.evaluate(([cls,on])=>{Object.assign(T.store,{played:1,tips:false,diff:'easy',reduceMotion:true,sprites:on});document.querySelector('#ov').classList.remove('on');T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls});g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];g.tr=null;p.hp=p.max=1e6;p.x=180;p.y=420},[cls,on]);
  const f0=await pg.evaluate(()=>T.spriteFrames);await pg.waitForTimeout(400);return (await pg.evaluate(()=>T.spriteFrames))-f0};
-const off=await drawn('crusader',false),on=await drawn('crusader',true),mage=await drawn('mage',true);
+const off=await drawn('crusader',false),on=await drawn('crusader',true),bard=await drawn('bard',true);
 ok(off===0&&on>5,'with Sprite art on, the Crusader is drawn with the knight sprite (sprite frames in 0.4 s: off '+off+', on '+on+')');
-ok(mage===0,'other classes keep the drawn look ('+mage+' sprite frames on the Mage)');
+const cls={};for(const c of['ranger','mage','assassin'])cls[c]=await drawn(c,true);
+ok(Object.values(cls).every(n=>n>5),'the Ranger, Mage and Assassin are drawn with their sprites too ('+JSON.stringify(cls)+')');
+ok(bard===0,'classes without a sprite keep the drawn look ('+bard+' sprite frames on the Bard)');
+// Necromancer minions (skeletons from the ultimate) use the skeleton sprite
+const minions=async on=>{await drawn('necro',on);await pg.evaluate(()=>{T.g.ult=100;T.ult()});const f0=await pg.evaluate(()=>T.allyFrames);await pg.waitForTimeout(300);return pg.evaluate(f0=>({n:T.g.allies.filter(a=>a.k==='skel').length,frames:T.allyFrames-f0}),f0)};
+const nOff=await minions(false),nOn=await minions(true);
+ok(nOff.frames===0&&nOn.n>0&&nOn.frames>=nOn.n*5,'Necromancer minions are drawn with the skeleton sprite (frames in 0.3 s: off '+nOff.frames+', on '+nOn.frames+' for '+nOn.n+' minions)');
 // the setting is in Settings and flips store.sprites
 const st=await pg.evaluate(()=>{T.store.sprites=false;T.showSettings();const r=document.querySelector('[data-act="set"][data-k="sprites"]');if(!r)return{row:false};r.click();return{row:true,now:T.store.sprites}});
 ok(st.row&&st.now===true,'Settings has a "Sprite art (trial)" switch ('+JSON.stringify(st)+')');
