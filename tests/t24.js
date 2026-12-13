@@ -15,9 +15,12 @@ ok(bard===0,'classes without a sprite keep the drawn look ('+bard+' sprite frame
 const minions=async on=>{await drawn('necro',on);await pg.evaluate(()=>{T.g.ult=100;T.ult()});const f0=await pg.evaluate(()=>T.allyFrames);await pg.waitForTimeout(300);return pg.evaluate(f0=>({n:T.g.allies.filter(a=>a.k==='skel').length,frames:T.allyFrames-f0}),f0)};
 const nOff=await minions(false),nOn=await minions(true);
 ok(nOff.frames===0&&nOn.n>0&&nOn.frames>=nOn.n*5,'Necromancer minions are drawn with the skeleton sprite (frames in 0.3 s: off '+nOff.frames+', on '+nOn.frames+' for '+nOn.n+' minions)');
+// sprites are on by default: a save without the setting draws the Crusader with the sprite
+const dflt=await (async()=>{await drawn('crusader',true);await pg.evaluate(()=>{delete T.store.sprites});const f0=await pg.evaluate(()=>T.spriteFrames);await pg.waitForTimeout(300);return (await pg.evaluate(()=>T.spriteFrames))-f0})();
+ok(dflt>0,'Sprite art is on by default ('+dflt+' sprite frames with no saved setting)');
 // the setting is in Settings and flips store.sprites
 const st=await pg.evaluate(()=>{T.store.sprites=false;T.showSettings();const r=document.querySelector('[data-act="set"][data-k="sprites"]');if(!r)return{row:false};r.click();return{row:true,now:T.store.sprites}});
-ok(st.row&&st.now===true,'Settings has a "Sprite art (trial)" switch ('+JSON.stringify(st)+')');
+ok(st.row&&st.now===true,'Settings has a "Sprite art" switch ('+JSON.stringify(st)+')');
 // swinging and getting hit with the sprite on cause no errors
 await pg.evaluate(()=>{document.querySelector('#ov').classList.remove('on');T.store.sprites=true;T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls:'crusader'});g.floor=1;g.room='fight';T.startFloor();p.hp=p.max=1e6});
 await pg.waitForTimeout(1500);

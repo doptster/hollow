@@ -13,14 +13,15 @@ import monURL from './sprites/monsters-0x72.png';
 const MONS=new Image();MONS.src=monURL;
 const MON={slime:[0,16,16,4,4,2],skel:[16,16,16,4,4,2],bat:[32,16,16,4,4,2],gob:[48,16,16,4,4,2],beetle:[64,16,20,4,4,2],mole:[84,16,24,4,4,2],acolyte:[108,16,20,4,4,2],mimic:[128,16,16,3,0,2],gary:[144,16,16,3,0,4],landlord:[160,32,36,4,4,2]};
 export let monFrames=0,allyFrames=0;// monster frames drawn with sprites (read by the tests)
-const spriteMon=e=>!!(store.sprites&&MON[e.type]&&MONS.complete&&MONS.naturalWidth);
+export const spritesOn=()=>store.sprites!==false;// on by default; Settings > Sprite art turns it off
+const spriteMon=e=>!!(spritesOn()&&MON[e.type]&&MONS.complete&&MONS.naturalWidth);
 function monSprite(e,lx){const[y,w,h,ni,nr,sc]=MON[e.type],t=e.t||0;let fr;
  if(!nr){const open=e.type==='mimic'?e.mode==='wind'||e.mode==='lunge':e.mode==='charge'||e.cd<.45;fr=open?1+Math.floor(t*8)%(ni-1):0}
  else{const still=e.stun>0||e.frz>0||e.mode==='aim'||e.mode==='wind'||e.mode==='cast'||e.mode==='tell';fr=still?Math.floor(t*6)%ni:ni+Math.floor(t*10)%nr}
  const dw=w*sc,dh=h*sc,by=e.r*.85+(e.type==='gary'?6:2),blit=()=>ctx.drawImage(MONS,fr*w,y,w,h,-dw/2,by-dh,dw,dh);
  ctx.save();if(lx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;blit();if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;blit()}ctx.restore();monFrames++}
 export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
-export const spriteHero=w=>!!(store.sprites&&w&&HERO_ROW[w.cls]!==undefined&&HEROES.complete&&HEROES.naturalWidth);
+export const spriteHero=w=>!!(spritesOn()&&w&&HERO_ROW[w.cls]!==undefined&&HEROES.complete&&HEROES.naturalWidth);
 export const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},circ=(x,y,r,c)=>ell(x,y,r,r,c);
 export const rr=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
 export const seed=[];
@@ -218,7 +219,7 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
  if(e.stun>0){ctx.fillStyle='#ff7ac0';ctx.font='700 11px sans-serif';ctx.textAlign='center';for(let i=0;i<2;i++){const a=g.t*4+i*Math.PI;ctx.fillText('♪',e.x+Math.cos(a)*(e.r+4),e.y-e.r-6+Math.sin(a)*4)}}
  if(e.say)bubble(e.x,e.y-48,e.say.text,false)}
 export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);softShadow(0,8,7,2.5,.3);ctx.globalAlpha=Math.min(1,a.t);
- if(a.k==='skel'&&store.sprites&&MONS.complete&&MONS.naturalWidth){const[y,w,h,ni,nr]=MON.skel,fr=ni+Math.floor(a.walk*1.5)%nr;ctx.save();if(a.face<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6;ctx.drawImage(MONS,fr*w,y,w,h,-w*.625,9-h*1.25,w*1.25,h*1.25);ctx.restore();allyFrames++}
+ if(a.k==='skel'&&spritesOn()&&MONS.complete&&MONS.naturalWidth){const[y,w,h,ni,nr]=MON.skel,fr=ni+Math.floor(a.walk*1.5)%nr;ctx.save();if(a.face<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6;ctx.drawImage(MONS,fr*w,y,w,h,-w*.625,9-h*1.25,w*1.25,h*1.25);ctx.restore();allyFrames++}
  else if(a.k==='skel'){const b=Math.sin(a.walk);rect(-3,2,2,6+b,'#cfe9df');rect(1,2,2,6-b,'#cfe9df');rr(-4,-4,8,7,2,'#e3f5ee');circ(0,-8,5.5,'#eafaf4');circ(-2,-9,1.4,'#5fe3c0');circ(2,-9,1.4,'#5fe3c0')}
  else if(a.k==='ghost'){const s=a.face<0?-1:1,b=Math.sin(a.walk*.6)*2;ctx.globalAlpha*=.6;ctx.fillStyle='#bfe8ff';ctx.beginPath();ctx.moveTo(-7,6+b);ctx.lineTo(-7,-6);ctx.arc(0,-6,7,Math.PI,0);ctx.lineTo(7,6-b);ctx.lineTo(3,3);ctx.lineTo(0,7);ctx.lineTo(-3,3);ctx.fill();circ(s*2-2,-7,1.3,'#140e19');circ(s*2+2,-7,1.3,'#140e19')}
  else{const s=a.face<0?-1:1;ell(0,0,8,6,'#f7f7f2');ctx.strokeStyle='#f7f7f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s*4,-2);ctx.lineTo(s*6,-12);ctx.stroke();circ(s*6,-13,3.5,'#f7f7f2');ctx.fillStyle='#f29a2e';ctx.beginPath();ctx.moveTo(s*9,-14);ctx.lineTo(s*14,-12);ctx.lineTo(s*9,-11);ctx.fill();circ(s*7,-14,1,'#140e19')}
