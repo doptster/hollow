@@ -21,6 +21,17 @@ function monSprite(e,lx){const[y,w,h,ni,nr,sc]=MON[e.type],t=e.t||0;let fr;
  const dw=w*sc,dh=h*sc,by=e.r*.85+(e.type==='gary'?6:2),blit=()=>ctx.drawImage(MONS,fr*w,y,w,h,-dw/2,by-dh,dw,dh);
  ctx.save();if(lx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;blit();if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;blit()}ctx.restore();monFrames++}
 export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
+// Skins and armour on the sprites: each frame is copied to a small canvas, then the helm, chest and boots bands are
+// tinted with the piece's tier colour and the whole suit is blended towards the skin colour, like the drawn armour.
+const TINT=document.createElement('canvas');TINT.width=16;TINT.height=28;const tctx=TINT.getContext('2d');
+const BANDS=[['helm',0,17],['chest',17,7],['boots',24,4]];
+export let tintFrames=0;
+function heroFrame(cls,fr,SK){const A=g.arm;tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,16,28);tctx.drawImage(HEROES,fr*16,HERO_ROW[cls]*28,16,28,0,0,16,28);
+ tctx.globalCompositeOperation='source-atop';let tinted=false;
+ for(const[k,y,h]of BANDS)if(A[k]){tctx.globalAlpha=.22+.06*A[k];tctx.fillStyle=TC[A[k]];tctx.fillRect(0,y,16,h);tinted=true}
+ if(SK.rainbow){tctx.globalAlpha=.45;tctx.fillStyle=`hsl(${(g.t*50)%360},55%,60%)`;tctx.fillRect(0,0,16,28);tinted=true}
+ else if(SK.mix){tctx.globalAlpha=SK.mix[1]*.85;tctx.fillStyle=SK.mix[0];tctx.fillRect(0,0,16,28);tinted=true}
+ tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;if(tinted)tintFrames++;return TINT}
 export const spriteHero=w=>!!(spritesOn()&&w&&HERO_ROW[w.cls]!==undefined&&HEROES.complete&&HEROES.naturalWidth);
 export const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},circ=(x,y,r,c)=>ell(x,y,r,r,c);
 export const rr=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
@@ -128,7 +139,7 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  const st=w?Math.sin(walk)*2.5:0,back=fy<-.3,cls=w&&w.cls;
  if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,fr=hurt?8:moving?4+Math.floor(g.t*10)%4:Math.floor(g.t*6)%4,sc=2,wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
   const sword=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);if(w.cls==='crusader'){const k=1+g.arm.gaunt*.18;ctx.scale(k,k)}weapon(w.wpn);ctx.restore()};
-  if(back)sword();ctx.save();if(fx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(HEROES,fr*16,HERO_ROW[w.cls]*28,16,28,-8*sc,12-28*sc,16*sc,28*sc);ctx.restore();if(!back)sword();spriteFrames++;
+  if(back)sword();ctx.save();if(fx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}ctx.drawImage(heroFrame(w.cls,fr,SK),0,0,16,28,-8*sc,12-28*sc,16*sc,28*sc);ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();spriteFrames++;
   ctx.restore();swingFx(x,y,sw,w);return}
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
  const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;

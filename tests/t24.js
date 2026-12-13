@@ -18,6 +18,10 @@ ok(nOff.frames===0&&nOn.n>0&&nOn.frames>=nOn.n*5,'Necromancer minions are drawn 
 // sprites are on by default: a save without the setting draws the Crusader with the sprite
 const dflt=await (async()=>{await drawn('crusader',true);await pg.evaluate(()=>{delete T.store.sprites});const f0=await pg.evaluate(()=>T.spriteFrames);await pg.waitForTimeout(300);return (await pg.evaluate(()=>T.spriteFrames))-f0})();
 ok(dflt>0,'Sprite art is on by default ('+dflt+' sprite frames with no saved setting)');
+// Wardrobe skins and armour tiers tint the hero sprite; a plain suit with no armour is drawn untinted
+const tint=async(skin,tier)=>{await drawn('crusader',true);await pg.evaluate(([skin,tier])=>{T.store.skin=skin;for(const k of['helm','chest','boots'])T.g.arm[k]=tier},[skin,tier]);const f0=await pg.evaluate(()=>T.tintFrames);await pg.waitForTimeout(300);return (await pg.evaluate(()=>T.tintFrames))-f0};
+const tPlain=await tint('plain',0),tArm=await tint('plain',3),tSkin=await tint('gold',0);await pg.evaluate(()=>{T.store.skin='plain'});
+ok(tPlain===0&&tArm>0&&tSkin>0,'skins and armour tiers tint the sprite (tinted frames in 0.3 s: plain '+tPlain+', tier 3 armour '+tArm+', Rusty Gold skin '+tSkin+')');
 // the setting is in Settings and flips store.sprites
 const st=await pg.evaluate(()=>{T.store.sprites=false;T.showSettings();const r=document.querySelector('[data-act="set"][data-k="sprites"]');if(!r)return{row:false};r.click();return{row:true,now:T.store.sprites}});
 ok(st.row&&st.now===true,'Settings has a "Sprite art" switch ('+JSON.stringify(st)+')');
