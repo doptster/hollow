@@ -6,6 +6,18 @@ import knightURL from './sprites/knight-0x72.png';
 // Sprite art trial (Settings > Sprite art): the Crusader is drawn with 0x72's CC0 knight frames
 // (src/sprites/CREDITS.md) instead of the drawn armour. Frames: idle 0-3, run 4-7, hit 8; 16 x 28 each.
 const KNIGHT=new Image();KNIGHT.src=knightURL;
+import monURL from './sprites/monsters-0x72.png';
+// The same trial for monsters: one atlas of 0x72 frames, a row per monster.
+// type: [row y, frame w, frame h, idle frames, run frames, scale]. Chests have only an opening animation.
+const MONS=new Image();MONS.src=monURL;
+const MON={slime:[0,16,16,4,4,2],skel:[16,16,16,4,4,2],bat:[32,16,16,4,4,2],gob:[48,16,16,4,4,2],beetle:[64,16,20,4,4,2],mole:[84,16,24,4,4,2],acolyte:[108,16,20,4,4,2],mimic:[128,16,16,3,0,2],gary:[144,16,16,3,0,4],landlord:[160,32,36,4,4,2]};
+export let monFrames=0;// monster frames drawn with sprites (read by the tests)
+const spriteMon=e=>!!(store.sprites&&MON[e.type]&&MONS.complete&&MONS.naturalWidth);
+function monSprite(e,lx){const[y,w,h,ni,nr,sc]=MON[e.type],t=e.t||0;let fr;
+ if(!nr){const open=e.type==='mimic'?e.mode==='wind'||e.mode==='lunge':e.mode==='charge'||e.cd<.45;fr=open?1+Math.floor(t*8)%(ni-1):0}
+ else{const still=e.stun>0||e.frz>0||e.mode==='aim'||e.mode==='wind'||e.mode==='cast'||e.mode==='tell';fr=still?Math.floor(t*6)%ni:ni+Math.floor(t*10)%nr}
+ const dw=w*sc,dh=h*sc,by=e.r*.85+(e.type==='gary'?6:2),blit=()=>ctx.drawImage(MONS,fr*w,y,w,h,-dw/2,by-dh,dw,dh);
+ ctx.save();if(lx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;blit();if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;blit()}ctx.restore();monFrames++}
 export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
 export const spriteHero=w=>!!(store.sprites&&w&&w.cls==='crusader'&&KNIGHT.complete&&KNIGHT.naturalWidth);
 export const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},circ=(x,y,r,c)=>ell(x,y,r,r,c);
@@ -162,7 +174,8 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
  if(!isB(e))softShadow(0,e.r*.85,e.r,e.r*.35,.4);
  if(!RM()){const a=e.age??1,pop=a<.32?1-Math.pow(1-a/.32,3)*.9+Math.sin(a/.32*Math.PI)*.25:1,k=e.flash>0?e.flash/.12:0,f=isB(e)?.12:.32,v=k>0?f*Math.cos((1-k)*Math.PI*1.5)*(1-(1-k)*.6):0;if(pop!==1||k>0){ctx.translate(0,e.r*.85);ctx.scale(pop*(1+v),pop*(1-v));ctx.translate(0,-e.r*.85)}}
  if(e.mod){ctx.strokeStyle=MODC[e.mod];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,e.r*.85,e.r+5,e.r*.45+3,0,0,7);ctx.stroke()}
- if(e.type==='slime'){const q=Math.sin(e.t*6)*.12;ell(0,2,e.r*(1.15+q),e.r*(.9-q),F('#7bd35a'));ol();ell(-4,-3,3,2,'rgba(255,255,255,.45)');circ(-4,0,3,'#fff');circ(4,0,3,'#fff');circ(-4+lx,0,1.5,'#140e19');circ(4+lx,0,1.5,'#140e19')}
+ if(spriteMon(e))monSprite(e,lx);
+ else if(e.type==='slime'){const q=Math.sin(e.t*6)*.12;ell(0,2,e.r*(1.15+q),e.r*(.9-q),F('#7bd35a'));ol();ell(-4,-3,3,2,'rgba(255,255,255,.45)');circ(-4,0,3,'#fff');circ(4,0,3,'#fff');circ(-4+lx,0,1.5,'#140e19');circ(4+lx,0,1.5,'#140e19')}
  else if(e.type==='skel'){const b=Math.sin(e.t*8);ctx.strokeStyle=F('#e9e4d4');ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-4,12+b);ctx.moveTo(3,6);ctx.lineTo(4,12-b);ctx.moveTo(-5,-1);ctx.lineTo(-9,5);ctx.moveTo(5,-1);ctx.lineTo(9,5);ctx.stroke();rr(-5,-3,10,10,2,F('#e9e4d4'));ol(1);for(let i=-1;i<6;i+=3)rect(-4,i,8,1,'#5b5266');circ(0,-9,7,F('#f3efe3'));ol();circ(-2.5+lx,-10,1.8,'#2a1f33');circ(2.5+lx,-10,1.8,'#2a1f33');rect(-3,-5,6,2,'#c9c2b0');ctx.strokeStyle='#bfc6cc';ctx.beginPath();ctx.moveTo(lx*9,5);ctx.lineTo(lx*9,-6);ctx.stroke()}
  else if(e.type==='bat'){const f=Math.sin(e.t*22)*5;ctx.fillStyle=F('#6b4b9a');for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*3,0);ctx.lineTo(s*15,-5+f);ctx.lineTo(s*11,1);ctx.lineTo(s*8,5);ctx.closePath();ctx.fill();ol(1)}circ(0,0,6,F('#55397f'));ol();circ(-2,-1,1.3,'#ff5470');circ(2,-1,1.3,'#ff5470')}
  else if(e.type==='gob'){rr(-6,-2,12,11,3,F('#7a5a33'));ol();for(const s of[-1,1]){ctx.fillStyle=F('#6aa84f');ctx.beginPath();ctx.moveTo(s*5,-10);ctx.lineTo(s*14,-14);ctx.lineTo(s*6,-6);ctx.closePath();ctx.fill();ol(1)}circ(0,-9,7,F('#6aa84f'));ol();circ(-2.5+lx,-10,1.6,'#f2c14e');circ(2.5+lx,-10,1.6,'#f2c14e');rect(-3,-5,6,1.5,'#2a1f33');ctx.strokeStyle='#c9a26b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(lx*6,2,9,lx>0?-1.2:Math.PI-1.2,lx>0?1.2:Math.PI+1.2);ctx.stroke()}

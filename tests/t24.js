@@ -15,4 +15,10 @@ ok(st.row&&st.now===true,'Settings has a "Sprite art (trial)" switch ('+JSON.str
 // swinging and getting hit with the sprite on cause no errors
 await pg.evaluate(()=>{document.querySelector('#ov').classList.remove('on');T.store.sprites=true;T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls:'crusader'});g.floor=1;g.room='fight';T.startFloor();p.hp=p.max=1e6});
 await pg.waitForTimeout(1500);
+// every monster type is drawn with a sprite when the setting is on, and none when it is off
+const mon=async on=>{await pg.evaluate(on=>{document.querySelector('#ov').classList.remove('on');T.store.sprites=on;T.newRun();const g=T.g,p=T.p;g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];g.under=[];g.tr=null;p.hp=p.max=1e6;p.x=180;p.y=600;
+ ['slime','skel','bat','gob','beetle','mole','acolyte','mimic','gary','landlord'].forEach((t,i)=>{T.spawnE(t);const e=g.en[g.en.length-1];e.x=40+(i%5)*70;e.y=150+Math.floor(i/5)*150;e.spd=0;e.hp=e.max=1e9;e.cd=99;e.under=0;if(t==='mimic'||t==='mole')e.mode='walk'})},on);
+ const f0=await pg.evaluate(()=>T.monFrames);await pg.waitForTimeout(300);return pg.evaluate(f0=>({n:T.g.en.length,frames:T.monFrames-f0}),f0)};
+const mOff=await mon(false),mOn=await mon(true);
+ok(mOff.frames===0&&mOn.n===10&&mOn.frames>=10*5,'with Sprite art on, all 10 monster types are drawn with sprites (frames in 0.3 s: off '+mOff.frames+', on '+mOn.frames+')');
 console.log('errors',errs.length?errs:'none');ok(!errs.length,'no page errors');await b.close()})();
