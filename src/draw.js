@@ -26,9 +26,15 @@ export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
 const TINT=document.createElement('canvas');TINT.width=16;TINT.height=28;const tctx=TINT.getContext('2d');
 const BANDS=[['helm',0,17],['chest',17,7],['boots',24,4]];
 export let tintFrames=0;
+// faces and hands (skin-tone pixels) are copied back after the armour tint so the heroes stay recognisable
+let FACES=null;
+function faces(){if(FACES!==null)return FACES;try{const c=document.createElement('canvas');c.width=HEROES.naturalWidth;c.height=HEROES.naturalHeight;const x=c.getContext('2d');x.drawImage(HEROES,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+ for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2];if(!(r>170&&g>110&&r>g&&g>b&&r-b>50))a[i+3]=0}x.putImageData(d,0,0);FACES=c}catch(e){FACES=false}return FACES}
 function heroFrame(cls,fr,SK){const A=g.arm;tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,16,28);tctx.drawImage(HEROES,fr*16,HERO_ROW[cls]*28,16,28,0,0,16,28);
  tctx.globalCompositeOperation='source-atop';let tinted=false;
- for(const[k,y,h]of BANDS)if(A[k]){tctx.globalAlpha=.22+.06*A[k];tctx.fillStyle=TC[A[k]];tctx.fillRect(0,y,16,h);tinted=true}
+ for(const[k,y,h]of BANDS)if(A[k]){tctx.globalCompositeOperation='color';tctx.globalAlpha=.55+.1*A[k];tctx.fillStyle=TC[A[k]];tctx.fillRect(0,y,16,h);
+  tctx.globalCompositeOperation='source-atop';tctx.globalAlpha=.12+.05*A[k];tctx.fillRect(0,y,16,h);tinted=true}
+ if(tinted){tctx.globalCompositeOperation='destination-in';tctx.globalAlpha=1;tctx.drawImage(HEROES,fr*16,HERO_ROW[cls]*28,16,28,0,0,16,28);const F=faces();tctx.globalCompositeOperation='source-over';if(F)tctx.drawImage(F,fr*16,HERO_ROW[cls]*28,16,28,0,0,16,28);tctx.globalCompositeOperation='source-atop'}
  if(SK.rainbow){tctx.globalAlpha=.45;tctx.fillStyle=`hsl(${(g.t*50)%360},55%,60%)`;tctx.fillRect(0,0,16,28);tinted=true}
  else if(SK.mix){tctx.globalAlpha=SK.mix[1]*.85;tctx.fillStyle=SK.mix[0];tctx.fillRect(0,0,16,28);tinted=true}
  tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;if(tinted)tintFrames++;return TINT}
