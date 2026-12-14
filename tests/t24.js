@@ -1,4 +1,4 @@
-// Sprite art trial: Settings > "Sprite art (trial)" draws the Crusader, Ranger, Mage, Assassin, Necromancer minions and all monsters with 0x72's CC0 frames.
+// Sprite art (on by default): every class, the allies and all monsters are drawn with DawnLike sprites; Settings > Sprite art turns them off.
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:420,height:760}});const errs=[];pg.on('pageerror',e=>errs.push(String(e.stack||e.message||e).slice(0,300)));
@@ -6,11 +6,11 @@ const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+D
 // frames drawn with the knight sprite while this wearer stands in the arena
 const drawn=async(cls,on)=>{await pg.evaluate(([cls,on])=>{Object.assign(T.store,{played:1,tips:false,diff:'easy',reduceMotion:true,sprites:on});document.querySelector('#ov').classList.remove('on');T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls});g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];g.tr=null;p.hp=p.max=1e6;p.x=180;p.y=420},[cls,on]);
  const f0=await pg.evaluate(()=>T.spriteFrames);await pg.waitForTimeout(400);return (await pg.evaluate(()=>T.spriteFrames))-f0};
-const off=await drawn('crusader',false),on=await drawn('crusader',true),bard=await drawn('bard',true);
+const off=await drawn('crusader',false),on=await drawn('crusader',true),bardOff=await drawn('bard',false);
 ok(off===0&&on>5,'with Sprite art on, the Crusader is drawn with the knight sprite (sprite frames in 0.4 s: off '+off+', on '+on+')');
-const cls={};for(const c of['ranger','mage','assassin'])cls[c]=await drawn(c,true);
-ok(Object.values(cls).every(n=>n>5),'the Ranger, Mage and Assassin are drawn with their sprites too ('+JSON.stringify(cls)+')');
-ok(bard===0,'classes without a sprite keep the drawn look ('+bard+' sprite frames on the Bard)');
+const cls={};for(const c of['ranger','mage','assassin','necro','berserker','cleric','bard','goose'])cls[c]=await drawn(c,true);
+ok(Object.values(cls).every(n=>n>5),'the other eight classes are drawn with their sprites too ('+JSON.stringify(cls)+')');
+ok(bardOff===0,'with Sprite art off, heroes keep the drawn look ('+bardOff+' sprite frames on the Bard)');
 // Necromancer minions (skeletons from the ultimate) use the skeleton sprite
 const minions=async on=>{await drawn('necro',on);await pg.evaluate(()=>{T.g.ult=100;T.ult()});const f0=await pg.evaluate(()=>T.allyFrames);await pg.waitForTimeout(300);return pg.evaluate(f0=>({n:T.g.allies.filter(a=>a.k==='skel').length,frames:T.allyFrames-f0}),f0)};
 const nOff=await minions(false),nOn=await minions(true);
@@ -34,4 +34,9 @@ const mon=async on=>{await pg.evaluate(on=>{document.querySelector('#ov').classL
  const f0=await pg.evaluate(()=>T.monFrames);await pg.waitForTimeout(300);return pg.evaluate(f0=>({n:T.g.en.length,frames:T.monFrames-f0}),f0)};
 const mOff=await mon(false),mOn=await mon(true);
 ok(mOff.frames===0&&mOn.n===10&&mOn.frames>=10*5,'with Sprite art on, all 10 monster types are drawn with sprites (frames in 0.3 s: off '+mOff.frames+', on '+mOn.frames+')');
+// DawnLike's hidden Platino: a slime that first appears while lifetime kills end in 777 is drawn as him
+const plat=[];const k0=await pg.evaluate(()=>T.store.kills);
+for(const k of[776,777]){await pg.evaluate(k=>{document.querySelector('#ov').classList.remove('on');T.store.sprites=true;T.store.kills=k;T.newRun();const g=T.g;g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];T.spawnE('slime');T.g.en[0].hp=T.g.en[0].max=1e9},k);await pg.waitForTimeout(150);plat.push(await pg.evaluate(()=>!!(T.g.en[0]&&T.g.en[0].plat)))}
+await pg.evaluate(k=>{T.store.kills=k},k0);
+ok(plat[0]===false&&plat[1]===true,'Platino hides as a slime only when lifetime kills end in 777 ('+JSON.stringify(plat)+')');
 console.log('errors',errs.length?errs:'none');ok(!errs.length,'no page errors');await b.close()})();

@@ -1,39 +1,38 @@
 # Sprite credits
 
-`heroes-0x72.png`: hero frames from **DungeonTileset II** by **0x72**,
-https://0x72.itch.io/dungeontileset-ii, one row per class, 9 frames of
-16 × 28 each (idle 0-3, run 4-7, hit 8):
+`dawnlike.png` holds every sprite the game draws when Settings > Sprite art is on (the default). All of it is cut
+from **DawnLike** (16x16 Universal Rogue-like tileset, v1.81) by **DragonDePlatino**, using the palette by
+**DawnBringer**. Each row is one character with its two animation frames (16 × 16 each).
 
-| HOLLOW class | 0x72 sprite |
-|---|---|
-| Crusader | knight_m |
-| Ranger | elf_m |
-| Mage | wizzard_m |
-| Assassin | lizard_m |
+Licence: **CC-BY-SA 3.0** (https://creativecommons.org/licenses/by-sa/3.0/). This file, `dawnlike.png`, is a
+rearranged excerpt of DawnLike and is shared under the same licence. The licence covers the art only; the game's
+code is not affected.
 
-`monsters-0x72.png`: monster frames from the same pack, one row per HOLLOW
-monster (row heights and frame counts are listed in `MON` in `src/draw.js`):
+As the pack's readme requests, the game hides the artist's own sprite, Platino, somewhere in the game.
 
-| HOLLOW monster | 0x72 sprite | Frames |
+| Row | HOLLOW character | DawnLike sheet (row, column) |
 |---|---|---|
-| Slime | tiny_zombie | idle 4, run 4 |
-| Skeleton | skelet | idle 4, run 4 |
-| Bat | imp | idle 4, run 4 |
-| Goblin | goblin | idle 4, run 4 |
-| Bull Beetle | masked_orc | idle 4, run 4 |
-| Tunnel Mole | chort | idle 4, run 4 |
-| Candle Acolyte | orc_shaman | idle 4, run 4 |
-| Coin Mimic | chest_mimic_open | 3 (closed to open) |
-| Gary | chest_full_open | 3 (closed to open), drawn at 4x |
-| The Landlord | big_demon | idle 4, run 4 |
+| 0 | Crusader | Characters/Player (3, 1) |
+| 1 | Ranger | Characters/Player (3, 2) |
+| 2 | Mage | Characters/Player (3, 6) |
+| 3 | Assassin | Characters/Player (4, 2) |
+| 4 | Necromancer | Characters/Player (3, 7) |
+| 5 | Berserker | Characters/Player (11, 1) |
+| 6 | Cleric | Characters/Player (4, 0) |
+| 7 | Bard | Characters/Player (3, 3) |
+| 8 | Goose (and goose allies) | Characters/Avian (4, 3) |
+| 9 | Slime | Characters/Slime (0, 3) |
+| 10 | Skeleton (and Necromancer minions) | Characters/Undead (2, 0) |
+| 11 | Bat | Characters/Avian (11, 0) |
+| 12 | Goblin | Characters/Player (14, 0) |
+| 13 | Bull Beetle | Characters/Pest (10, 0) |
+| 14 | Tunnel Mole | Characters/Rodent (2, 2) |
+| 15 | Candle Acolyte | Characters/Humanoid (2, 1) |
+| 16 | Coin Mimic | Items/Chest0 (0, 0) closed, (0, 1) open |
+| 17 | Gary | Items/Chest0 (0, 3) closed, (0, 4) open |
+| 18 | The Landlord | Characters/Demon (1, 3) |
+| 19 | Ghost ally | Characters/Undead (4, 0) |
+| 20 | Platino | Characters/Reptile (12, 3) |
 
-The Necromancer's skeleton minions reuse the skelet row (run frames, smaller
-and with a teal glow so they read as allies).
-
-The frames were taken from a public mirror of the pack on GitHub. Where the
-official files' checksums were available, the mirror's pixels were checked
-against them and are identical (the mirror re-saved the PNGs).
-
-Licence: CC0 1.0 (public domain). The creator writes on the pack page:
-"You can use this tileset for whatever you like (CC-0)." Attribution is
-not required but is given here with thanks.
+Characters use the "0" and "1" sheets of DawnLike as their two frames. The sprites were taken from a public mirror
+of the pack on GitHub (hadean-mirrors/dawnlike), whose readme carries the licence text above.

@@ -2,43 +2,45 @@
 import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,rnd,store} from './state.js';
-import heroURL from './sprites/heroes-0x72.png';
-// Sprite art trial (Settings > Sprite art): some classes are drawn with 0x72's CC0 hero frames
-// (src/sprites/CREDITS.md) instead of the drawn armour. One row per class; frames: idle 0-3, run 4-7, hit 8; 16 x 28 each.
-const HEROES=new Image();HEROES.src=heroURL;
-const HERO_ROW={crusader:0,ranger:1,mage:2,assassin:3};
-import monURL from './sprites/monsters-0x72.png';
-// The same trial for monsters: one atlas of 0x72 frames, a row per monster.
-// type: [row y, frame w, frame h, idle frames, run frames, scale]. Chests have only an opening animation.
-const MONS=new Image();MONS.src=monURL;
-const MON={slime:[0,16,16,4,4,2],skel:[16,16,16,4,4,2],bat:[32,16,16,4,4,2],gob:[48,16,16,4,4,2],beetle:[64,16,20,4,4,2],mole:[84,16,24,4,4,2],acolyte:[108,16,20,4,4,2],mimic:[128,16,16,3,0,2],gary:[144,16,16,3,0,4],landlord:[160,32,36,4,4,2]};
-export let monFrames=0,allyFrames=0;// monster frames drawn with sprites (read by the tests)
+import dlURL from './sprites/dawnlike.png';
+// Sprite art (Settings > Sprite art, on by default): heroes, monsters and allies from DawnLike by DragonDePlatino and
+// DawnBringer (CC-BY-SA 3.0, src/sprites/CREDITS.md). One 16 x 16 row per character with its two animation frames.
+const DL=new Image();DL.src=dlURL;
+// name: [row, scale, faces left]
+const SP={crusader:[0,3],ranger:[1,3],mage:[2,3],assassin:[3,3],necro:[4,3],berserker:[5,3],cleric:[6,3],bard:[7,3],goose:[8,3,1],
+ slime:[9,2],skel:[10,2],bat:[11,2],gob:[12,2],beetle:[13,2,1],mole:[14,2,1],acolyte:[15,2],mimic:[16,2],gary:[17,4],landlord:[18,4],ghost:[19,2,1],platino:[20,2]};
+const dlReady=()=>DL.complete&&DL.naturalWidth>0;
+const blitDL=(k,fr,x,y,sc,img=DL)=>ctx.drawImage(img,fr*16,SP[k][0]*16,16,16,x,y,16*sc,16*sc);
+export let monFrames=0,allyFrames=0;// monster and ally frames drawn with sprites (read by the tests)
 export const spritesOn=()=>store.sprites!==false;// on by default; Settings > Sprite art turns it off
-const spriteMon=e=>!!(spritesOn()&&MON[e.type]&&MONS.complete&&MONS.naturalWidth);
-function monSprite(e,lx){const[y,w,h,ni,nr,sc]=MON[e.type],t=e.t||0;let fr;
- if(!nr){const open=e.type==='mimic'?e.mode==='wind'||e.mode==='lunge':e.mode==='charge'||e.cd<.45;fr=open?1+Math.floor(t*8)%(ni-1):0}
- else{const still=e.stun>0||e.frz>0||e.mode==='aim'||e.mode==='wind'||e.mode==='cast'||e.mode==='tell';fr=still?Math.floor(t*6)%ni:ni+Math.floor(t*10)%nr}
- const dw=w*sc,dh=h*sc,by=e.r*.85+(e.type==='gary'?6:2),blit=()=>ctx.drawImage(MONS,fr*w,y,w,h,-dw/2,by-dh,dw,dh);
- ctx.save();if(lx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;blit();if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;blit()}ctx.restore();monFrames++}
+const spriteMon=e=>!!(spritesOn()&&SP[e.type]&&dlReady());
+// DawnLike asks for its artist's own sprite, Platino, to be hidden in the game: a slime that first shows up while
+// your lifetime kill count ends in 777 is him.
+function monSprite(e,lx){if(e.type==='slime'&&e.plat===undefined)e.plat=(store.kills||0)%1000===777;
+ const k=e.plat?'platino':e.type,[,sc,left]=SP[k],t=e.t||0;let fr;
+ if(k==='mimic'||k==='gary')fr=(k==='mimic'?e.mode==='wind'||e.mode==='lunge':e.mode==='charge'||e.cd<.45)?1:0;
+ else{const still=e.stun>0||e.frz>0||e.mode==='aim'||e.mode==='wind'||e.mode==='cast'||e.mode==='tell';fr=Math.floor(t*(still?2:5))%2}
+ const d=16*sc,by=e.r*.85+(e.type==='gary'?6:2),blit=()=>blitDL(k,fr,-d/2,by-d,sc);
+ ctx.save();if((lx<0)!==!!left)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;blit();if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;blit()}ctx.restore();monFrames++}
 export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
 // Skins and armour on the sprites: each frame is copied to a small canvas, then the helm, chest and boots bands are
-// tinted with the piece's tier colour and the whole suit is blended towards the skin colour, like the drawn armour.
-const TINT=document.createElement('canvas');TINT.width=16;TINT.height=28;const tctx=TINT.getContext('2d');
-const BANDS=[['helm',0,17],['chest',17,7],['boots',24,4]];
+// recoloured with the piece's tier colour and the whole suit is blended towards the skin colour, like the drawn armour.
+const TINT=document.createElement('canvas');TINT.width=16;TINT.height=16;const tctx=TINT.getContext('2d');
+const BANDS=[['helm',0,6],['chest',6,6],['boots',12,4]];
 export let tintFrames=0;
-// faces and hands (skin-tone pixels) are copied back after the armour tint so the heroes stay recognisable
+// faces and hands (DawnLike's skin colour) are copied back after the armour tint so the heroes stay recognisable
 let FACES=null;
-function faces(){if(FACES!==null)return FACES;try{const c=document.createElement('canvas');c.width=HEROES.naturalWidth;c.height=HEROES.naturalHeight;const x=c.getContext('2d');x.drawImage(HEROES,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
- for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2];if(!(r>170&&g>110&&r>g&&g>b&&r-b>50))a[i+3]=0}x.putImageData(d,0,0);FACES=c}catch(e){FACES=false}return FACES}
-function heroFrame(cls,fr,SK){const A=g.arm;tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,16,28);tctx.drawImage(HEROES,fr*16,HERO_ROW[cls]*28,16,28,0,0,16,28);
+function faces(){if(FACES!==null)return FACES;try{const c=document.createElement('canvas');c.width=DL.naturalWidth;c.height=DL.naturalHeight;const x=c.getContext('2d');x.drawImage(DL,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+ for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-211)+Math.abs(a[i+1]-170)+Math.abs(a[i+2]-154)>12)a[i+3]=0;x.putImageData(d,0,0);FACES=c}catch(e){FACES=false}return FACES}
+function heroFrame(cls,fr,SK){const A=g.arm,src=()=>tctx.drawImage(DL,fr*16,SP[cls][0]*16,16,16,0,0,16,16);tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,16,16);src();
  tctx.globalCompositeOperation='source-atop';let tinted=false;
  for(const[k,y,h]of BANDS)if(A[k]){tctx.globalCompositeOperation='color';tctx.globalAlpha=.55+.1*A[k];tctx.fillStyle=TC[A[k]];tctx.fillRect(0,y,16,h);
   tctx.globalCompositeOperation='source-atop';tctx.globalAlpha=.12+.05*A[k];tctx.fillRect(0,y,16,h);tinted=true}
- if(tinted){tctx.globalCompositeOperation='destination-in';tctx.globalAlpha=1;tctx.drawImage(HEROES,fr*16,HERO_ROW[cls]*28,16,28,0,0,16,28);const F=faces();tctx.globalCompositeOperation='source-over';if(F)tctx.drawImage(F,fr*16,HERO_ROW[cls]*28,16,28,0,0,16,28);tctx.globalCompositeOperation='source-atop'}
- if(SK.rainbow){tctx.globalAlpha=.45;tctx.fillStyle=`hsl(${(g.t*50)%360},55%,60%)`;tctx.fillRect(0,0,16,28);tinted=true}
- else if(SK.mix){tctx.globalAlpha=SK.mix[1]*.85;tctx.fillStyle=SK.mix[0];tctx.fillRect(0,0,16,28);tinted=true}
+ if(tinted){tctx.globalCompositeOperation='destination-in';tctx.globalAlpha=1;src();const F=faces();tctx.globalCompositeOperation='source-over';if(F)tctx.drawImage(F,fr*16,SP[cls][0]*16,16,16,0,0,16,16);tctx.globalCompositeOperation='source-atop'}
+ if(SK.rainbow){tctx.globalAlpha=.45;tctx.fillStyle=`hsl(${(g.t*50)%360},55%,60%)`;tctx.fillRect(0,0,16,16);tinted=true}
+ else if(SK.mix){tctx.globalAlpha=SK.mix[1]*.85;tctx.fillStyle=SK.mix[0];tctx.fillRect(0,0,16,16);tinted=true}
  tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;if(tinted)tintFrames++;return TINT}
-export const spriteHero=w=>!!(spritesOn()&&w&&HERO_ROW[w.cls]!==undefined&&HEROES.complete&&HEROES.naturalWidth);
+export const spriteHero=w=>!!(spritesOn()&&w&&SP[w.cls]&&SP[w.cls][0]<9&&dlReady());
 export const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},circ=(x,y,r,c)=>ell(x,y,r,r,c);
 export const rr=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
 export const seed=[];
@@ -143,9 +145,9 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  if(dropped){ctx.translate(0,8);ctx.rotate(-1.45);ctx.translate(0,-8)}
  if(p.inv>0&&w&&Math.floor(g.t*20)%2)ctx.globalAlpha=.55;if(p.stealth>0&&w)ctx.globalAlpha=.3;
  const st=w?Math.sin(walk)*2.5:0,back=fy<-.3,cls=w&&w.cls;
- if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,fr=hurt?8:moving?4+Math.floor(g.t*10)%4:Math.floor(g.t*6)%4,sc=2,wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
+ if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,fr=Math.floor(g.t*(moving?6:2))%2,sc=SP[w.cls][1],hop=moving&&!RM()?-Math.abs(Math.sin(g.t*12))*2:0,wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
   const sword=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);if(w.cls==='crusader'){const k=1+g.arm.gaunt*.18;ctx.scale(k,k)}weapon(w.wpn);ctx.restore()};
-  if(back)sword();ctx.save();if(fx<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}ctx.drawImage(heroFrame(w.cls,fr,SK),0,0,16,28,-8*sc,12-28*sc,16*sc,28*sc);ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();spriteFrames++;
+  if(back)sword();ctx.save();if((fx<0)!==!!SP[w.cls][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}const hf=heroFrame(w.cls,fr,SK),hb=()=>ctx.drawImage(hf,0,0,16,16,-8*sc,13-16*sc+hop,16*sc,16*sc);hb();if(hurt){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;hb()}ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();spriteFrames++;
   ctx.restore();swingFx(x,y,sw,w);return}
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
  const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;
@@ -236,7 +238,7 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
  if(e.stun>0){ctx.fillStyle='#ff7ac0';ctx.font='700 11px sans-serif';ctx.textAlign='center';for(let i=0;i<2;i++){const a=g.t*4+i*Math.PI;ctx.fillText('♪',e.x+Math.cos(a)*(e.r+4),e.y-e.r-6+Math.sin(a)*4)}}
  if(e.say)bubble(e.x,e.y-48,e.say.text,false)}
 export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);softShadow(0,8,7,2.5,.3);ctx.globalAlpha=Math.min(1,a.t);
- if(a.k==='skel'&&spritesOn()&&MONS.complete&&MONS.naturalWidth){const[y,w,h,ni,nr]=MON.skel,fr=ni+Math.floor(a.walk*1.5)%nr;ctx.save();if(a.face<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6;ctx.drawImage(MONS,fr*w,y,w,h,-w*.625,9-h*1.25,w*1.25,h*1.25);ctx.restore();allyFrames++}
+ if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5;ctx.save();if((a.face<0)!==!!SP[k][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;blitDL(k,fr,-8*sc,9-16*sc,sc);ctx.restore();allyFrames++}
  else if(a.k==='skel'){const b=Math.sin(a.walk);rect(-3,2,2,6+b,'#cfe9df');rect(1,2,2,6-b,'#cfe9df');rr(-4,-4,8,7,2,'#e3f5ee');circ(0,-8,5.5,'#eafaf4');circ(-2,-9,1.4,'#5fe3c0');circ(2,-9,1.4,'#5fe3c0')}
  else if(a.k==='ghost'){const s=a.face<0?-1:1,b=Math.sin(a.walk*.6)*2;ctx.globalAlpha*=.6;ctx.fillStyle='#bfe8ff';ctx.beginPath();ctx.moveTo(-7,6+b);ctx.lineTo(-7,-6);ctx.arc(0,-6,7,Math.PI,0);ctx.lineTo(7,6-b);ctx.lineTo(3,3);ctx.lineTo(0,7);ctx.lineTo(-3,3);ctx.fill();circ(s*2-2,-7,1.3,'#140e19');circ(s*2+2,-7,1.3,'#140e19')}
  else{const s=a.face<0?-1:1;ell(0,0,8,6,'#f7f7f2');ctx.strokeStyle='#f7f7f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s*4,-2);ctx.lineTo(s*6,-12);ctx.stroke();circ(s*6,-13,3.5,'#f7f7f2');ctx.fillStyle='#f29a2e';ctx.beginPath();ctx.moveTo(s*9,-14);ctx.lineTo(s*14,-12);ctx.lineTo(s*9,-11);ctx.fill();circ(s*7,-14,1,'#140e19')}
