@@ -46,7 +46,7 @@ export function update(dt){
  if(p.dash>0&&(p.dashA!=null||!ml)){const a=p.dashA!=null?p.dashA:p.face;mx=Math.cos(a);my=Math.sin(a)}else if(p.dash<=0)p.dashA=null;
  p.x=clamp(p.x+mx*v*dt+p.kx*dt,X0+10,X1-10);p.y=clamp(p.y+my*v*dt+p.ky*dt,Y0+12,Y1-10);p.kx*=Math.exp(-9*dt);p.ky*=Math.exp(-9*dt);if(p.dash>0&&p.dhit){for(const e of inR(p.dhit.r))if(!p.dhit.hits.includes(e)){p.dhit.hits.push(e);withPow(p.dhit.pow,()=>p.dhit.fn(e))}}else if(p.dash<=0)p.dhit=null;
  if(p.dash>0&&g.combo.spiked){p.spk=p.spk||[];for(const e of inR(16))if(!p.spk.includes(e)){p.spk.push(e);hit(e,(15+g.arm.chest*4)*3,false,1)}}else if(p.dash<=0)p.spk=null;
- p.inv-=dt;p.atk-=dt;p.mom-=dt;p.sw=Math.max(0,p.sw-dt*4.5);p.dash-=dt;p.dcd-=dt;
+ p.inv-=dt;p.atk-=dt;p.mom-=dt;p.sw=Math.max(0,p.sw-dt*4.5);p.act=Math.max(0,(p.act||0)-dt*4);p.dash-=dt;p.dcd-=dt;
  if(p.dash>0&&Math.random()<.6)g.parts.push({x:p.x+rnd(-4,4),y:p.y+10,vx:0,vy:20,t:0,life:.3,c:'#ffb347',r:2.5});
  if(I.wantUlt)ult();I.wantUlt=false;for(let i=0;i<2;i++){p.scd[i]-=dt;if(I.wantSk[i])skill(i);I.wantSk[i]=false}
  if(p.atk<=0){if(store.manual){if(keys.KeyJ||I.mouseHeld||I.wantAtk)fire(p.face)}else{const t=nearest(CL[p.w.cls].range);if(t)fire(Math.atan2(t.y-p.y,t.x-p.x))}}I.wantAtk=false;
@@ -82,7 +82,7 @@ export function melee(ang,range,arc,m){p.sw=1;p.swR=range;p.swA=arc;p.swAng=ang;
  for(const e of g.en){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<range+e.r&&(angd(Math.atan2(e.y-p.y,e.x-p.x),ang)<arc||d<e.r+12)){const[dd,c]=roll(m);hit(e,dd,c);onHit(e);any=true}}
  for(const s of g.shots)if(!s.fr&&Math.hypot(s.x-p.x,s.y-p.y)<range){s.dead=1;burst(s.x,s.y,'#ddd',4,60)}
  if(any)g.shake=Math.max(g.shake,3)}
-export function fire(ang){const k=p.w.cls,C=CL[k],L=g.arm.gaunt;p.face=ang;p.atk=C.cd*(p.frenzy>0?.45:1)*(p.rage>0?.7:1)*(k==='goose'?1-.1*L:1)/(1+.2*g.up.swift+.05*MI('haste'))/(p.mom>0?1.3:1);sfx(C.melee?'swing':'shoot');
+export function fire(ang){const k=p.w.cls,C=CL[k],L=g.arm.gaunt;p.face=ang;p.act=1;p.atk=C.cd*(p.frenzy>0?.45:1)*(p.rage>0?.7:1)*(k==='goose'?1-.1*L:1)/(1+.2*g.up.swift+.05*MI('haste'))/(p.mom>0?1.3:1);sfx(C.melee?'swing':'shoot');
  const fan=(n,sp,fn)=>{for(let i=0;i<n;i++)fn(ang+(i-(n-1)/2)*sp)},mm=n=>1-.12*(n-1),n0=g.ps.length;
  if(k==='crusader')melee(ang,52+10*L,1.15,1.1+.15*L);
  else if(k==='berserker')melee(ang,48+8*L,Math.PI,1+.15*L);
@@ -148,14 +148,14 @@ export function kill(e){if(e.dead)return;e.dead=1;g.kills++;if(g.choose)store.ki
 export function hurt(a,vx,vy){buzz(18);if(p.holy>0)return;if(p.bulw>0){burst(p.x,p.y,'#ffe08a',6,80);p.inv=.25;return}if(p.w.cls==='assassin'&&Math.random()<.3){p.inv=.35;txt(p.x,p.y-26,'dodge','#5fe3c0');return}if(p.w.cls==='crusader')a*=.6;sfx('hurt');p.hp-=a;p.inv=.7+.1*g.arm.boots;const l=Math.hypot(vx,vy)||1;p.kx=vx/l*260;p.ky=vy/l*260;g.shake=7;burst(p.x,p.y,'#ef6a47',10,120);if(p.hp>0&&Math.random()<.35&&!g.bub)say(pick(p.w.hurt))}
 export function updEnemy(e,dt){
  const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;let s=e.spd*60*(e.slow>0?.6:1),vx=0,vy=0;if(e.slow>0)e.slow-=dt;if(e.vuln>0)e.vuln-=dt;
- e.t+=dt;e.age=(e.age||0)+dt;e.flash-=dt;if(e.say&&(e.say.t-=dt)<=0)e.say=null;
+ e.t+=dt;e.age=(e.age||0)+dt;e.flash-=dt;e.bite=Math.max(0,(e.bite||0)-dt);if(e.say&&(e.say.t-=dt)<=0)e.say=null;
  if(e.poisT>0){e.poisT-=dt;e.hp-=e.pois*e.poisD*dt;if(Math.random()<dt*8)g.parts.push({x:e.x+rnd(-6,6),y:e.y-2,vx:0,vy:-30,t:0,life:.5,c:'#8fdc5a',r:2});if(e.hp<=0)return kill(e)}
  if(e.frz>0||e.stun>0||e.root>0){e.frz-=dt;e.stun-=dt;e.root-=dt;e.x=clamp(e.x+e.kx*dt,X0+e.r,X1-e.r);e.y=clamp(e.y+e.ky*dt,Y0+e.r*.6,Y1-e.r);e.kx*=Math.exp(-8*dt);e.ky*=Math.exp(-8*dt);if(e.burn>0){e.burn-=dt;e.hp-=8*dt;if(e.hp<=0)return kill(e)}return}
  if(e.burn>0){e.burn-=dt;e.hp-=8*dt;if(Math.random()<dt*14)g.parts.push({x:e.x+rnd(-6,6),y:e.y-4,vx:0,vy:-40,t:0,life:.45,c:pick(['#ffb347','#ff6b2b']),r:2.5});if(e.hp<=0)return kill(e)}
  if(e.type==='slime'){s*=.35+Math.abs(Math.sin(e.t*3));vx=ux*s;vy=uy*s}
  else if(e.type==='skel'){vx=ux*s;vy=uy*s}
  else if(e.type==='bat'){const w=Math.sin(e.t*5)*.9;vx=(ux*Math.cos(w)-uy*Math.sin(w))*s;vy=(uy*Math.cos(w)+ux*Math.sin(w))*s}
- else if(e.type==='gob'){const k=d<130?-1:d>190?1:0;vx=(ux*k-uy*.4)*s;vy=(uy*k+ux*.4)*s;if((e.cd-=dt)<=0){e.cd=rnd(1.8,2.6)/D().spd;shoot(e.x,e.y,ux,uy,210,'arrow',e.dmg)}}
+ else if(e.type==='gob'){const k=d<130?-1:d>190?1:0;vx=(ux*k-uy*.4)*s;vy=(uy*k+ux*.4)*s;if((e.cd-=dt)<=0){e.cd=rnd(1.8,2.6)/D().spd;e.bite=.3;shoot(e.x,e.y,ux,uy,210,'arrow',e.dmg)}}
  else if(e.type==='beetle'){const cs=300*D().spd;
   if(e.mode==='aim'){if((e.mt-=dt)<=0){e.mode='charge';e.mt=.9;e.vx=e.ax*cs;e.vy=e.ay*cs;sfx('swing')}}
   else if(e.mode==='charge'){vx=e.vx;vy=e.vy;e.mt-=dt;const nx=e.x+vx*dt,ny=e.y+vy*dt;if(nx<X0+e.r||nx>X1-e.r||ny<Y0+e.r*.6||ny>Y1-e.r){e.mode='walk';e.stun=1.2;e.cd=rnd(2.4,3.2);g.shake=Math.max(g.shake,4);burst(e.x,e.y,'#c9b8a0',10,110);vx=vy=0}else if(e.mt<=0){e.mode='walk';e.cd=rnd(2.4,3.2)}}
@@ -179,7 +179,7 @@ export function updEnemy(e,dt){
    else if(r<.78){const n=mad?16:12;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+e.t;shoot(e.x,e.y,Math.cos(a),Math.sin(a),150,'coin',10)}}
    else for(let i=0;i<2;i++){const x=e.x+rnd(-40,40),y=e.y+40;g.en.push({type:'slime',x,y,hp:30,max:30,spd:.7,r:11,dmg:10,t:0,cd:9,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0})}}}
  e.x=clamp(e.x+(vx+e.kx)*dt,X0+e.r,X1-e.r);e.y=clamp(e.y+(vy+e.ky)*dt,Y0+e.r*.6,Y1-e.r);e.kx*=Math.exp(-8*dt);e.ky*=Math.exp(-8*dt);
- if(d<e.r+11&&p.dash<=0&&p.inv<=0){hurt(e.dmg,ux,uy);if(g.sp.thorns)hit(e,15+g.arm.chest*4,false)}}
+ if(d<e.r+11&&p.dash<=0&&p.inv<=0){e.bite=.35;hurt(e.dmg,ux,uy);if(g.sp.thorns)hit(e,15+g.arm.chest*4,false)}}
 // Burrowed moles travel under the floor towards the wearer, crack the ground for 0.7 s, then pop up and bite.
 // Hidden mimics sit still as a scrap pile until the wearer comes close (or the room is otherwise clear), twitch for 0.5 s, then wake.
 export function updUnder(e,dt){e.t+=dt;

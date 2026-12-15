@@ -16,12 +16,26 @@ export const spritesOn=()=>store.sprites!==false;// on by default; Settings > Sp
 const spriteMon=e=>!!(spritesOn()&&SP[e.type]&&dlReady());
 // DawnLike asks for its artist's own sprite, Platino, to be hidden in the game: a slime that first shows up while
 // your lifetime kill count ends in 777 is him.
+// Motion on top of the two-frame sprites: hops and squash while walking, a tremble and swell while winding up, a
+// stretch while charging, a forward snap when biting or shooting, and a squash when hit. Reduce motion keeps only the frames.
 function monSprite(e,lx){if(e.type==='slime'&&e.plat===undefined)e.plat=(store.kills||0)%1000===777;
- const k=e.plat?'platino':e.type,[,sc,left]=SP[k],t=e.t||0;let fr;
- if(k==='mimic'||k==='gary')fr=(k==='mimic'?e.mode==='wind'||e.mode==='lunge':e.mode==='charge'||e.cd<.45)?1:0;
- else{const still=e.stun>0||e.frz>0||e.mode==='aim'||e.mode==='wind'||e.mode==='cast'||e.mode==='tell';fr=Math.floor(t*(still?2:5))%2}
- const d=16*sc,by=e.r*.85+(e.type==='gary'?6:2),blit=()=>blitDL(k,fr,-d/2,by-d,sc);
- ctx.save();if((lx<0)!==!!left)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;blit();if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;blit()}ctx.restore();monFrames++}
+ const k=e.plat?'platino':e.type,[,sc,left]=SP[k],t=e.t||0,chest=k==='mimic'||k==='gary';let fr;
+ const still=e.stun>0||e.frz>0||e.mode==='aim'||e.mode==='wind'||e.mode==='cast'||e.mode==='tell';
+ if(chest)fr=(k==='mimic'?e.mode==='wind'||e.mode==='lunge':e.mode==='charge'||e.cd<.45)?1:0;else fr=Math.floor(t*(still?2:5))%2;
+ const d=16*sc,by=e.r*.85+(e.type==='gary'?6:2),fwd=left?-1:1;let ox=0,oy=0,sx=1,sy=1,rot=0;
+ if(!RM()&&!(e.frz>0)){
+  if(k==='slime'||k==='platino'){const q=Math.sin(t*7);sx=1+.1*q;sy=1-.1*q}
+  else if(k==='bat'||k==='ghost'){oy=-3-Math.sin(t*9)*3;rot=Math.sin(t*4.5)*.08}
+  else if(!still&&!chest&&e.mode!=='charge'&&e.mode!=='lunge'){const sp=k==='landlord'?5:9,ph=t*sp,land=1-Math.abs(Math.sin(ph));oy=-Math.abs(Math.sin(ph))*(k==='landlord'?3:2.5);sx=1+.08*land;sy=1-.08*land;rot=.06*Math.sin(ph)}
+  if(e.mode==='wind'||e.mode==='aim'||e.mode==='cast'||e.mode==='tell'||(chest&&fr)){ox+=Math.sin(t*70)*1.2;const sw=1+.06*(.5+.5*Math.sin(t*14));sx*=sw;sy*=sw}
+  if(e.mode==='charge'||e.mode==='lunge'){sx*=1.18;sy*=.86;rot+=fwd*.12}
+  if(e.bite>0){const q=Math.sin((1-e.bite/.35)*Math.PI);ox+=fwd*5*q;sx*=1+.15*q;sy*=1-.1*q;rot+=fwd*.1*q}
+  if(e.flash>0){sx*=1.12;sy*=.88}
+  if(e.stun>0)rot+=Math.sin(t*6)*.15}
+ const blit=()=>blitDL(k,fr,-d/2,-d,sc);
+ ctx.save();if((lx<0)!==!!left)ctx.scale(-1,1);ctx.translate(ox,by+oy);ctx.rotate(rot);ctx.scale(sx,sy);ctx.imageSmoothingEnabled=false;blit();if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;blit()}ctx.restore();monFrames++}
+// footstep dust behind moving heroes (world positions, fade in 0.35 s)
+const DUST=[];let lastStep=-1;
 export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
 // Skins and armour on the sprites: each frame is copied to a small canvas, then the helm, chest and boots bands are
 // recoloured with the piece's tier colour and the whole suit is blended towards the skin colour, like the drawn armour.
@@ -145,9 +159,15 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  if(dropped){ctx.translate(0,8);ctx.rotate(-1.45);ctx.translate(0,-8)}
  if(p.inv>0&&w&&Math.floor(g.t*20)%2)ctx.globalAlpha=.55;if(p.stealth>0&&w)ctx.globalAlpha=.3;
  const st=w?Math.sin(walk)*2.5:0,back=fy<-.3,cls=w&&w.cls;
- if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,fr=Math.floor(g.t*(moving?6:2))%2,sc=SP[w.cls][1],hop=moving&&!RM()?-Math.abs(Math.sin(g.t*12))*2:0,wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
+ if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,step=Math.floor(walk/Math.PI),fr=moving?step%2:Math.floor(g.t*2)%2,sc=SP[w.cls][1],rm=RM(),hop=moving&&!rm?-Math.abs(Math.sin(walk))*3:0,
+  C=CL[w.cls]||{},melee=!!C.melee,a=w===p.w&&!rm?p.act||0:0,q=Math.sin(Math.min(1,(1-a)/.85)*Math.PI)*(a>0?1:0);let lo=0,rot=0,ssx=1,ssy=1;
+  if(a>0){if(melee){const pre=1-a<.15?-(1-a)/.15:0;lo=pre*2+q*5;rot=.18*q;ssx=1+.1*q;ssy=1-.07*q}else{lo=-3*q;rot=-.08*q;ssx=1-.06*q;ssy=1+.05*q}}
+  if(moving&&!rm&&step!==lastStep&&w===p.w){lastStep=step;DUST.push({x:x-fx*6+(step%2?3:-3),y:y+12,t:g.t});if(DUST.length>8)DUST.shift()}
+  for(const u of DUST){const age=g.t-u.t;if(age<0||age>.35)continue;ctx.fillStyle=`rgba(190,170,150,${.35*(1-age/.35)})`;ctx.beginPath();ctx.ellipse(u.x-x,u.y-y-age*8,3+age*12,1.5+age*4,0,0,7);ctx.fill()}
+  ctx.translate(fx*lo,fy*lo*.6);ctx.translate(0,13);ctx.rotate(rot*(fx<0?-1:1));ctx.scale(ssx,ssy);ctx.translate(0,-13);
+  const wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
   const sword=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);if(w.cls==='crusader'){const k=1+g.arm.gaunt*.18;ctx.scale(k,k)}weapon(w.wpn);ctx.restore()};
-  if(back)sword();ctx.save();if((fx<0)!==!!SP[w.cls][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}const hf=heroFrame(w.cls,fr,SK),hb=()=>ctx.drawImage(hf,0,0,16,16,-8*sc,13-16*sc+hop,16*sc,16*sc);hb();if(hurt){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;hb()}ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();spriteFrames++;
+  if(back)sword();ctx.save();if((fx<0)!==!!SP[w.cls][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}const hf=heroFrame(w.cls,fr,SK),hb=()=>ctx.drawImage(hf,0,0,16,16,-8*sc,13-16*sc+hop,16*sc,16*sc);hb();if(hurt){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;hb()}ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();if(!melee&&a>.55){const r=7*(a-.55)/.45,col={mage:'#8fd3ff',necro:'#7dffa0',cleric:'#ffe08a',bard:'#ff9ad5'}[w.cls]||'#fff7d0';ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(hx*1.7,hy*1.7-4,r,0,7);ctx.fill();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}spriteFrames++;
   ctx.restore();swingFx(x,y,sw,w);return}
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
  const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;
@@ -238,7 +258,7 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
  if(e.stun>0){ctx.fillStyle='#ff7ac0';ctx.font='700 11px sans-serif';ctx.textAlign='center';for(let i=0;i<2;i++){const a=g.t*4+i*Math.PI;ctx.fillText('♪',e.x+Math.cos(a)*(e.r+4),e.y-e.r-6+Math.sin(a)*4)}}
  if(e.say)bubble(e.x,e.y-48,e.say.text,false)}
 export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);softShadow(0,8,7,2.5,.3);ctx.globalAlpha=Math.min(1,a.t);
- if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5;ctx.save();if((a.face<0)!==!!SP[k][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;blitDL(k,fr,-8*sc,9-16*sc,sc);ctx.restore();allyFrames++}
+ if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5;ctx.save();if((a.face<0)!==!!SP[k][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;blitDL(k,fr,-8*sc,9-16*sc+(RM()||k==='ghost'?0:-Math.abs(Math.sin(a.walk*.8*Math.PI/2))*2),sc);ctx.restore();allyFrames++}
  else if(a.k==='skel'){const b=Math.sin(a.walk);rect(-3,2,2,6+b,'#cfe9df');rect(1,2,2,6-b,'#cfe9df');rr(-4,-4,8,7,2,'#e3f5ee');circ(0,-8,5.5,'#eafaf4');circ(-2,-9,1.4,'#5fe3c0');circ(2,-9,1.4,'#5fe3c0')}
  else if(a.k==='ghost'){const s=a.face<0?-1:1,b=Math.sin(a.walk*.6)*2;ctx.globalAlpha*=.6;ctx.fillStyle='#bfe8ff';ctx.beginPath();ctx.moveTo(-7,6+b);ctx.lineTo(-7,-6);ctx.arc(0,-6,7,Math.PI,0);ctx.lineTo(7,6-b);ctx.lineTo(3,3);ctx.lineTo(0,7);ctx.lineTo(-3,3);ctx.fill();circ(s*2-2,-7,1.3,'#140e19');circ(s*2+2,-7,1.3,'#140e19')}
  else{const s=a.face<0?-1:1;ell(0,0,8,6,'#f7f7f2');ctx.strokeStyle='#f7f7f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s*4,-2);ctx.lineTo(s*6,-12);ctx.stroke();circ(s*6,-13,3.5,'#f7f7f2');ctx.fillStyle='#f29a2e';ctx.beginPath();ctx.moveTo(s*9,-14);ctx.lineTo(s*14,-12);ctx.lineTo(s*9,-11);ctx.fill();circ(s*7,-14,1,'#140e19')}

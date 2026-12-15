@@ -39,4 +39,9 @@ const plat=[];const k0=await pg.evaluate(()=>T.store.kills);
 for(const k of[776,777]){await pg.evaluate(k=>{document.querySelector('#ov').classList.remove('on');T.store.sprites=true;T.store.kills=k;T.newRun();const g=T.g;g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];T.spawnE('slime');T.g.en[0].hp=T.g.en[0].max=1e9},k);await pg.waitForTimeout(150);plat.push(await pg.evaluate(()=>!!(T.g.en[0]&&T.g.en[0].plat)))}
 await pg.evaluate(k=>{T.store.kills=k},k0);
 ok(plat[0]===false&&plat[1]===true,'Platino hides as a slime only when lifetime kills end in 777 ('+JSON.stringify(plat)+')');
+// attack animation pulses: firing sets p.act, a monster that bites sets e.bite (both drawn as a lunge or recoil)
+const pulse=await pg.evaluate(()=>{T.store.reduceMotion=false;T.newRun();const g=T.g,p=T.p;g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];p.hp=p.max=1e9;p.inv=0;p.dash=0;p.atk=0;T.fire(0);const act=p.act;
+ T.spawnE('skel');const e=g.en[0];e.x=p.x+5;e.y=p.y;e.hp=e.max=1e9;let bit=0;for(let i=0;i<30&&!bit;i++){p.inv=0;T.update(1/60);bit=e.bite||0}return{act,bit}});
+await pg.waitForTimeout(300);
+ok(pulse.act===1&&pulse.bit>0,'attacks start an animation pulse for the hero and the monster ('+JSON.stringify(pulse)+')');
 console.log('errors',errs.length?errs:'none');ok(!errs.length,'no page errors');await b.close()})();
