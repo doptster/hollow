@@ -6,9 +6,9 @@ import dlURL from './sprites/dawnlike.png';
 // Sprite art (Settings > Sprite art, on by default): heroes, monsters and allies from DawnLike by DragonDePlatino and
 // DawnBringer (CC-BY-SA 3.0, src/sprites/CREDITS.md). One 16 x 16 row per character with its two animation frames.
 const DL=new Image();DL.src=dlURL;
-// name: [row, scale, faces left]
+// name: [row, scale, faces left]. Heroes and regular monsters share 3x (48 px); the two bosses are 4x.
 const SP={crusader:[0,3],ranger:[1,3],mage:[2,3],assassin:[3,3],necro:[4,3],berserker:[5,3],cleric:[6,3],bard:[7,3],goose:[8,3,1],
- slime:[9,2],skel:[10,2],bat:[11,2],gob:[12,2],beetle:[13,2,1],mole:[14,2,1],acolyte:[15,2],mimic:[16,2],gary:[17,4],landlord:[18,4],ghost:[19,2,1],platino:[20,2]};
+ slime:[9,3],skel:[10,3],bat:[11,3],gob:[12,3],beetle:[13,3,1],mole:[14,3,1],acolyte:[15,3],mimic:[16,3],gary:[17,4],landlord:[18,4],ghost:[19,3,1],platino:[20,3]};
 const dlReady=()=>DL.complete&&DL.naturalWidth>0;
 const blitDL=(k,fr,x,y,sc,img=DL)=>ctx.drawImage(img,fr*16,SP[k][0]*16,16,16,x,y,16*sc,16*sc);
 export let monFrames=0,allyFrames=0;// monster and ally frames drawn with sprites (read by the tests)
