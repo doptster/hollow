@@ -44,4 +44,9 @@ const pulse=await pg.evaluate(()=>{T.store.reduceMotion=false;T.newRun();const g
  T.spawnE('skel');const e=g.en[0];e.x=p.x+5;e.y=p.y;e.hp=e.max=1e9;let bit=0;for(let i=0;i<30&&!bit;i++){p.inv=0;T.update(1/60);bit=e.bite||0}return{act,bit}});
 await pg.waitForTimeout(300);
 ok(pulse.act===1&&pulse.bit>0,'attacks start an animation pulse for the hero and the monster ('+JSON.stringify(pulse)+')');
+// power looks: aura, shards and wings stack up at 5, 9 and 13 total armour tiers, on both looks, and only on the worn hero
+const pw=async(tiers,sp)=>{await pg.evaluate(([t,sp])=>{document.querySelector('#ov').classList.remove('on');T.store.sprites=sp;T.newRun();const g=T.g,p=T.p;g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];p.hp=p.max=1e9;
+ const k=['helm','chest','gaunt','boots'];k.forEach((s,i)=>{g.arm[s]=Math.floor(t/4)+(i<t%4?1:0)})},[tiers,sp]);const f0=await pg.evaluate(()=>T.powerFrames);await pg.waitForTimeout(300);return pg.evaluate(f0=>({stage:T.powerStage(),frames:T.powerFrames-f0}),f0)};
+const P={};for(const n of[4,5,9,13,16])P[n]=await pw(n,true);const pDrawn=await pw(9,false);
+ok(P[4].stage===0&&P[4].frames===0&&P[5].stage===1&&P[9].stage===2&&P[13].stage===3&&P[16].stage===3&&P[13].frames>5&&pDrawn.frames>5,'power looks grow in stages with total armour tiers, on sprite and drawn heroes ('+JSON.stringify({...P,drawn:pDrawn})+')');
 console.log('errors',errs.length?errs:'none');ok(!errs.length,'no page errors');await b.close()})();

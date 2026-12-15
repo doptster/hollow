@@ -152,6 +152,24 @@ export function weapon(t){ctx.lineCap='round';const L=(c,w,x1,x2)=>{ctx.strokeSt
  else if(t==='brolly'){L('#2a2133',2,0,20);ctx.fillStyle='#8e6fc2';ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(18,-4);ctx.lineTo(20,0);ctx.lineTo(18,4);ctx.fill()}
  else{L('#b07a40',2.5,0,20);for(let i=-3;i<=3;i+=1.5){ctx.strokeStyle='#c9c4b8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(20,i);ctx.lineTo(26,i*1.6);ctx.stroke()}}}
 let lastWalk=0;
+// Power looks: effects that stack up as the wearer's armour grows (total tiers of helm, chest, weapon and boots, out of 16).
+// Stage 1 at 5 tiers: soul aura. Stage 2 at 9: plus orbiting shards. Stage 3 at 13: plus ghost wings.
+export const powerStage=()=>{const A=g.arm||{},n=(A.helm||0)+(A.chest||0)+(A.gaunt||0)+(A.boots||0);return n>=13?3:n>=9?2:n>=5?1:0};
+const phash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+export let powerFrames=0;
+// Drawn in hero-local space: feet at (0,13), the sample sheet's 80 px hero scaled to the game's 48 px.
+function powerFx(front,st){const t=RM()?1.3:g.t,ba=ctx.globalAlpha;ctx.save();ctx.translate(0,13);ctx.scale(.6,.6);
+ if(!front){
+  if(st>=3){const flap=Math.sin(t*2.6)*.28;for(const s of[-1,1]){ctx.save();ctx.translate(s*6,-52);ctx.scale(s*1.25,1.25);ctx.rotate(-.25-flap);
+   for(let i=0;i<5;i++){const a=-.15+i*.32,len=58-i*7;ctx.save();ctx.rotate(a);const gr=ctx.createLinearGradient(0,0,len,0);gr.addColorStop(0,'rgba(220,255,246,.85)');gr.addColorStop(1,'rgba(95,227,192,.05)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,-3);ctx.quadraticCurveTo(len*.55,-12,len,0);ctx.quadraticCurveTo(len*.55,5,0,4);ctx.fill();ctx.restore()}ctx.restore()}}
+  const pu=.5+.5*Math.sin(t*2.4),gr=ctx.createRadialGradient(0,-6,4,0,-6,58);gr.addColorStop(0,`rgba(95,227,192,${.38+.18*pu})`);gr.addColorStop(1,'rgba(95,227,192,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,-4,58,24,0,0,7);ctx.fill();
+  ctx.strokeStyle=`rgba(95,227,192,${.5+.3*pu})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-2,30+4*pu,10+1.5*pu,0,0,7);ctx.stroke()}
+ else for(let i=0;i<9;i++){const u=(t*.35+phash(i))%1,px=(phash(i+9)-.5)*56+Math.sin(t*2+i)*4,py=-4-u*92;ctx.globalAlpha=ba*(1-u)*.9;ctx.fillStyle=i%3?'#5fe3c0':'#c9fff0';ctx.fillRect(Math.round(px),Math.round(py),3,3)}
+ ctx.globalAlpha=ba;
+ if(st>=2)for(let i=0;i<3;i++){const a=t*1.6+i*2.094,z=Math.sin(a);if((z>0)!==front)continue;const px=Math.cos(a)*46,py=-40+z*14;ctx.save();ctx.translate(px,py);ctx.rotate(t*3+i);const k=front?1:.8;ctx.scale(k,k);
+   ctx.fillStyle=front?'#bfe9ff':'#7fb5d6';ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(5,0);ctx.lineTo(0,9);ctx.lineTo(-5,0);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(-1,-6,2,5);ctx.restore();
+   ctx.fillStyle='rgba(127,200,255,.18)';ctx.beginPath();ctx.arc(px,py,10,0,7);ctx.fill()}
+ ctx.restore();if(front)powerFrames++}
 export function drawHero(x,y,face,w,sw,walk,dropped){
  const A=g.arm,fx=Math.cos(face),fy=Math.sin(face),SK=SKINS[store.skin]||SKINS.plain,col=k=>skinCol(A[k]?TC[A[k]]:SLOTS[k].c0,SK),glow=!w||g.corr>=40;
  ctx.save();ctx.translate(x,y);softShadow(0,12,12,4,.35);
@@ -159,6 +177,7 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  if(dropped){ctx.translate(0,8);ctx.rotate(-1.45);ctx.translate(0,-8)}
  if(p.inv>0&&w&&Math.floor(g.t*20)%2)ctx.globalAlpha=.55;if(p.stealth>0&&w)ctx.globalAlpha=.3;
  const st=w?Math.sin(walk)*2.5:0,back=fy<-.3,cls=w&&w.cls;
+ const pst=w&&w===p.w&&!dropped?powerStage():0;if(pst)powerFx(false,pst);
  if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,step=Math.floor(walk/Math.PI),fr=moving?step%2:Math.floor(g.t*2)%2,sc=SP[w.cls][1],rm=RM(),hop=moving&&!rm?-Math.abs(Math.sin(walk))*3:0,
   C=CL[w.cls]||{},melee=!!C.melee,a=w===p.w&&!rm?p.act||0:0,q=Math.sin(Math.min(1,(1-a)/.85)*Math.PI)*(a>0?1:0);let lo=0,rot=0,ssx=1,ssy=1;
   if(a>0){if(melee){const pre=1-a<.15?-(1-a)/.15:0;lo=pre*2+q*5;rot=.18*q;ssx=1+.1*q;ssy=1-.07*q}else{lo=-3*q;rot=-.08*q;ssx=1-.06*q;ssy=1+.05*q}}
@@ -168,7 +187,7 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
   const wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
   const sword=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);if(w.cls==='crusader'){const k=1+g.arm.gaunt*.18;ctx.scale(k,k)}weapon(w.wpn);ctx.restore()};
   if(back)sword();ctx.save();if((fx<0)!==!!SP[w.cls][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}const hf=heroFrame(w.cls,fr,SK),hb=()=>ctx.drawImage(hf,0,0,16,16,-8*sc,13-16*sc+hop,16*sc,16*sc);hb();if(hurt){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;hb()}ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();if(!melee&&a>.55){const r=7*(a-.55)/.45,col={mage:'#8fd3ff',necro:'#7dffa0',cleric:'#ffe08a',bard:'#ff9ad5'}[w.cls]||'#fff7d0';ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(hx*1.7,hy*1.7-4,r,0,7);ctx.fill();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}spriteFrames++;
-  ctx.restore();swingFx(x,y,sw,w);return}
+  ctx.restore();if(pst){ctx.save();ctx.translate(x,y);powerFx(true,pst);ctx.restore()}swingFx(x,y,sw,w);return}
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
  const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;
  if(w&&!back){if(cls==='crusader')cape(w,false,walk);if(cls==='ranger')quiver();if(cls==='goose')gooseTail()}
@@ -200,6 +219,7 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  else if(w)ell(0,-9,5,2.5,w.hair);
  if(cls&&!back){const vx=fx*2.5;emblem(cls,vx,-20,.72,(CLS_LOOK[cls]||[0,'#fff'])[1])}
  if(cls)classMark(cls,fx,back,g.t);
+ if(pst)powerFx(true,pst);
  ctx.restore();
  swingFx(x,y,sw,w)}
 function swingFx(x,y,sw,w){if(sw>0&&w){const a0=p.swAng-p.swA,tip=a0+(1-sw*sw)*2*p.swA,n=7;ctx.lineCap='round';for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n;ctx.strokeStyle=hexA(CLS_FX[w.cls]||'#ffffff',sw*.6*u1);ctx.lineWidth=1+3*u1;ctx.beginPath();ctx.arc(x,y-2,p.swR,a0+(tip-a0)*u0,a0+(tip-a0)*u1);ctx.stroke()}ctx.lineCap='butt'}}
