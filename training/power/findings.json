@@ -1,0 +1,7 @@
+[
+ {"title":"New players almost never see a power look.","text":"On a fresh save the bot reaches Stage 1 (5 total armour tiers) in only 1–11% of runs, and only around floor 8–9 in Act II. Stages 2 and 3 never appeared in 1,200 fresh-save runs. Armour drops come too slowly for a single run to get far up the 16-tier ladder."},
+ {"title":"With a full workshop, Stage 2 is the normal look.","text":"Buying all four armour upgrades twice starts the suit at 8 tiers, so Stage 1 shows from floor 1. Stage 2 (shards) follows in 90–99% of runs, typically by floor 4, and in 60–75% of runs before Act I ends."},
+ {"title":"The wings are a rare sight.","text":"Stage 3 (13 tiers) appeared in only 1.5–6% of full-workshop runs, around floors 7–9, and never on a fresh save. Most players will only see wings in long Endless runs. If the wings should be a regular late-run reward, the thresholds could come down (for example 3, 6 and 10 tiers). Nothing was changed; this is a design choice."},
+ {"title":"Side finding: the armour workshop makes runs very safe.","text":"With all four armour upgrades maxed, the bot cleared Act II in 99–100% of runs on both Normal and Cursed, at every skill level. On a fresh save the expert cleared 72% (Normal) and 10% (Cursed). The workshop's starting armour may be worth a balance look. Nothing was changed."},
+ {"title":"Balance is unchanged.","text":"Fresh-save Act I win rates (Normal expert 91%, average 93%, casual 85%) match earlier evaluations, so recording stages did not change how runs play."}
+]
