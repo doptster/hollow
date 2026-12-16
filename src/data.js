@@ -251,3 +251,5 @@ export const DIARY=[
  {at:15,t:"Mortimer's curse: 'May you never be empty, and never be full.' Reginald took me off that very night and ran. I have been hungry ever since."},
  {at:30,t:"Found Reginald's name scratched inside my left boot. Under it, smaller: 'Sorry.' I am not sure how I feel. I am armour. I feel hungry."},
  {at:50,t:"I know where Mortimer lives now. Below Gary. Gary guards the coins, and the coins were always the tab. Next time, I'm going deeper."}];
+// Power looks: total armour tiers (helm, chest, weapon and boots, out of 16) at which stages 1, 2 and 3 begin.
+export const POWER_TIERS=[3,6,10];

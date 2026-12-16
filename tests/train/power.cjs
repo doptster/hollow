@@ -1,5 +1,5 @@
 // Power-look evaluation: the trained policy plays full runs (going deeper into Act II after Gary) and records the
-// floor on which the suit first reaches each power-look stage (total armour tiers 5, 9 and 13).
+// floor on which the suit first reaches each power-look stage (total armour tiers 3, 6 and 10; POWER_TIERS in src/data.js).
 // Reports, per difficulty and player skill, the share of runs reaching each stage (95% Wilson interval) and the
 // median floor where it happens, for a fresh save and for a veteran with every armour workshop upgrade (2 each).
 // Usage: node tests/train/power.cjs [--seeds 100] [--dir training/power] [--policy training/tuned/best-policy.json]

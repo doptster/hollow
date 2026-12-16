@@ -1,5 +1,5 @@
 // Everything drawn on the canvas: room, wearer, monsters, projectiles, effects and HUD.
-import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC} from './data.js';
+import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC,POWER_TIERS} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,rnd,store} from './state.js';
 // DawnLike redrawn at 6x with smooth outlines and soft shading (scripts/hd-sprites.py makes both from sprites/dawnlike.png)
@@ -157,8 +157,8 @@ export function weapon(t){ctx.lineCap='round';const L=(c,w,x1,x2)=>{ctx.strokeSt
  else{L('#b07a40',2.5,0,20);for(let i=-3;i<=3;i+=1.5){ctx.strokeStyle='#c9c4b8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(20,i);ctx.lineTo(26,i*1.6);ctx.stroke()}}}
 let lastWalk=0;
 // Power looks: effects that stack up as the wearer's armour grows (total tiers of helm, chest, weapon and boots, out of 16).
-// Stage 1 at 5 tiers: soul aura. Stage 2 at 9: plus orbiting shards. Stage 3 at 13: plus ghost wings.
-export const powerStage=()=>{const A=g.arm||{},n=(A.helm||0)+(A.chest||0)+(A.gaunt||0)+(A.boots||0);return n>=13?3:n>=9?2:n>=5?1:0};
+// Stage 1 (POWER_TIERS[0] = 3 tiers): soul aura. Stage 2 (6): plus orbiting shards. Stage 3 (10): plus ghost wings.
+export const powerStage=()=>{const A=g.arm||{},n=(A.helm||0)+(A.chest||0)+(A.gaunt||0)+(A.boots||0);return POWER_TIERS.filter(t=>n>=t).length};
 const phash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 export let powerFrames=0,allyPowerFrames=0;let allyPh=0;
 // Drawn in local space with the feet at (0,foot): k=.6 scales the sample sheet's 80 px hero to the game's 48 px hero,

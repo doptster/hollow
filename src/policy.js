@@ -3,7 +3,7 @@
 // demo page (src/bot.js) plays with either the trained numbers or the hand-written BASELINE.
 // Only included in the test and demo builds.
 import {g,p,I,joy} from './game.js';
-import {SK} from './data.js';
+import {SK,POWER_TIERS} from './data.js';
 import {W,ov} from './state.js';
 
 const CLASSES=['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric'];
@@ -114,8 +114,8 @@ export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
   let steps=0,menuGuard=0;const choices={},rw=[0];const cap=maxMinutes*3600;
   let won1=false;
-  // floor on which the suit first reaches each power-look stage (total armour tiers 5, 9, 13)
-  const stageAt=[null,null,null];const stageNote=()=>{const A=g.arm,n=A.helm+A.chest+A.gaunt+A.boots;[5,9,13].forEach((t,i)=>{if(stageAt[i]===null&&n>=t)stageAt[i]=g.floor})};
+  // floor on which the suit first reaches each power-look stage (total armour tiers in POWER_TIERS)
+  const stageAt=[null,null,null];const stageNote=()=>{const A=g.arm,n=A.helm+A.chest+A.gaunt+A.boots;POWER_TIERS.forEach((t,i)=>{if(stageAt[i]===null&&n>=t)stageAt[i]=g.floor})};
   while(steps<cap&&g.mode!=='over'&&!(g.mode==='won'&&(!deeper||g.act2))){note();if(!(steps%60))stageNote();
    // deeper: after beating Gary, go on into Act II instead of escaping
    if(g.mode==='won'){won1=true;const b=document.querySelector('[data-act="act2"]');if(!b)break;b.click();continue}
