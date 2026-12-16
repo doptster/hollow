@@ -2,6 +2,10 @@
 
 A browser action RPG where you play a cursed suit of armour. Adventurers keep putting you on, and when one dies, the next one picks you up. You choose who: each time, pick one of the next three adventurers in line.
 
+![The self-trained bot playing a run of HOLLOW](docs/bot-demo.gif)
+
+*The game's self-trained bot playing a run. It learned its own strategy (how far to keep from monsters, when to cast each skill, which upgrades to take) by playing thousands of games against itself, and it is used to test the game's balance. [Watch it play live](https://doptster.github.io/hollow/bot-demo.html) · [Play the game](https://doptster.github.io/hollow/) · [How the bot trains](#self-training-bot)*
+
 - Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly). Then escape, or go deeper into Act II.
 - After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
   - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
@@ -116,7 +120,7 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 - `pwa.js`: offline support.
 - `hooks.js` and `bot.js` are only used by the test and demo builds.
 
-**Self-training bot:** `src/policy.js` describes the bot's behaviour as about 60 tunable numbers: how far it keeps from monsters, when it casts each skill, and which cards, doors and shop items it prefers. Training evolves those numbers by playing thousands of headless games.
+<a id="self-training-bot"></a>**Self-training bot:** `src/policy.js` describes the bot's behaviour as about 60 tunable numbers: how far it keeps from monsters, when it casts each skill, and which cards, doors and shop items it prefers. Training evolves those numbers by playing thousands of headless games.
 
 The bot can also play like a person. A human profile (`HUMAN` in `src/policy.js`) adds:
 - a reaction delay

@@ -28,6 +28,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # builds the test and production versions, then runs every suite (game checks + offline/PWA check)
       - run: npm test
+      # the watch-the-bot demo is published next to the game, at /bot-demo.html
+      - run: npx vite build --mode demo && cp dist-demo/index.html dist/bot-demo.html
+        if: github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
