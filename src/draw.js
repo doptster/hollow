@@ -10,7 +10,9 @@ const DL=new Image();DL.src=dlURL;
 const SP={crusader:[0,3],ranger:[1,3],mage:[2,3],assassin:[3,3],necro:[4,3],berserker:[5,3],cleric:[6,3],bard:[7,3],goose:[8,3,1],
  slime:[9,3],skel:[10,3],bat:[11,3],gob:[12,3],beetle:[13,3,1],mole:[14,3,1],acolyte:[15,3],mimic:[16,3],gary:[17,4],landlord:[18,4],ghost:[19,3,1],platino:[20,3]};
 const dlReady=()=>DL.complete&&DL.naturalWidth>0;
-const blitDL=(k,fr,x,y,sc,img=DL)=>ctx.drawImage(img,fr*16,SP[k][0]*16,16,16,x,y,16*sc,16*sc);
+// frame size in the atlas: 16 px for the original DawnLike art, larger for a redrawn high-resolution atlas
+const TS=()=>DL.naturalWidth/2||16,HD=()=>TS()>16;
+const blitDL=(k,fr,x,y,sc,img=DL)=>{const t=TS();ctx.imageSmoothingEnabled=HD();ctx.imageSmoothingQuality='high';ctx.drawImage(img,fr*t,SP[k][0]*t,t,t,x,y,16*sc,16*sc)};
 export let monFrames=0,allyFrames=0;// monster and ally frames drawn with sprites (read by the tests)
 export const spritesOn=()=>store.sprites!==false;// on by default; Settings > Sprite art turns it off
 const spriteMon=e=>!!(spritesOn()&&SP[e.type]&&dlReady());
@@ -39,20 +41,20 @@ const DUST=[];let lastStep=-1;
 export let spriteFrames=0;// frames drawn with the sprite (read by the tests)
 // Skins and armour on the sprites: each frame is copied to a small canvas, then the helm, chest and boots bands are
 // recoloured with the piece's tier colour and the whole suit is blended towards the skin colour, like the drawn armour.
-const TINT=document.createElement('canvas');TINT.width=16;TINT.height=16;const tctx=TINT.getContext('2d');
+const TINT=document.createElement('canvas');TINT.width=16;TINT.height=16;let tctx=TINT.getContext('2d');
 const BANDS=[['helm',0,6],['chest',6,6],['boots',12,4]];
 export let tintFrames=0;
 // faces and hands (DawnLike's skin colour) are copied back after the armour tint so the heroes stay recognisable
 let FACES=null;
 function faces(){if(FACES!==null)return FACES;try{const c=document.createElement('canvas');c.width=DL.naturalWidth;c.height=DL.naturalHeight;const x=c.getContext('2d');x.drawImage(DL,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
  for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-211)+Math.abs(a[i+1]-170)+Math.abs(a[i+2]-154)>12)a[i+3]=0;x.putImageData(d,0,0);FACES=c}catch(e){FACES=false}return FACES}
-function heroFrame(cls,fr,SK){const A=g.arm,src=()=>tctx.drawImage(DL,fr*16,SP[cls][0]*16,16,16,0,0,16,16);tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,16,16);src();
+function heroFrame(cls,fr,SK){const A=g.arm,t=TS(),z=t/16;if(TINT.width!==t){TINT.width=TINT.height=t;tctx=TINT.getContext('2d')}const src=()=>tctx.drawImage(DL,fr*t,SP[cls][0]*t,t,t,0,0,t,t);tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,t,t);src();
  tctx.globalCompositeOperation='source-atop';let tinted=false;
- for(const[k,y,h]of BANDS)if(A[k]){tctx.globalCompositeOperation='color';tctx.globalAlpha=.55+.1*A[k];tctx.fillStyle=TC[A[k]];tctx.fillRect(0,y,16,h);
-  tctx.globalCompositeOperation='source-atop';tctx.globalAlpha=.12+.05*A[k];tctx.fillRect(0,y,16,h);tinted=true}
- if(tinted){tctx.globalCompositeOperation='destination-in';tctx.globalAlpha=1;src();const F=faces();tctx.globalCompositeOperation='source-over';if(F)tctx.drawImage(F,fr*16,SP[cls][0]*16,16,16,0,0,16,16);tctx.globalCompositeOperation='source-atop'}
- if(SK.rainbow){tctx.globalAlpha=.45;tctx.fillStyle=`hsl(${(g.t*50)%360},55%,60%)`;tctx.fillRect(0,0,16,16);tinted=true}
- else if(SK.mix){tctx.globalAlpha=SK.mix[1]*.85;tctx.fillStyle=SK.mix[0];tctx.fillRect(0,0,16,16);tinted=true}
+ for(const[k,y,h]of BANDS)if(A[k]){tctx.globalCompositeOperation='color';tctx.globalAlpha=.55+.1*A[k];tctx.fillStyle=TC[A[k]];tctx.fillRect(0,y*z,t,h*z);
+  tctx.globalCompositeOperation='source-atop';tctx.globalAlpha=.12+.05*A[k];tctx.fillRect(0,y*z,t,h*z);tinted=true}
+ if(tinted){tctx.globalCompositeOperation='destination-in';tctx.globalAlpha=1;src();const F=faces();tctx.globalCompositeOperation='source-over';if(F)tctx.drawImage(F,fr*t,SP[cls][0]*t,t,t,0,0,t,t);tctx.globalCompositeOperation='source-atop'}
+ if(SK.rainbow){tctx.globalAlpha=.45;tctx.fillStyle=`hsl(${(g.t*50)%360},55%,60%)`;tctx.fillRect(0,0,t,t);tinted=true}
+ else if(SK.mix){tctx.globalAlpha=SK.mix[1]*.85;tctx.fillStyle=SK.mix[0];tctx.fillRect(0,0,t,t);tinted=true}
  tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;if(tinted)tintFrames++;return TINT}
 export const spriteHero=w=>!!(spritesOn()&&w&&SP[w.cls]&&SP[w.cls][0]<9&&dlReady());
 export const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},circ=(x,y,r,c)=>ell(x,y,r,r,c);
@@ -186,7 +188,7 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
   ctx.translate(fx*lo,fy*lo*.6);ctx.translate(0,13);ctx.rotate(rot*(fx<0?-1:1));ctx.scale(ssx,ssy);ctx.translate(0,-13);
   const wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
   const sword=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);if(w.cls==='crusader'){const k=1+g.arm.gaunt*.18;ctx.scale(k,k)}weapon(w.wpn);ctx.restore()};
-  if(back)sword();ctx.save();if((fx<0)!==!!SP[w.cls][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}const hf=heroFrame(w.cls,fr,SK),hb=()=>ctx.drawImage(hf,0,0,16,16,-8*sc,13-16*sc+hop,16*sc,16*sc);hb();if(hurt){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;hb()}ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();if(!melee&&a>.55){const r=7*(a-.55)/.45,col={mage:'#8fd3ff',necro:'#7dffa0',cleric:'#ffe08a',bard:'#ff9ad5'}[w.cls]||'#fff7d0';ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(hx*1.7,hy*1.7-4,r,0,7);ctx.fill();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}spriteFrames++;
+  if(back)sword();ctx.save();if((fx<0)!==!!SP[w.cls][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=HD();ctx.imageSmoothingQuality='high';if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}const hf=heroFrame(w.cls,fr,SK),hb=()=>ctx.drawImage(hf,0,0,TS(),TS(),-8*sc,13-16*sc+hop,16*sc,16*sc);hb();if(hurt){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;hb()}ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();if(!melee&&a>.55){const r=7*(a-.55)/.45,col={mage:'#8fd3ff',necro:'#7dffa0',cleric:'#ffe08a',bard:'#ff9ad5'}[w.cls]||'#fff7d0';ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(hx*1.7,hy*1.7-4,r,0,7);ctx.fill();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}spriteFrames++;
   ctx.restore();if(pst){ctx.save();ctx.translate(x,y);powerFx(true,pst);ctx.restore()}swingFx(x,y,sw,w);return}
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
  const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;
