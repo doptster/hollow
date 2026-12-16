@@ -8,6 +8,11 @@ Licence: **CC-BY-SA 3.0** (https://creativecommons.org/licenses/by-sa/3.0/). Thi
 rearranged excerpt of DawnLike and is shared under the same licence. The licence covers the art only; the game's
 code is not affected.
 
+The game draws `dawnlike-hd.png`, a redraw of `dawnlike.png` at 6x (96 × 96 frames) made by
+`scripts/hd-sprites.py`: Scale3x, then smoothed outlines in the same palette, then soft shading.
+`dawnlike-hd-faces.png` holds only its skin pixels, so armour tints leave faces and hands alone. Both are
+derived from DawnLike and shared under the same CC-BY-SA 3.0 licence.
+
 As the pack's readme requests, the game hides the artist's own sprite, Platino, somewhere in the game.
 
 | Row | HOLLOW character | DawnLike sheet (row, column) |

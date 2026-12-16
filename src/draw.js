@@ -2,10 +2,12 @@
 import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,rnd,store} from './state.js';
-import dlURL from './sprites/dawnlike.png';
+// DawnLike redrawn at 6x with smooth outlines and soft shading (scripts/hd-sprites.py makes both from sprites/dawnlike.png)
+import dlURL from './sprites/dawnlike-hd.png';
+import dlFacesURL from './sprites/dawnlike-hd-faces.png';
 // Sprite art (Settings > Sprite art, on by default): heroes, monsters and allies from DawnLike by DragonDePlatino and
 // DawnBringer (CC-BY-SA 3.0, src/sprites/CREDITS.md). One 16 x 16 row per character with its two animation frames.
-const DL=new Image();DL.src=dlURL;
+const DL=new Image();DL.src=dlURL;const DLF=new Image();DLF.src=dlFacesURL;
 // name: [row, scale, faces left]. Heroes and regular monsters share 3x (48 px); the two bosses are 4x.
 const SP={crusader:[0,3],ranger:[1,3],mage:[2,3],assassin:[3,3],necro:[4,3],berserker:[5,3],cleric:[6,3],bard:[7,3],goose:[8,3,1],
  slime:[9,3],skel:[10,3],bat:[11,3],gob:[12,3],beetle:[13,3,1],mole:[14,3,1],acolyte:[15,3],mimic:[16,3],gary:[17,4],landlord:[18,4],ghost:[19,3,1],platino:[20,3]};
@@ -46,7 +48,7 @@ const BANDS=[['helm',0,6],['chest',6,6],['boots',12,4]];
 export let tintFrames=0;
 // faces and hands (DawnLike's skin colour) are copied back after the armour tint so the heroes stay recognisable
 let FACES=null;
-function faces(){if(FACES!==null)return FACES;try{const c=document.createElement('canvas');c.width=DL.naturalWidth;c.height=DL.naturalHeight;const x=c.getContext('2d');x.drawImage(DL,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+function faces(){if(FACES!==null)return FACES;if(HD())return DLF.complete&&DLF.naturalWidth?(FACES=DLF):false;try{const c=document.createElement('canvas');c.width=DL.naturalWidth;c.height=DL.naturalHeight;const x=c.getContext('2d');x.drawImage(DL,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
  for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-211)+Math.abs(a[i+1]-170)+Math.abs(a[i+2]-154)>12)a[i+3]=0;x.putImageData(d,0,0);FACES=c}catch(e){FACES=false}return FACES}
 function heroFrame(cls,fr,SK){const A=g.arm,t=TS(),z=t/16;if(TINT.width!==t){TINT.width=TINT.height=t;tctx=TINT.getContext('2d')}const src=()=>tctx.drawImage(DL,fr*t,SP[cls][0]*t,t,t,0,0,t,t);tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,t,t);src();
  tctx.globalCompositeOperation='source-atop';let tinted=false;
