@@ -160,9 +160,10 @@ let lastWalk=0;
 // Stage 1 at 5 tiers: soul aura. Stage 2 at 9: plus orbiting shards. Stage 3 at 13: plus ghost wings.
 export const powerStage=()=>{const A=g.arm||{},n=(A.helm||0)+(A.chest||0)+(A.gaunt||0)+(A.boots||0);return n>=13?3:n>=9?2:n>=5?1:0};
 const phash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
-export let powerFrames=0;
-// Drawn in hero-local space: feet at (0,13), the sample sheet's 80 px hero scaled to the game's 48 px.
-function powerFx(front,st){const t=RM()?1.3:g.t,ba=ctx.globalAlpha;ctx.save();ctx.translate(0,13);ctx.scale(.6,.6);
+export let powerFrames=0,allyPowerFrames=0;let allyPh=0;
+// Drawn in local space with the feet at (0,foot): k=.6 scales the sample sheet's 80 px hero to the game's 48 px hero,
+// k=.3 to a 24 px ally. ph offsets the animation so a crowd of allies does not move in step.
+function powerFx(front,st,foot=13,k=.6,ph=0){const t=(RM()?1.3:g.t)+ph,ba=ctx.globalAlpha;ctx.save();ctx.translate(0,foot);ctx.scale(k,k);
  if(!front){
   if(st>=3){const flap=Math.sin(t*2.6)*.28;for(const s of[-1,1]){ctx.save();ctx.translate(s*6,-52);ctx.scale(s*1.25,1.25);ctx.rotate(-.25-flap);
    for(let i=0;i<5;i++){const a=-.15+i*.32,len=58-i*7;ctx.save();ctx.rotate(a);const gr=ctx.createLinearGradient(0,0,len,0);gr.addColorStop(0,'rgba(220,255,246,.85)');gr.addColorStop(1,'rgba(95,227,192,.05)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,-3);ctx.quadraticCurveTo(len*.55,-12,len,0);ctx.quadraticCurveTo(len*.55,5,0,4);ctx.fill();ctx.restore()}ctx.restore()}}
@@ -173,7 +174,7 @@ function powerFx(front,st){const t=RM()?1.3:g.t,ba=ctx.globalAlpha;ctx.save();ct
  if(st>=2)for(let i=0;i<3;i++){const a=t*1.6+i*2.094,z=Math.sin(a);if((z>0)!==front)continue;const px=Math.cos(a)*46,py=-40+z*14;ctx.save();ctx.translate(px,py);ctx.rotate(t*3+i);const k=front?1:.8;ctx.scale(k,k);
    ctx.fillStyle=front?'#bfe9ff':'#7fb5d6';ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(5,0);ctx.lineTo(0,9);ctx.lineTo(-5,0);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(-1,-6,2,5);ctx.restore();
    ctx.fillStyle='rgba(127,200,255,.18)';ctx.beginPath();ctx.arc(px,py,10,0,7);ctx.fill()}
- ctx.restore();if(front)powerFrames++}
+ ctx.restore();if(front){if(k<.6)allyPowerFrames++;else powerFrames++}}
 export function drawHero(x,y,face,w,sw,walk,dropped){
  const A=g.arm,fx=Math.cos(face),fy=Math.sin(face),SK=SKINS[store.skin]||SKINS.plain,col=k=>skinCol(A[k]?TC[A[k]]:SLOTS[k].c0,SK),glow=!w||g.corr>=40;
  ctx.save();ctx.translate(x,y);softShadow(0,12,12,4,.35);
@@ -282,10 +283,13 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
  if(e.stun>0){ctx.fillStyle='#ff7ac0';ctx.font='700 11px sans-serif';ctx.textAlign='center';for(let i=0;i<2;i++){const a=g.t*4+i*Math.PI;ctx.fillText('♪',e.x+Math.cos(a)*(e.r+4),e.y-e.r-6+Math.sin(a)*4)}}
  if(e.say)bubble(e.x,e.y-48,e.say.text,false)}
 export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);softShadow(0,8,7,2.5,.3);ctx.globalAlpha=Math.min(1,a.t);
+ // allies share the wearer's power look, at their own smaller size
+ const pst=p.w?powerStage():0;if(pst&&a.ph===undefined)a.ph=(allyPh=(allyPh+2.39)%100);if(pst)powerFx(false,pst,9,.3,a.ph);
  if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5;ctx.save();if((a.face<0)!==!!SP[k][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;blitDL(k,fr,-8*sc,9-16*sc+(RM()||k==='ghost'?0:-Math.abs(Math.sin(a.walk*.8*Math.PI/2))*2),sc);ctx.restore();allyFrames++}
  else if(a.k==='skel'){const b=Math.sin(a.walk);rect(-3,2,2,6+b,'#cfe9df');rect(1,2,2,6-b,'#cfe9df');rr(-4,-4,8,7,2,'#e3f5ee');circ(0,-8,5.5,'#eafaf4');circ(-2,-9,1.4,'#5fe3c0');circ(2,-9,1.4,'#5fe3c0')}
  else if(a.k==='ghost'){const s=a.face<0?-1:1,b=Math.sin(a.walk*.6)*2;ctx.globalAlpha*=.6;ctx.fillStyle='#bfe8ff';ctx.beginPath();ctx.moveTo(-7,6+b);ctx.lineTo(-7,-6);ctx.arc(0,-6,7,Math.PI,0);ctx.lineTo(7,6-b);ctx.lineTo(3,3);ctx.lineTo(0,7);ctx.lineTo(-3,3);ctx.fill();circ(s*2-2,-7,1.3,'#140e19');circ(s*2+2,-7,1.3,'#140e19')}
  else{const s=a.face<0?-1:1;ell(0,0,8,6,'#f7f7f2');ctx.strokeStyle='#f7f7f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s*4,-2);ctx.lineTo(s*6,-12);ctx.stroke();circ(s*6,-13,3.5,'#f7f7f2');ctx.fillStyle='#f29a2e';ctx.beginPath();ctx.moveTo(s*9,-14);ctx.lineTo(s*14,-12);ctx.lineTo(s*9,-11);ctx.fill();circ(s*7,-14,1,'#140e19')}
+ if(pst)powerFx(true,pst,9,.3,a.ph);
  ctx.restore()}
 export function bubble(x,y,text,arm){ctx.font=(arm?'italic 700 ':'700 ')+'11px Nunito, sans-serif';ctx.textAlign='left';const w=Math.min(ctx.measureText(text).width+14,W-8),h=19,bx=clamp(x-w/2,4,W-w-4),by=Math.max(4,y-h);rr(bx,by,w,h,7,arm?'rgba(12,30,26,.94)':'#fffaf0');ctx.beginPath();ctx.moveTo(clamp(x,bx+8,bx+w-8)-4,by+h);ctx.lineTo(clamp(x,bx+8,bx+w-8),by+h+5);ctx.lineTo(clamp(x,bx+8,bx+w-8)+4,by+h);ctx.fill();if(arm){ctx.strokeStyle='#5fe3c0';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(bx,by,w,h,7);ctx.stroke()}ctx.fillStyle=arm?'#5fe3c0':'#2a1f33';ctx.fillText(text,bx+7,by+13.5,w-14)}
 export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(g.shake&&!store.reduceMotion)ctx.translate(rnd(-g.shake,g.shake)*.5,rnd(-g.shake,g.shake)*.5);
