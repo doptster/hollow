@@ -108,7 +108,7 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  return null}
 
 // Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
-export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={}}){const H=human==='perfect'?null:makeHuman(human,seed);
+export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false}){const H=human==='perfect'?null:makeHuman(human,seed);
  const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
  try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0,...workshop};store.unlocked=[];const cur0=store.curses,w0=store.wins;store.curses=curses;if(Object.keys(curses).length)store.wins=Math.max(1,w0||0);newRun();store.curses=cur0;store.wins=w0;
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
@@ -116,13 +116,25 @@ export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,
   let won1=false;
   // floor on which the suit first reaches each power-look stage (total armour tiers in POWER_TIERS)
   const stageAt=[null,null,null];const stageNote=()=>{const A=g.arm,n=A.helm+A.chest+A.gaunt+A.boots;POWER_TIERS.forEach((t,i)=>{if(stageAt[i]===null&&n>=t)stageAt[i]=g.floor})};
+  // trace: opt-in playstyle telemetry (where the suit stands, what it kills, what hurts it), aggregated in-page
+  const GX=13,GY=23,cell=(x,y)=>Math.min(GY-1,Math.max(0,Math.floor((y-58)/24)))*GX+Math.min(GX-1,Math.max(0,Math.floor((x-24)/24)));
+  const T=trace?{pos:[new Array(GX*GY).fill(0),new Array(GX*GY).fill(0)],kpos:new Array(GX*GY).fill(0),kills:{},deaths:[],dmg:{},near:new Array(16).fill(0),low:0,samples:0,dist:0,ult:0,skills:{},floorT:{},clsT:{},clsK:{},clsDmg:{}}:null;
+  const near=()=>{let b=null,d=1e9;for(const e of g.en)if(!e.dead&&!e.under){const k=Math.hypot(e.x-p.x,e.y-p.y)-(e.r||0);if(k<d){d=k;b=e}}return[b,d]};let lastHit='?';
   while(steps<cap&&g.mode!=='over'&&!(g.mode==='won'&&(!deeper||g.act2))){note();if(!(steps%60))stageNote();
    // deeper: after beating Gary, go on into Act II instead of escaping
    if(g.mode==='won'){won1=true;const b=document.querySelector('[data-act="act2"]');if(!b)break;b.click();continue}
    if(ov.classList.contains('on')&&g.mode!=='play'&&g.mode!=='transfer'){const m=menuStep(P,Math.random,H);if(m&&m.key){choices[m.key]=(choices[m.key]||0)+1;if(/^(loot|mini):/.test(m.key))rw.push(steps)}if(++menuGuard>50)break;continue}menuGuard=0;
-   if(H)humanStep(P,H);else fightStep(P);update(1/60);steps++}
+   let pre=null;if(T&&g.mode==='play'&&p.w){pre={w:p.w,hp:p.hp,x:p.x,y:p.y,lost:g.lost.length,ult:g.ult,scd:p.scd?p.scd.slice():[],live:g.en.filter(e=>!e.dead&&!e.under)}}
+   if(H)humanStep(P,H);else fightStep(P);update(1/60);steps++;
+   if(pre){const c=pre.w.cls;T.floorT[g.floor]=(T.floorT[g.floor]||0)+1;T.clsT[c]=(T.clsT[c]||0)+1;T.dist+=Math.hypot(p.x-pre.x,p.y-pre.y)>40?0:Math.hypot(p.x-pre.x,p.y-pre.y);
+    for(const e of pre.live)if(e.dead){T.kills[e.type]=(T.kills[e.type]||0)+1;T.kpos[cell(e.x,e.y)]++;T.clsK[c]=(T.clsK[c]||0)+1}
+    if(p.w===pre.w&&p.hp<pre.hp){const[e,d]=near();lastHit=e&&d<50?e.type:'shot';const a=pre.hp-p.hp;T.dmg[lastHit]=(T.dmg[lastHit]||0)+a;T.clsDmg[c]=(T.clsDmg[c]||0)+a}
+    if(g.lost.length>pre.lost)T.deaths.push([Math.round(pre.x),Math.round(pre.y),g.floor,c,lastHit]);
+    if(pre.ult>=99&&g.ult<50)T.ult++;
+    if(p.w===pre.w&&p.scd)for(let i=0;i<p.scd.length;i++)if(p.scd[i]>(pre.scd[i]||0)+.5)T.skills[c]=(T.skills[c]||0)+1;
+    if(!(steps%6)){T.samples++;T.pos[g.act2?1:0][cell(p.x,p.y)]++;const[,d]=near();if(d<1e9)T.near[Math.min(15,Math.max(0,Math.floor(d/20)))]++;if(p.w&&p.hp<.25*(p.w.hp+g.arm.chest*50))T.low++}}}
   const won=won1||(g.mode==='won'&&!g.act2),won2=g.mode==='won'&&!!g.act2;wearers.forEach((w,i)=>{w.to=i<wearers.length-1?wearers[i+1].from:g.floor;w.died=i<g.lost.length;w.kills=(i<wearers.length-1?wearers[i+1].kills0:g.kills)-w.kills0;delete w.kills0});
   stageNote();return {human,floors:g.floor,stageAt,won,won2,act2:!!g.act2,lost:g.lost.length,kills:g.kills,corr:Math.round(g.corr),minutes:+(steps/3600).toFixed(1),timeout:steps>=cap,wearers,choices,
    rewardGaps:rw.concat(steps).slice(1).map((t,i,a2)=>+((t-(i?a2[i-1]:0))/60).toFixed(1)),
-   score:g.floor+(won?3:0)+(won2?3:0)-.2*g.lost.length}}
+   score:g.floor+(won?3:0)+(won2?3:0)-.2*g.lost.length,...(T?{trace:T}:{})}}
  finally{Math.random=rnd0}}
