@@ -1,7 +1,7 @@
 /* VOICE: dungeon farce. The armour is smug, the wearers are doomed and chatty.
    IDEA: a haunted display cabinet in a museum: the game sits in a stone frame, the side panel is its catalogue card.
    PICTURE: the canvas dungeon itself, with a suit of armour that visibly changes as you upgrade it.
-   COLOUR and TYPE: plum dungeon ground, cursed teal glow, rust for hurt, coin gold. Pixelify Sans for titles, Nunito for text.
+   COLOUR and TYPE: plum dungeon ground, cursed teal glow, rust for hurt, coin gold. Pixelify Sans for big titles only (small sizes misread: C as O, 5 as 8), Nunito for the rest.
    LAYOUT: game first under a short title; catalogue panel beside it, below on narrow screens; touch pad below the stage on phones. */
 :root{color-scheme:dark;--bg:#1b1422;--panel:#261c30;--line:#3d2e4b;--ink:#f3ecf8;--dim:#b8a8c7;--teal:#5fe3c0;--rust:#ef6a47;--gold:#f2c14e}
 *{box-sizing:border-box;min-width:0}
@@ -16,7 +16,7 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 #cv{display:block;width:100%;aspect-ratio:360/640;cursor:crosshair;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .tbtns{position:absolute;right:6px;bottom:8px;width:150px;height:142px;z-index:2;pointer-events:none}
 @media(pointer:coarse){.keys{display:none}.tbtns i.k{display:none}}
-.tbtns button{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.18);font:700 10px/1.1 'Pixelify Sans',monospace;touch-action:none;opacity:.9;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.tbtns button{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.18);font:800 10px/1.1 Nunito,sans-serif;touch-action:none;opacity:.9;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .tbtns i{font-style:normal;font-size:9px;opacity:.7}
 .tbtns svg.ic{width:26px;height:26px;flex:none}#tA svg.ic{width:32px;height:32px}#tD svg.ic{width:20px;height:20px}
 .tbtns i.k{position:absolute;bottom:4px;font-size:8px;line-height:1}#tA i.k{bottom:6px}
@@ -35,7 +35,7 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}
 @media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}}
 .cb{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
-.cb b{display:block;font:700 17px 'Pixelify Sans',monospace;color:var(--ink)}
+.cb b{display:block;font:800 17px Nunito,sans-serif;color:var(--ink)}
 .cb small{display:block;color:var(--dim);font-size:13px;line-height:1.35;margin-top:3px}
 .cb em{display:block;font-style:normal;font-size:13px;margin-top:6px;color:var(--teal)}
 .cb:hover:not(:disabled),.cb:focus-visible{border-color:var(--teal);outline:none}
@@ -43,7 +43,7 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 .forge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 16px}
 @media(max-width:620px){.forge{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .forge .cb{text-align:center;padding:8px}.forge .cb b{font-size:14px}
-.btn{background:var(--teal);color:#0f241e;font:700 17px 'Pixelify Sans',monospace;border:0;border-radius:8px;padding:10px 24px;min-height:44px;cursor:pointer}
+.btn{background:var(--teal);color:#0f241e;font:800 17px Nunito,sans-serif;border:0;border-radius:8px;padding:10px 24px;min-height:44px;cursor:pointer}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn.alt{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -54,8 +54,8 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 .side{display:grid;gap:12px}
 @media(max-width:880px) and (min-width:560px){.side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.card h2{font:700 15px 'Pixelify Sans',monospace;margin:0 0 6px;color:var(--dim)}
-.who b{font:700 20px 'Pixelify Sans',monospace;display:block}.who span{color:var(--dim);font-size:14px}
+.card h2{font:800 15px Nunito,sans-serif;margin:0 0 6px;color:var(--dim)}
+.who b{font:800 20px Nunito,sans-serif;display:block}.who span{color:var(--dim);font-size:14px}
 .slots{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .slots li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;font-size:14px}
 .sw{width:18px;height:18px;border-radius:4px;grid-row:span 2;border:2px solid rgba(255,255,255,.15)}
@@ -72,7 +72,7 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 .stick{width:120px;height:120px;border-radius:50%;background:#261c30;border:2px solid var(--line);position:relative;touch-action:none}
 .stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--teal);opacity:.8}
 .pbtns{display:flex;gap:12px}
-.pbtns button{width:76px;height:76px;border-radius:50%;border:0;font:700 15px 'Pixelify Sans',monospace;touch-action:none}
+.pbtns button{width:76px;height:76px;border-radius:50%;border:0;font:800 15px Nunito,sans-serif;touch-action:none}
 #tA{background:#3d2e4b;color:var(--dim)}#tA.ready{background:var(--teal);color:#0f241e;box-shadow:0 0 18px rgba(95,227,192,.7)}#tD{background:#3d2e4b;color:var(--ink)}
 .keys{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 30px;color:var(--dim);font-size:14px}
 kbd{font:700 12px Nunito;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:var(--panel);color:var(--ink)}
@@ -80,7 +80,7 @@ kbd{font:700 12px Nunito;border:1px solid var(--line);border-bottom-width:2px;bo
 html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media (display-mode:standalone){header.band,.keys{display:none}.play.band{padding-top:6px}}
 /* pause button, first-run tips, wearer picker and the pause-screen wearer sheet */
-.pausebtn{position:absolute;top:50px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(16,10,21,.6);color:var(--ink);font:700 12px/1 'Pixelify Sans',monospace;cursor:pointer;padding:0}
+.pausebtn{position:absolute;top:50px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(16,10,21,.6);color:var(--ink);font:800 12px/1 Nunito,sans-serif;cursor:pointer;padding:0}
 .tip{position:absolute;left:10px;right:52px;top:50px;z-index:2;background:rgba(16,10,21,.88);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
 .tip.on{opacity:1;transform:none}.tip kbd,.hint kbd{font-size:11px}
 .hint{background:rgba(95,227,192,.08);border-left:3px solid var(--teal);border-radius:6px;padding:6px 10px;text-align:left;font-size:14px}
@@ -104,7 +104,7 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .btn.danger{border-color:var(--rust);color:var(--rust)}.howto{text-align:left;padding-left:18px}.howto li{margin:6px 0}
 
 .ov.mini{align-items:flex-end;background:linear-gradient(transparent 40%,rgba(10,6,14,.85))}.ov.mini .box{max-width:100%;padding:10px 12px;background:rgba(29,21,38,.96);animation:miniIn .22s ease-out}
-.ov.mini .mh{font:700 16px 'Pixelify Sans',monospace;color:var(--teal);margin-bottom:6px;text-align:center}.ov.mini .cards{grid-template-columns:repeat(3,1fr);gap:6px}.ov.mini .cb{padding:8px}.ov.mini .cb small{font-size:11px}
+.ov.mini .mh{font:800 16px Nunito,sans-serif;color:var(--teal);margin-bottom:6px;text-align:center}.ov.mini .cards{grid-template-columns:repeat(3,1fr);gap:6px}.ov.mini .cb{padding:8px}.ov.mini .cb small{font-size:11px}
 @keyframes miniIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 
 /* Loot rarity and the card reveal */
@@ -117,14 +117,14 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 @keyframes legBurst{0%{box-shadow:0 0 0 0 var(--gold)}30%{box-shadow:0 0 40px 10px var(--gold)}100%{box-shadow:0 0 18px -2px var(--gold)}}
 
 /* Curse Levels picker */
-.heat{font:700 20px 'Pixelify Sans',monospace;color:#ff7a2e;text-align:center;margin:4px 0 8px}.heat b{font-size:28px}
+.heat{font:800 20px Nunito,sans-serif;color:#ff7a2e;text-align:center;margin:4px 0 8px}.heat b{font-size:28px}
 .cards.curses{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.cb.curse.chosen{border-color:#ff7a2e;background:#3a1d12}.cb.curse em{color:#ff9a5e;letter-spacing:.05em}
 
 /* Wearer bonds and the diary */
 .bond{display:block;color:#ff8fa3;font-size:12px;margin-top:2px}.bond i{color:var(--dim);font-style:normal}
 .bondup{color:var(--ink)}.bondup em{color:#ff8fa3}
-.chapter,.diary{border:1px solid #ff8fa3;border-radius:10px;padding:10px 12px;margin:8px 0;background:#2a1520}.chapter b{color:#ff8fa3;font:700 15px 'Pixelify Sans',monospace}.chapter p,.diary p{margin:4px 0 0;font-style:italic}
-.diary{border-color:var(--gold);background:#2a2210}.diary b{color:var(--gold);font:700 15px 'Pixelify Sans',monospace}
+.chapter,.diary{border:1px solid #ff8fa3;border-radius:10px;padding:10px 12px;margin:8px 0;background:#2a1520}.chapter b{color:#ff8fa3;font:800 15px Nunito,sans-serif}.chapter p,.diary p{margin:4px 0 0;font-style:italic}
+.diary{border-color:var(--gold);background:#2a2210}.diary b{color:var(--gold);font:800 15px Nunito,sans-serif}
 .diary-list{padding-left:20px;line-height:1.45}.diary-list li{margin:4px 0}.diary-list .locked{color:var(--dim)}
 details.chap{font-size:12px;color:var(--dim);margin-top:4px}details.chap summary{cursor:pointer;color:#ff8fa3}
 
@@ -144,3 +144,7 @@ details.chap{font-size:12px;color:var(--dim);margin-top:4px}details.chap summary
 .dpt{width:96px;height:96px;border-radius:10px;flex:none;image-rendering:pixelated}
 /* step back while the wearer is underneath */
 .tbtns button{transition:opacity .2s}.tbtns.under button{opacity:.34}.stage.top .tip.on{opacity:.3}
+/* no joined fl/fi: in the pixel font they read as an A */
+*{font-variant-ligatures:none!important}
+/* tips sit below the boss's name and health bar */
+.tip{transition:opacity .25s,transform .25s,top .25s}.stage.boss .tip{top:15.5%}

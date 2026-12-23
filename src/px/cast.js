@@ -52,6 +52,7 @@ export function drawPxMob(e) {
   const M = MOB[e.type], st = stOf(e), T = e.t || 0, rm = RM(), held = e.stun > 0 || e.frz > 0; let c = 'move', face = atan2(p.y - e.y, p.x - e.x), u, m = e.mode;
   if (e.type === 'gob' && st.cd !== undefined && e.cd > st.cd + .5) st.at = .3; st.cd = e.cd; st.at = max(0, (st.at || 0) - dt);
   if (m === 'wind' || m === 'aim' || m === 'cast' || m === 'tell' || (e.type === 'gob' && e.cd < .4) || (e.type === 'gary' && e.cd < .45 && m !== 'charge')) c = 'wind'; if (m === 'charge' || m === 'lunge') { c = 'atk'; if (e.ax || e.ay) face = atan2(e.ay, e.ax); }
+  if (e.type === 'gary' && sin(face) < .25) face = cos(face) < 0 ? PI - .26 : .26;// Gary never turns his face away from you, the player
   if (!held) st.ph = (st.ph ?? T % 1) + dt * M.fps / (c === 'wind' ? M.wind * .8 : c === 'atk' ? M.atk * .8 : M.move) * (c === 'move' ? min(1.7, max(.75, (e.spd || 1) / .9)) : 1); u = st.ph || 0;
   if (e.bite > 0) { c = 'atk'; u = 1 - e.bite / .35; } if (st.at > 0) { c = 'atk'; u = 1 - st.at / .3; }
   const s = pickMob(st, e.type, dirOf(face, st), c, u, { ex: e.flash > 0 || held ? 'hurt' : '', rim: e.mod ? MODC[e.mod] : '' }); let ox = 0;
@@ -97,8 +98,8 @@ export function drawTitle(cast, shine, fx) {
   if (t > 1.2 && t < 7.1 && !rm) { const st = stOf(w), run = min(1, (t - 1.2) / 1.3), hop = max(0, min(1, (t - 2.45) / .45)), fall = ss(6.3, 7, t); let c = 'idle', u = T / 1.6, face = on ? PI / 2 - sin((t - 3) * 1.6) * .8 : side > 0 ? PI : 0; if (run < 1) { c = 'walk'; u = t * 2.4; } if (t > 3 && t < 3.25) { c = 'land'; u = (t - 3) * 4; } if (t > 3.7 && t < 4.2) { c = CL[w.cls].melee ? 'swing' : 'shoot'; u = (t - 3.7) * 2; } if (t > 4.7 && t < 5.7) { c = 'ult'; u = t - 4.7; } if (t > 5.9) { c = 'hurt'; u = 0; }
     const s = pickHero(st, w, on ? tier : NONE, 'plain', false, dirOf(face, st), c, min(.999, u % 1)); if (c === 'ult') { const z = sin((t - 4.7) * PI); shine(col, X, Y - 70, 120 * z + 1, z); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + T * 2; ctx.fillStyle = i % 2 ? '#fff' : col; ctx.fillRect(X + cos(a) * 80 * z - 2, Y - 60 + sin(a) * 60 * z - 2, 4, 4); } }
     const x = X + side * 230 * (1 - run) + side * 40 * run * (1 - hop); at(s, x, Y - sin(hop * PI) * 44 - (on ? 0 : 0), Z, -side * 1.45 * fall); if (t > 5.9 && t < 6.05) { ctx.globalCompositeOperation = 'lighter'; at(s, x, Y, Z); ctx.globalCompositeOperation = 'source-over'; }
-    if (t > 1.4 && t < 6.2) txt(w.n, x, Y - 136 - sin(hop * PI) * 44, '#ffffff', 15); }
+    if (t > 1.4 && t < 6.2) txt(w.n, x, Y - 158 - sin(hop * PI) * 44, '#ffffff', 15); }
   if (t > 2.75 && t < 3.3 && !rm) { const k = (t - 2.75) / .55; shine('#b8fff0', X, Y - 50, 40 + 150 * k, 1 - k); ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 * (1 - k); ctx.beginPath(); ctx.arc(X, Y - 50, 110 * k, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
   if (t > 6.9 && t < 7.8 && !rm) { const k = (t - 6.9) / .9; ctx.globalAlpha = 1 - k; for (let i = 0; i < 14; i++) { const a = i * .9, r = 16 + k * (46 + i % 4 * 12), z = 9 * (1 - k) + 2; ctx.fillStyle = i % 2 ? '#e8dff0' : '#b9acc8'; ctx.fillRect(X + cos(a) * r - z / 2, Y - 16 + sin(a) * r * .5 - k * 22 - z / 2, z, z); } ctx.globalAlpha = 1; }
-  if (t > 6.9 && !rm) txt('“' + OHNO[n % OHNO.length] + '”', X, Y - 136, '#5fe3c0', 15);
+  if (t > 6.9 && !rm) txt('“' + OHNO[n % OHNO.length] + '”', X, Y - 158, '#5fe3c0', 15);
 }

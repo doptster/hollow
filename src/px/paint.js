@@ -5,6 +5,7 @@ import { heroPose, suitPose, CLIPS } from './anim.js';
 import { mobs, MOB } from './mobs.js';
 import { props } from './props.js';
 export const D = 2; // art pixels per game unit
+export const FIG = 1.2; // the whole cast is drawn this much bigger, all by the same amount, so nobody is lost on a phone
 const TC = ['', '#b9c2cc', '#6fa8dc', '#a27bff', '#f2c14e'], pool = {};
 // side views lean towards the camera so faces stay readable from every direction
 const TURN = [0, .7, 1.22, 2.45, Math.PI, -2.45, -1.22, -.7];
@@ -12,7 +13,7 @@ const hue = h => { const f = n => { const k = (n + h * 12) % 12; return Math.rou
 // skin: {mix:[colour, amount], rainbow, extra}. Armour takes the full colour, clothes a little less, faces none.
 function tints(skin, u) { const m = skin && (skin.rainbow ? [hue(u), .55] : skin.mix), t = k => m ? mix(TC[k], m[0], m[1]) : TC[k]; t.cloth = m ? c => mix(c, m[0], m[1] * .85) : c => c; t.extra = skin && skin.extra; return t; }
 export function paint(j) {
-  const M = j.k === 'mob' ? MOB[j.t] : null, d = j.d || D, sc = (j.s || 1) * (M ? M.s || 1 : 1), w = Math.ceil((M ? M.size[0] * (M.s || 1) * (j.s || 1) : j.k === 'prop' ? j.w : j.head ? 40 : 92) * d), h = Math.ceil((M ? M.size[1] * (M.s || 1) * (j.s || 1) + 12 : j.k === 'prop' ? j.h : j.head ? 66 : 82) * d), key = w + 'x' + h + 'x' + d, P = pool[key] || (pool[key] = new Painter(w, h, d));
+  const M = j.k === 'mob' ? MOB[j.t] : null, d = j.d || D, fig = j.k === 'prop' || j.head ? 1 : FIG, sc = (j.s || 1) * (M ? M.s || 1 : 1) * fig, w = Math.ceil((M ? M.size[0] * sc : j.k === 'prop' ? j.w : j.head ? 40 : 92 * fig) * d), h = Math.ceil((M ? M.size[1] * sc + 12 : j.k === 'prop' ? j.h : j.head ? 66 : 74 * fig + 10) * d), key = w + 'x' + h + 'x' + d, P = pool[key] || (pool[key] = new Painter(w, h, d));
   P.d = d * sc; P.sk = sc * d / D; P.oy = h - 10 * d; P.begin(j.turn ?? (j.yaw ? TURN[Math.round(j.yaw / (Math.PI / 4)) & 7] : 0)); const u = j.n > 1 ? j.f / j.n : 0;
   try {
     if (M) mobs[j.t](P, { u, clip: j.c, ex: j.ex }, j.ally);
