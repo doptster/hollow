@@ -6,4 +6,5 @@
 @font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url('../node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2') format('woff2')}
 @font-face{font-family:'Nunito';font-style:italic;font-weight:700;font-display:swap;src:url('../node_modules/@fontsource/nunito/files/nunito-latin-700-italic.woff2') format('woff2')}
 /* Pixelify's digits are easy to mix up (5, 8 and S), so numbers inside pixel titles come from Nunito */
-@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:500 700;font-display:swap;size-adjust:104%;unicode-range:U+30-39;src:url('../node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2') format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:500;font-display:swap;size-adjust:104%;unicode-range:U+30-39;src:url('../node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2') format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:700;font-display:swap;size-adjust:104%;unicode-range:U+30-39;src:url('../node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2') format('woff2')}
