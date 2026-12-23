@@ -5,6 +5,8 @@ export const W=360,H=640,WL=24,TOP=58,X0=WL,X1=W-WL,Y0=TOP,Y1=H-WL;
 export const cv=$('#cv'),ctx=cv.getContext('2d'),ov=$('#ov'),logEl=$('#log');
 export let S=1;
 export function fit(){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth||640;cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);S=cv.width/W}
+// Set by the pixel cast: close-up portraits for the wearer cards.
+export const view={on:false,portrait:null};
 export const ro=new ResizeObserver(fit);
 ro.observe(cv);
 export const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

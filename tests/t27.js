@@ -1,0 +1,20 @@
+// "Last Words": every death can be saved as a short vertical video, in whichever view is on.
+const {chromium}=require('playwright');const path=require('path');const url='file://'+path.join(__dirname,'../dist-test/index.html');
+const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
+(async()=>{const b=await chromium.launch();
+const open=async()=>{const c=await b.newContext({viewport:{width:390,height:780},acceptDownloads:true});const pg=await c.newPage();pg.on('pageerror',e=>errs.push(String(e.stack||e).slice(0,300)));await pg.goto(url);await pg.waitForFunction(()=>window.T&&T.g);return pg};
+const start=pg=>pg.evaluate(()=>{T.store.played=1;T.store.tips=false;T.store.muted=true;T.startRun();document.querySelector('[data-act=wearer]').click();T.g.spawnQ=[];T.g.en=[];T.spawnE('skel');const e=T.g.en[0];e.hp=e.max=1e6;e.spd=0;T.p.hp=T.p.max=1e6});
+const fight=async pg=>{await pg.waitForFunction(()=>T.g.mode==='play'&&T.g.t>2.2,null,{timeout:60000})};
+const die=pg=>pg.evaluate(()=>{const w=T.p.w.n;T.p.hp=-1;return w});
+await Promise.all([
+(async()=>{const pg=await open();await start(pg);await fight(pg);const w=await die(pg);await pg.waitForSelector('#lw',{timeout:60000});
+ const r=await pg.evaluate(()=>{const c=T.CLIP.clip;return{w:c.w.n,die:c.w.die,n:c.fr.length,len:c.len,lived:c.lived,txt:document.querySelector('.lw').textContent,mode:T.g.mode}});
+ ok(r.mode==='choose'&&r.w===w&&r.txt.includes(w),'the replay of '+w+' is offered while choosing the next wearer');ok(r.n>=6&&r.len>6&&r.len<14,`the clip runs ${r.len.toFixed(1)} s from ${r.n} kept frames`);
+ const px=await pg.evaluate(()=>{const c=T.CLIP.clip,s=new Set;for(const t of[.3,c.B-.2,c.len-.2]){const k=document.createElement('canvas');k.width=540;k.height=960;const x=k.getContext('2d');T.CLIP.drawClip(x,c,t);s.add(x.getImageData(200,300,120,300).data.reduce((a,v,i)=>(a*31+v*(i%7+1))%1e9,7))}return s.size});ok(px===3,'action, last words and gravestone are three different pictures');
+ await pg.click('[data-act=lastwords]');await pg.waitForFunction(()=>/Share the clip|failed|can't/.test(document.querySelector('[data-act=lastwords]').textContent),null,{timeout:60000});ok(await pg.evaluate(()=>/Share the clip/.test(document.querySelector('[data-act=lastwords]').textContent)),'the first tap films it');
+ const[d]=await Promise.all([pg.waitForEvent('download',{timeout:20000}),pg.click('[data-act=lastwords]')]);const f=await d.path(),n=require('fs').statSync(f).size;ok(/^hollow-last-words-.*\.(mp4|webm)$/.test(d.suggestedFilename())&&n>50000,`the second tap hands over ${d.suggestedFilename()} (${Math.round(n/1024)} KB)`);
+ await pg.click('[data-act=wearer]');ok(await pg.evaluate(()=>T.g.mode!=='choose'),'the run goes on after the clip')})(),
+(async()=>{const pg=await open();await start(pg);await fight(pg);await pg.evaluate(()=>{T.g.queue.length=0;T.p.hp=-1});await pg.waitForFunction(()=>T.g.mode==='over',null,{timeout:60000});ok(await pg.evaluate(()=>!!document.querySelector('#lw')&&T.CLIP.clip.w===T.g.lost[0]),'the game over page offers the last clip')})(),
+(async()=>{const pg=await open();await pg.evaluate(()=>{T.store.lastWords=false});await start(pg);await fight(pg);await die(pg);await pg.waitForFunction(()=>T.g.mode==='choose',null,{timeout:60000});ok(await pg.evaluate(()=>!T.CLIP.clip&&!document.querySelector('#lw')),'switched off in Settings, nothing is kept')})(),
+(async()=>{const pg=await open();const r=await pg.evaluate(async()=>{const play=async on=>{T.store.lastWords=on;T.store.played=1;T.store.tips=false;let s=7;const R=Math.random;Math.random=()=>{s=s*16807%2147483647;return s/2147483647};T.newRun();document.querySelector('#ov').classList.remove('on');const g=T.g,p=T.p;p.hp=p.max=500;for(let k=0;k<600;k++){g.paused=false;T.update(1/60);if(k%6===0)T.CLIP.snap();g.paused=true}Math.random=R;return[p.x,p.y,p.hp,g.kills,...g.en.map(e=>e.x+e.hp)].map(x=>+x.toFixed(4)).join()};return[await play(true),await play(false)]});ok(r[0]===r[1]&&r[0].length>15,'keeping frames never changes a run')})()]);
+console.log('ERRORS:',errs.length?errs.slice(0,3).join('\n'):'none');await b.close()})();
