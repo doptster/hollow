@@ -43,7 +43,9 @@ export function bodyMat(U = rigUniforms()) {
       if(vTier>-.5){int ti=int(vTier+.5);vec3 tc=ti==1?uTC[1]:ti==2?uTC[2]:ti==3?uTC[3]:ti>=4?uTC[4]:uTC[0];float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));
         if(vPiece>.5)diffuseColor.rgb=tc*(.75+.35*lu);else if(ti>0)diffuseColor.rgb=mix(diffuseColor.rgb,tc*(.35+1.1*lu),.1+.055*vTier);
         diffuseColor.rgb=mix(diffuseColor.rgb,uSkin.rgb*(.45+.8*lu),uSkin.a);}`)
-      .replace('#include <opaque_fragment>', `vec3 V_=normalize(vViewPosition);float rim_=pow(1.-clamp(dot(normal,V_),0.,1.),2.6);outgoingLight+=uRim.rgb*rim_*uRim.a*(1.-vGlow);
+      .replace('#include <opaque_fragment>', `vec3 V_=normalize(vViewPosition);float rim_=pow(1.-clamp(dot(normal,V_),0.,1.),2.6);
+        /* rounder shapes: a soft second shade, tinted plum, and highlights that never burn out */
+        float hl_=smoothstep(-.1,.95,dot(normal,vec3(-.42,.55,.72)));outgoingLight*=mix(vec3(.6,.55,.72),vec3(1.),hl_);float mx_=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));outgoingLight*=mx_>.62?(.62+(mx_-.62)*.42)/mx_:1.;outgoingLight+=uRim.rgb*rim_*uRim.a*(1.-vGlow);
         outgoingLight=mix(outgoingLight,diffuseColor.rgb,vGlow);outgoingLight=mix(outgoingLight,vec3(.55,.86,1.)*(.45+rim_*1.2),uCold);outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'hollow-body'; return m;
 }
@@ -56,6 +58,12 @@ export function lineMat(U = rigUniforms()) {
       .replace('#include <project_vertex>', 'vec4 oP=vec4(transformed,1.);vec3 oNn=objectNormal;\n#ifdef USE_INSTANCING\noP=instanceMatrix*oP;oNn=mat3(instanceMatrix)*oNn;\n#endif\nvec3 oN=normalize(normalMatrix*oNn);vec4 mvPosition=modelViewMatrix*oP;mvPosition.xyz+=oN*aux.x*uOL;gl_Position=projectionMatrix*mvPosition;if(aux.x<=0.||hid>.5)gl_Position=vec4(2.,2.,2.,1.);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DITHER).replace('#include <color_fragment>', '#include <color_fragment>\nif(uAlpha<.995&&bayer(gl_FragCoord.xy)>uAlpha)discard;'); };
   m.customProgramCacheKey = () => 'hollow-line'; return m;
+}
+// The wearer's outline seen through whatever stands in front. The depth test is moved towards the camera, so their own body never counts.
+function seeMat(U) {
+  const m = lineMat(U), f = m.onBeforeCompile; m.color.setHex(0x5fe3c0); m.transparent = true; m.depthFunc = THREE.GreaterDepth; m.depthWrite = false; m.fog = false;
+  m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('if(aux.x<=0.||hid>.5)', 'vec4 bP=projectionMatrix*(mvPosition+vec4(0.,0.,1.7,0.));gl_Position.z=bP.z/bP.w*gl_Position.w;if(aux.x<=0.||hid>.5)'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(mod(gl_FragCoord.x+gl_FragCoord.y,5.)>3.2)discard;'); };
+  m.customProgramCacheKey = () => 'hollow-see'; return m;
 }
 function depthMat(U) { const m = new THREE.MeshDepthMaterial(); m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = patchV(s.vertexShader); }; m.customProgramCacheKey = () => 'hollow-depth'; return m; }
 
@@ -72,17 +80,18 @@ export function bakeRig(P) {
   return { P: Q, joints: joints.map(o => map.get(o) || o), geo };
 }
 // models lean back a little, so the high camera sees faces instead of the tops of heads
-const LEAN = -.24;
+const LEAN = -.36;
 const ID = new THREE.Matrix4();
 export class Rig {
   constructor(T, first) {
     if (first) { this.P = T.P; this.joints = T.joints; } else { const root = T.P.root.clone(true), m = new Map(), walk = (a, b) => { m.set(a, b); a.children.forEach((c, i) => walk(c, b.children[i])); }; walk(T.P.root, root); const cp = v => Array.isArray(v) ? v.map(cp) : v && v.isObject3D ? m.get(v) || v : v; this.P = {}; for (const k in T.P) this.P[k] = cp(T.P[k]); this.joints = T.joints.map(o => m.get(o)); }
     if (this.P.faceMat) { const old = this.P.faceMat, fm = this.P.faceMat = old.clone(); fm.map = old.map; this.P.root.traverse(o => { if (o.isMesh && o.material === old) o.material = fm; }); this.face = fm; }
     this.root = this.P.root; const U = this.U = rigUniforms(), sk = new THREE.Skeleton(this.joints, this.joints.map(() => ID)), mk = mat => { const s = new THREE.SkinnedMesh(T.geo, mat); s.bindMode = 'detached'; s.bind(sk, ID); s.matrixAutoUpdate = false; s.frustumCulled = false; s.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 30); s.boundingBox = new THREE.Box3(); return s; };
-    this.mesh = mk(bodyMat(U)); this.mesh.castShadow = true; this.mesh.customDepthMaterial = depthMat(U); this.line = mk(lineMat(U)); this.group = new THREE.Group(); this.group.matrixAutoUpdate = false; this.tilt = new THREE.Group(); this.tilt.rotation.x = LEAN; this.tilt.add(this.root); this.at = this.tilt.position; this.group.add(this.tilt, this.mesh, this.line); }
+    this.mesh = mk(bodyMat(U)); this.mesh.castShadow = true; this.mesh.customDepthMaterial = depthMat(U); this.line = mk(lineMat(U)); this.group = new THREE.Group(); this.group.matrixAutoUpdate = false; this.tilt = new THREE.Group(); this.tilt.rotation.x = LEAN; this.tilt.add(this.root); this.at = this.tilt.position; this.group.add(this.tilt, this.mesh, this.line); this.mk = mk; }
+  see(v) { if (v && !this.ghost) { this.ghost = this.mk(seeMat(this.U)); this.ghost.renderOrder = 8; this.group.add(this.ghost); } if (this.ghost) this.ghost.visible = v; }
   set alpha(a) { this.U.uAlpha.value = a; if (this.face) this.face.opacity = a; }
   show(v) { this.group.visible = v; }
-  dispose() { this.mesh.material.dispose(); this.line.material.dispose(); this.mesh.customDepthMaterial.dispose(); this.mesh.skeleton.dispose(); if (this.face) this.face.dispose(); }
+  dispose() { this.mesh.material.dispose(); this.line.material.dispose(); this.ghost?.material.dispose(); this.mesh.customDepthMaterial.dispose(); this.mesh.skeleton.dispose(); if (this.face) this.face.dispose(); }
 }
 // Static scenery and instanced things share the same shader without bones.
 const statU = rigUniforms(); statU.uRim.value.w = .16; const thingU = rigUniforms(); thingU.uRim.value.w = .5;

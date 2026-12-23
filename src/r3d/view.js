@@ -1,7 +1,7 @@
 // The 3D view: reads the game state each frame and shows it as a real-time three.js scene. It never changes the game,
 // so a seeded run plays out the same in 2D and in 3D. HUD, damage numbers and speech bubbles stay on the 2D canvas on top.
 import { CL, EB, MODC, SKINS, WEARERS, isB } from '../data.js';
-import { bubble, crowdMark, drawHUD, drawPart2D, modIcon, powerStage } from '../draw.js';
+import { bubble, crowdMark, crowded, drawHUD, drawPart2D, modIcon, powerStage } from '../draw.js';
 import { entPos, g, p } from '../game.js';
 import { H, S, W, X0, X1, Y0, Y1, clamp, ctx, cv, store, view } from '../state.js';
 import { EXTRAS, MONSTERS, THREE, THINGS, ss, makeArmour, makeWearer, lerp } from './models.js';
@@ -49,7 +49,7 @@ export class View {
     if (g.mode === 'title') { const a = .3 + sin(T * .17) * .05, o = rm ? 0 : sin(T * .22) * .3, d = 36, zh = wz(300); if (!c.view?.enabled) c.setViewOffset(W, H, 0, H * .17, W, H); c.position.set(sin(o) * cos(a) * d, 1.4 + sin(a) * d, zh + cos(o) * cos(a) * d); c.lookAt(0, 1.4, zh); c.updateMatrixWorld(); this.zoom = .35; this.foc.set(0, .9, zh); return; }
     if (c.view?.enabled) c.clearViewOffset();
     if (tr && tr.ent) { z = .34 * (1 - ss(.62, .95, tr.ent.t / tr.ent.dur)); fx = wx(tr.x); fz = wz(tr.y); fh = .8; } else if (tr) { z = .3 * ss(0, 1, tr.t); fx = wx(p.x); fz = min(wz(p.y), wz(455)); fh = .5; }
-    else if (boss && boss.age < 1.5 && !g.under?.includes(boss)) { z = .2; fx = wx(boss.x) * .6; fz = wz(boss.y) * .5 + b.z * .5; fh = 1; }
+    else if (boss && boss.age < 1.5 && !g.under?.includes(boss)) { z = .1; fx = wx(boss.x) * .6; fz = wz(boss.y) * .5 + b.z * .5; fh = 1; }
     if (rm && g.mode !== 'title') z = 0; const k = 1 - exp(-(!tr && this.zoom > z ? 11 : 4.2) * dt); this.zoom = lerp(this.zoom, z, k); this.kick *= exp(-7 * dt);
     const px = p.w && !rm ? wx(p.x) : 0; this.orbit = lerp(this.orbit, g.mode === 'title' ? sin(T * .22) * .42 : px * .0035, 1 - exp(-(g.mode === 'title' ? 2 : 6) * dt)); const Z = clamp(this.zoom, 0, .6), f = Z > .001 ? min(1, Z / .3) : 0;
     this.foc.x = lerp(this.foc.x, fx, k * 1.4); this.foc.y = lerp(this.foc.y, fh, k * 1.4); this.foc.z = lerp(this.foc.z, fz, k * 1.4); v2.set(this.foc.x * f * .8, this.foc.y * f, lerp(b.z, this.foc.z, f * .85));
@@ -98,10 +98,10 @@ export class View {
     if (N.atk) { N.atk.t += dt; if (N.atk.t >= N.atk.dur) N.atk = null; } N.u = N.atk && !rm ? N.atk.t / N.atk.dur : -1;
     p.scd.forEach((c, i) => { if (c > (N.scd[i] || 0) + .5) { N.cast = 1; this.kick = max(this.kick, .5); } N.scd[i] = c; }); const ul = (g.ultN || 0) + (g.ulock || 0); if ((g.ulock || 0) > N.ulock + 1) { N.cast = 1.4; this.kick = 1.6; } N.ulock = g.ulock || 0; N.cast = max(0, N.cast - dt * 2.6);
     if (p.hp < N.hp - 1 && p.inv > 0) N.hurt = 1; N.hp = p.hp; N.hurt = max(0, N.hurt - dt * 3.5); N.land = max(0, N.land - dt * 4);
-    N.face = lerpA(N.face, atan2(cos(p.face), sin(p.face)), 1 - exp(-18 * dt)); let nd = 1e9, na = 0; for (const e of g.en) { const d = hypot(e.x - p.x, e.y - p.y); if (d < nd) { nd = d; na = atan2(e.x - p.x, e.y - p.y); } } let lk = 0; if (nd < 240) { lk = ((na - N.face) % TAU + TAU * 1.5) % TAU - PI; lk = abs(lk) > 1.6 ? 0 : clamp(lk, -1, 1); } N.look = lerp(N.look, lk, 1 - exp(-8 * dt));
+    N.face = lerpA(N.face, atan2(cos(p.face), sin(p.face)), 1 - exp(-32 * dt)); let nd = 1e9, na = 0; for (const e of g.en) { const d = hypot(e.x - p.x, e.y - p.y); if (d < nd) { nd = d; na = atan2(e.x - p.x, e.y - p.y); } } let lk = 0; if (nd < 240) { lk = ((na - N.face) % TAU + TAU * 1.5) % TAU - PI; lk = abs(lk) > 1.6 ? 0 : clamp(lk, -1, 1); } N.look = lerp(N.look, lk, 1 - exp(-8 * dt));
     const bl = (T * .31 + .2) % 1, B = { T, ph: N.ph, mv: N.mv, u: N.u, side: N.side, cast: min(1, N.cast), jump: -1, dash: p.dash > 0 && !rm, guard: p.bulw > 0, hurt: rm ? 0 : N.hurt, look: N.look, land: N.land, blink: bl < .035 };
     const x = wx(p.x), z = wz(p.y);
-    if (p.w) { const r = this.hr = this.heroRig(p.w); r.show(true); this.suit(r, true); poseHero(r.P, p.w.cls, B); this.place(r, x, z, 0, N.face, HERO * (1 + (g.mode === 'play' && N.pop > 0 ? sin(N.pop * PI) * .16 : 0))); N.pop = max(0, (N.pop || 0) - dt * 2.5); this.heroLook(r, x, z, T, N); this.lastW = p.w; }
+    if (p.w) { const r = this.hr = this.heroRig(p.w); r.show(true); r.see(g.mode === 'play' && crowded() > 1); this.suit(r, true); poseHero(r.P, p.w.cls, B); this.place(r, x, z, 0, N.face, HERO * (1 + (g.mode === 'play' && N.pop > 0 ? sin(N.pop * PI) * .16 : 0))); N.pop = max(0, (N.pop || 0) - dt * 2.5); this.heroLook(r, x, z, T, N); this.lastW = p.w; }
     else if (g.mode !== 'choose' || 1) { const r = this.heroRig(null), tr = g.tr || { t: 9 }, f = ss(0, .35, tr.t), E = tr.ent, u = E ? min(1, E.t / E.dur) : 0, lift = E ? ss(.72, 1, u) : 0; r.show(true); this.suit(r, true); B.mv = 0; B.u = -1; B.hurt = 0; poseArmour(r.P, B); r.root.rotation.set(-1.35 * f * (1 - lift), .5, .12 * f * (1 - lift), 'YXZ'); r.at.set(x, .22 * f * (1 - lift) + abs(sin(min(1, tr.t * 2.2) * PI)) * .35 + lift * .25, z); r.root.scale.setScalar(HERO * (1 - .5 * lift)); this.ground.add(SHADE, x, .02, z, .8, .5, 0x000000, .5, 1); this.fx.add(GLOW, x, .4, z, 1.5, 1.2, 0x5fe3c0, .28 + .12 * sin(T * 3)); if (!rm) for (let i = 0; i < 6; i++) { const k = (T * .5 + hsh(i)) % 1; this.fx.add(DOT, x + (hsh(i + 7) - .5) * 1.4, .2 + k * 1.6, z + (hsh(i + 3) - .5) * .8, .05 * (1 - k), .05 * (1 - k), 0x5fe3c0, 1); } if (tr.nw && E) this.entrance(tr, E, u, T, dt); else N.pop = 0; if (E) N.pop = 1; }
     this.hl.position.set(x, 1.7, z + .4); this.hl.intensity = p.w ? 3.2 : 2; this.hl.color.set(p.w ? (g.corr > 50 ? '#b98cff' : '#ffe2b8') : '#5fe3c0');
   }
@@ -143,7 +143,7 @@ export class View {
   // A framed bust of a wearer for the choice cards, drawn on the game's own canvas and copied out before the next frame.
   portrait(w) {
     this.shots ||= {}; if (this.shots[w.n]) return this.shots[w.n]; const S = this.ps ||= (() => { const s = new THREE.Scene(); const d = new THREE.DirectionalLight(0xffffff, 2.8); d.position.set(-3, 6, 6); s.add(new THREE.HemisphereLight(0xffffff, 0x665577, 2.6), d); return s; })(), cam = this.pc ||= new THREE.PerspectiveCamera(20, W / H, .5, 40);
-    const r = this.heroRig(w), pa = r.group.parent, vis = r.group.visible, el = this.R.domElement; r.show(true); this.suit(r, false); r.alpha = 1; r.U.uFlash.value = 0; poseHero(r.P, w.cls, { T: 1.1, ph: 0, mv: 0, u: -1, side: 1, cast: 0, jump: -1, hurt: 0, look: 0, land: 0, blink: false }); r.root.rotation.set(0, 0, 0); this.place(r, 0, 0, 0, .28, 1); S.add(r.group); S.background = new THREE.Color(CFX[w.cls]).multiplyScalar(.35);
+    const r = this.heroRig(w), pa = r.group.parent, vis = r.group.visible, el = this.R.domElement; r.show(true); r.see(false); this.suit(r, false); r.alpha = 1; r.U.uFlash.value = 0; poseHero(r.P, w.cls, { T: 1.1, ph: 0, mv: 0, u: -1, side: 1, cast: 0, jump: -1, hurt: 0, look: 0, land: 0, blink: false }); r.root.rotation.set(0, 0, 0); this.place(r, 0, 0, 0, .28, 1); S.add(r.group); S.background?.dispose?.(); S.background = burst(CFX[w.cls]);
     const gs = w.cls === 'goose', y = gs ? .55 : 1.12, d = gs ? 8.2 : 9.6; cam.position.set(0, y + 1.6, d); cam.lookAt(0, y, 0); this.R.render(S, cam); const c = document.createElement('canvas'); c.width = c.height = 176; const s = el.width; c.getContext('2d').drawImage(el, 0, (el.height - s) / 2, s, s, 0, 0, 176, 176); pa ? pa.add(r.group) : r.group.removeFromParent(); r.show(vis); return this.shots[w.n] = c.toDataURL('image/jpeg', .88);
   }
   // ---------- the next wearer arrives, each class in its own way ----------
@@ -167,7 +167,7 @@ export class View {
   monster(e, T, dt, under) {
     const plat = e.type === 'slime' && (e.plat ??= (store.kills || 0) % 1000 === 777), A = this.actor(e, plat ? 'platino' : e.type), r = A.r, S = SIZE[A.k], rm = RM(), fx = this.fx, gr = this.ground, held = e.stun > 0 || e.frz > 0, boss = isB(e); const mdt = e.frz > 0 ? 0 : dt; A.T += rm ? 0 : mdt; this.mon3++;
     const dx = e.x - A.x, dy = e.y - A.y, d = hypot(dx, dy); A.x = e.x; A.y = e.y; const sp = dt > 0 ? d / dt : 0; A.mv = lerp(A.mv, clamp(sp / 24, 0, 1), 1 - exp(-10 * dt)); A.ph += min(.6, d * (boss ? .17 : .32)); A.bite = e.bite > 0 ? 1 - e.bite / .35 : 0; if (A.cd < .1 && e.cd > .5) A.shot = 1; if (e.type === 'landlord' && A.mode === 'wind' && e.mode !== 'wind') { A.shot = 1; if (e.atk !== 'notes') this.kick = 1; } A.cd = e.cd; A.mode = e.mode; A.shot = max(0, A.shot - dt * 3.2);
-    const ch = e.type === 'beetle' && (e.mode === 'aim' || e.mode === 'charge'), fa = ch ? atan2(e.ax, e.ay) : e.type === 'mimic' && under ? .3 : atan2(p.x - e.x, p.y - e.y); if (A.new) { A.face = fa; A.new = 0; } if (!held) A.face = lerpA(A.face, fa, 1 - exp(-(ch ? 16 : 9) * dt)); if (e.stun > 0 && !rm && e.type !== 'landlord') A.face += dt * 5;
+    const ch = e.type === 'beetle' && (e.mode === 'aim' || e.mode === 'charge'); let fa = ch ? atan2(e.ax, e.ay) : e.type === 'mimic' && under ? .3 : atan2(p.x - e.x, p.y - e.y); if (e.type === 'gary') fa = clamp(atan2(sin(fa), cos(fa)), -.95, .95);/* Gary never turns his face away from you, the player */ if (A.new) { A.face = fa; A.new = 0; } if (!held) A.face = lerpA(A.face, fa, 1 - exp(-(ch ? 16 : 9) * dt)); if (e.stun > 0 && !rm && e.type !== 'landlord') A.face += dt * 5;
     const x = wx(e.x), z = wz(e.y), age = e.age ?? 1; let s = S[0] * (e.mod === 'tough' ? 1.14 : 1), h = 0, vis = true;
     if (!rm) { if (boss) { const a = clamp(age / .5, 0, 1); h = (1 - a) ** 2 * 14 * (a < 1 ? 1 : 0); if (a >= 1 && !A.landed) { A.landed = 1; if (age < 1) { this.kick = 2; (this.shocks ||= []).push({ x, z, t: 0, r: 4 }); } } } else if (age < .34) { const a = age / .34; s *= 1 - (1 - a) ** 3 + sin(a * PI) * .25; gr.add(RUNE, x, .035, z, 1.05, 1.05, e.mod ? MODC[e.mod] : 0xb07cff, 1 - a * .6, 1, 0, 3); } }
     if (e.type === 'mole' && under) { vis = false; const k = e.mode === 'dig' ? 0 : 1 - max(0, e.mt) / .7; for (let i = 0; i < 6; i++) { const a = i * 1.05 + A.off, R = .3 + k * .32; fx.add(PUFF, x + cos(a) * R, .08 + .08 * abs(sin(T * 12 + i)), z + sin(a) * R * .8, .2, .16, i % 2 ? 0x8a6a45 : 0x6b5238, 1, 0, 0, i); } if (d > .3 && !rm && T - (A.tr || 0) > .09) { A.tr = T; (this.dust ||= []).push({ x, z, t: 0, c: 0x7a5c40, s: 1.3 }); } if (e.mode !== 'dig') { gr.add(DISC, x, .04, z, .35 + k * .75, .35 + k * .75, 0xef6a47, .6 + .4 * k, 1, 0, k); gr.add(CRACK, x, .05, z, .5 + k * .6, .5 + k * .6, 0x1a0e0a, 1, 1, 0, .6); } }
@@ -229,5 +229,12 @@ export class View {
     if (g.mode === 'play' && p.w) { const [x, y] = this.project(p.x, p.y, 3.1); crowdMark(x, y); }
     drawHUD();
   }
+}
+// portrait backdrop: rays in the class colour, darker towards the edge
+function burst(c) {
+  const k = document.createElement('canvas'); k.width = k.height = 256; const x = k.getContext('2d'), col = m => '#' + new THREE.Color(c).multiplyScalar(m).getHexString(); x.fillStyle = col(.3); x.fillRect(0, 0, 256, 256); x.fillStyle = col(.62);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .13; x.beginPath(); x.moveTo(128, 134); x.lineTo(128 + cos(a) * 300, 134 + sin(a) * 300); x.lineTo(128 + cos(a + .26) * 300, 134 + sin(a + .26) * 300); x.fill(); }
+  const gr = x.createRadialGradient(128, 128, 20, 128, 128, 150); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(8,3,14,.5)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 export function start() { const c = document.createElement('canvas'); c.id = 'gl'; const v = new View(c); cv.parentNode.insertBefore(c, cv); return v; }

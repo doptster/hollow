@@ -326,10 +326,10 @@ export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(
 // The HUD: flash, corruption edge, bars, banner, joystick. Shared by the 2D and the 3D view.
 // The bars at the top of the room step back while the wearer is behind them, and a marker finds the wearer in a crowd
 let topA=1;const heroAt=()=>view.at?view.at(p.x,p.y):[p.x,p.y];
-function hudFade(){const under=p.w&&g.mode!=='title'&&g.mode!=='choose'&&heroAt()[1]<Y0+74;topA+=((under?.28:1)-topA)*.14;cv.parentNode.classList.toggle('top',!!under)}
-export function crowded(){if(!p.w)return 0;let n=0;for(const e of g.en){if(e.dead)continue;const dx=Math.abs(e.x-p.x),dy=e.y-p.y;if(dx<e.r+16&&dy>-26&&dy<34+e.r)n+=dy>-4?2:1}return n}
+function hudFade(){const bs=!!g.en.some(isB),under=p.w&&g.mode!=='title'&&g.mode!=='choose'&&heroAt()[1]<Y0+(bs?112:74);cv.parentNode.classList.toggle('boss',bs);topA+=((under?.28:1)-topA)*.14;cv.parentNode.classList.toggle('top',!!under)}
+export function crowded(){if(!p.w)return 0;let n=0;for(const e of g.en){if(e.dead)continue;const dx=Math.abs(e.x-p.x),dy=e.y-p.y,big=isB(e)?26:0;if(dx<e.r+16&&dy>-26&&dy<34+e.r+big)n+=dy>-4?big?3:2:1}return n}
 let markA=0;export function crowdMark(x,y){markA+=((crowded()>2&&!g.bub&&!g.abub?1:0)-markA)*.2;if(markA<.05)return;const b=RM()?0:Math.sin(g.t*7)*2;ctx.save();ctx.globalAlpha=markA;ctx.translate(x,y+b);ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(8,-7);ctx.lineTo(0,4);ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#140e19';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#5fe3c0';ctx.fill();ctx.strokeStyle='#eafff8';ctx.lineWidth=1.4;ctx.stroke();ctx.restore()}
-export function drawHUD(){
+export function drawHUD(){ctx.letterSpacing='.02px';
  if(g.flash&&!store.reduceMotion){ctx.globalAlpha=g.flash.t*.5;ctx.fillStyle=g.flash.c;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
  if(g.corr>0){const gr=ctx.createRadialGradient(W/2,H/2,W*.42,W/2,H/2,Math.hypot(W,H)/2);gr.addColorStop(0,'rgba(95,227,192,0)');gr.addColorStop(1,`rgba(120,60,200,${g.corr/100*.35})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
  ctx.textAlign='left';
