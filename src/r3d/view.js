@@ -1,7 +1,7 @@
 // The 3D view: reads the game state each frame and shows it as a real-time three.js scene. It never changes the game,
 // so a seeded run plays out the same in 2D and in 3D. HUD, damage numbers and speech bubbles stay on the 2D canvas on top.
 import { CL, EB, MODC, SKINS, WEARERS, isB } from '../data.js';
-import { bubble, drawHUD, drawPart2D, modIcon, powerStage } from '../draw.js';
+import { bubble, crowdMark, drawHUD, drawPart2D, modIcon, powerStage } from '../draw.js';
 import { entPos, g, p } from '../game.js';
 import { H, S, W, X0, X1, Y0, Y1, clamp, ctx, cv, store, view } from '../state.js';
 import { EXTRAS, MONSTERS, THREE, THINGS, ss, makeArmour, makeWearer, lerp } from './models.js';
@@ -48,9 +48,9 @@ export class View {
     const b = this.base, c = this.cam, rm = RM(); let z = 0, fx = 0, fz = b.z, fh = 0; const tr = g.tr, boss = g.en.find(isB);
     if (g.mode === 'title') { const a = .3 + sin(T * .17) * .05, o = rm ? 0 : sin(T * .22) * .3, d = 36, zh = wz(300); if (!c.view?.enabled) c.setViewOffset(W, H, 0, H * .17, W, H); c.position.set(sin(o) * cos(a) * d, 1.4 + sin(a) * d, zh + cos(o) * cos(a) * d); c.lookAt(0, 1.4, zh); c.updateMatrixWorld(); this.zoom = .35; this.foc.set(0, .9, zh); return; }
     if (c.view?.enabled) c.clearViewOffset();
-    if (tr && tr.ent) { z = .34; fx = wx(tr.x); fz = wz(tr.y); fh = .8; } else if (tr) { z = .3 * ss(0, 1, tr.t); fx = wx(p.x); fz = wz(p.y); fh = .5; }
+    if (tr && tr.ent) { z = .34 * (1 - ss(.62, .95, tr.ent.t / tr.ent.dur)); fx = wx(tr.x); fz = wz(tr.y); fh = .8; } else if (tr) { z = .3 * ss(0, 1, tr.t); fx = wx(p.x); fz = min(wz(p.y), wz(455)); fh = .5; }
     else if (boss && boss.age < 1.5 && !g.under?.includes(boss)) { z = .2; fx = wx(boss.x) * .6; fz = wz(boss.y) * .5 + b.z * .5; fh = 1; }
-    if (rm && g.mode !== 'title') z = 0; const k = 1 - exp(-4.2 * dt); this.zoom = lerp(this.zoom, z, k); this.kick *= exp(-7 * dt);
+    if (rm && g.mode !== 'title') z = 0; const k = 1 - exp(-(!tr && this.zoom > z ? 11 : 4.2) * dt); this.zoom = lerp(this.zoom, z, k); this.kick *= exp(-7 * dt);
     const px = p.w && !rm ? wx(p.x) : 0; this.orbit = lerp(this.orbit, g.mode === 'title' ? sin(T * .22) * .42 : px * .0035, 1 - exp(-(g.mode === 'title' ? 2 : 6) * dt)); const Z = clamp(this.zoom, 0, .6), f = Z > .001 ? min(1, Z / .3) : 0;
     this.foc.x = lerp(this.foc.x, fx, k * 1.4); this.foc.y = lerp(this.foc.y, fh, k * 1.4); this.foc.z = lerp(this.foc.z, fz, k * 1.4); v2.set(this.foc.x * f * .8, this.foc.y * f, lerp(b.z, this.foc.z, f * .85));
     const d = b.d * (1 - Z - this.kick * .035), sk = rm ? 0 : g.shake * .011; v1.copy(b.dir); if (Z > .01) { const a = PITCH - Z * .6; v1.set(0, sin(a), cos(a)); } v1.applyAxisAngle(c.up, this.orbit); c.position.copy(v2).addScaledVector(v1, d);
@@ -226,6 +226,7 @@ export class View {
     for (const [t, x, y, h, c, sz] of this.texts) { const [X, Y] = this.project(x, y, h); ctx.font = `700 ${sz}px Pixelify Sans, monospace`; ctx.textAlign = 'center'; ctx.fillStyle = '#0d0910'; ctx.fillText(t, X + 1, Y + 1); ctx.fillStyle = c; ctx.fillText(t, X, Y); }
     for (const e of g.en) if (e.say) { const [x, y] = this.project(e.x, e.y, SIZE[e.type][1]); bubble(x, y - 6, e.say.text, false); }
     if (g.bub) { const at = g.bub.at ? g.bub.at() : p, [x, y] = this.project(at.x, at.y + (g.bub.at ? 40 : 0), 3.05); bubble(x, y - 7, g.bub.text, false); } if (g.abub) { const [x, y] = this.project(p.x, p.y, 3.05); bubble(x, y - 7 - (g.bub && !g.bub.at ? 25 : 0), g.abub.text, true); }
+    if (g.mode === 'play' && p.w) { const [x, y] = this.project(p.x, p.y, 3.1); crowdMark(x, y); }
     drawHUD();
   }
 }

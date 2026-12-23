@@ -11,7 +11,7 @@ import {blank,g,p,update} from './game.js';
 import {installHooks} from './hooks.js';
 import {tA} from './input.js';
 import {registerSW} from './pwa.js';
-import {$,S,cv,fit,store,view} from './state.js';
+import {$,H,S,W,cv,fit,store,view} from './state.js';
 import {start} from './r3d/view.js';
 import {readDare} from './dare.js';
 import {guideTick,renderSide,showDare,showTitle,togglePause} from './ui.js';
@@ -36,7 +36,9 @@ function draw(now){if(want3D()){if(!V3)try{V3=start();if(import.meta.env.MODE!==
 let last=performance.now();
 const btnTxt={};
 function setB(el,h){if(btnTxt[el.id]!==h){btnTxt[el.id]=h;el.innerHTML=h}}
-function updBtns(){const on=g&&(g.mode==='play'||g.mode==='transfer')&&p.w&&!g.paused;$('.tbtns').style.display=on?'':'none';$('#pauseBtn').style.display=g&&!BOT&&(g.mode==='play'||g.mode==='transfer')&&!g.paused?'':'none';if(!on)return;const col=CL[p.w.cls].col;
+// the buttons step back while the wearer fights underneath them
+function underBtns(){const[x,y]=view.at?view.at(p.x,p.y):[p.x,p.y];return x>W-160&&y>H-172}
+function updBtns(){const on=g&&(g.mode==='play'||g.mode==='transfer')&&p.w&&!g.paused;$('.tbtns').style.display=on?'':'none';$('#pauseBtn').style.display=g&&!BOT&&(g.mode==='play'||g.mode==='transfer')&&!g.paused?'':'none';$('.tbtns').classList.toggle('under',!!on&&underBtns());if(!on)return;const col=CL[p.w.cls].col;
  [0,1].forEach(i=>{const el=$('#tS'+(i+1)),S=SK[p.w.cls][i],c=Math.max(0,p.scd[i]),pc=c/S.cd*100;el.classList.toggle('cool',c>0);el.style.background=c>0?`conic-gradient(rgba(15,10,19,.82) ${pc}%, ${col}55 0)`:col;el.style.boxShadow=c>0?'':`0 0 12px ${col}99`;setB(el,icon(S.n)+(c>0?`<i class="cd">${Math.ceil(c)}</i>`:`<i class="k">${i?'R':'E'}</i>`));if(el.title!==S.n){el.title=S.n;el.setAttribute('aria-label',`${S.n}: ${S.d}`)}});
  tA.classList.toggle('ready',g.ult>=100);setB(tA,icon('ult')+(g.ulock>0?`<i class="cd">${Math.ceil(g.ulock)}</i>`:'<i class="k">Space</i>'));{const u=`Ultimate: ${CL[p.w.cls].u}`;if(tA.title!==u){tA.title=u;tA.setAttribute('aria-label',u)}}{const d=$('#tD');d.classList.toggle('off',!g.sp.rocket);setB(d,icon('dash')+'<i class="k">Shift</i>')}}
 function frame(now){updBtns();const dt=Math.min(.05,(now-last)/1000);last=now;if(g&&!g.paused){const n=BOT?BOT.speed:1;for(let k=0;k<n&&!g.paused;k++){if(BOT)BOT.tick(dt);update(dt)}guideTick(dt)}draw(now);snap(view.on?V3.R.domElement:null);if(BOT)BOT.draw();requestAnimationFrame(frame)}
