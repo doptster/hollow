@@ -54,11 +54,11 @@ const apw=async t=>{await pg.evaluate(t=>{document.querySelector('#ov').classLis
  ['helm','chest','gaunt','boots'].forEach((s,i)=>{g.arm[s]=Math.floor(t/4)+(i<t%4?1:0)});g.ult=100;g.ulock=0;T.ult()},t);const f0=await pg.evaluate(()=>T.allyPowerFrames);await pg.waitForTimeout(300);return pg.evaluate(f0=>({allies:T.g.allies.length,frames:T.allyPowerFrames-f0}),f0)};
 const a0=await apw(0),a13=await apw(13);
 ok(a0.frames===0&&a13.allies>0&&a13.frames>=a13.allies*5,'allies show the wearer\'s power look ('+JSON.stringify({none:a0,stage3:a13})+')');
-// Trial: the Crusader can use a sprite rendered from the 3D model (on by default): front view walking down, back view walking up
+// Trial: the heroes can use sprites rendered from the 3D models (on by default): front view walking down, back view walking up
 const r3=async(on,key)=>{await drawn('crusader',true);await pg.evaluate(on=>{if(on===undefined)delete T.store.r3d;else T.store.r3d=on},on);if(key)await pg.keyboard.down(key);const f0=await pg.evaluate(()=>[T.r3Frames,T.r3Back,T.spriteFrames]);await pg.waitForTimeout(400);if(key)await pg.keyboard.up(key);
  return pg.evaluate(f0=>({r3:T.r3Frames-f0[0],back:T.r3Back-f0[1],sprite:T.spriteFrames-f0[2]}),f0)};
-const rOff=await r3(false),rDef=await r3(undefined,'s'),rUp=await r3(true,'w'),rMage=await (async()=>{await drawn('mage',true);const f0=await pg.evaluate(()=>T.r3Frames);await pg.waitForTimeout(300);return (await pg.evaluate(()=>T.r3Frames))-f0})();
-ok(rOff.r3===0&&rOff.sprite>5&&rDef.r3>5&&rDef.back===0&&rUp.back>0&&rMage===0,'the 3D-rendered Crusader is on by default, faces front walking down and shows its back walking up, and leaves other classes alone ('+JSON.stringify({off:rOff,dflt:rDef,up:rUp,mage:rMage})+')');
+const rOff=await r3(false),rDef=await r3(undefined,'s'),rUp=await r3(true,'w'),rAll={};for(const c of['ranger','mage','assassin','necro','berserker','cleric','bard','goose']){await drawn(c,true);const f0=await pg.evaluate(()=>T.r3Frames);await pg.waitForTimeout(300);rAll[c]=(await pg.evaluate(()=>T.r3Frames))-f0}
+ok(rOff.r3===0&&rOff.sprite>5&&rDef.r3>5&&rDef.back===0&&rUp.back>0&&Object.values(rAll).every(n=>n>5),'3D-rendered heroes are on by default for all nine classes, face front walking down and show their backs walking up ('+JSON.stringify({off:rOff,dflt:rDef,up:rUp,others:rAll})+')');
 const st3=await pg.evaluate(()=>{T.showSettings();const r=document.querySelector('[data-act="set"][data-k="r3d"]');if(!r)return{row:false};r.click();const a=T.store.r3d;document.querySelector('[data-act="set"][data-k="r3d"]').click();return{row:true,first:a,second:T.store.r3d}});
-ok(st3.row&&st3.first===false&&st3.second===true,'Settings has a "3D-rendered Crusader" switch ('+JSON.stringify(st3)+')');
+ok(st3.row&&st3.first===false&&st3.second===true,'Settings has a "3D-rendered heroes" switch ('+JSON.stringify(st3)+')');
 console.log('errors',errs.length?errs:'none');ok(!errs.length,'no page errors');await b.close()})();
