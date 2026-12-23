@@ -13,11 +13,14 @@ import {tA} from './input.js';
 import {registerSW} from './pwa.js';
 import {$,S,cv,fit,store,view} from './state.js';
 import {start} from './r3d/view.js';
-import {guideTick,renderSide,showTitle,togglePause} from './ui.js';
+import {readDare} from './dare.js';
+import {guideTick,renderSide,showDare,showTitle,togglePause} from './ui.js';
 updMute();
 blank('title');
 renderSide();
 showTitle();
+// Opened from a dare link: show it once the first frames are drawn (the portrait needs the view)
+{const d=readDare(),go=()=>{const d=readDare();if(d){history.replaceState(null,'',location.pathname+location.search);if(!g||g.mode==='title')showDare(d)}};if(d)requestAnimationFrame(()=>requestAnimationFrame(go));addEventListener('hashchange',go)}
 fit();
 if(import.meta.env.MODE==='test')installHooks();
 const BOT=import.meta.env.MODE==='demo'?installBot():null;
