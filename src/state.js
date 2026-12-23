@@ -4,6 +4,8 @@ export const $=s=>document.querySelector(s);
 export const W=360,H=640,WL=24,TOP=58,X0=WL,X1=W-WL,Y0=TOP,Y1=H-WL;
 export const cv=$('#cv'),ctx=cv.getContext('2d'),ov=$('#ov'),logEl=$('#log');
 export let S=1;
+// Set by the 3D view: turns a canvas point into a point on the arena floor (null in 2D, where they are the same).
+export const view={ground:null,on:false};
 export function fit(){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth||640;cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);S=cv.width/W}
 export const ro=new ResizeObserver(fit);
 ro.observe(cv);

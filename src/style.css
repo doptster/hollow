@@ -13,6 +13,8 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 .play{display:grid;grid-template-columns:auto 280px;justify-content:center;gap:20px;max-width:1240px;margin:0 auto;padding-top:10px;align-items:start}
 @media(max-width:880px){.play{grid-template-columns:minmax(0,1fr)}}
 .stage{width:min(440px,calc((100vh - 130px)*.5625));min-width:300px;margin:0 auto;position:relative;border:6px solid #3b2c48;border-radius:12px;box-shadow:0 0 0 2px #0f0a13,0 24px 60px rgba(0,0,0,.55);background:#120c17;overflow:hidden}
+/* 3D view: the WebGL canvas sits under the 2D one, which then only draws the HUD */
+#gl{position:absolute;left:0;top:0;width:100%;height:100%;display:none}.v3 #gl{display:block}.v3 #cv{position:relative;background:radial-gradient(ellipse 75% 62% at 50% 52%,transparent 55%,rgba(8,3,14,.55))}
 #cv{display:block;width:100%;aspect-ratio:360/640;cursor:crosshair;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .tbtns{position:absolute;right:6px;bottom:8px;width:150px;height:142px;z-index:2;pointer-events:none}
 @media(pointer:coarse){.keys{display:none}.tbtns i.k{display:none}}
