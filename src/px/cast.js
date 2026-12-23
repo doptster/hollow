@@ -19,10 +19,12 @@ function prewarm(w, A, sk, corr, base) { if (warm === base) return; warm = base;
 // the best frame we can show right now for this actor
 function pickHero(st, w, A, sk, corr, dir, c, u) {
   const n = CLIPS[c][0], f = min(n - 1, floor(((u % 1) + 1) % 1 * n)), base = lookKey(w, A, sk, corr), key = base + '|' + dir + c + f; let s = get(key);
-  if (!s) { const j = job(w, A, sk, corr, dir, c, f); if (!st.last) s = now(key, j); else { want(key, j, true); if (st.base && st.base !== base) s = get(st.base + '|' + dir + c + f); for (let i = 1; !s && i < 4; i++) s = get(base + '|' + dir + c + (f + i) % n) || get(base + '|' + dir + c + (f - i + n) % n); s = s || get(base + '|' + dir + 'idle0') || st.last; } } else st.base = base;
+  if (!s) { const j = job(w, A, sk, corr, dir, c, f); if (gone0(st.last)) s = now(key, j); else { want(key, j, true); if (st.base && st.base !== base) s = get(st.base + '|' + dir + c + f); for (let i = 1; !s && i < 4; i++) s = get(base + '|' + dir + c + (f + i) % n) || get(base + '|' + dir + c + (f - i + n) % n); s = s || get(base + '|' + dir + 'idle0') || st.last; } } else st.base = base;
   return st.last = s;
 }
-export const put = (s, x, y, X = ctx) => X.drawImage(s.img, x - s.ax / D, y - s.ay / D, s.w / D, s.h / D);
+// a frame that has left the cache has no picture any more
+const gone0 = s => !s || !s.img.width;
+export const put = (s, x, y, X = ctx) => gone0(s) || X.drawImage(s.img, x - s.ax / D, y - s.ay / D, s.w / D, s.h / D);
 const actors = new WeakMap(), stOf = o => { let s = actors.get(o); if (!s) actors.set(o, s = {}); return s; };
 const H = { act: 0, scd: [0, 0], ulock: 0, hp: 0, walk: 0, idle: 0 };// the worn hero's animation memory
 export const heroMem = H;
@@ -35,13 +37,14 @@ export function drawPxHero(w, face, walk, moving, dropped) {
   if (p.hp < H.hp - 1) H.hurt = .16; H.hp = p.hp; H.hurt = max(0, (H.hurt || 0) - dt); H.land = max(0, H.land - dt); if (H.at && (H.at.t += dt) >= H.at.d) H.at = null;
   u = g.t / 1.6; if (moving) { c = 'walk'; u = walk / TAU; }
   if (H.land > 0 && !moving) { c = 'land'; u = 1 - H.land / .25; } if (H.at) { c = H.at.c; u = min(.999, H.at.t / H.at.d); if (moving && (c === 'swing' || c === 'shoot')) c = 'w' + c; } if (H.hurt > 0 && !H.at) { c = 'hurt'; u = 0; } if (p.bulw > 0 && !H.at) { c = 'guard'; u = 0; } if (p.dash > 0) { c = 'dash'; u = (p.dash * 6) % 1; }
+  if ((c === 'swing' || c === 'wswing') && p.swAng !== undefined) face = p.swAng;
   const s = pickHero(H, w, A, sk, corr, dirOf(face, H), c, u); prewarm(w, A, sk, corr, lookKey(w, A, sk, corr)); put(s, 0, 13); return s;
 }
 // a wearer without the armour, for entrances
 export function drawPxPerson(w, walk, face = PI / 2, cl) { const st = stOf(w), c = cl || (walk ? 'walk' : 'idle'), s = pickHero(st, w, NONE, 'plain', false, dirOf(face, st), c, walk ? walk / TAU : g ? g.t / 1.6 : 0); put(s, 0, 13); return s; }
 function pickMob(st, t, dir, c, u, o) {
   const M = MOB[t], n = c === 'wind' ? M.wind : c === 'atk' ? M.atk : M.move, f = min(n - 1, floor(((u % 1) + 1) % 1 * n)), base = t + (o.ally ? 'a' : '') + (o.rim || '') + (o.s || '') + (o.ex || '') + '|', J = (d, c, f, n) => ({ k: 'mob', t, c, f, n, yaw: d * PI / 4, ex: o.ex, rim: o.rim, s: o.s, ally: o.ally }), key = base + dir + c + f; let s = get(key);
-  if (!s) { if (!st.last) { s = now(key, J(dir, c, f, n)); if (!o.ex) for (let d = 0; d < 8; d++) for (let i = 0; i < M.move; i++) want(base + d + 'move' + i, J(d, 'move', i, M.move)); } else { want(key, J(dir, c, f, n), true); for (let i = 1; !s && i < 4; i++) s = get(base + dir + c + (f + i) % n) || get(base + dir + c + (f - i + n) % n); s = s || (o.ex ? get(base.replace(o.ex, '') + dir + c + f) : null) || st.last; } }
+  if (!s) { if (gone0(st.last)) { s = now(key, J(dir, c, f, n)); if (!o.ex) for (let d = 0; d < 8; d++) for (let i = 0; i < M.move; i++) want(base + d + 'move' + i, J(d, 'move', i, M.move)); } else { want(key, J(dir, c, f, n), true); for (let i = 1; !s && i < 4; i++) s = get(base + dir + c + (f + i) % n) || get(base + dir + c + (f - i + n) % n); s = s || (o.ex ? get(base.replace(o.ex, '') + dir + c + f) : null) || st.last; } }
   return st.last = s;
 }
 export const has = t => !!MOB[t];
@@ -66,12 +69,14 @@ export function drawDrop(d, shine) { const rm = RM(), t = d.t || 0, b = rm ? 0 :
 // Things that just died: monsters break into chunks, wearers leave as a ghost with a halo. Purely for show.
 const live = new Map(), gone = [];
 export function watch(list) { const seen = new Set(list); for (const [e, s] of live) if (!seen.has(e)) { live.delete(e); if (e.dead && gone.length < 26) gone.push({ s, x: e.x, y: e.y + e.r * .85 + 3, t: 0, big: e.r > 20 }); } for (const e of list) { const s = actors.get(e); if (s && s.last) live.set(e, s.last); } if (H.w !== p.w && H.w && H.last && !p.w) gone.push({ s: H.last, x: p.x, y: p.y + 13, t: 0, soul: 1 }); }
-export function drawGone(shine) { const rm = RM(); for (let i = gone.length - 1; i >= 0; i--) { const q = gone[i], L = q.soul ? 1.6 : q.big ? .8 : .42, k = (q.t += dt) / L; if (k >= 1) { gone.splice(i, 1); continue; }
+export function drawGone(shine) { const rm = RM(); for (let i = gone.length - 1; i >= 0; i--) { const q = gone[i], L = q.soul ? 1.6 : q.big ? .8 : .42, k = (q.t += dt) / L; if (k >= 1 || gone0(q.s)) { gone.splice(i, 1); continue; }
   const { s } = q, W = s.w / D, h = s.h / D, x0 = q.x - s.ax / D, y0 = q.y - s.ay / D; ctx.save();
   if (q.soul) { const y = -k * 74, x = rm ? 0 : sin(k * 9) * 7; ctx.globalAlpha = .75 * (1 - k * k); shine('#b8f0ff', q.x + x, q.y - 22 + y, 36, .8); ctx.globalAlpha = .55 * (1 - k); ctx.drawImage(s.img, x0 + x, y0 + y, W, h); ctx.globalAlpha = .9 * (1 - k); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q.x + x, y0 + y - 3, 9, 2.8, 0, 0, 7); ctx.stroke(); }
   else if (rm) { ctx.globalAlpha = 1 - k; ctx.drawImage(s.img, x0, y0, W, h); }
   else { const n = q.big ? 6 : 4, cw = s.w / n, ch = s.h / n; ctx.globalAlpha = k < .5 ? 1 : 2 - 2 * k; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const dx = (a + .5) / n - .5, dy = (b + .5) / n - .5, j = sin(a * 12.9 + b * 78.2) * 6, z = (1 - k * .75); ctx.drawImage(s.img, a * cw, b * ch, cw, ch, x0 + a * cw / D + dx * k * 46 + j * k + cw / D * (1 - z) / 2, y0 + b * ch / D + dy * k * 16 - sin(k * PI) * (16 + j) + k * k * 14 * (1 - b / n) + ch / D * (1 - z) / 2, cw / D * z, ch / D * z); } if (k < .3) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - k / .3; ctx.drawImage(s.img, x0, y0, W, h); } }
   ctx.restore(); } }
+// in a pile of monsters the wearer shows through whatever stands in front
+export function seeThrough(n) { if (n > 1 && p.w && H.last && H.w === p.w) { ctx.save(); ctx.globalAlpha = n > 3 ? .6 : .45; put(H.last, p.x, p.y + 13); ctx.restore(); } }
 // close-up portrait for the wearer cards (a data URL)
 const PT = {};
 export function portrait(w) { if (PT[w.n]) return PT[w.n]; const goose = w.cls === 'goose', r = paint({ k: 'hero', head: 1, d: 3, turn: .42, w, c: 'idle', f: 0, n: 12 }), c = document.createElement('canvas'), N = 96; c.width = c.height = N * 2; const x = c.getContext('2d'), col = CL[w.cls].col, t = document.createElement('canvas'); t.width = r.w; t.height = r.h; t.getContext('2d').putImageData(new ImageData(r.data, r.w, r.h), 0, 0);
