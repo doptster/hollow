@@ -3,6 +3,7 @@ import {buzz,music,sfx,toggleMute} from './audio.js';
 import {BONDS,BOND_AT,DIARY,bondLv,CURSES,HEAT_MAX,heatOf,ACH,ARM,ATK,CL,COMBOS,LEG,MINI,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
 import {bondUp,D,blank,crit,dmg,equip,g,log,maxHp,newRun,offers,p,spd,startFloor,txt,voice} from './game.js';
 import {canFilm,card as lwCard,current as lwClip,clipOn,film,preview} from './clip.js';
+import {dareURL,encodeDare,time,wearerOf} from './dare.js';
 import {icon} from './icons.js';
 import {emblemCanvas,emblemURL} from './draw.js';
 import {$,clamp,cv,exportSave,importSave,logEl,ov,pick,save,shuffle,store,view} from './state.js';
@@ -127,6 +128,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
  else if(a==='skin'){if(skinOpen(b.dataset.s)){store.skin=b.dataset.s;save();sfx('buy')}showWardrobe()}
  else if(a==='postcard')postcard(b);
  else if(a==='lastwords')lastWords(b);
+ else if(a==='dare')dareFriend(b);
+ else if(a==='takedare'){const d=dared;if(d){clearTips();startRun({dare:d})}}
  else if(a==='share')shareDaily(b);
  else if(a==='act2'){g.act2=true;g.act2base={floor:g.floor,kills:g.kills};g.mode='between';g.picked=false;g.offers=offers();sfx('door');voice('Further down? Fine. FINE.');showBetween()}
  else if(a==='endless'){if(g.act2)g.act2base={floor:g.floor,kills:g.kills,endless:1};g.endless=true;g.mode='between';g.picked=false;g.offers=offers();sfx('door');voice('Down? Down. Obviously down.');showBetween()}
@@ -173,12 +176,17 @@ async function shareOut(text,b,file){try{if(file&&navigator.canShare&&navigator.
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();return'saved'}
  try{await navigator.clipboard.writeText(text);return'copied'}catch(e){return'failed'}}
 async function shareDaily(b){const r=await shareOut(dailyText(),b);if(b)b.textContent=r==='copied'?'Copied to clipboard!':r==='shared'?'Shared!':b.textContent}
-function dailyLine(){return g&&g.daily?`<p class="hint">Daily Curse ${esc(g.daily)} · ${esc(MUTS[g.mut].n)}${g.dailyScored?' · this was your scored attempt':' · practice run (only the first attempt counts)'}</p>`:''}
+// Dares: a link that gives a friend the same line-up and the grave of the wearer who fell furthest
+function myDare(){const c=lwClip(),w=g.lost[g.lost.length-1];if(!w||!g.choose||g.daily||g.endless)return null;const fk=Object.keys(g.fl||{}).map(Number),fl=(fk.length?Math.max(...fk):g.floor)+1;if(fl>9)return null;const own=c&&c.w===w;return{diff:g.dare?g.dare.diff:DIFF[store.diff]?store.diff:'normal',line:g.line,who:w.n,floor:fl,kills:Math.min(g.kills,46000),lived:Math.min(Math.round(own?c.lived:g.t),1e6)}}
+async function dareFriend(b){const d=myDare();if(!d)return;const url=dareURL(encodeDare(d));const r=await shareOut(`${d.who} died on floor ${d.floor} wearing me. Same line-up, your turn: ${url}`,b);store.daresSent=(store.daresSent||0)+1;save();b.textContent=r==='shared'?'Dare sent!':r==='copied'?'Dare link copied!':r==='cancelled'?'Dare a friend':'Could not share'}
+const dareBtn=()=>myDare()?'<button class="btn alt" data-act="dare">Dare a friend</button>':'';
+let dared=null;export function showDare(d){dared=d;const w=wearerOf(d.who),pt=view.portrait?view.portrait(w):'';show(`<h2>You've been dared</h2><p class="lead">${esc(w.n)} the ${esc(w.c)} lasted ${time(d.lived)} in a friend's cursed armour and died on <b>floor ${d.floor}</b>.</p><div class="lw">${pt?`<img class="dpt" src="${pt}" alt="">`:''}<div><b>“${esc(w.die)}”</b><p>Their grave is waiting on floor ${d.floor}. Get past it and the dare is yours.</p><p>Same line-up of adventurers, ${esc(DIFF[d.diff].n)} difficulty.</p></div></div><div class="row"><button class="btn" data-act="takedare">Take the dare</button><button class="btn alt" data-act="back">Not now</button></div>`)}
+function dailyLine(){if(g&&g.dare)return`<p class="hint">${g.dareWon?`Dare won! You got past ${esc(g.dare.who)}'s grave on floor ${g.dare.floor}. Send one back.`:`${esc(g.dare.who)}'s grave on floor ${g.dare.floor} is still unbeaten.`}</p>`;return g&&g.daily?`<p class="hint">Daily Curse ${esc(g.daily)} · ${esc(MUTS[g.mut].n)}${g.dailyScored?' · this was your scored attempt':' · practice run (only the first attempt counts)'}</p>`:''}
 // "Last Words": the first tap films the replay (it takes as long as the clip), the second shares it. Two taps because
 // phones only open the share sheet straight after a tap.
 let filming=false,filmed=null;async function lastWords(b){if(filming)return;const c=lwClip();if(filmed&&filmed.c===c){const r=await shareOut('Last words from HOLLOW.',b,filmed.f);b.textContent=r==='shared'?'Shared!':r==='saved'?'Clip saved!':r==='cancelled'?'Share the clip':'Could not save';return}
  if(!canFilm()){b.textContent="This browser can't film";return}filming=true;let f=null;try{f=await film(t=>{b.textContent=`Filming… ${Math.ceil(t)}`})}catch(e){}filming=false;if(!f||!f.size){b.textContent='Filming failed';return}filmed={c,f};store.clips=(store.clips||0)+1;save();b.textContent='Share the clip'}
-function endBtns(won){return`<button class="btn alt" data-act="postcard">Send a postcard</button>${g.daily&&store.daily&&store.daily.date===g.daily?'<button class="btn alt" data-act="share">Share daily result</button>':''}${won&&!g.endless&&!g.daily?(g.act2?'':'<button class="btn" data-act="act2">Go deeper: Act II</button>')+'<button class="btn'+(g.act2?'':' alt')+'" data-act="endless">Keep descending (Endless)</button>':''}`}
+function endBtns(won){return`${dareBtn()}<button class="btn alt" data-act="postcard">Send a postcard</button>${g.daily&&store.daily&&store.daily.date===g.daily?'<button class="btn alt" data-act="share">Share daily result</button>':''}${won&&!g.endless&&!g.daily?(g.act2?'':'<button class="btn" data-act="act2">Go deeper: Act II</button>')+'<button class="btn'+(g.act2?'':' alt')+'" data-act="endless">Keep descending (Endless)</button>':''}`}
 // ---- Death postcards: a shareable picture of this run's fallen and their last words ----
 export function postcardCanvas(){const c=document.createElement('canvas'),Wc=600,Hc=Math.max(420,250+Math.min(g.lost.length,9)*44);c.width=Wc;c.height=Hc;const x=c.getContext('2d');
  x.fillStyle='#1d1526';x.fillRect(0,0,Wc,Hc);x.fillStyle='#2a2133';for(let i=0;i<Wc;i+=40)for(let j=0;j<Hc;j+=40)if((i+j)/40%2)x.fillRect(i,j,40,40);
