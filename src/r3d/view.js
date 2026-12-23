@@ -29,7 +29,7 @@ export class View {
     this.white = new THREE.Color(1, 1, 1); this.fx = new Quads(1800, 5); this.ground = new Quads(700, 2); this.ground.mesh.material.polygonOffsetFactor = -3; this.scene.add(this.fx.mesh, this.ground.mesh);
     this.things = {}; for (const k in THINGS) { const t = this.things[k] = new Things(THINGS[k](), k === 'grave' || k === 'ice' ? 40 : 90); this.scene.add(t.group); }
     this.T = {}; this.pool = {}; this.act = new Map(); this.dead = []; this.hero = null; this.heroes = new Map(); this.room = null; this.lastT = 0; this.zoom = 0; this.foc = new THREE.Vector3(); this.kick = 0; this.orbit = 0; this.w = this.h = 0; this.tier = 2; this.slow = 0; this.ft = 16; this.frames = 0; this.mon3 = 0;
-    this.cast9 = WEARERS.slice(0, 9); view.portrait = w => { try { return this.portrait(w); } catch { return ''; } }; this.frameCam(); view.ground = (x, y) => this.unproject(x, y); this.warm();
+    this.cast9 = WEARERS.slice(0, 9); view.portrait = w => { try { return this.portrait(w); } catch { return ''; } }; this.frameCam(); view.ground = (x, y) => this.unproject(x, y); view.at = (x, y) => view.on ? this.project(x, y, .8) : [x, y]; this.warm();
   }
   // bake the templates a few at a time so the first fights do not stutter
   warm() { const q = Object.keys(MONSTERS), step = () => { const k = q.shift(); if (!k) return; this.template(k); setTimeout(step, 30); }; setTimeout(step, 250); }
