@@ -8,6 +8,13 @@ import dlFacesURL from './sprites/dawnlike-hd-faces.png';
 // Trial: every hero rendered from the 3D style demo's models (original art, scripts/sheet-3d.py), all at one scale.
 // 96 px frames, two rows (3/4 front view, 3/4 back view, both facing right), columns: idle 0-1, walk 0-3, attack 0-1.
 const R3URL=import.meta.glob('./sprites/hero3d/*.png',{eager:true,import:'default'});
+// Monsters and allies in the same style: one row of six frames each (walk 0-3, wind-up or tell, attack), facing right.
+// 96 px frames, 128 px for the two bosses.
+const M3URL=import.meta.glob('./sprites/mon3d/*.png',{eager:true,import:'default'});
+const M3={};for(const k of['slime','skel','bat','gob','beetle','mole','acolyte','mimic','ghost','gary','landlord']){const img=new Image();img.src=M3URL[`./sprites/mon3d/${k}.png`];M3[k]={img,t:k==='gary'||k==='landlord'?128:96}}
+const m3=k=>{const m=M3[k];return m&&store.r3d!==false&&m.img.complete&&m.img.naturalWidth>0?m:null};
+export let m3Frames=0;// monster and ally frames drawn with the 3D-rendered sheets (read by the tests)
+const blit3=(m,col,x,y,size,row=0)=>{ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(m.img,col*m.t,row*m.t,m.t,m.t,x,y,size,size);m3Frames++};
 // Sprite art (Settings > Sprite art, on by default): heroes, monsters and allies from DawnLike by DragonDePlatino and
 // DawnBringer (CC-BY-SA 3.0, src/sprites/CREDITS.md). One 16 x 16 row per character with its two animation frames.
 const DL=new Image();DL.src=dlURL;const DLF=new Image();DLF.src=dlFacesURL;
@@ -30,7 +37,7 @@ const spriteMon=e=>!!(spritesOn()&&SP[e.type]&&dlReady());
 // Motion on top of the two-frame sprites: hops and squash while walking, a tremble and swell while winding up, a
 // stretch while charging, a forward snap when biting or shooting, and a squash when hit. Reduce motion keeps only the frames.
 function monSprite(e,lx){if(e.type==='slime'&&e.plat===undefined)e.plat=(store.kills||0)%1000===777;
- const k=e.plat?'platino':e.type,[,sc,left]=SP[k],t=e.t||0,chest=k==='mimic'||k==='gary';let fr;
+ const k=e.plat?'platino':e.type,M=m3(k),[,sc,left0]=SP[k],left=M?0:left0,t=e.t||0,chest=k==='mimic'||k==='gary';let fr;
  const still=e.stun>0||e.frz>0||e.mode==='aim'||e.mode==='wind'||e.mode==='cast'||e.mode==='tell';
  if(chest)fr=(k==='mimic'?e.mode==='wind'||e.mode==='lunge':e.mode==='charge'||e.cd<.45)?1:0;else fr=Math.floor(t*(still?2:5))%2;
  const d=16*sc,by=e.r*.85+(e.type==='gary'?6:2),fwd=left?-1:1;let ox=0,oy=0,sx=1,sy=1,rot=0;
@@ -43,7 +50,9 @@ function monSprite(e,lx){if(e.type==='slime'&&e.plat===undefined)e.plat=(store.k
   if(e.bite>0){const q=Math.sin((1-e.bite/.35)*Math.PI);ox+=fwd*5*q;sx*=1+.15*q;sy*=1-.1*q;rot+=fwd*.1*q}
   if(e.flash>0){sx*=1.12;sy*=.88}
   if(e.stun>0)rot+=Math.sin(t*6)*.15}
- const blit=()=>blitDL(k,fr,-d/2,-d,sc);
+ // 3D-rendered frame: still modes show the wind-up frame, bites, charges and lunges the attack frame
+ const hit=e.bite>0||e.mode==='charge'||e.mode==='lunge',col=!M?0:k==='mimic'?(e.mode==='lunge'?5:e.mode==='wind'?4:0):k==='gary'?(fr?5:Math.floor(t*6)%4):e.stun>0||e.frz>0?0:hit?5:still?4:Math.floor(t*(k==='bat'?10:7))%4;
+ const dz=M&&k==='landlord'?d*1.2:d,blit=M?()=>blit3(M,col,-dz/2,-dz,dz):()=>blitDL(k,fr,-d/2,-d,sc);
  ctx.save();if((lx<0)!==!!left)ctx.scale(-1,1);ctx.translate(ox,by+oy);ctx.rotate(rot);ctx.scale(sx,sy);ctx.imageSmoothingEnabled=false;blit();if(e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;blit()}ctx.restore();monFrames++}
 // footstep dust behind moving heroes (world positions, fade in 0.35 s)
 const DUST=[];let lastStep=-1;
@@ -292,7 +301,8 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
 export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);softShadow(0,8,7,2.5,.3);ctx.globalAlpha=Math.min(1,a.t);
  // allies share the wearer's power look, at their own smaller size
  const pst=p.w?powerStage():0;if(pst&&a.ph===undefined)a.ph=(allyPh=(allyPh+2.39)%100);if(pst)powerFx(false,pst,9,.3,a.ph);
- if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5;ctx.save();if((a.face<0)!==!!SP[k][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;blitDL(k,fr,-8*sc,9-16*sc+(RM()||k==='ghost'?0:-Math.abs(Math.sin(a.walk*.8*Math.PI/2))*2),sc);ctx.restore();allyFrames++}
+ if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5,G=k==='goose'?r3('goose'):null,M=k==='goose'?null:m3(k),hop=RM()||k==='ghost'?0:-Math.abs(Math.sin(a.walk*.8*Math.PI/2))*2;ctx.save();if((a.face<0)!==(!G&&!M&&!!SP[k][2]))ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;
+  const wc=Math.floor(a.walk*1.6)%4;if(G){const z=16*sc*1.27;ctx.imageSmoothingEnabled=true;ctx.drawImage(G.img,(2+wc)*G.t,0,G.t,G.t,-z/2,9-z+hop,z,z);m3Frames++}else if(M)blit3(M,wc,-8*sc*1.1,9-16*sc*1.1+hop,16*sc*1.1);else blitDL(k,fr,-8*sc,9-16*sc+hop,sc);ctx.restore();allyFrames++}
  else if(a.k==='skel'){const b=Math.sin(a.walk);rect(-3,2,2,6+b,'#cfe9df');rect(1,2,2,6-b,'#cfe9df');rr(-4,-4,8,7,2,'#e3f5ee');circ(0,-8,5.5,'#eafaf4');circ(-2,-9,1.4,'#5fe3c0');circ(2,-9,1.4,'#5fe3c0')}
  else if(a.k==='ghost'){const s=a.face<0?-1:1,b=Math.sin(a.walk*.6)*2;ctx.globalAlpha*=.6;ctx.fillStyle='#bfe8ff';ctx.beginPath();ctx.moveTo(-7,6+b);ctx.lineTo(-7,-6);ctx.arc(0,-6,7,Math.PI,0);ctx.lineTo(7,6-b);ctx.lineTo(3,3);ctx.lineTo(0,7);ctx.lineTo(-3,3);ctx.fill();circ(s*2-2,-7,1.3,'#140e19');circ(s*2+2,-7,1.3,'#140e19')}
  else{const s=a.face<0?-1:1;ell(0,0,8,6,'#f7f7f2');ctx.strokeStyle='#f7f7f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s*4,-2);ctx.lineTo(s*6,-12);ctx.stroke();circ(s*6,-13,3.5,'#f7f7f2');ctx.fillStyle='#f29a2e';ctx.beginPath();ctx.moveTo(s*9,-14);ctx.lineTo(s*14,-12);ctx.lineTo(s*9,-11);ctx.fill();circ(s*7,-14,1,'#140e19')}

@@ -47,3 +47,10 @@ of the pack on GitHub (hadean-mirrors/dawnlike), whose readme carries the licenc
 Original art made for HOLLOW: all nine heroes rendered from the project's own 3D style demo models (toon shading,
 orthographic camera, 3/4 front and back views, one shared scale), then cut into 96 px frames with `scripts/sheet-3d.py`.
 No third-party art.
+
+## mon3d/*.png (trial)
+
+Original art made for HOLLOW: the monsters, both bosses and the Necromancer's ghost, modelled in the 3D style demo
+after the game's own drawn monsters, rendered the same way and cut with `scripts/sheet-3d.py`. No third-party art.
+Platino keeps his DawnLike sprite, as DawnLike asks.
+

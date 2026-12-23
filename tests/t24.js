@@ -59,6 +59,11 @@ const r3=async(on,key)=>{await drawn('crusader',true);await pg.evaluate(on=>{if(
  return pg.evaluate(f0=>({r3:T.r3Frames-f0[0],back:T.r3Back-f0[1],sprite:T.spriteFrames-f0[2]}),f0)};
 const rOff=await r3(false),rDef=await r3(undefined,'s'),rUp=await r3(true,'w'),rAll={};for(const c of['ranger','mage','assassin','necro','berserker','cleric','bard','goose']){await drawn(c,true);const f0=await pg.evaluate(()=>T.r3Frames);await pg.waitForTimeout(300);rAll[c]=(await pg.evaluate(()=>T.r3Frames))-f0}
 ok(rOff.r3===0&&rOff.sprite>5&&rDef.r3>5&&rDef.back===0&&rUp.back>0&&Object.values(rAll).every(n=>n>5),'3D-rendered heroes are on by default for all nine classes, face front walking down and show their backs walking up ('+JSON.stringify({off:rOff,dflt:rDef,up:rUp,others:rAll})+')');
+// the 3D-rendered art covers the monsters and the Necromancer's minions too, and the switch turns them all back
+const m3=async on=>{const r=await mon(true);await pg.evaluate(on=>{T.store.r3d=on},on);const f0=await pg.evaluate(()=>[T.m3Frames,T.monFrames]);await pg.waitForTimeout(300);return pg.evaluate(f0=>({n:T.g.en.length,m3:T.m3Frames-f0[0],mon:T.monFrames-f0[1]}),f0)};
+const m3On=await m3(true),m3Off=await m3(false);await pg.evaluate(()=>{delete T.store.r3d});
+const a3=await (async()=>{await drawn('necro',true);await pg.evaluate(()=>{T.g.ult=100;T.ult()});const f0=await pg.evaluate(()=>T.m3Frames);await pg.waitForTimeout(300);return pg.evaluate(f0=>({n:T.g.allies.length,m3:T.m3Frames-f0}),f0)})();
+ok(m3On.n===10&&m3On.m3>=10*5&&m3Off.m3===0&&m3Off.mon>=10*5&&a3.n>0&&a3.m3>=a3.n*5,'3D-rendered art draws all 10 monster types and the minions; switched off, the pixel art returns ('+JSON.stringify({on:m3On,off:m3Off,minions:a3})+')');
 const st3=await pg.evaluate(()=>{T.showSettings();const r=document.querySelector('[data-act="set"][data-k="r3d"]');if(!r)return{row:false};r.click();const a=T.store.r3d;document.querySelector('[data-act="set"][data-k="r3d"]').click();return{row:true,first:a,second:T.store.r3d}});
-ok(st3.row&&st3.first===false&&st3.second===true,'Settings has a "3D-rendered heroes" switch ('+JSON.stringify(st3)+')');
+ok(st3.row&&st3.first===false&&st3.second===true,'Settings has a "3D-rendered art" switch ('+JSON.stringify(st3)+')');
 console.log('errors',errs.length?errs:'none');ok(!errs.length,'no page errors');await b.close()})();
