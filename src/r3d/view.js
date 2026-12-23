@@ -1,6 +1,6 @@
 // The 3D view: reads the game state each frame and shows it as a real-time three.js scene. It never changes the game,
 // so a seeded run plays out the same in 2D and in 3D. HUD, damage numbers and speech bubbles stay on the 2D canvas on top.
-import { CL, EB, MODC, SKINS, isB } from '../data.js';
+import { CL, EB, MODC, SKINS, WEARERS, isB } from '../data.js';
 import { bubble, drawHUD, drawPart2D, modIcon, powerStage } from '../draw.js';
 import { entPos, g, p } from '../game.js';
 import { H, S, W, X0, X1, Y0, Y1, clamp, ctx, cv, store, view } from '../state.js';
@@ -18,16 +18,18 @@ const PITCH = .9, HERO = 1.24, hsh = n => { const s = sin(n * 127.1) * 43758.545
 const lerpA = (a, b, t) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return a + d * t; };
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 
+const OHNO = ['Barely used.', 'Oh well. Next!', 'It was like that when I got here.', 'Five stars. Would wear again.', 'Nobody look at me.', 'They knew the risks. Probably.', 'Finders, keepers.'];
+
 export class View {
   constructor(canvas) {
     const R = this.R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x0b0710); this.cam = new THREE.PerspectiveCamera(17, 9 / 16, 5, 140);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 2.5); this.sun = new THREE.DirectionalLight(0xffffff, 2.9); this.sun.position.set(-7, 15, 9); this.sun.castShadow = true; const sh = this.sun.shadow; sh.mapSize.set(1024, 1536); Object.assign(sh.camera, { left: -9, right: 9, top: 14, bottom: -14, near: 1, far: 45 }); sh.bias = -.0012; sh.normalBias = .03; sh.radius = 2.5;
     this.hl = new THREE.PointLight(0xffd9a0, 0, 7, 1.6); this.tl = [0, 1, 2, 3].map(() => new THREE.PointLight(0xffa445, 9, 8.5, 1.5)); this.scene.add(this.hemi, this.sun, this.sun.target, this.hl, ...this.tl);
-    this.fx = new Quads(1800, 5); this.ground = new Quads(700, 2); this.ground.mesh.material.polygonOffsetFactor = -3; this.scene.add(this.fx.mesh, this.ground.mesh);
+    this.white = new THREE.Color(1, 1, 1); this.fx = new Quads(1800, 5); this.ground = new Quads(700, 2); this.ground.mesh.material.polygonOffsetFactor = -3; this.scene.add(this.fx.mesh, this.ground.mesh);
     this.things = {}; for (const k in THINGS) { const t = this.things[k] = new Things(THINGS[k](), k === 'grave' || k === 'ice' ? 40 : 90); this.scene.add(t.group); }
     this.T = {}; this.pool = {}; this.act = new Map(); this.dead = []; this.hero = null; this.heroes = new Map(); this.room = null; this.lastT = 0; this.zoom = 0; this.foc = new THREE.Vector3(); this.kick = 0; this.orbit = 0; this.w = this.h = 0; this.tier = 2; this.slow = 0; this.ft = 16; this.frames = 0; this.mon3 = 0;
-    this.frameCam(); view.ground = (x, y) => this.unproject(x, y); this.warm();
+    this.cast9 = WEARERS.slice(0, 9); view.portrait = w => { try { return this.portrait(w); } catch { return ''; } }; this.frameCam(); view.ground = (x, y) => this.unproject(x, y); this.warm();
   }
   // bake the templates a few at a time so the first fights do not stutter
   warm() { const q = Object.keys(MONSTERS), step = () => { const k = q.shift(); if (!k) return; this.template(k); setTimeout(step, 30); }; setTimeout(step, 250); }
@@ -44,8 +46,9 @@ export class View {
   unproject(x, y) { v1.set(x / W * 2 - 1, 1 - y / H * 2, .5).unproject(this.cam).sub(this.cam.position); const t = -(this.cam.position.y - .5) / v1.y; return [(this.cam.position.x + v1.x * t) / K + 180, (this.cam.position.z + v1.z * t) / K + 337]; }
   camera(dt, T) {
     const b = this.base, c = this.cam, rm = RM(); let z = 0, fx = 0, fz = b.z, fh = 0; const tr = g.tr, boss = g.en.find(isB);
-    if (g.mode === 'title') { z = .42; fx = 0; fz = -1.2; fh = .9; }
-    else if (tr && tr.ent) { z = .34; fx = wx(tr.x); fz = wz(tr.y); fh = .8; } else if (tr) { z = .3 * ss(0, 1, tr.t); fx = wx(p.x); fz = wz(p.y); fh = .5; }
+    if (g.mode === 'title') { const a = .3 + sin(T * .17) * .05, o = rm ? 0 : sin(T * .22) * .3, d = 36, zh = wz(300); if (!c.view?.enabled) c.setViewOffset(W, H, 0, H * .17, W, H); c.position.set(sin(o) * cos(a) * d, 1.4 + sin(a) * d, zh + cos(o) * cos(a) * d); c.lookAt(0, 1.4, zh); c.updateMatrixWorld(); this.zoom = .35; this.foc.set(0, .9, zh); return; }
+    if (c.view?.enabled) c.clearViewOffset();
+    if (tr && tr.ent) { z = .34; fx = wx(tr.x); fz = wz(tr.y); fh = .8; } else if (tr) { z = .3 * ss(0, 1, tr.t); fx = wx(p.x); fz = wz(p.y); fh = .5; }
     else if (boss && boss.age < 1.5 && !g.under?.includes(boss)) { z = .2; fx = wx(boss.x) * .6; fz = wz(boss.y) * .5 + b.z * .5; fh = 1; }
     if (rm && g.mode !== 'title') z = 0; const k = 1 - exp(-4.2 * dt); this.zoom = lerp(this.zoom, z, k); this.kick *= exp(-7 * dt);
     const px = p.w && !rm ? wx(p.x) : 0; this.orbit = lerp(this.orbit, g.mode === 'title' ? sin(T * .22) * .42 : px * .0035, 1 - exp(-(g.mode === 'title' ? 2 : 6) * dt)); const Z = clamp(this.zoom, 0, .6), f = Z > .001 ? min(1, Z / .3) : 0;
@@ -120,7 +123,29 @@ export class View {
     gr.add(GLOW, x, .025, z, 1.35 * k, 1.15 * k, 0x5fe3c0, .4 + .18 * pu, 1); gr.add(RUNE, x, .03, z, .95 * k, .95 * k, 0x5fe3c0, k < 1 ? .35 : .55 + .2 * pu, 1, 0, .8); if (k < 1 && this.tier < 2) return; for (let i = 0; i < (k < 1 ? 3 : 8); i++) { const u = (t * .35 + hsh(i)) % 1; fx.add(DOT, x + (hsh(i + 9) - .5) * 1.5 * k + sin(t * 2 + i) * .1, .1 + u * 2 * k, z + (hsh(i + 5) - .5) * .7 * k, .05 * k * (1 - u), .05 * k * (1 - u), i % 3 ? 0x5fe3c0 : 0xc9fff0, 1); }
     if (st >= 2) for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * TAU / 3, X = x + cos(a) * .95 * k, Z = z + sin(a) * .95 * k, Y = (.95 + sin(t * 2 + i) * .1) * k; m4.compose(v1.set(X, Y, Z), q4.setFromEuler(e3.set(0, t * 3 + i, .2)), v2.setScalar(1.35 * k)); this.things.shard.push(m4); fx.add(GLOW, X, Y, Z, .42 * k, .42 * k, 0x7fc8ff, .55); }
     if (st >= 3 && rig) { rig.P.body.getWorldPosition(v1); const f = rig.root.rotation.y, fl = sin(t * 2.6) * .22, bx = v1.x - sin(f) * .24, bz = v1.z - cos(f) * .24, by = v1.y + .95 * k; for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = .75 + fl - i * .3, L = (1.3 - i * .15) * k, dx = cos(a) * s, dy = sin(a); fx.add(FEATHER, bx + s * .1 * k + dx * L * .5, by + dy * L * .5, bz - .06 * i, L * .5, .19 * k, 0x5fe3c0, .82, 0, s > 0 ? a : PI - a); } } }
-  titleHero(T, dt, N) { const r = this.hr = this.heroRig(null); r.show(true); this.suit(r, true); poseArmour(r.P, { T, ph: 0, mv: 0, u: -1, side: 1, cast: 0, jump: -1, hurt: 0, look: sin(T * .6) * .5, land: 0, blink: (T * .27) % 1 < .03 }); this.place(r, 0, wz(300), .06 + sin(T * 1.6) * .05, sin(T * .4) * .25, HERO * 1.5); this.ground.add(SHADE, 0, .02, wz(300), .95, .7, 0, .5, 1); this.ground.add(RUNE, 0, .03, wz(300), 1.9, 1.9, 0x5fe3c0, .6, 1, 0, .5); this.fx.add(BEAM, 0, 2, wz(300), 1.6, 2.4, 0x5fe3c0, .25); this.hl.position.set(0, 1.4, wz(300) + 1.4); this.hl.intensity = 5; this.hl.color.set('#5fe3c0'); this.act.forEach(A => this.give(A.k, A.r)); this.act.clear(); }
+// The title screen tells the whole joke on a loop: a wearer runs in, puts the armour on, shows off, comes to a bad end.
+  titleHero(T, dt, N) {
+    this.act.forEach(A => this.give(A.k, A.r)); this.act.clear(); const fx = this.fx, gr = this.ground, z = wz(300), rm = RM(), D = 8.5, n = rm ? 0 : Math.floor(T / D), t = rm ? 0 : T - n * D, w = this.cast9[n % this.cast9.length], side = n % 2 ? 1 : -1, on = t > 2.9 && t < 7.1, ti = 1 + n % 4, cf = CFX[w.cls];
+    const B = { T, ph: T * 13, mv: 0, u: -1, side: 1, cast: 0, jump: -1, dash: false, guard: false, hurt: 0, look: 0, land: 0, blink: (T * .27) % 1 < .03 };
+    gr.add(SHADE, 0, .02, z, .95, .7, 0, .5, 1); gr.add(RUNE, 0, .03, z, 1.9, 1.9, on ? cf : 0x5fe3c0, .6, 1, 0, on ? 1.4 : .5); fx.add(BEAM, 0, 2, z, 1.6, 2.4, on ? cf : 0x5fe3c0, .22);
+    if (!on) { const r = this.hr = this.heroRig(null); r.show(true); this.suit(r, true); const lk = t > 1.4 && t < 2.9 ? side * .9 : sin(T * .6) * .5; N.tl = lerp(N.tl || 0, lk, 1 - exp(-6 * dt)); poseArmour(r.P, { ...B, look: N.tl }); r.root.rotation.set(0, 0, 0); this.place(r, 0, z, .06 + sin(T * 1.6) * .05, N.tl * .5, HERO * 1.5 * (t > 7.1 ? min(1, (t - 7.1) * 4) : t > 2.6 ? 1 - (t - 2.6) * 1.6 : 1)); }
+    if (t > 1.2 && t < 7.1) { const r = this.heroRig(w), run = clamp((t - 1.2) / 1.3, 0, 1), hop = clamp((t - 2.45) / .45, 0, 1), fall = ss(6.3, 7, t); if (on) this.hr = r; r.show(true); this.suit(r, on); if (on) r.U.uTier.value.set(ti, ti, ti, ti); r.U.uRim.value.set(.8, .88, 1, .6); r.alpha = 1;
+      B.mv = run < 1 ? 1 : 0; if (t > 3 && t < 3.4) B.land = 1 - (t - 3) / .4; if (t > 3.7 && t < 4.15) B.u = (t - 3.7) / .45; if (t > 4.6 && t < 5.6) B.cast = sin((t - 4.6) * PI); if (t > 5.9) B.hurt = 1 - fall * .5;
+      const x = side * (6 - 4.6 * run) * (1 - hop), f = on ? sin((t - 3) * 1.2) * .35 : side * -PI / 2 * (1 - hop * .7); poseHero(r.P, w.cls, B); r.root.rotation.set(-1.45 * fall, f, 0, 'YXZ'); r.at.set(x, sin(hop * PI) * 1.1 + .2 * fall, z + .02); r.root.scale.setScalar(HERO * (on ? 1.5 : 1.25)); r.U.uFlash.value = t > 5.9 && t < 6.1 ? .8 : 0;
+      if (t > 1.4 && t < 6.2) this.texts.push([w.n, 180 + x / K, 300, on ? 3.5 : 2.9, '#fff', 13]); if (B.cast > .1) { fx.add(BEAM, 0, 2.4, z, 1, 3, cf, .35 * B.cast); gr.add(RUNE, 0, .04, z, 2.4 * B.cast, 2.4 * B.cast, cf, .8, 1, 0, 2.5); }
+      if (B.u >= 0) fx.add(SWING, 0, .9, z, 2, 2, cf, 1, 1, -PI / 2 + sin(f), 1.6, 1.75 * B.u, 1, 1); if (on && ti > 1) this.power(0, z, T, ti - 1, 1.3, 0, r); }
+    if (t > 2.75 && t < 3.3) { const k = (t - 2.75) / .55; fx.add(GLOW, 0, 1, z + .5, 3.4 * k + .5, 3.4 * k + .5, 0x9ff5df, 1 - k); fx.add(RING, 0, 1, z + .5, 3 * k, 3 * k, 0xffffff, 1 - k, 0, 0, .08, 1); }
+    if (t > 6.9 && t < 7.8) for (let i = 0; i < 10; i++) { const k = (t - 6.9) / .9; fx.add(PUFF, cos(i * .63) * (.5 + k * 1.3), .4 + hsh(i) * .8 * k, z + sin(i * .63) * .8 + .4, .6 * (1 - k), .6 * (1 - k), i % 2 ? 0xe8dff0 : 0xb9acc8, .9, 0, 0, i); }
+    if (t > 6.9) this.texts.push([OHNO[n % OHNO.length], 180, 300, 3.4, '#5fe3c0', 13]);
+    const G = min(11, n + (t > 7 ? 1 : 0)); for (let i = 0; i < G; i++) { const a = (i % 2 ? -1 : 1) * (.32 + Math.floor(i / 2) * .27), up = i === n && t < 7.6 ? ss(7, 7.5, t) : 1; m4.compose(v1.set(sin(a) * 4.2, (up - 1) * 1.2, z - 1.2 - cos(a) * 1.6), q4.setFromEuler(e3.set(0, -a * .5, hsh(i) * .16 - .08)), v2.setScalar(1.15)); this.things.grave.push(m4); }
+    this.hl.position.set(0, 1.8, z + 2); this.hl.intensity = 6; this.hl.color.set(on ? cf : 0x5fe3c0).lerp(this.white, .35);
+  }
+  // A framed bust of a wearer for the choice cards, drawn on the game's own canvas and copied out before the next frame.
+  portrait(w) {
+    this.shots ||= {}; if (this.shots[w.n]) return this.shots[w.n]; const S = this.ps ||= (() => { const s = new THREE.Scene(); const d = new THREE.DirectionalLight(0xffffff, 2.8); d.position.set(-3, 6, 6); s.add(new THREE.HemisphereLight(0xffffff, 0x665577, 2.6), d); return s; })(), cam = this.pc ||= new THREE.PerspectiveCamera(20, W / H, .5, 40);
+    const r = this.heroRig(w), pa = r.group.parent, vis = r.group.visible, el = this.R.domElement; r.show(true); this.suit(r, false); r.alpha = 1; r.U.uFlash.value = 0; poseHero(r.P, w.cls, { T: 1.1, ph: 0, mv: 0, u: -1, side: 1, cast: 0, jump: -1, hurt: 0, look: 0, land: 0, blink: false }); r.root.rotation.set(0, 0, 0); this.place(r, 0, 0, 0, .28, 1); S.add(r.group); S.background = new THREE.Color(CFX[w.cls]).multiplyScalar(.35);
+    const gs = w.cls === 'goose', y = gs ? .55 : 1.12, d = gs ? 8.2 : 9.6; cam.position.set(0, y + 1.6, d); cam.lookAt(0, y, 0); this.R.render(S, cam); const c = document.createElement('canvas'); c.width = c.height = 176; const s = el.width; c.getContext('2d').drawImage(el, 0, (el.height - s) / 2, s, s, 0, 0, 176, 176); pa ? pa.add(r.group) : r.group.removeFromParent(); r.show(vis); return this.shots[w.n] = c.toDataURL('image/jpeg', .88);
+  }
   // ---------- the next wearer arrives, each class in its own way ----------
   entrance(tr, E, u, T, dt) {
     const w = tr.nw, r = this.heroRig(w), q = entPos(E, tr), x0 = wx(tr.x), z0 = wz(tr.y), fx = this.fx, gr = this.ground; let x = wx(q.x), h = (tr.y - q.y) * K, z = z0 + .02, sc = HERO * .96, al = 1, face = 0, rot = 0; const B = { T, ph: (tr.walk || 0) * 1.1, mv: 0, u: -1, side: 1, cast: 0, jump: -1, dash: false, guard: false, hurt: 0, look: 0, land: 0, blink: false }; r.show(true); this.suit(r, false);
@@ -195,7 +220,7 @@ export class View {
   }
   // ---------- the 2D layer on top ----------
   overlay() {
-    ctx.setTransform(S, 0, 0, S, 0, 0); ctx.clearRect(0, 0, W, H); if (this.dim > .01) { const [x, y] = g.tr ? this.project(g.tr.x, g.tr.y, .8) : [W / 2, H / 2], gr = ctx.createRadialGradient(x, y, 40, x, y, 190); gr.addColorStop(0, 'rgba(5,3,10,0)'); gr.addColorStop(1, `rgba(5,3,10,${this.dim})`); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); this.dim *= .8; } if (g.mode === 'title') return;
+    ctx.setTransform(S, 0, 0, S, 0, 0); ctx.clearRect(0, 0, W, H); if (this.dim > .01) { const [x, y] = g.tr ? this.project(g.tr.x, g.tr.y, .8) : [W / 2, H / 2], gr = ctx.createRadialGradient(x, y, 40, x, y, 190); gr.addColorStop(0, 'rgba(5,3,10,0)'); gr.addColorStop(1, `rgba(5,3,10,${this.dim})`); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); this.dim *= .8; } if (g.mode === 'title') { for (const [t, x, y, h, c, sz] of this.texts) { const [X, Y] = this.project(x, y, h), f = c === '#fff'; ctx.font = `700 ${sz}px Pixelify Sans, monospace`; ctx.textAlign = 'center'; const w = ctx.measureText(t).width + 16; ctx.fillStyle = 'rgba(16,10,21,.78)'; ctx.beginPath(); ctx.roundRect(X - w / 2, Y - sz - 2, w, sz + 10, 8); ctx.fill(); ctx.fillStyle = f ? '#fff' : c; ctx.fillText(t, X, Y); } return; }
     for (const e of g.en) { if (e.dead) continue; const A = this.act.get(e); if (!A) continue; const S2 = SIZE[A.k], [x, y] = this.project(e.x, e.y, S2[1] + (e.mod ? .15 : 0)); if (e.mod) modIcon(e, x, y - 7); if (!isB(e) && e.hp < e.max) { const y2 = y + (e.mod ? 2 : -3); ctx.fillStyle = 'rgba(16,9,20,.85)'; ctx.beginPath(); ctx.roundRect(x - 12, y2 - 1, 24, 5, 2.5); ctx.fill(); ctx.fillStyle = '#ff7a55'; ctx.beginPath(); ctx.roundRect(x - 11, y2, 22 * clamp(e.hp / e.max, 0, 1), 3, 1.5); ctx.fill(); } }
     for (const q of g.parts) if (q.txt) { const [x, y] = this.project(q.x, q.y + 14, 1.15); drawPart2D(q, x, y); } ctx.globalAlpha = 1;
     for (const [t, x, y, h, c, sz] of this.texts) { const [X, Y] = this.project(x, y, h); ctx.font = `700 ${sz}px Pixelify Sans, monospace`; ctx.textAlign = 'center'; ctx.fillStyle = '#0d0910'; ctx.fillText(t, X + 1, Y + 1); ctx.fillStyle = c; ctx.fillText(t, X, Y); }

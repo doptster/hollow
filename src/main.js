@@ -24,7 +24,8 @@ registerSW();
 // The 3D view is the default; Settings > 3D graphics (or ?gfx=2d) goes back to the sprites, and so does a browser
 // without WebGL. Test builds start in 2D because their checks count sprite frames.
 let V3=null,V3bad=false;const forced=(/[?&]gfx=(2d|3d)/.exec(location.search)||[])[1];
-const want3D=()=>!V3bad&&(forced||store.gfx||(import.meta.env.MODE==='test'?'2d':'3d'))==='3d';
+if(forced)store.gfx=forced;
+const want3D=()=>!V3bad&&(store.gfx||(import.meta.env.MODE==='test'?'2d':'3d'))==='3d';
 function draw(now){if(want3D()){if(!V3)try{V3=start();if(import.meta.env.MODE!=='production')window.V3=V3}catch(e){console.warn('3D view unavailable, using 2D',e);V3bad=true}}
  const on=!!V3&&want3D();if(on!==view.on){view.on=on;cv.parentNode.classList.toggle('v3',on)}
  if(on)V3.frame(now);else draw2D()}

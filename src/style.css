@@ -131,3 +131,13 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 details.chap{font-size:12px;color:var(--dim);margin-top:4px}details.chap summary{cursor:pointer;color:#ff8fa3}
 
 .emb{width:16px;height:16px;vertical-align:-3px;margin-right:5px;display:inline-block}
+
+/* 3D title: the armour performs above, a compact menu sits below */
+.tag3{display:none}
+.v3 .ov.t3{align-items:flex-end;background:linear-gradient(transparent 44%,rgba(16,10,21,.88) 62%,rgba(16,10,21,.97));padding:10px 12px 14px}
+.v3 .ov.t3 .box{margin:auto auto 0}.v3 .ov.t3 .full,.v3 .ov.t3 .h3{display:none}.v3 .ov.t3 .tag3{display:block;font-size:15px;margin:0 0 10px;text-wrap:balance}
+.v3 .ov.t3 h2{font-size:24px;margin:0 0 4px}
+.v3 .ov.t3 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}.v3 .ov.t3 .cb{padding:9px 4px;text-align:center}.v3 .ov.t3 .cb small{display:none}
+.v3 .ov.t3 .row{gap:6px;margin:0}.v3 .ov.t3 .btn.alt{padding:8px 10px;font-size:13px}.v3 .ov.t3 .btn:not(.alt){flex:1 0 100%;padding:13px;font-size:20px}
+.v3 .ov.t3 .meta{font-size:11px;margin:8px 0 0}
+.wc.has{position:relative;min-height:104px;padding-left:104px}.wc .pt{position:absolute;left:8px;top:8px;width:86px;height:86px;border-radius:10px}
