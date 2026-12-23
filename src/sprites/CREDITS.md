@@ -41,3 +41,8 @@ As the pack's readme requests, the game hides the artist's own sprite, Platino, 
 
 Characters use the "0" and "1" sheets of DawnLike as their two frames. The sprites were taken from a public mirror
 of the pack on GitHub (hadean-mirrors/dawnlike), whose readme carries the licence text above.
+
+## crusader-3d.png, crusader-3d-faces.png (trial)
+
+Original art made for HOLLOW: the Crusader rendered from the project's own 3D style demo model (toon shading,
+orthographic camera, 3/4 front and back views), then cut into 96 px frames with `scripts/sheet-3d.py`. No third-party art.

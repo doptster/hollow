@@ -5,6 +5,10 @@ import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,rnd,store} from './state.js';
 // DawnLike redrawn at 6x with smooth outlines and soft shading (scripts/hd-sprites.py makes both from sprites/dawnlike.png)
 import dlURL from './sprites/dawnlike-hd.png';
 import dlFacesURL from './sprites/dawnlike-hd-faces.png';
+// Trial: the Crusader rendered from the 3D style demo's model (original art, scripts/sheet-3d.py). 96 px frames, two
+// rows (3/4 front view, 3/4 back view, both facing right), columns: idle 0-1, walk 0-3, attack 0-1.
+import r3CrusaderURL from './sprites/crusader-3d.png';
+import r3CrusaderFacesURL from './sprites/crusader-3d-faces.png';
 // Sprite art (Settings > Sprite art, on by default): heroes, monsters and allies from DawnLike by DragonDePlatino and
 // DawnBringer (CC-BY-SA 3.0, src/sprites/CREDITS.md). One 16 x 16 row per character with its two animation frames.
 const DL=new Image();DL.src=dlURL;const DLF=new Image();DLF.src=dlFacesURL;
@@ -12,6 +16,10 @@ const DL=new Image();DL.src=dlURL;const DLF=new Image();DLF.src=dlFacesURL;
 const SP={crusader:[0,3],ranger:[1,3],mage:[2,3],assassin:[3,3],necro:[4,3],berserker:[5,3],cleric:[6,3],bard:[7,3],goose:[8,3,1],
  slime:[9,3],skel:[10,3],bat:[11,3],gob:[12,3],beetle:[13,3,1],mole:[14,3,1],acolyte:[15,3],mimic:[16,3],gary:[17,4],landlord:[18,4],ghost:[19,3,1],platino:[20,3]};
 const dlReady=()=>DL.complete&&DL.naturalWidth>0;
+const R3={crusader:[r3CrusaderURL,r3CrusaderFacesURL]};for(const k in R3){const[a,b]=R3[k],img=new Image(),faces=new Image();img.src=a;faces.src=b;R3[k]={img,faces,t:96}}
+// Settings > 3D-rendered Crusader (on by default while the trial runs)
+const r3=cls=>{const r=R3[cls];return r&&store.r3d!==false&&r.img.complete&&r.img.naturalWidth>0?r:null};
+export let r3Frames=0,r3Back=0;// frames drawn with the 3D-rendered sheet, and how many of them used the back view (read by the tests)
 // frame size in the atlas: 16 px for the original DawnLike art, larger for a redrawn high-resolution atlas
 const TS=()=>DL.naturalWidth/2||16,HD=()=>TS()>16;
 const blitDL=(k,fr,x,y,sc,img=DL)=>{const t=TS();ctx.imageSmoothingEnabled=HD();ctx.imageSmoothingQuality='high';ctx.drawImage(img,fr*t,SP[k][0]*t,t,t,x,y,16*sc,16*sc)};
@@ -50,11 +58,11 @@ export let tintFrames=0;
 let FACES=null;
 function faces(){if(FACES!==null)return FACES;if(HD())return DLF.complete&&DLF.naturalWidth?(FACES=DLF):false;try{const c=document.createElement('canvas');c.width=DL.naturalWidth;c.height=DL.naturalHeight;const x=c.getContext('2d');x.drawImage(DL,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
  for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-211)+Math.abs(a[i+1]-170)+Math.abs(a[i+2]-154)>12)a[i+3]=0;x.putImageData(d,0,0);FACES=c}catch(e){FACES=false}return FACES}
-function heroFrame(cls,fr,SK){const A=g.arm,t=TS(),z=t/16;if(TINT.width!==t){TINT.width=TINT.height=t;tctx=TINT.getContext('2d')}const src=()=>tctx.drawImage(DL,fr*t,SP[cls][0]*t,t,t,0,0,t,t);tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,t,t);src();
+function heroFrame(cls,fr,SK,R,row=0){const A=g.arm,t=R?R.t:TS(),z=t/16,img=R?R.img:DL,sx=fr*t,sy=R?row*t:SP[cls][0]*t;if(TINT.width!==t){TINT.width=TINT.height=t;tctx=TINT.getContext('2d')}const src=()=>tctx.drawImage(img,sx,sy,t,t,0,0,t,t);tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;tctx.clearRect(0,0,t,t);src();
  tctx.globalCompositeOperation='source-atop';let tinted=false;
  for(const[k,y,h]of BANDS)if(A[k]){tctx.globalCompositeOperation='color';tctx.globalAlpha=.55+.1*A[k];tctx.fillStyle=TC[A[k]];tctx.fillRect(0,y*z,t,h*z);
   tctx.globalCompositeOperation='source-atop';tctx.globalAlpha=.12+.05*A[k];tctx.fillRect(0,y*z,t,h*z);tinted=true}
- if(tinted){tctx.globalCompositeOperation='destination-in';tctx.globalAlpha=1;src();const F=faces();tctx.globalCompositeOperation='source-over';if(F)tctx.drawImage(F,fr*t,SP[cls][0]*t,t,t,0,0,t,t);tctx.globalCompositeOperation='source-atop'}
+ if(tinted){tctx.globalCompositeOperation='destination-in';tctx.globalAlpha=1;src();const F=R?R.faces:faces();tctx.globalCompositeOperation='source-over';if(F&&F.complete!==false)tctx.drawImage(F,sx,sy,t,t,0,0,t,t);tctx.globalCompositeOperation='source-atop'}
  if(SK.rainbow){tctx.globalAlpha=.45;tctx.fillStyle=`hsl(${(g.t*50)%360},55%,60%)`;tctx.fillRect(0,0,t,t);tinted=true}
  else if(SK.mix){tctx.globalAlpha=SK.mix[1]*.85;tctx.fillStyle=SK.mix[0];tctx.fillRect(0,0,t,t);tinted=true}
  tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;if(tinted)tintFrames++;return TINT}
@@ -191,7 +199,7 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
   ctx.translate(fx*lo,fy*lo*.6);ctx.translate(0,13);ctx.rotate(rot*(fx<0?-1:1));ctx.scale(ssx,ssy);ctx.translate(0,-13);
   const wa=face+(sw>0?-1.25+(1-sw)*2.5:.6),hx=fx*10,hy=2+fy*5;
   const sword=()=>{ctx.save();ctx.translate(hx,hy);ctx.rotate(wa);if(w.cls==='crusader'){const k=1+g.arm.gaunt*.18;ctx.scale(k,k)}weapon(w.wpn);ctx.restore()};
-  if(back)sword();ctx.save();if((fx<0)!==!!SP[w.cls][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=HD();ctx.imageSmoothingQuality='high';if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}const hf=heroFrame(w.cls,fr,SK),hb=()=>ctx.drawImage(hf,0,0,TS(),TS(),-8*sc,13-16*sc+hop,16*sc,16*sc);hb();if(hurt){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;hb()}ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();if(!melee&&a>.55){const r=7*(a-.55)/.45,col={mage:'#8fd3ff',necro:'#7dffa0',cleric:'#ffe08a',bard:'#ff9ad5'}[w.cls]||'#fff7d0';ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(hx*1.7,hy*1.7-4,r,0,7);ctx.fill();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}spriteFrames++;
+  if(back)sword();ctx.save();if((fx<0)!==!!SP[w.cls][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=HD();ctx.imageSmoothingQuality='high';if(A.helm>=4||A.chest>=4){ctx.shadowColor=TC[4];ctx.shadowBlur=RM()?4:5+2*Math.sin(g.t*4)}const R=r3(w.cls),rf=!R?0:a>0&&melee?(a>.45?6:7):moving?2+((Math.floor(walk/(Math.PI/2))%4)+4)%4:Math.floor(g.t*2)%2;if(R){r3Frames++;if(back)r3Back++}const hf=R?heroFrame(w.cls,rf,SK,R,back?1:0):heroFrame(w.cls,fr,SK),ts=R?R.t:TS(),zs=R?sc*1.12:sc,hb=()=>ctx.drawImage(hf,0,0,ts,ts,-8*zs,13-16*zs+hop,16*zs,16*zs);hb();if(hurt){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;hb()}ctx.restore();if(SK.extra){ctx.save();ctx.translate(fx<0?-1:1,-5);skinExtra(SK.extra);ctx.restore()}if(!back)sword();if(!melee&&a>.55){const r=7*(a-.55)/.45,col={mage:'#8fd3ff',necro:'#7dffa0',cleric:'#ffe08a',bard:'#ff9ad5'}[w.cls]||'#fff7d0';ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(hx*1.7,hy*1.7-4,r,0,7);ctx.fill();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}spriteFrames++;
   ctx.restore();if(pst){ctx.save();ctx.translate(x,y);powerFx(true,pst);ctx.restore()}swingFx(x,y,sw,w);return}
  if(cls==='necro'){const a=RM()?.1:.07+.05*Math.sin(g.t*3);circ(0,-4,14,`rgba(125,255,160,${a})`)}
  const L=cls?CLS_LOOK[cls]||['#444','#fff']:null;
