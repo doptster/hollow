@@ -1,5 +1,5 @@
 // Everything drawn on the canvas: room, wearer, monsters, projectiles, effects and HUD.
-import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC,POWER_TIERS} from './data.js';
+import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC,POWER_TIERS,WEARERS} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,rnd,store} from './state.js';
 // DawnLike redrawn at 6x with smooth outlines and soft shading (scripts/hd-sprites.py makes both from sprites/dawnlike.png)
@@ -7,6 +7,8 @@ import dlURL from './sprites/dawnlike-hd.png';
 import dlFacesURL from './sprites/dawnlike-hd-faces.png';
 // Sprite art (Settings > Sprite art, on by default): heroes, monsters and allies from DawnLike by DragonDePlatino and
 // DawnBringer (CC-BY-SA 3.0, src/sprites/CREDITS.md). One 16 x 16 row per character with its two animation frames.
+import {clock,drawPxAlly,drawPxHero,drawPxMob,drawDrop,drawGone,drawPxPerson,drawTitle,has,watch,heroMem,pxOn} from './px/cast.js';
+import {drawPxRoom,glow as shine} from './px/room.js';
 const DL=new Image();DL.src=dlURL;const DLF=new Image();DLF.src=dlFacesURL;
 // name: [row, scale, faces left]. Heroes and regular monsters share 3x (48 px); the two bosses are 4x.
 const SP={crusader:[0,3],ranger:[1,3],mage:[2,3],assassin:[3,3],necro:[4,3],berserker:[5,3],cleric:[6,3],bard:[7,3],goose:[8,3,1],
@@ -17,6 +19,9 @@ const TS=()=>DL.naturalWidth/2||16,HD=()=>TS()>16;
 const blitDL=(k,fr,x,y,sc,img=DL)=>{const t=TS();ctx.imageSmoothingEnabled=HD();ctx.imageSmoothingQuality='high';ctx.drawImage(img,fr*t,SP[k][0]*t,t,t,x,y,16*sc,16*sc)};
 export let monFrames=0,allyFrames=0;// monster and ally frames drawn with sprites (read by the tests)
 export const spritesOn=()=>store.sprites!==false;// on by default; Settings > Sprite art turns it off
+// The painted pixel cast (src/px) is the default look; Settings > Detailed pixel art goes back to the DawnLike sprites.
+// DawnLike's hidden Platino always keeps his own sprite.
+const pxMon=e=>{if(!pxOn()||!has(e.type))return false;if(e.type==='slime'&&e.plat===undefined)e.plat=(store.kills||0)%1000===777;return!e.plat};
 const spriteMon=e=>!!(spritesOn()&&SP[e.type]&&dlReady());
 // DawnLike asks for its artist's own sprite, Platino, to be hidden in the game: a slime that first shows up while
 // your lifetime kill count ends in 777 is him.
@@ -138,10 +143,13 @@ function roomStatic(b){const k=g.floor+'|'+(b||'');if(ROOM&&ROOMK===k)return ROO
  return ROOM}
 for(let i=0;i<60;i++)seed.push([Math.random(),Math.random(),Math.random()]);
 export function drawRoom(){
+ if(pxOn()){drawPxRoom();drawMarks();return}
  const b=g.floor>=EB()?BIOME[1+Math.floor((g.floor-EB())/5)%(BIOME.length-1)]:g.floor>=FLOORS.length?'rgba(150,105,45,.16)':null;
  ctx.drawImage(roomStatic(b),0,0,W,H);
  for(const[tx,ty]of[[X0-8,H*.36],[X1+8,H*.36],[X0-8,H*.74],[X1+8,H*.74]]){const f=.8+Math.sin(g.t*13+ty+tx)*.1+Math.random()*.05;const gr=ctx.createRadialGradient(tx,ty,4,tx,ty,110*f);gr.addColorStop(0,'rgba(255,170,80,.2)');gr.addColorStop(1,'rgba(255,170,80,0)');ctx.fillStyle=gr;ctx.fillRect(tx-120,ty-120,240,240);rect(tx-2,ty,4,12,'#6b5040');ell(tx,ty-3,4*f,7*f,'#ffb347');ell(tx,ty-2,2,4,'#fff3c4')}
  if(!RM())for(let i=0;i<14;i++){const s=seed[20+i],tx=s[0]<.5?X0+6:X1-6,ty=H*(s[1]<.5?.36:.74),k=(g.t*.06+s[2])%1,mx=tx+(tx<W/2?1:-1)*(10+s[1]*60)+Math.sin(g.t*.7+i)*6,my=ty+40-k*90;ctx.globalAlpha=Math.sin(k*Math.PI)*.45;circ(mx,my,.9+s[2]*.6,'#ffd9a0')}ctx.globalAlpha=1;
+ drawMarks()}
+function drawMarks(){
  for(const gv of g.graves){rr(gv.x-7,gv.y-10,14,18,[7,7,1,1],'#6f6878');ctx.fillStyle='#2a2133';ctx.font='700 6px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('RIP',gv.x,gv.y);ell(gv.x,gv.y+8,10,3,'rgba(0,0,0,.3)')}
  for(const d of g.decals||[])drawDecal(d);
 }
@@ -180,7 +188,15 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  ctx.save();ctx.translate(x,y);softShadow(0,12,12,4,.35);
  const moving=w&&walk!==lastWalk;lastWalk=walk;if(moving&&!RM()){const q=Math.sin(walk*2)*.04;ctx.translate(0,12-Math.abs(Math.sin(walk))*1.6);ctx.rotate(fx*.07);ctx.scale(1+q,1-q);ctx.translate(0,-12)}
  if(dropped){ctx.translate(0,8);ctx.rotate(-1.45);ctx.translate(0,-8)}
- if(p.inv>0&&w&&Math.floor(g.t*20)%2)ctx.globalAlpha=.55;if(p.stealth>0&&w)ctx.globalAlpha=.3;
+ if(p.inv>0&&w&&Math.floor(g.t*20)%2)ctx.globalAlpha=pxOn()?.82:.55;if(p.stealth>0&&w)ctx.globalAlpha=.3;
+// painted pixel hero: every pose is in the frames, so only the hit flash, dust and glows are added here
+ if(pxOn()){const pst=w&&w===p.w&&!dropped?powerStage():0,hurt=heroMem.hurt>0;if(moving){const step=Math.floor(walk/Math.PI);if(!RM()&&step!==lastStep&&w===p.w){lastStep=step;DUST.push({x:x-fx*6+(step%2?3:-3),y:y+12,t:g.t});if(DUST.length>8)DUST.shift()}}
+  for(const u of DUST){const age=g.t-u.t;if(age<0||age>.35)continue;const k=age/.35;ctx.fillStyle=`rgba(210,195,180,${.4*(1-k)})`;for(const o of[-3,0,3])ctx.fillRect(u.x-x+o*(1+k)-1,u.y-y-age*(14+o),2.2,2.2)}
+  if(pst)powerFx(false,pst);if(!w)shine('#5fe3c0',0,2,30,.55);if(p.frenzy>0||p.rage>0)shine('#ff4a2a',0,-8,34,.7);
+  const s=drawPxHero(w,face,walk,moving,dropped);if(w)spriteFrames++;if(w&&(A.helm||A.chest||A.boots||SK.mix||SK.rainbow))tintFrames++;
+  if(hurt&&w&&s.img&&!RM()){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75;ctx.drawImage(s.img,-s.ax/2,13-s.ay/2,s.w/2,s.h/2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  if(w&&heroMem.at&&heroMem.at.c!=='swing'){const k=heroMem.at.t/heroMem.at.d,c=CLS_FX[cls0(w)],up=heroMem.at.c!=='shoot',z=Math.sin(Math.min(1,k)*Math.PI);shine(c,up?0:fx*17,up?-28:fy*10-7,up?30:17,z);if(up){ctx.globalAlpha=z;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,12,8+k*22,3+k*8,0,0,7);ctx.stroke();ctx.globalAlpha=1}}
+  if(pst)powerFx(true,pst);ctx.restore();slash(x,y,sw,w);return}
  const st=w?Math.sin(walk)*2.5:0,back=fy<-.3,cls=w&&w.cls;
  const pst=w&&w===p.w&&!dropped?powerStage():0;if(pst)powerFx(false,pst);
  if(spriteHero(w)){const hurt=p.inv>0&&Math.floor(g.t*20)%2,step=Math.floor(walk/Math.PI),fr=moving?step%2:Math.floor(g.t*2)%2,sc=SP[w.cls][1],rm=RM(),hop=moving&&!rm?-Math.abs(Math.sin(walk))*3:0,
@@ -228,7 +244,12 @@ export function drawHero(x,y,face,w,sw,walk,dropped){
  ctx.restore();
  swingFx(x,y,sw,w)}
 function swingFx(x,y,sw,w){if(sw>0&&w){const a0=p.swAng-p.swA,tip=a0+(1-sw*sw)*2*p.swA,n=7;ctx.lineCap='round';for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n;ctx.strokeStyle=hexA(CLS_FX[w.cls]||'#ffffff',sw*.6*u1);ctx.lineWidth=1+3*u1;ctx.beginPath();ctx.arc(x,y-2,p.swR,a0+(tip-a0)*u0,a0+(tip-a0)*u1);ctx.stroke()}ctx.lineCap='butt'}}
-export function drawPerson(x,y,w,walk){ctx.save();ctx.translate(x,y);softShadow(0,12,9,3,.35);const s=Math.sin(walk)*2.5;rect(-5,4+s,3,8,'#3a2a1a');rect(2,4-s,3,8,'#3a2a1a');rr(-7,-6,14,12,3,w.col);const L=CLS_LOOK[w.cls];if(L){ctx.save();ctx.beginPath();ctx.roundRect(-7,-6,14,12,3);ctx.clip();ctx.strokeStyle=L[0];ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(8,7);ctx.stroke();ctx.strokeStyle=L[1];ctx.lineWidth=.8;ctx.stroke();ctx.restore()}circ(0,-12,6.5,w.skin);ctx.fillStyle=w.hair;ctx.beginPath();ctx.arc(0,-13,7,Math.PI,0);ctx.fill();circ(-2,-11,1,'#140e19');circ(2,-11,1,'#140e19');if(L&&w.cls!=='goose'){ctx.save();ctx.translate(0,4);classMark0(w.cls,1,false,g?g.t:0);ctx.restore()}ctx.translate(8,0);ctx.rotate(-1.2);weapon(w.wpn);ctx.restore()}
+// the blade trail: a tapered crescent in three tones that sweeps across the arc
+const cls0=w=>w?w.cls:'crusader';
+function slash(x,y,sw,w){if(!(sw>0&&w))return;const u=1-sw*sw,a0=p.swAng-p.swA,full=p.swA*2,head=a0+full*Math.min(1,u*1.5),tail=a0+full*Math.max(0,u*1.5-.75),R=p.swR,c=CLS_FX[w.cls]||'#ffffff',n=16;if(head-tail<.05)return;ctx.save();ctx.translate(x,y-3);ctx.scale(1,.86);ctx.globalAlpha=Math.min(1,sw*1.8);
+ for(const[r0,wd,col]of[[1.02,.4,hexA(c,.35)],[1,.27,c],[.97,.12,'#ffffff']]){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<=n;i++){const a=tail+(head-tail)*i/n;ctx.lineTo(Math.cos(a)*R*r0,Math.sin(a)*R*r0)}for(let i=n;i>=0;i--){const k=i/n,a=tail+(head-tail)*k,r=R*(r0-wd*Math.sin(Math.min(1,k*1.12)*Math.PI*.62));ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.fill()}
+ if(!RM()){ctx.fillStyle='#ffffff';for(let i=0;i<5;i++){const a=tail+(head-tail)*(.35+i*.15),r=R*(1.02+.12*((i*37%10)/10));ctx.fillRect(Math.cos(a)*r-1,Math.sin(a)*r-1,2,2)}}ctx.restore()}
+export function drawPerson(x,y,w,walk,face){if(pxOn()){ctx.save();ctx.translate(x,y);softShadow(0,12,11,3.6,.35);drawPxPerson(w,walk,face);ctx.restore();return}ctx.save();ctx.translate(x,y);softShadow(0,12,9,3,.35);const s=Math.sin(walk)*2.5;rect(-5,4+s,3,8,'#3a2a1a');rect(2,4-s,3,8,'#3a2a1a');rr(-7,-6,14,12,3,w.col);const L=CLS_LOOK[w.cls];if(L){ctx.save();ctx.beginPath();ctx.roundRect(-7,-6,14,12,3);ctx.clip();ctx.strokeStyle=L[0];ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(8,7);ctx.stroke();ctx.strokeStyle=L[1];ctx.lineWidth=.8;ctx.stroke();ctx.restore()}circ(0,-12,6.5,w.skin);ctx.fillStyle=w.hair;ctx.beginPath();ctx.arc(0,-13,7,Math.PI,0);ctx.fill();circ(-2,-11,1,'#140e19');circ(2,-11,1,'#140e19');if(L&&w.cls!=='goose'){ctx.save();ctx.translate(0,4);classMark0(w.cls,1,false,g?g.t:0);ctx.restore()}ctx.translate(8,0);ctx.rotate(-1.2);weapon(w.wpn);ctx.restore()}
 // What is left visible of a burrowed mole (a moving dirt mound, then a growing crack) or a hidden mimic (a scrap pile that twitches).
 export function drawUnder(e){ctx.save();ctx.translate(e.x,e.y);
  if(e.type==='mimic'){const tw=e.mode==='tell'&&!RM()?Math.sin(e.t*50)*1.5:0;ctx.translate(tw,0);for(const[cx,cy]of[[-5,3],[0,1],[5,3],[-2,-1],[3,-2]]){circ(cx,cy,4,'#f2c14e');circ(cx-1,cy-1,1.5,'#fff3c4')}
@@ -240,7 +261,7 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
  if(!isB(e))softShadow(0,e.r*.85,e.r,e.r*.35,.4);
  if(!RM()){const a=e.age??1,pop=a<.32?1-Math.pow(1-a/.32,3)*.9+Math.sin(a/.32*Math.PI)*.25:1,k=e.flash>0?e.flash/.12:0,f=isB(e)?.12:.32,v=k>0?f*Math.cos((1-k)*Math.PI*1.5)*(1-(1-k)*.6):0;if(pop!==1||k>0){ctx.translate(0,e.r*.85);ctx.scale(pop*(1+v),pop*(1-v));ctx.translate(0,-e.r*.85)}}
  if(e.mod){ctx.strokeStyle=MODC[e.mod];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,e.r*.85,e.r+5,e.r*.45+3,0,0,7);ctx.stroke()}
- if(spriteMon(e))monSprite(e,lx);
+ if(pxMon(e)){drawPxMob(e);monFrames++}else if(spriteMon(e))monSprite(e,lx);
  else if(e.type==='slime'){const q=Math.sin(e.t*6)*.12;ell(0,2,e.r*(1.15+q),e.r*(.9-q),F('#7bd35a'));ol();ell(-4,-3,3,2,'rgba(255,255,255,.45)');circ(-4,0,3,'#fff');circ(4,0,3,'#fff');circ(-4+lx,0,1.5,'#140e19');circ(4+lx,0,1.5,'#140e19')}
  else if(e.type==='skel'){const b=Math.sin(e.t*8);ctx.strokeStyle=F('#e9e4d4');ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-4,12+b);ctx.moveTo(3,6);ctx.lineTo(4,12-b);ctx.moveTo(-5,-1);ctx.lineTo(-9,5);ctx.moveTo(5,-1);ctx.lineTo(9,5);ctx.stroke();rr(-5,-3,10,10,2,F('#e9e4d4'));ol(1);for(let i=-1;i<6;i+=3)rect(-4,i,8,1,'#5b5266');circ(0,-9,7,F('#f3efe3'));ol();circ(-2.5+lx,-10,1.8,'#2a1f33');circ(2.5+lx,-10,1.8,'#2a1f33');rect(-3,-5,6,2,'#c9c2b0');ctx.strokeStyle='#bfc6cc';ctx.beginPath();ctx.moveTo(lx*9,5);ctx.lineTo(lx*9,-6);ctx.stroke()}
  else if(e.type==='bat'){const f=Math.sin(e.t*22)*5;ctx.fillStyle=F('#6b4b9a');for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*3,0);ctx.lineTo(s*15,-5+f);ctx.lineTo(s*11,1);ctx.lineTo(s*8,5);ctx.closePath();ctx.fill();ol(1)}circ(0,0,6,F('#55397f'));ol();circ(-2,-1,1.3,'#ff5470');circ(2,-1,1.3,'#ff5470')}
@@ -285,7 +306,8 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
 export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);softShadow(0,8,7,2.5,.3);ctx.globalAlpha=Math.min(1,a.t);
  // allies share the wearer's power look, at their own smaller size
  const pst=p.w?powerStage():0;if(pst&&a.ph===undefined)a.ph=(allyPh=(allyPh+2.39)%100);if(pst)powerFx(false,pst,9,.3,a.ph);
- if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5;ctx.save();if((a.face<0)!==!!SP[k][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;blitDL(k,fr,-8*sc,9-16*sc+(RM()||k==='ghost'?0:-Math.abs(Math.sin(a.walk*.8*Math.PI/2))*2),sc);ctx.restore();allyFrames++}
+ if(pxOn()){ctx.save();if(a.k==='skel')shine('#5fe3c0',0,-4,20,.5);drawPxAlly(a);ctx.restore();allyFrames++}
+ else if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5;ctx.save();if((a.face<0)!==!!SP[k][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;blitDL(k,fr,-8*sc,9-16*sc+(RM()||k==='ghost'?0:-Math.abs(Math.sin(a.walk*.8*Math.PI/2))*2),sc);ctx.restore();allyFrames++}
  else if(a.k==='skel'){const b=Math.sin(a.walk);rect(-3,2,2,6+b,'#cfe9df');rect(1,2,2,6-b,'#cfe9df');rr(-4,-4,8,7,2,'#e3f5ee');circ(0,-8,5.5,'#eafaf4');circ(-2,-9,1.4,'#5fe3c0');circ(2,-9,1.4,'#5fe3c0')}
  else if(a.k==='ghost'){const s=a.face<0?-1:1,b=Math.sin(a.walk*.6)*2;ctx.globalAlpha*=.6;ctx.fillStyle='#bfe8ff';ctx.beginPath();ctx.moveTo(-7,6+b);ctx.lineTo(-7,-6);ctx.arc(0,-6,7,Math.PI,0);ctx.lineTo(7,6-b);ctx.lineTo(3,3);ctx.lineTo(0,7);ctx.lineTo(-3,3);ctx.fill();circ(s*2-2,-7,1.3,'#140e19');circ(s*2+2,-7,1.3,'#140e19')}
  else{const s=a.face<0?-1:1;ell(0,0,8,6,'#f7f7f2');ctx.strokeStyle='#f7f7f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s*4,-2);ctx.lineTo(s*6,-12);ctx.stroke();circ(s*6,-13,3.5,'#f7f7f2');ctx.fillStyle='#f29a2e';ctx.beginPath();ctx.moveTo(s*9,-14);ctx.lineTo(s*14,-12);ctx.lineTo(s*9,-11);ctx.fill();circ(s*7,-14,1,'#140e19')}
@@ -293,14 +315,16 @@ export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);softShadow(0,8,7,2
  ctx.restore()}
 export function bubble(x,y,text,arm){ctx.font=(arm?'italic 700 ':'700 ')+'11px Nunito, sans-serif';ctx.textAlign='left';const w=Math.min(ctx.measureText(text).width+14,W-8),h=19,bx=clamp(x-w/2,4,W-w-4),by=Math.max(4,y-h);rr(bx,by,w,h,7,arm?'rgba(12,30,26,.94)':'#fffaf0');ctx.beginPath();ctx.moveTo(clamp(x,bx+8,bx+w-8)-4,by+h);ctx.lineTo(clamp(x,bx+8,bx+w-8),by+h+5);ctx.lineTo(clamp(x,bx+8,bx+w-8)+4,by+h);ctx.fill();if(arm){ctx.strokeStyle='#5fe3c0';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(bx,by,w,h,7);ctx.stroke()}ctx.fillStyle=arm?'#5fe3c0':'#2a1f33';ctx.fillText(text,bx+7,by+13.5,w-14)}
 export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(g.shake&&!store.reduceMotion)ctx.translate(rnd(-g.shake,g.shake)*.5,rnd(-g.shake,g.shake)*.5);
- drawRoom();
- for(const d of g.drops){const b=Math.sin(d.t*6+d.x)*1.5;if(d.k==='soul'){ctx.globalAlpha=.35;circ(d.x,d.y+b,5,'#9be7ff');ctx.globalAlpha=1;circ(d.x,d.y+b,2.4,'#e8fbff')}else if(d.k==='coin'){circ(d.x,d.y+b,4,'#f2c14e');circ(d.x-1,d.y+b-1,1.5,'#fff3c4')}else{ctx.fillStyle='#ef6a47';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('♥',d.x,d.y+4+b)}}
+ clock(g.t||0);drawRoom();
+ if(g.mode==='title'&&pxOn()){drawTitle(WEARERS,shine,CLS_FX);ctx.restore();return}
+ if(pxOn())watch(g.en);
+ for(const d of g.drops){if(pxOn()){drawDrop(d,shine);continue}const b=Math.sin(d.t*6+d.x)*1.5;if(d.k==='soul'){ctx.globalAlpha=.35;circ(d.x,d.y+b,5,'#9be7ff');ctx.globalAlpha=1;circ(d.x,d.y+b,2.4,'#e8fbff')}else if(d.k==='coin'){circ(d.x,d.y+b,4,'#f2c14e');circ(d.x-1,d.y+b-1,1.5,'#fff3c4')}else{ctx.fillStyle='#ef6a47';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('♥',d.x,d.y+4+b)}}
  const items=g.en.map(e=>({y:e.y,f:()=>drawEnemy(e)}));for(const e of g.under||[])items.push({y:e.y-40,f:()=>drawUnder(e)});for(const a of g.allies)items.push({y:a.y,f:()=>drawAlly(a)});if(p.bulw>0&&p.w){ctx.globalAlpha=.55+Math.sin(g.t*14)*.15;ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-4,22,0,7);ctx.stroke();ctx.globalAlpha=1}if(p.holy>0&&p.w){ctx.globalAlpha=.18+Math.sin(g.t*10)*.05;circ(p.x,p.y,75,'#ffe08a');ctx.globalAlpha=1}
  for(const c of g.clouds){const[c1,c2]=c.fire?['#ff6b2b','#ffb347']:c.heal?['#8a63c4','#b89be6']:['#7bd35a','#a6ef7a'];ctx.globalAlpha=Math.min(1,c.t)*.28;circ(c.x,c.y,c.r,c1);ctx.globalAlpha=Math.min(1,c.t)*.5;circ(c.x+Math.sin(g.t*2+c.x)*c.r*.3,c.y,c.r*.45,c2);ctx.globalAlpha=1}
  for(const b of g.bombs){const k=1-b.t/b.max;ell(b.x,b.y,20*k+6,8*k+3,'rgba(255,90,40,.3)')}
  items.push({y:p.y,f:()=>drawHero(p.x,p.y,p.face,p.w,p.sw,p.walk,!p.w)});if(g.tr&&g.tr.nw&&g.tr.ent){const T=g.tr;if(T.ent)items.push({y:T.y,f:()=>drawEntrance(T)})}
  if(g.tr&&g.tr.ent)drawEntranceBack(g.tr);
- items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
+ items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());if(pxOn())drawGone(shine);
  for(const s of g.ps){const a=Math.atan2(s.vy,s.vx);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);if(s.big)ctx.scale(2,2);
   if(s.kind==='fire'){circ(0,0,7,'rgba(255,120,40,.35)');circ(0,0,4.5,'#ff8a3d');circ(1,-1,2,'#fff3c4')}
   else if(s.kind==='dagger'){rect(-5,-1,10,2,'#d9dde0');rect(-7,-1.5,3,3,'#4a8a3a')}
@@ -318,8 +342,8 @@ export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(
   else if(q.spark){const k=q.t/q.life,r=q.r*(.6+k*.8);ctx.fillStyle=(p.w&&CLS_FX[p.w.cls])||'#ffffff';ctx.beginPath();for(let i=0;i<8;i++){const an=i/8*Math.PI*2+q.rot,rr2=i%2?r*.35:r;ctx.lineTo(q.x+Math.cos(an)*rr2,q.y+Math.sin(an)*rr2)}ctx.closePath();ctx.fill()}
   else if(q.poof){const k=q.t/q.life;ctx.globalAlpha=a*.7;for(let i=0;i<6;i++){const an=i/6*Math.PI*2+q.rot,d=q.r*(.3+k*1.1);circ(q.x+Math.cos(an)*d,q.y-2+Math.sin(an)*d*.6,q.r*(.55-.25*k),q.c)}}
   else circ(q.x,q.y,q.r,q.c)}ctx.globalAlpha=1;
- if(g.bub){const at=g.bub.at?g.bub.at():{x:p.x,y:p.y-30};bubble(at.x,at.y,g.bub.text,false)}
- if(g.abub)bubble(p.x,p.y-(g.bub&&!g.bub.at?54:30),g.abub.text,true);
+ if(g.bub){const at=g.bub.at?g.bub.at():{x:p.x,y:p.y-(pxOn()?46:30)};bubble(at.x,at.y,g.bub.text,false)}
+ if(g.abub)bubble(p.x,p.y-(g.bub&&!g.bub.at?54:30)-(pxOn()?16:0),g.abub.text,true);
  ctx.restore();
  if(g.flash&&!store.reduceMotion){ctx.globalAlpha=g.flash.t*.5;ctx.fillStyle=g.flash.c;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
  if(g.corr>0){const gr=ctx.createRadialGradient(W/2,H/2,W*.42,W/2,H/2,Math.hypot(W,H)/2);gr.addColorStop(0,'rgba(95,227,192,0)');gr.addColorStop(1,`rgba(120,60,200,${g.corr/100*.35})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
