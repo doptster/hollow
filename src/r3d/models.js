@@ -2,6 +2,7 @@
 // Everything is original and built from primitives at runtime. Each maker returns its parts by name, so the poses in
 // poses.js can move them; bake.js then merges a model into one skinned mesh (two draw calls with the outline).
 import * as THREE from 'three';
+import { dressOf, giveHead, hasHead } from './heads.js';
 
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const V3 = THREE.Vector3, TAU = Math.PI * 2;
@@ -295,20 +296,20 @@ function makeBastion() {
   return chibi({ key: 'bastion', skin: 0xffd8c0, hair: 0xe8c060, shine: 0xfff0b8, hairStyle: 'short', top: 0xc8d0dc, sleeve: 0xb8c2d2, trim: 0xf2d46b, legs: 0x8a94a6, boots: 0xb8c2d2, belt: 0x6b4a2b, glove: 0x8a94a6,
     skirt: { color: 0x3d63b8, h: .26, trim: 0xf2d46b }, face: { brow: '#a0782a', ir: ['#0e2450', '#3d7fe0', '#b8e0ff', '#0a1a3a', '#06122a', 'rgba(220,240,255,.6)'] }, cape: { color: 0x2c4a8c, len: .6, trim: 0xf2d46b },
     extra(R) { const { body, head, arms, HC, HR, add } = R;
-      const tab = add(body, part(new THREE.BoxGeometry(.3, .36, .03), 0x3d63b8, { t: .01 }), 0, .7, .19); tab.rotation.x = -.08;
+      const tab = add(body, part(new THREE.BoxGeometry(.3, .36, .03), R.c.acc ?? 0x3d63b8, { t: .01 }), 0, .7, .19); tab.rotation.x = -.08;
       const em = add(body, part(starGeo(.075, .02), 0xf2d46b, { t: .006, e: 0x4a3000 }), 0, .74, .21);
-      [-1, 1].forEach(s => { const pd = add(arms[s > 0 ? 1 : 0], part(Sph(.13, 16, 10, 0, TAU, 0, Math.PI / 2), 0xd8e0ea, { t: .014 }), 0, .01, 0); pd.scale.set(1.15, .8, 1.1); });
+      [-1, 1].forEach(s => { const pd = add(arms[s > 0 ? 1 : 0], part(Sph(.13, 16, 10, 0, TAU, 0, Math.PI / 2), 0xa9b4c6, { t: .014 }), 0, .01, 0); pd.scale.set(1.15, .8, 1.1); });
       const helm = add(head, part(Sph(HR + .07, 32, 16, 0, TAU, 0, Math.PI * .37), 0xd0d8e4, { t: .018 }), 0, HC + .02, 0);
       const band = add(head, part(new THREE.TorusGeometry(.47, .03, 8, 36), 0xf2d46b, { t: .008 }), 0, HC + .2, 0); band.rotation.x = Math.PI / 2;
       [-1, 1].forEach(s => { const ch = add(head, part(new THREE.BoxGeometry(.06, .24, .2), 0xd0d8e4, { t: .01 }), s * .44, HC - .02, .02); ch.rotation.z = s * .1; });
       let par = new THREE.Group(); par.position.set(0, HC + .5, -.04); head.add(par);
       for (let i = 0; i < 4; i++) { const g = new THREE.Group(); par.add(g); const bend = new THREE.Group(); bend.rotation.x = -.5; g.add(bend); const f = part(sphere(.09 - i * .012, 12, 10), 0xf4f0ea, { t: .01 }); f.scale.set(.8, 1.5, 1); f.position.y = .08; bend.add(f); R.braid.push(g); const nx = new THREE.Group(); nx.position.y = .14; bend.add(nx); par = nx; }
       const sw = new THREE.Group(); sw.position.set(0, -.34, 0); arms[1].add(sw); R.sword = sw;
-      const blade = part(new THREE.BoxGeometry(.075, .78, .02), 0xe6eef6, { t: .01, e: 0x1a2232 }); blade.rotation.x = Math.PI / 2; blade.position.z = .5; sw.add(blade);
-      const fuller = new THREE.Mesh(new THREE.BoxGeometry(.02, .6, .024), basic(0xbfd0e6)); fuller.rotation.x = Math.PI / 2; fuller.position.z = .5; sw.add(fuller);
-      add(sw, part(new THREE.BoxGeometry(.26, .05, .06), 0xf2d46b, { t: .01 }), 0, 0, .1); add(sw, part(sphere(.04, 8, 6), 0xf2d46b, { t: .006 }), 0, 0, -.06);
+      const blade = part(new THREE.BoxGeometry(.13, .86, .03), 0xe6eef6, { t: .016, e: 0x1a2232 }); blade.rotation.x = Math.PI / 2; blade.position.z = .54; const tip = part(new THREE.ConeGeometry(.092, .16, 4), 0xe6eef6, { t: .012, e: 0x1a2232 }); tip.rotation.x = Math.PI / 2; tip.scale.set(1, 1, .24); tip.position.z = 1.04; sw.add(tip); sw.add(blade);
+      const fuller = new THREE.Mesh(new THREE.BoxGeometry(.035, .7, .036), basic(0x9fb4d0)); fuller.rotation.x = Math.PI / 2; fuller.position.z = .5; sw.add(fuller);
+      add(sw, part(new THREE.BoxGeometry(.34, .07, .08), 0xf2d46b, { t: .01 }), 0, 0, .1); add(sw, part(sphere(.04, 8, 6), 0xf2d46b, { t: .006 }), 0, 0, -.06);
       const sg = new THREE.Group(); sg.position.set(-.07, -.28, .1); sg.rotation.set(0, -.35, 0); arms[0].add(sg); R.shield = sg;
-      const sd = part(new THREE.CylinderGeometry(.3, .3, .06, 28), 0x3d63b8, { t: .014 }); sd.rotation.z = Math.PI / 2; sg.add(sd);
+      const sd = part(new THREE.CylinderGeometry(.3, .3, .06, 28), R.c.acc ?? 0x3d63b8, { t: .014 }); sd.rotation.z = Math.PI / 2; sg.add(sd);
       const rim = part(new THREE.TorusGeometry(.3, .03, 8, 28), 0xf2d46b, { t: .006 }); rim.rotation.y = Math.PI / 2; sg.add(rim);
       const bs = add(sg, part(starGeo(.13, .03), 0xf2d46b, { t: .006, e: 0x4a3000 }), -.04, 0, 0); bs.rotation.y = -Math.PI / 2;
     } });
@@ -320,6 +321,7 @@ function makeWren() {
     extra(R) { const { body, head, arms, HC, HR, add } = R;
       const hood = add(head, part(Sph(HR + .075, 32, 16, Math.PI / 2 + .9, TAU - 1.8, 0, Math.PI * .58), 0x2f5f2a, { t: .02 }), 0, HC + .02, 0);
       const tip = add(head, part(new THREE.ConeGeometry(.16, .4, 12), 0x2f5f2a, { t: .014 }), 0, HC + .2, -.5); tip.rotation.x = -1.9;
+      if (R.c.bib) { const bb = add(body, part(new THREE.BoxGeometry(.3, .24, .04), R.c.bib, { t: .01 }), 0, .68, .19); bb.rotation.x = -.08; [-1, 1].forEach(s => { add(body, part(new THREE.BoxGeometry(.05, .24, .03), R.c.bib, { t: .008 }), s * .13, .83, .16).rotation.x = -.4; add(body, part(sphere(.024, 7, 5), 0xf2c14e, { t: .006 }), s * .12, .78, .22); }); }
       const q = new THREE.Group(); q.position.set(.12, .78, -.24); q.rotation.set(-.3, 0, -.5); body.add(q);
       add(q, part(new THREE.CylinderGeometry(.08, .07, .42, 12), 0x7a4a26, { t: .012 }), 0, 0, 0); add(q, part(new THREE.TorusGeometry(.08, .015, 6, 14), 0xd9b46a, { t: .005 }), 0, .2, 0).rotation.x = Math.PI / 2;
       for (let i = 0; i < 4; i++) { const a = add(q, part(new THREE.CylinderGeometry(.012, .012, .2, 5), 0x8b5a2b, { t: .004 }), Math.cos(i * 1.6) * .04, .3, Math.sin(i * 1.6) * .04); const f = add(q, part(new THREE.BoxGeometry(.05, .07, .01), i % 2 ? 0xe85a4a : 0xf4f0e8, { t: .004 }), Math.cos(i * 1.6) * .04, .38, Math.sin(i * 1.6) * .04); f.rotation.y = i * 1.6; }
@@ -336,7 +338,7 @@ function makeMorrow() {
     skirt: { color: 0x2c6b5e, h: .5, w: .4, y: .37, trim: 0x7dffa0 }, face: { brow: '#5a6070', ir: ['#06241a', '#22a070', '#b8ffd8', '#04180f', '#031008', 'rgba(200,255,225,.6)'] }, cape: { color: 0x1a3a34, len: .66, trim: 0x7dffa0 },
     extra(R) { const { body, head, arms, HC, HR, add } = R;
       const hood = add(head, part(Sph(HR + .085, 32, 16, Math.PI / 2 + .95, TAU - 1.9, 0, Math.PI * .62), 0x1f3e38, { t: .02 }), 0, HC + .02, 0);
-      const col = add(body, part(new THREE.CylinderGeometry(.17, .3, .18, 20), 0x1f3e38, { t: .012 }), 0, .86, 0); col.scale.z = .85;
+      const col = add(body, part(new THREE.CylinderGeometry(.17, .3, .18, 20), R.c.acc ?? 0x1f3e38, { t: .012 }), 0, .86, 0); col.scale.z = .85;
       const st = staffOn(arms[1], 0x3a2a3a, 1.2); R.staff = st;
       const sk = add(st, part(sphere(.11, 14, 10), 0xeeeadf, { t: .01 }), 0, .9, 0); sk.scale.set(1, .95, 1.05);
       add(st, part(new THREE.BoxGeometry(.13, .05, .1), 0xeeeadf, { t: .006 }), 0, .8, .02);
@@ -393,7 +395,7 @@ function makeHalo() {
       const halo = new THREE.Mesh(new THREE.TorusGeometry(.28, .028, 8, 36), hot(1.9, 1.5, .5)); halo.rotation.x = Math.PI / 2 - .25; halo.position.set(0, HC + .58, -.12); head.add(halo); R.halo = halo; halo.userData.noShadow = true;
       const cir = add(head, part(new THREE.TorusGeometry(.455, .02, 6, 36), 0xe0b84a, { t: .005 }), 0, HC + .12, 0); cir.rotation.x = Math.PI / 2 - .1;
       add(head, part(new THREE.OctahedronGeometry(.045), 0x8fd8ff, { t: .005 }), 0, HC + .16, .45);
-      [-1, 1].forEach(s => { const st = add(body, part(new THREE.BoxGeometry(.075, .5, .02), 0x4a78c8, { t: .006 }), s * .08, .55, .25); st.rotation.set(-.28, 0, s * .06); add(body, part(starGeo(.035, .012), 0xd9a830, { t: .004 }), s * .085, .38, .31); });
+      [-1, 1].forEach(s => { const st = add(body, part(new THREE.BoxGeometry(.075, .5, .02), R.c.stole ?? 0x4a78c8, { t: .006 }), s * .08, .55, .25); st.rotation.set(-.28, 0, s * .06); add(body, part(starGeo(.035, .012), 0xd9a830, { t: .004 }), s * .085, .38, .31); });
       const sc = staffOn(arms[1], 0xe0b84a, 1.0); R.staff = sc; const sun = new THREE.Group(); sun.position.y = .78; sc.add(sun); R.orb = sun;
       sun.add(new THREE.Mesh(sphere(.075, 12, 10), hot(1.8, 1.4, .6))); sun.add(glowSprite(0xffe08a, .38, .45));
       for (let i = 0; i < 8; i++) { const r = part(new THREE.ConeGeometry(.025, .1, 6), 0xe0b84a, { t: .004 }); const a = i / 8 * TAU; r.position.set(Math.cos(a) * .13, Math.sin(a) * .13, 0); r.rotation.z = a - Math.PI / 2; sun.add(r); }
@@ -498,20 +500,21 @@ function makeGary() {
   for (const [x, z] of [[-.8, .53], [.8, .53], [-.8, -.53], [.8, -.53]]) add(body, part(new THREE.BoxGeometry(.1, .86, .1), gold, { t: .008, e: 0x2a1a00 }), x, .72, z);
   // mouth: dark inside, tongue, lower teeth
   add(body, new THREE.Mesh(new THREE.BoxGeometry(1.5, .04, .96), basic(0x2a0a14)), 0, 1.12, 0);
-  const tongue = add(body, part(sphere(1, 18, 10), 0xd8485a, { t: .012 }), 0, 1.12, .1); tongue.scale.set(.4, .08, .36);
-  for (let i = 0; i < 7; i++) { const t = add(body, part(new THREE.ConeGeometry(.07, .17, 6), 0xfff6e6, { t: .008 }), -.6 + i * .2, 1.19, .47); }
+  // a long tongue that hangs over the front, and teeth big enough to count from across the room
+  const tongue = new THREE.Group(); tongue.position.set(.12, 1.14, .12); body.add(tongue); add(tongue, part(sphere(1, 16, 10), 0xe04a62, { t: .016 }), 0, 0, .18).scale.set(.32, .09, .5); add(tongue, part(sphere(1, 16, 10), 0xe04a62, { t: .016 }), 0, -.2, .56).scale.set(.29, .32, .09); add(tongue, part(sphere(1, 14, 9), 0xe04a62, { t: .016 }), .03, -.46, .6).scale.set(.23, .2, .08); add(tongue, new THREE.Mesh(new THREE.BoxGeometry(.03, .5, .02), basic(0xa82a44)), 0, -.24, .655);
+  for (let i = 0; i < 7; i++) { const t = add(body, part(new THREE.ConeGeometry(.105, .27, 5), 0xfff6e6, { t: .014 }), -.63 + i * .21, 1.22, .47); }
   // lid on a hinge at the back
   const lid = new THREE.Group(); lid.position.set(0, 1.14, -.53); body.add(lid);
   const top2 = part(new THREE.CylinderGeometry(.53, .53, 1.6, 24, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), 0, { mat: wood, t: .03 }); top2.position.set(0, 0, .53); lid.add(top2);
   for (const x of [-.62, .62]) { const b = part(new THREE.CylinderGeometry(.56, .56, .12, 24, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), gold, { t: .01, e: 0x2a1a00 }); b.position.set(x, 0, .53); lid.add(b); }
-  for (let i = 0; i < 7; i++) { const t = add(lid, part(new THREE.ConeGeometry(.07, .17, 6), 0xfff6e6, { t: .008 }), -.6 + i * .2, -.06, 1.0); t.rotation.x = Math.PI; }
+  for (let i = 0; i < 7; i++) { const t = add(lid, part(new THREE.ConeGeometry(.105, .27, 5), 0xfff6e6, { t: .014 }), -.63 + i * .21, -.1, 1.0); t.rotation.x = Math.PI; }
   const plate = add(lid, part(new THREE.BoxGeometry(.32, .34, .06), gold, { t: .012, e: 0x2a1a00 }), 0, .02, 1.08);
   add(plate, new THREE.Mesh(new THREE.CircleGeometry(.05, 12), basic(0x1a0c06)), 0, .04, .035); add(plate, new THREE.Mesh(new THREE.PlaneGeometry(.04, .1), basic(0x1a0c06)), 0, -.04, .035);
   // eyes on the lid, with angry brows
   const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.3, .3) }), eyes = [];
-  for (const s of [-1, 1]) { const e = add(lid, new THREE.Mesh(sphere(.12, 14, 10), eyeMat), s * .36, .3, .92); e.scale.set(1, .75, .5); eyes.push(e);
-    add(e, new THREE.Mesh(sphere(.06, 10, 8), basic(0x140a04)), 0, -.01, .1).scale.set(.7, 1.2, .5);
-    const br = add(lid, part(new THREE.BoxGeometry(.28, .06, .06), 0x3a2418, { t: .008 }), s * .36, .45, .84); br.rotation.z = s * .35; }
+  for (const s of [-1, 1]) { const e = add(lid, new THREE.Mesh(sphere(.17, 14, 10), eyeMat), s * .36, .3, .92); e.scale.set(1, .75, .5); eyes.push(e);
+    add(e, new THREE.Mesh(sphere(.085, 10, 8), basic(0x140a04)), 0, -.01, .13).scale.set(.7, 1.2, .5);
+    const br = add(lid, part(new THREE.BoxGeometry(.36, .1, .1), 0x3a2418, { t: .012 }), s * .36, .47, .88); br.rotation.z = s * .35; }
   add(lid, new THREE.Mesh(new THREE.BoxGeometry(1.56, .04, 1.02), basic(0x4a1828)), 0, -.02, .53);
   for (const s of [-1, 1]) { const ie = add(lid, new THREE.Mesh(sphere(.11, 14, 10), eyeMat), s * .3, -.05, .62); ie.scale.set(1.1, .35, .7); eyes.push(ie); add(ie, new THREE.Mesh(sphere(.05, 10, 8), basic(0x140a04)), 0, -.09, .02).scale.set(1.2, .5, 1.6); }
   const glow = glowSprite(0xffd27a, 1.3, .35); glow.position.set(0, 1.2, .1); body.add(glow);
@@ -607,9 +610,15 @@ const put = (par, m, x, y, z, rx = 0, ry = 0, rz = 0) => { m.position.set(x, y, 
 const piece = (m, zone, req) => { m.userData.zone = zone; m.userData.req = req; return m; };
 const STEEL = 0xaab2c0;
 export const EXTRAS = ['bucket', 'halo', 'crown', 'plume', 'keys'];
-function armourPieces(P, goose) {
-  const { head, body, arms, legs } = P, hy = goose ? .02 : P.HC ?? .41, k = goose ? .4 : 1, hp = new THREE.Group(); hp.position.y = hy; hp.scale.setScalar(k); head.add(hp);
+function armourPieces(P, goose, worn) {
+  const { head, body, arms, legs } = P, hy = goose ? .02 : P.HC ?? .41, k = goose ? .4 : (P.hk || 1) * 1.02, hp = new THREE.Group(); hp.position.y = hy; hp.scale.setScalar(k); head.add(hp);
   const H = (req, m, x, y, z, a, b, c) => put(hp, piece(m, 1, req), x, y, z, a, b, c), hatY = P.hatY || 0;
+  // the armour itself, always there once somebody is inside it (shown from tier .25, which only a worn suit has)
+  if (worn) { const A1 = 0x8d86a6, A2 = 0x6f6888, B = (par, m, z, x, y, zz, a, b, c) => put(par, piece(m, z, .25), x, y, zz, a, b, c), cy = goose ? .5 : .75, cz = goose ? .27 : .1;
+    B(body, part(Sph(1, 18, 12), A1, { t: .018 }), 2, 0, cy, cz).scale.set(goose ? .25 : .225, .2, goose ? .13 : .135); B(body, part(new THREE.BoxGeometry(.035, .3, .03), 0xc9a86a, { t: .006 }), 2, 0, cy, cz + (goose ? .13 : .13)); B(body, new THREE.Mesh(new THREE.OctahedronGeometry(.062), hot(.4, 1.9, 1.5)), 2, 0, cy + .04, cz + (goose ? .15 : .155));
+    if (!goose) B(body, part(new THREE.TorusGeometry(.19, .05, 6, 20), A2, { t: .012 }), 2, 0, .92, 0, Math.PI / 2);
+    arms.forEach((a, i) => { const s = i ? 1 : -1, sc = goose ? .7 : 1; B(a, part(new THREE.SphereGeometry(.165, 12, 6, 0, TAU, 0, Math.PI * .55), A1, { t: .016 }), 2, s * .03, .015, 0, 0, 0, -s * .3).scale.set(1.1 * sc, .9 * sc, 1.1 * sc); if (!goose) B(a, part(new THREE.CylinderGeometry(.108, .092, .15, 10), A2, { t: .012 }), 4, 0, -.25, 0); });
+    legs.forEach(l => { if (!goose) B(l, part(new THREE.CylinderGeometry(.115, .125, .15, 10), A2, { t: .012 }), 3, 0, -.23, 0); }); }
   // helm: brow band, cheek plates, horns, crown
   H(1, part(new THREE.TorusGeometry(.475, .04, 6, 28), STEEL, { t: .01 }), 0, .14, 0, Math.PI / 2 - .08);
   H(1, part(new THREE.BoxGeometry(.1, .15, .05), STEEL, { t: .01 }), 0, .2, .47, -.2);
@@ -639,31 +648,23 @@ function armourPieces(P, goose) {
 }
 // Small touches that tell wearers of the same class apart (names from WEARERS and EXTRA in data.js).
 const WEAR = {
-  'Grandma Edna'(P) { for (const s of [-1, 1]) put(P.head, part(new THREE.TorusGeometry(.12, .016, 5, 18), 0xd9b46a, { t: .005 }), s * .165, P.HC + .02, .415, 0, s * .32); put(P.head, part(new THREE.CylinderGeometry(.012, .012, .09, 5), 0xd9b46a, { t: .004 }), 0, P.HC + .03, .455, 0, 0, Math.PI / 2); },
-  Kevin(P) { put(P.body, part(new THREE.BoxGeometry(.17, .2, .02), 0xfaf6ee, { t: .008 }), 0, .6, .29, -.2); put(P.body, part(new THREE.BoxGeometry(.13, .04, .02), 0xef6a47, { t: 0 }), 0, .66, .29, -.2); put(P.body, part(new THREE.BoxGeometry(.06, .06, .02), 0x4d7bd1, { t: 0 }), -.03, .585, .305, -.2); },
-  Doug(P) { const h = new THREE.Group(); h.position.set(0, P.HC + .3, -.04); h.rotation.x = -.14; P.head.add(h); put(h, part(new THREE.CylinderGeometry(.72, .76, .05, 26), 0xe0b95a, { t: .014 }), 0, 0, 0); put(h, part(new THREE.CylinderGeometry(.34, .44, .3, 20), 0xe8c56a, { t: .014 }), 0, .15, 0); put(h, part(new THREE.CylinderGeometry(.42, .445, .07, 20), 0xb8432e, { t: .006 }), 0, .05, 0); put(P.head, part(new THREE.CylinderGeometry(.01, .01, .3, 4), 0xc9e08a, { t: .004 }), .15, P.HC - .2, .5, 1.2, 0, -.6); },
-  'Chef Bernard'(P) { const h = new THREE.Group(); h.position.set(0, P.HC + .34, -.02); h.rotation.x = -.1; P.head.add(h); put(h, part(new THREE.CylinderGeometry(.42, .42, .24, 22), 0xfdfaf2, { t: .016 }), 0, .1, 0); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; put(h, part(Sph(.22, 12, 10), 0xfdfaf2, { t: .016 }), Math.cos(a) * .26, .34, Math.sin(a) * .26); } put(h, part(Sph(.27, 12, 10), 0xfdfaf2, { t: .016 }), 0, .44, 0); put(P.body, part(new THREE.BoxGeometry(.36, .42, .03), 0xfaf6ee, { t: .01 }), 0, .56, .25, -.15); },
-  Barnaby(P) { put(P.head, part(new THREE.CylinderGeometry(.42, .54, .5, 22), 0x8e9aa8, { t: .018 }), 0, P.HC + .42, -.03, .02, 0, .1); put(P.head, part(new THREE.TorusGeometry(.54, .03, 6, 28), 0xc2ccd8, { t: .008 }), .02, P.HC + .18, -.03, Math.PI / 2 - .02, .1); put(P.head, part(new THREE.TorusGeometry(.5, .02, 5, 22, Math.PI), 0xd8dee6, { t: .006 }), 0, P.HC + .2, .1, 1.0); },
-  'Madame Fizz'(P) { for (const s of [-1, 1]) { put(P.head, part(new THREE.TorusGeometry(.12, .035, 6, 18), 0xb8862a, { t: .008 }), s * .15, P.HC + .23, .42, -.45, s * .25); put(P.head, new THREE.Mesh(new THREE.CircleGeometry(.105, 14), basic(0xffa8ec)), s * .15, P.HC + .23, .425, -.45, s * .25); } },
-  'Gravedigger Moss'(P) { const g = new THREE.Group(); g.position.set(-.1, .75, -.32); g.rotation.set(0, 0, .5); P.body.add(g); put(g, part(new THREE.CylinderGeometry(.028, .028, 1.1, 7), 0x8b5a2b, { t: .008 }), 0, 0, 0); put(g, part(new THREE.BoxGeometry(.26, .3, .04), 0x9aa3ab, { t: .012 }), 0, .66, 0); },
-  Twig(P) { for (const [x, r] of [[-.14, .5], [.12, -.3]]) { put(P.head, part(new THREE.CylinderGeometry(.018, .028, .4, 5), 0x7a5a32, { t: .006 }), x, P.HC + .62, 0, 0, 0, r); put(P.head, part(Sph(1, 8, 6), 0x9bdc5a, { t: .008 }), x - Math.sin(r) * .24, P.HC + .8, 0, 0, 0, r + .7).scale.set(.05, .12, .09); } },
-  'Sister Agnes'(P) { put(P.head, part(Sph(P.HR + .09, 26, 14, Math.PI / 2 + .85, TAU - 1.7, 0, Math.PI * .7), 0x2a2e44, { t: .02 }), 0, P.HC + .02, -.01); put(P.head, part(new THREE.TorusGeometry(P.HR + .07, .04, 6, 26, Math.PI * .8), 0xfdfaf2, { t: .008 }), 0, P.HC + .06, .12, -.35, 0, Math.PI * .1); },
-  'Sir Honksalot'(P) { put(P.head, part(new THREE.SphereGeometry(.185, 14, 7, 0, TAU, 0, Math.PI * .5), 0xb8c0cc, { t: .012 }), 0, .02, -.01); put(P.head, part(new THREE.ConeGeometry(.03, .22, 6), 0xd43d62, { t: .006 }), 0, .27, -.06, -.5); },
-  'Lady Honk'(P) { for (let i = 0; i < 5; i++) { const a = (i - 2) * .5; put(P.head, part(new THREE.ConeGeometry(.03, .11, 5), 0xf2c14e, { t: .006, e: 0x3a2600 }), Math.sin(a) * .12, .17, Math.cos(a) * .08 - .02, 0, 0, -a * .4); } put(P.neck, part(Sph(.03, 6, 5), 0xfdfaf2, { t: .004 }), 0, .02, .13); },
+  'Chef Bernard'(P) { put(P.body, part(new THREE.BoxGeometry(.4, .46, .03), 0xe6e0d4, { t: .012 }), 0, .54, .3, -.15); put(P.body, part(new THREE.CircleGeometry(.05, 8), 0xb8432e, { t: 0 }), .1, .5, .325, -.15); },
+  // geese get a bigger head and an opinion
+  'Sir Honksalot'(P) { gooseFace(P); put(P.head, part(new THREE.SphereGeometry(.19, 14, 7, 0, TAU, 0, Math.PI * .5), 0x98a4b8, { t: .014 }), 0, .035, -.01); put(P.head, part(new THREE.TorusGeometry(.19, .018, 5, 20), 0xe0b448, { t: .008 }), 0, .04, -.01, Math.PI / 2); put(P.head, part(new THREE.BoxGeometry(.03, .1, .03), 0x98a4b8, { t: .008 }), 0, .02, .185); for (let i = 0; i < 3; i++) put(P.head, part(Sph(1, 9, 7), 0xd43d62, { t: .012 }), 0, .27 + i * .07, -.03 - i * .055, -.5 - i * .35).scale.set(.045, .1, .075); },
+  'Lady Honk'(P) { gooseFace(P, 1); put(P.head, part(new THREE.CylinderGeometry(.1, .09, .05, 14, 1, true), 0xf2c14e, { t: .008, e: 0x3a2600 }), 0, .165, -.01); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; put(P.head, part(new THREE.ConeGeometry(.03, .1, 5), 0xf2c14e, { t: .008, e: 0x3a2600 }), Math.sin(a) * .1, .22, Math.cos(a) * .1 - .01); } for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; put(P.neck, part(Sph(.035, 7, 5), 0xf2eef8, { t: .008 }), Math.sin(a) * .13, .2 + Math.cos(a) * -.03, Math.cos(a) * .13 + .04); } },
 };
+function gooseFace(P, lash) { P.head.scale.setScalar(1.45); for (const s of [-1, 1]) { put(P.head, new THREE.Mesh(Sph(.055, 10, 8), basic(0xfdfaf4)), s * .092, .055, .095).scale.set(.8, 1, .8); put(P.head, new THREE.Mesh(Sph(.034, 8, 6), basic(0x141018)), s * .1, .052, .13).scale.set(.8, 1, .6); put(P.head, part(new THREE.BoxGeometry(.1, .026, .04), 0x3a2a2a, { t: .006 }), s * .088, .115, .125, .2, s * .3, s * .42); if (lash) for (const a of [.3, .8]) put(P.head, part(new THREE.CylinderGeometry(.006, .009, .07, 4), 0x141018, { t: .004 }), s * .16, .07 + a * .03, .1, 0, 0, -s * a - s * .5); } }
 const HEROES = { crusader: makeBastion, assassin: makeHero, mage: makeMage, ranger: makeWren, necro: makeMorrow, berserker: makeRuck, cleric: makeHalo, bard: makePiper, goose: () => makeGoose(false) };
 const num = c => typeof c === 'string' ? parseInt(c.slice(1), 16) : c;
 export function makeWearer(w) {
-  const goose = w.cls === 'goose'; LOOK = goose || !w.skin ? {} : { skin: num(w.skin), hair: num(w.hair) };
+  const goose = w.cls === 'goose'; LOOK = goose || !w.skin ? {} : { skin: num(w.skin), hair: num(w.hair), ...dressOf(w.n) };
   let P; try { P = HEROES[w.cls](); } finally { LOOK = {}; }
   if (P.HC === undefined && !goose) { P.HC = .44 * .93; P.HR = .44; } P.keep = goose ? [] : [num(w.skin), num(w.hair)];
-  // under a hat or helmet the fringe sits lower, so its roots do not poke through
-  if (['crusader', 'mage', 'ranger', 'bard'].includes(w.cls)) for (const o of P.head.children) if (o.isMesh && o.geometry.type === 'ConeGeometry' && o.position.z > .22 && o.position.y > P.HC + .1 && o.position.y < P.HC + .5) { o.position.y -= .11; o.scale.y *= .72; }
-  P.hatY = w.cls === 'mage' ? .55 : w.n === 'Chef Bernard' || w.n === 'Barnaby' ? .35 : 0;
-  if (w.n === 'Chef Bernard') hideHelm(P); if (WEAR[w.n]) WEAR[w.n](P); armourPieces(P, goose); return P;
+  if (hasHead(w.n)) giveHead(P, w, num); P.hatY = HATS[w.n] || 0;
+  if (WEAR[w.n]) WEAR[w.n](P); armourPieces(P, goose, true); return P;
 }
-// the Chef wears his toque instead of the Berserker's horned helmet
-function hideHelm(P) { for (const o of [...P.head.children]) if (o.isMesh && o.position.y > P.HC + .1 && !P.braid.includes(o)) P.head.remove(o); }
+// how far a skin's halo, crown or plume has to rise to clear somebody's own hat
+const HATS = { Doug: .3, 'Chef Bernard': .62, Barnaby: .42, Kevin: .5, 'Madame Fizz': .5, 'Grandma Edna': .4, 'Lute-ella': .24, 'Sir Brenda': .22, Twig: .2, 'Gravedigger Moss': .1 };
 // The empty armour: what you are when nobody wears you. Hollow plates held together by a teal glow.
 export function makeArmour() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); const Z = (m, z) => { m.userData.zone = z; return m; }, S1 = 0x9a93ac, S2 = 0x7c7590, G = 0xc9a86a;

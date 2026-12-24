@@ -2,6 +2,7 @@
 import { SLIME_FACE, SLIME_HURT, LORD_FACE, LORD_MAD, TAU, clamp, lerp, ss } from './models.js';
 
 const { sin, cos, abs, PI, min, max, exp } = Math;
+const ONE = [1, 1];
 const caster = (P, S, s, mv, glow) => {
   const st = P.arms[1], off = P.arms[0], c = S.cast;
   st.rotation.set(-.15 - s * .1 * mv + sin(S.T * 2.4) * .03, 0, .5); off.rotation.z = -.22;
@@ -25,7 +26,7 @@ const CLASS = {
 export function poseHero(P, cls, S) {
   const s = sin(S.ph), mv = S.mv, T = S.T, j = S.jump >= 0, B = P.body;
   B.rotation.set(.13 * mv + (S.dash ? .4 : 0) - .3 * S.hurt, 0, 0); B.position.set(0, abs(s) * .085 * mv + sin(T * 2.4) * .014 * (1 - mv), 0);
-  const br = 1 + sin(T * 2.4) * .012 * (1 - mv), sq = 1 - .22 * S.land + .06 * abs(s) * mv; B.scale.set(1 / Math.sqrt(sq), sq * br, 1 / Math.sqrt(sq));
+  const br = 1 + sin(T * 2.4) * .012 * (1 - mv), sq = 1 - .22 * S.land + .06 * abs(s) * mv; const bs = P.bs || ONE; B.scale.set(bs[0] / Math.sqrt(sq), bs[1] * sq * br, bs[0] / Math.sqrt(sq));
   if (j) B.rotation.x = -S.jump * TAU;
   P.legs.forEach((l, i) => { const k = i ? -1 : 1; l.rotation.x = s * k * .8 * mv + (j ? (i ? -.4 : -.9) : 0) + (S.dash ? k * .7 : 0); });
   P.arms.forEach((a, i) => { const k = i ? 1 : -1; a.rotation.set(-s * k * .7 * mv + sin(T * 2.4 + i) * .04 + (S.dash ? .9 : 0), 0, k * (.14 + .04 * sin(T * 2.4) + .5 * S.hurt)); });
@@ -53,7 +54,7 @@ export const MON = {
   mole(P, e, A) { const s = sin(A.ph), b = sin(A.bite * PI); P.body.rotation.set(.3 * b, 0, s * .1 * A.mv); P.body.position.y = abs(s) * .05 * A.mv; P.feet[0].position.z = .1 + s * .08 * A.mv; P.feet[1].position.z = .1 - s * .08 * A.mv; P.paws.forEach((p, k) => p.rotation.x = -1.5 * b + (k ? 1 : -1) * s * .35); },
   acolyte(P, e, A) { const s = sin(A.ph), c = e.mode === 'cast' ? 1 : 0; P.body.rotation.z = s * .06 * A.mv; P.body.position.y = .04 + sin(A.T * 2.2) * .03; P.arms.forEach((a, k) => a.rotation.set(lerp(-.5, -2.5, A.c = lerp(A.c || 0, c, .2)), 0, (k ? 1 : -1) * .33)); P.flameMat && P.flameMat.color.setRGB(c ? .5 : 1, c ? 1 : .6, c ? .63 : .18); P.flame.scale.set(1 + .1 * sin(A.T * 9), (c ? 1.7 : 1) + .25 * sin(A.T * 13), 1); },
   mimic(P, e, A) { const h = e.under || e.mode === 'hide' || e.mode === 'tell', o = e.mode === 'wind' ? .9 : e.mode === 'lunge' ? .75 : e.mode === 'tell' ? .12 + .1 * abs(sin(A.T * 40)) : h ? 0 : .2 + .15 * sin(A.T * 6); P.lid.rotation.x = -o; P.eyes.forEach(q => q.scale.setScalar(h && e.mode !== 'tell' ? .01 : 1)); P.body.position.y = h ? 0 : abs(sin(A.ph)) * .16 * A.mv + (e.mode === 'lunge' ? .15 : 0); P.body.rotation.x = e.mode === 'lunge' ? .25 : e.mode === 'wind' ? -.2 : 0; P.body.rotation.z = e.mode === 'tell' ? sin(A.T * 45) * .06 : 0; },
-  gary(P, e, A) { const c = e.mode === 'charge', k = e.cd < .45 && !c ? 1 - max(0, e.cd) / .45 : 0; P.legs.forEach((l, i) => l.rotation.x = sin(A.ph * (c ? 2.5 : 1) + i * 1.7) * (c ? .8 : .45)); P.body.position.y = abs(sin(A.ph)) * .07 * A.mv; P.lid.rotation.x = c ? -.7 + sin(A.T * 30) * .3 : -.14 - .1 * sin(A.T * 4) - 1.1 * k; P.body.rotation.x = c ? .12 : -.14 * k; const m = e.hp < e.max / 2; P.eyeMat && P.eyeMat.color.setRGB(m ? 2.2 : 1.6, m ? .5 : 1.3, .3); },
+  gary(P, e, A) { const c = e.mode === 'charge', k = e.cd < .45 && !c ? 1 - max(0, e.cd) / .45 : 0; P.legs.forEach((l, i) => l.rotation.x = sin(A.ph * (c ? 2.5 : 1) + i * 1.7) * (c ? .8 : .45)); P.tongue.rotation.set(0, sin(A.T * 2.3) * .16, sin(A.T * 3.1) * .05); P.body.position.y = abs(sin(A.ph)) * .07 * A.mv; P.lid.rotation.x = c ? -.7 + sin(A.T * 30) * .3 : -.46 - .12 * sin(A.T * 4) - .8 * k; P.body.rotation.x = c ? .12 : -.14 * k; const m = e.hp < e.max / 2; P.eyeMat && P.eyeMat.color.setRGB(m ? 2.2 : 1.6, m ? .5 : 1.3, .3); },
   landlord(P, e, A) { const s = sin(A.ph), w = e.mode === 'wind', k = w ? ss(0, .4, wind(e, e.atk === 'lockout' ? .85 : .5)) : 0; A.w = lerp(A.w || 0, k, .3); const W = A.w, t = A.shot; P.body.rotation.set(-.12 * W + .3 * t, 0, s * .07 * A.mv); P.body.position.y = abs(s) * .06 * A.mv; const both = e.atk === 'lockout' || e.atk === 'bailiffs';
     P.arms[1].rotation.set(lerp(-s * .35 * A.mv, -2.8, W) + 1.7 * t, 0, .15); P.arms[0].rotation.set(lerp(s * .35 * A.mv, both ? -2.8 : .3, W), 0, -.15); P.head.rotation.set(-.1 * W + sin(A.T * 2) * .03, 0, 0); P.hat.position.y = P.HAT ??= P.hat.position.y; P.hat.rotation.z = -.08 + sin(A.T * 3) * .02; if (P.faceMat) P.faceMat.map = e.hp < e.max / 2 ? LORD_MAD : LORD_FACE; },
 };

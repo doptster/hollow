@@ -62,7 +62,7 @@ export function lineMat(U = rigUniforms()) {
 // The wearer's outline seen through whatever stands in front. The depth test is moved towards the camera, so their own body never counts.
 function seeMat(U) {
   const m = lineMat(U), f = m.onBeforeCompile; m.color.setHex(0x5fe3c0); m.transparent = true; m.depthFunc = THREE.GreaterDepth; m.depthWrite = false; m.fog = false;
-  m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('if(aux.x<=0.||hid>.5)', 'vec4 bP=projectionMatrix*(mvPosition+vec4(0.,0.,1.7,0.));gl_Position.z=bP.z/bP.w*gl_Position.w;if(aux.x<=0.||hid>.5)'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(mod(gl_FragCoord.x+gl_FragCoord.y,5.)>3.2)discard;'); };
+  m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('if(aux.x<=0.||hid>.5)', 'vec4 bP=projectionMatrix*(mvPosition+vec4(0.,0.,2.5,0.));gl_Position.z=bP.z/bP.w*gl_Position.w;if(aux.x<=0.||hid>.5)'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(mod(gl_FragCoord.x+gl_FragCoord.y,5.)>3.2)discard;'); };
   m.customProgramCacheKey = () => 'hollow-see'; return m;
 }
 function depthMat(U) { const m = new THREE.MeshDepthMaterial(); m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = patchV(s.vertexShader); }; m.customProgramCacheKey = () => 'hollow-depth'; return m; }

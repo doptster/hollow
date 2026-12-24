@@ -2,7 +2,7 @@
 // One instanced quad with a "kind" per instance; colours are plain sRGB hex values from the game, not tone-mapped.
 import { THREE } from './models.js';
 
-export const DOT = 0, GLOW = 1, STAR = 2, PUFF = 3, RING = 4, LANE = 5, DISC = 6, GAP = 7, DASH = 8, SWING = 9, RUNE = 10, CRACK = 11, SHADE = 12, FLAME = 13, BEAM = 14, FEATHER = 15, SWIRL = 16, WEB = 17;
+export const DOT = 0, GLOW = 1, STAR = 2, PUFF = 3, RING = 4, LANE = 5, DISC = 6, GAP = 7, DASH = 8, SWING = 9, RUNE = 10, CRACK = 11, SHADE = 12, FLAME = 13, BEAM = 14, FEATHER = 15, SWIRL = 16, WEB = 17, HIT = 18;
 const VS = `
 attribute vec4 aPos;attribute vec4 aSize;attribute vec4 aCol;attribute vec4 aDat;varying vec2 vUv;varying vec4 vC;varying vec4 vD;varying float vK;varying vec2 vS;
 void main(){vUv=uv*2.-1.;vC=aCol;vD=aDat;vK=aSize.w;vS=aSize.xy;float c=cos(aPos.w),s=sin(aPos.w);vec2 q=vUv*aSize.xy;q=vec2(q.x*c-q.y*s,q.x*s+q.y*c);
@@ -31,6 +31,7 @@ void main(){vec2 u=vUv;float r=length(u),a=0.,add=0.;vec3 c=vC.rgb;int k=int(vK+
  else if(k==14){float x=abs(u.x);float y=u.y*.5+.5;a=pow(1.-x,1.6)*mix(1.,.15,y)*smoothstep(0.,.04,y);a*=.75+.25*ns(vec2(u.x*6.+uT,y*5.-uT*2.));add=.9;}
  else if(k==15){float x=u.x*.5+.5;float w=.75*sin(min(1.,x*1.35)*3.1416*.72+.35)*(1.-pow(x,6.));float d=abs(u.y-.25*sin(x*2.6)+.12)/max(.02,w);a=(1.-smoothstep(.82,1.,d))*(1.-.8*x);c=mix(vec3(1.),c,smoothstep(.0,.8,d));add=.7;}
  else if(k==16){float s=an+log(max(r,.02))*3.-uT*4.*vD.x;float b=smoothstep(.2,.9,sin(s*3.)*.5+.5);a=(1.-smoothstep(.82,1.,r))*(.45+.55*b);c=mix(c*.35,c,b);c=mix(vec3(.05,.01,.1),c,smoothstep(.05,.6,r));}
+ else if(k==18){float q=an/TAU*9.+vD.x*5.,id=floor(q),t=abs(fract(q)-.5)*2.;float L=.62+.38*h21(vec2(id,vD.x+1.));float e=mix(L,.34,pow(t,.55));a=1.-smoothstep(e-fw,e,r);float in_=e-.13;c=mix(vec3(.13,.05,.16),mix(c,vec3(1.),1.-smoothstep(in_*.45,in_*.8,r)),1.-smoothstep(in_-fw,in_,r));}
  else{float s=0.;for(int i=0;i<6;i++){float b=float(i)*TAU/6.+vD.x;float d=abs(mod(an-b+TAU*.5,TAU)-TAU*.5)*r+sin(r*9.+float(i))*.05;s=max(s,1.-smoothstep(.05,.08+fw,d));}a=s*(1.-smoothstep(.8,1.,r));a=max(a,smoothstep(.05+fw,.05,abs(r-.72+.05*sin(an*7.))));c*=.7+.5*r;}
  a*=vC.a;if(a<.004)discard;gl_FragColor=vec4(c*a,a*(1.-add));}`;
 const CC = {};
