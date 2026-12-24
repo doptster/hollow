@@ -37,8 +37,10 @@ const ONE_BONE = s => s.replace('#include <skinbase_vertex>', '#ifdef USE_SKINNI
 const patchV = s => ONE_BONE(s).replace('#include <common>', '#include <common>' + RIG_PARS).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + HIDE);
 const DITHER = 'uniform float uAlpha;float bayer(vec2 p){vec2 q=mod(floor(p),4.);float a=q.x+q.y*4.;return fract(sin(a*12.9898+3.1)*43758.5453);}';
 const TC = ['#8a8398', '#c3ccd8', '#5fa4ea', '#a77bff', '#ffc53d'].map(c => new THREE.Color(c));
-export function rigUniforms() { return { uTier: { value: new THREE.Vector4() }, uExtra: { value: 0 }, uTC: { value: TC }, uSkin: { value: new THREE.Vector4(1, 1, 1, 0) }, uFlash: { value: 0 }, uFlashC: { value: new THREE.Color(1, 1, 1) }, uRim: { value: new THREE.Vector4(.75, .85, 1, .55) }, uAlpha: { value: 1 }, uCold: { value: 0 } }; }
+export function rigUniforms() { return { uTier: { value: new THREE.Vector4() }, uExtra: { value: 0 }, uTC: { value: TC }, uSkin: { value: new THREE.Vector4(1, 1, 1, 0) }, uFlash: { value: 0 }, uFlashC: { value: new THREE.Color(1, 1, 1) }, uRim: { value: new THREE.Vector4(.75, .85, 1, .55) }, uAlpha: { value: 1 }, uCold: { value: 0 }, uFront: { value: 0 } }; }
 const FRAG_PARS = `#include <common>\n${DITHER}\nuniform vec3 uTC[5];uniform vec4 uSkin;uniform float uFlash;uniform vec3 uFlashC;uniform vec4 uRim;uniform float uCold;varying float vGlow;varying float vTier;varying float vPiece;`;
+// uFront draws a character as if it stood that much nearer the camera: a boss can't hide the wearer (they only change places on screen)
+const FRONT = '{vec4 fP=projectionMatrix*(mvPosition+vec4(0.,0.,uFront,0.));gl_Position.z=fP.z/fP.w*gl_Position.w;}';
 // The characters' own finish: smooth painted plastic and metal, lit by a small studio reflected in it.
 const TOY_COL = `#include <color_fragment>
       if(uAlpha<.995&&bayer(gl_FragCoord.xy)>uAlpha)discard;
@@ -47,7 +49,7 @@ const TOY_COL = `#include <color_fragment>
 export const studio = { env: null };
 export function toyMat(U = rigUniforms()) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMap: studio.env, envMapIntensity: .7 }); m.U = U;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = patchV(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec2 surf;varying vec2 vSurf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurf=surf;');
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = patchV(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec2 surf;varying vec2 vSurf;uniform float uFront;').replace('#include <project_vertex>', '#include <project_vertex>\n' + FRONT).replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurf=surf;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', FRAG_PARS + 'varying vec2 vSurf;').replace('#include <color_fragment>', TOY_COL).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vPiece>.5?.26:vSurf.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vPiece>.5?.45:vSurf.y;')
       .replace('#include <opaque_fragment>', `vec3 V_=normalize(vViewPosition);float rim_=pow(1.-clamp(dot(normal,V_),0.,1.),3.);float hl_=smoothstep(-.25,.9,dot(normal,vec3(-.42,.55,.72)));outgoingLight*=mix(vec3(.5,.45,.66),vec3(.92),hl_);float mx_=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));outgoingLight*=mx_>.5?(.5+(mx_-.5)*.36)/mx_:1.;outgoingLight+=uRim.rgb*rim_*uRim.a*.3*(1.-vGlow);
         outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.1,vGlow);outgoingLight=mix(outgoingLight,vec3(.55,.86,1.)*(.45+rim_*1.2),uCold);outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`); };
@@ -73,8 +75,8 @@ export const setOutline = k => { olUniform.uOL.value = k; };
 export function lineMat(U = rigUniforms()) {
   const m = new THREE.MeshBasicMaterial({ color: 0x1d1226, side: THREE.BackSide });
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, olUniform);
-    s.vertexShader = patchV(s.vertexShader).replace('#include <common>', '#include <common>\nuniform float uOL;').replace('#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )', '#if 1')
-      .replace('#include <project_vertex>', 'vec4 oP=vec4(transformed,1.);vec3 oNn=objectNormal;\n#ifdef USE_INSTANCING\noP=instanceMatrix*oP;oNn=mat3(instanceMatrix)*oNn;\n#endif\nvec3 oN=normalize(normalMatrix*oNn);vec4 mvPosition=modelViewMatrix*oP;mvPosition.xyz+=oN*aux.x*uOL;gl_Position=projectionMatrix*mvPosition;if(aux.x<=0.||hid>.5)gl_Position=vec4(2.,2.,2.,1.);');
+    s.vertexShader = patchV(s.vertexShader).replace('#include <common>', '#include <common>\nuniform float uOL,uFront;').replace('#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )', '#if 1')
+      .replace('#include <project_vertex>', 'vec4 oP=vec4(transformed,1.);vec3 oNn=objectNormal;\n#ifdef USE_INSTANCING\noP=instanceMatrix*oP;oNn=mat3(instanceMatrix)*oNn;\n#endif\nvec3 oN=normalize(normalMatrix*oNn);vec4 mvPosition=modelViewMatrix*oP;mvPosition.xyz+=oN*aux.x*uOL;gl_Position=projectionMatrix*mvPosition;' + FRONT + 'if(aux.x<=0.||hid>.5)gl_Position=vec4(2.,2.,2.,1.);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DITHER).replace('#include <color_fragment>', '#include <color_fragment>\nif(uAlpha<.995&&bayer(gl_FragCoord.xy)>uAlpha)discard;'); };
   m.customProgramCacheKey = () => 'hollow-line'; return m;
 }
