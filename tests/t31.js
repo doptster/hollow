@@ -48,13 +48,27 @@ ok(f.iron,'Iron: less damage taken, and it hits back ('+f.ironN+')');ok(f.blade,
 
 // ---- every gem in every skill, at every level, and every pair ----
 const all=await pg.evaluate(ring=>{const r={bad:[],n:0,text:0};const C=Object.keys(T.GEM.PATHS),I=T.GEM.GEM_IDS;
- for(const c of C)for(const id of I)for(const sl of[0,1]){const gems=[null,null];gems[sl]=id+3;const s=scene(c,gems,ring);const x=T.GEM.gemDoes(c,sl,id);if(!x.d||/undefined/.test(x.d))r.bad.push('text '+c+id);if(x.to)r.text++;if(!T.skill(sl))r.bad.push(c+id);s.p.atk=0;run(50);r.n++;if(!(s.p.hp>0)||s.e.some(e=>!isFinite(e.hp))||!isFinite(s.p.x))r.bad.push(c+' '+id+sl)}
- for(const a of I)for(const b of I)if(a!==b){const s=scene('mage',[a+3,b+3],ring,{hp:40,max:40});T.skill(0);s.p.atk=0;run(30);T.skill(1);s.p.atk=0;run(60);if(!(s.p.hp>0)||!T.GEM.reactOf(a,b).d)r.bad.push(a+b);r.n++}return r},ring);
-ok(!all.bad.length&&all.text===18,`all ${all.n} gem, skill and pair combinations work; 18 skills are redesigned (${all.bad.slice(0,5)}${all.text})`);
+ for(const c of C)for(const id of I)for(let sl=0;sl<T.SK[c].length;sl++){const gems=[null,null];gems[sl%2]=id+3;const s=scene(c,gems,ring);const x=T.GEM.gemDoes(c,sl,id);if(!x.d||/undefined/.test(x.d))r.bad.push('text '+c+id);if(x.to)r.text++;if(!T.skill(sl))r.bad.push(c+id);s.p.atk=0;run(50);r.n++;if(!(s.p.hp>0)||s.e.some(e=>!isFinite(e.hp))||!isFinite(s.p.x))r.bad.push(c+' '+id+sl)}
+ for(const a of I)for(const b of I)if(a!==b){const s=scene('mage',[a+3,b+3],ring,{hp:40,max:40});T.skill(0);s.p.atk=0;run(30);T.skill(1);s.p.atk=0;run(30);T.skill(2);s.p.atk=0;run(60);if(!(s.p.hp>0)||!T.GEM.reactOf(a,b).d)r.bad.push(a+b);r.n++}return r},ring);
+ok(!all.bad.length&&all.text===27,`all ${all.n} gem, skill and pair combinations work; 27 skills are redesigned (${all.bad.slice(0,5)}${all.text})`);
 const t=await pg.evaluate(ring=>{const r={};let s=scene('mage',['storm3',null],[[150,0]]);T.skill(0);run(240);const a=lost(s.e[0]);s=scene('mage',['storm2',null],[[150,0]]);T.skill(0);run(240);r.storm=a>0&&lost(s.e[0])<a/2;r.dmg=[a,lost(s.e[0])];
  s=scene('mage',['frost1','storm1'],[[60,0],[95,0]]);s.e[0].frz=2;s.e[0].hp=1;T.hit(s.e[0],5);run(3);r.react=s.g.bolts.length>0;
  const k=(c)=>{const s=scene(c,['fire1',null],[]);return T.GEM.gk('fire')};r.suit=k('mage')>k('assassin')&&k('assassin')>0;return r},ring);
 ok(t.storm,'level III Lightning calls a storm ('+t.dmg+')');ok(t.react,'Frost + Lightning: a frozen monster explodes in sparks when it dies');ok(t.suit,'a gem is weaker, but still works, on a class it does not suit');
+// ---- the third skill: follows the first gem ----
+const th=await pg.evaluate(()=>{const r={};const go=(cls,gem,at,n,o)=>{const s=scene(cls,[gem,null],at,o);s.g.parts=[];r.cast=T.skill(2);run(n);return s},L=[[60,0],[80,25],[80,-25],[110,0]];let s,a,b;
+ s=scene('mage',['frost1','fire1'],[]);r.name=T.GEM.skillName(2);s.g.gems[0]=null;r.name2=T.GEM.skillName(2);r.two=T.SK.ranger.length===2&&(s.p.w=T.WALL.find(w=>w.cls==='ranger'),T.skill(2)===false);
+ s=go('mage',null,L,60);r.orb=r.cast&&lost(s.e[0])>0&&s.g.orbs.length===1;run(130);r.orbEnd=s.g.orbs.length===0;
+ s=go('mage','fire1',L,40);r.fire=s.g.clouds.some(c=>c.fire);s=go('mage','frost1',L,60);r.frost=s.e.some(e=>e.frz>0)&&s.g.orbs[0].r>30;s=go('mage','storm1',L,36);r.storm=s.g.bolts.length>0;
+ s=scene('assassin',[null,null],[[110,0]]);T.skill(2);run(1);const x=s.p.x,inv=s.p.inv;run(30);r.stab=x>280&&inv>.3&&Math.abs(s.p.x-180)<8&&lost(s.e[0])>0;a=lost(s.e[0]);
+ s=scene('assassin',[null,null],[]);T.skill(2);r.nobody=s.p.scd[2]<1&&Math.abs(s.p.x-180)<1;
+ s=go('assassin','venom1',[[110,0]],2);r.venom=s.e[0].pois===5&&s.g.clouds.length>0;s=go('assassin','shadow1',[[110,0]],50);r.shadow=lost(s.e[0])>a*1.4;s=go('assassin','blood1',[[110,0]],2,{hp:200,max:1000});r.blood=s.e[0].dead===1&&s.p.scd[2]<=1.5;
+ s=go('crusader',null,L,150);r.toss=s.e.filter(e=>lost(e)>0).length===3&&s.g.orbs.length===0;s=go('crusader',null,[[110,0]],150);r.lone=lost(s.e[0])>6*s.p.w.dmg*2.5;/* three hits on the only monster */const hits=k=>{const s=go('crusader',k,L,150);return s.e.reduce((q,e)=>q+lost(e),0)};a=hits(null);r.blade=hits('blade1')>a*1.4;
+ s=scene('crusader',['iron1',null],[[110,0]]);T.skill(2);let bl=0;for(let i=0;i<150;i++){run(1);bl=Math.max(bl,s.p.bulw)}r.iron=bl>.3;s=go('crusader','holy1',L,40);r.holy=s.g.clouds.some(c=>c.holy);return r});
+ok(th.name==='Giant Snowball'&&th.name2==='Rolling Sun','the third skill follows the first gem ('+th.name+', then '+th.name2+')');ok(th.two,'classes with two skills have no third');
+ok(th.orb&&th.orbEnd&&th.fire&&th.frost&&th.storm,'Spell Orb rolls, hits and ends; fire trail, growing snowball, lightning ('+[th.orb,th.orbEnd,th.fire,th.frost,th.storm]+')');
+ok(th.stab&&th.nobody&&th.venom&&th.shadow&&th.blood,'Backstab strikes and returns, and is not wasted on an empty room; venom, shadow and blood versions ('+[th.stab,th.nobody,th.venom,th.shadow,th.blood]+')');
+ok(th.toss&&th.lone&&th.blade&&th.iron&&th.holy,'Shield Toss bounces to three monsters and off you; iron, blade and holy versions ('+[th.toss,th.lone,th.iron,th.blade,th.holy]+')');
 // ---- a whole run ----
 const rn=await pg.evaluate(()=>{const P=T.BASELINE;return[1,2,3].map(seed=>{const r=T.playRun(P,{seed,human:'average'});return r.gems})});ok(rn.every(x=>/\d/.test(x)),'the bot builds a path in full runs ('+rn.join(' | ')+')');
 console.log('ERRORS:',errs.length?errs:'none');await b.close()})();

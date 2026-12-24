@@ -17,6 +17,7 @@ export const SPEC=[
  ['centre',0,.6,.15,'how strongly it drifts back to the middle of the room'],
  ['ultMin',1,8,3,'fire the ultimate when at least this many monsters are alive'],
  ...CLASSES.flatMap(c=>[0,1].map(i=>[`${c}.skill${i+1}`,0,320,160,`${c}: cast skill ${i+1} when a monster is within this (px)`])),
+ ...['crusader','assassin','mage'].map(c=>[`${c}.skill3`,0,320,160,`${c}: cast skill 3 when a monster is within this (px)`]),
  ['loot.weapon',-2,2,0,'preference for the Weapon card'],['loot.helm',-2,2,0,'preference for helm cards'],
  ['loot.chest',-2,2,0,'preference for chest cards'],['loot.boots',-2,2,0,'preference for boots cards'],
  ['loot.special',-2,2,0,'preference for special pieces'],['loot.heal',-2,2,-2,'preference for the heal card'],
@@ -39,7 +40,7 @@ export const encode=P=>SPEC.map(([n,lo,hi])=>logit(Math.min(.999,Math.max(.001,(
 
 // One frame of fighting: sets the joystick and skill/ultimate flags. Returns what it did, for the demo's captions.
 // view: what the bot can see (live state by default; humanStep passes a delayed snapshot). apply=false returns intent only.
-export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false,sk:[false,false]};if(!g||g.mode!=='play'||!p.w)return out;
+export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false,sk:[false,false,false]};if(!g||g.mode!=='play'||!p.w)return out;
  const EN=view?view.en:g.en,SH=view?view.shots:g.shots;
  const c=p.w.cls,R=P[c+'.danger'];let vx=0,vy=0,near=null,nd=1e9;
  for(const e of EN){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(d<nd){nd=d;near=e}if(d<R){out.threats++;vx+=dx/d*(R-d);vy+=dy/d*(R-d)}}
@@ -48,7 +49,7 @@ export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodg
  vx+=(W/2-p.x)*P.centre;vy+=(330-p.y)*P.centre;const l=Math.hypot(vx,vy);
  if(apply){if(l>1){joy.x=vx/l;joy.y=vy/l}else joy.x=joy.y=0}out.vx=vx;out.vy=vy;
  if(g.ult>=100&&EN.length>=Math.round(P.ultMin)){if(apply)I.wantUlt=true;out.ult=true}
- for(const i of [0,1])if(p.scd[i]<=0&&nd<P[`${c}.skill${i+1}`]){if(apply)I.wantSk[i]=true;out.sk[i]=true;out.cast=SK[c][i].n}
+ for(let i=0;i<SK[c].length;i++)if(p.scd[i]<=0&&nd<(P[`${c}.skill${i+1}`]??160)){if(apply)I.wantSk[i]=true;out.sk[i]=true;out.cast=SK[c][i].n}
  return out}
 
 // Human-like play. A person sees the game ~0.25 s late, re-steers a few times a second, steers imprecisely, misses some
@@ -62,7 +63,7 @@ export const HUMAN={
 // Own RNG (seeded from the run seed) so the game's Math.random rolls are identical whatever the profile.
 export function makeHuman(name='perfect',seed=1){let s=(seed^0x9E3779B9)>>>0||1;
  const rand=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
- return {...HUMAN[name],name,rand,t:0,buf:[],next:0,hold:{x:0,y:0},lapseT:0,pend:[null,null,null],seen:new WeakMap(),last:null,state:''}}
+ return {...HUMAN[name],name,rand,t:0,buf:[],next:0,hold:{x:0,y:0},lapseT:0,pend:[null,null,null,null],seen:new WeakMap(),last:null,state:''}}
 // One frame of human-like fighting. Returns what fightStep returns, plus state ('reacting', 'looked away', '').
 export function humanStep(P,H,dt=1/60){if(!H||H.name==='perfect'){const r=fightStep(P);if(H)H.last=r;return r}
  const idle={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false,sk:[false,false]};if(!g||g.mode!=='play'||!p.w){H.buf.length=0;return idle}
@@ -74,16 +75,16 @@ export function humanStep(P,H,dt=1/60){if(!H||H.name==='perfect'){const r=fightS
  const view=H.buf[0].t<=H.t-H.react+1e-9?H.buf[0]:{en:[],shots:[]};
  // attention lapses: keep holding the last direction, press nothing
  if(H.lapseT>0){H.lapseT-=dt;joy.x=H.hold.x;joy.y=H.hold.y;H.state='looked away';return H.last||idle}
- if(H.lapses&&H.rand()<H.lapses/60*dt){H.lapseT=H.lapse[0]+(H.lapse[1]-H.lapse[0])*H.rand();H.pend=[null,null,null]}
+ if(H.lapses&&H.rand()<H.lapses/60*dt){H.lapseT=H.lapse[0]+(H.lapse[1]-H.lapse[0])*H.rand();H.pend=[null,null,null,null]}
  const r=fightStep(P,view,false);
  // steering: re-decide only every so often, with some wobble
  if(H.t>=H.next){const l=Math.hypot(r.vx,r.vy);if(l>1){const a=Math.atan2(r.vy,r.vx)+(H.rand()*2-1)*H.wobble*Math.PI/180;H.hold={x:Math.cos(a),y:Math.sin(a)}}else H.hold={x:0,y:0};
   H.next=H.t+H.every*(.7+.6*H.rand())}
  joy.x=H.hold.x;joy.y=H.hold.y;
  // buttons: pressed a beat after the moment is seen; cancelled if the moment passes
- const want=[r.sk[0],r.sk[1],r.ult];let pressed=null;
- for(let i=0;i<3;i++){if(!want[i]){H.pend[i]=null;continue}if(H.pend[i]===null)H.pend[i]=H.t+H.press*(.5+H.rand());
-  if(H.t>=H.pend[i]){H.pend[i]=null;if(i<2){I.wantSk[i]=true;pressed=SK[p.w.cls][i].n}else I.wantUlt=true}}
+ const want=[r.sk[0],r.sk[1],r.ult,r.sk[2]];let pressed=null;
+ for(let i=0;i<4;i++){if(!want[i]){H.pend[i]=null;continue}if(H.pend[i]===null)H.pend[i]=H.t+H.press*(.5+H.rand());
+  if(H.t>=H.pend[i]){H.pend[i]=null;if(i===2)I.wantUlt=true;else{const j=i===3?2:i;I.wantSk[j]=true;pressed=SK[p.w.cls][j].n}}}
  H.state=view.en.length<g.en.length?'reacting':'';H.last={...r,cast:pressed,ult:want[2]&&!H.pend[2]};return H.last}
 
 // Menus: picks the button the policy prefers among those on screen and clicks it.

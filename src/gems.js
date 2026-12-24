@@ -3,6 +3,7 @@
 //  2. it has an effect that is always on (gemHit, gemKill, gemHurt and the small hooks in game.js),
 //  3. at level III it adds one big payoff (TOP),
 //  4. next to a different gem it sets off a reaction (REACT, or a "twin cast").
+// The third skill of the trial classes (third.js) has no socket: it takes its shape from the first gem.
 // Gems belong to the armour, so they stay when a wearer dies. A gem is stronger on the classes it suits (PATHS).
 import {isB,inR,SK,ROMAN} from './data.js';
 import {boom,burst,dmg,g,hit,maxHp,melee,nearest,offers,p,pshot,txt,withPow} from './game.js';
@@ -30,19 +31,20 @@ const top=id=>gemLv(id)>=3,both=(a,b)=>gemLv(a)>0&&gemLv(b)>0,C=id=>GEMS[id].col
 export const gemCol=()=>{const s=g.gems&&(g.gems[0]||g.gems[1]);return s?GEMS[s.id].col:null};
 // Tuning: one number per gem multiplies the damage (or healing) it adds.
 export const POW={fire:1.25,frost:1,storm:2.8,venom:1.45,shadow:1.6,blood:2.7,iron:.45,blade:.55,holy:.62};
-const D=id=>dmg()*POW[id];
+export const D=id=>dmg()*POW[id];
 
-const later=(t,f)=>g.timers.push({t,f}),near=(x,y,r,not)=>g.en.filter(e=>e!==not&&!e.dead&&!e.under&&Math.hypot(e.x-x,e.y-y)<r+e.r);
-const heal=v=>{if(v>0&&p.hp>0)p.hp=Math.min(maxHp(),p.hp+v)};
+const later=(t,f)=>g.timers.push({t,f});
+export const near=(x,y,r,not)=>g.en.filter(e=>e!==not&&!e.dead&&!e.under&&Math.hypot(e.x-x,e.y-y)<r+e.r);
+export const heal=v=>{if(v>0&&p.hp>0)p.hp=Math.min(maxHp(),p.hp+v)};
 const ring=(x,y,r,c)=>g.rings.push({x,y,r,t:0,c});
 export const bolt=(a,b,c=C('storm'))=>{g.bolts.push({x1:a.x,y1:a.y,x2:b.x,y2:b.y,sky:a.sky||0,t:0,c});if(g.bolts.length>24)g.bolts.shift()};
 export const ignite=(e,t=3)=>{e.burn=Math.max(e.burn||0,t)};
 export const burnRate=()=>8+(gemLv('fire')?D('fire')*.3*gk('fire'):0);
 export const poisonRate=()=>1+.2*gk('venom')*POW.venom;
-function poison(e,n){e.pois=Math.min(5,(e.pois||0)+n);e.poisT=4;e.poisD=Math.max(e.poisD||0,D('venom')*.18*Math.max(.7,gk('venom')))}
-function freeze(e,t){if(e.dead)return;e.frz=Math.max(e.frz||0,isB(e)?t*.3:t);e.chl=0;burst(e.x,e.y,'#c9f3ff',6,90);
+export function poison(e,n){e.pois=Math.min(5,(e.pois||0)+n);e.poisT=4;e.poisD=Math.max(e.poisD||0,D('venom')*.18*Math.max(.7,gk('venom')))}
+export function freeze(e,t){if(e.dead)return;e.frz=Math.max(e.frz||0,isB(e)?t*.3:t);e.chl=0;burst(e.x,e.y,'#c9f3ff',6,90);
  if(both('fire','frost')&&e.burn>0){e.burn=0;boom(e.x,e.y,55,D('fire')*.9*gk('fire'),null,'#e8f6ff')}}
-function strike(e,d){if(e.dead)return;const cold=e.frz>0;hit(e,d,false,.2);if(both('frost','storm')&&cold){ring(e.x,e.y,55,C('storm'));for(const o of near(e.x,e.y,55,e))hit(o,d*.8,false,.3)}
+export function strike(e,d){if(e.dead)return;const cold=e.frz>0;hit(e,d,false,.2);if(both('frost','storm')&&cold){ring(e.x,e.y,55,C('storm'));for(const o of near(e.x,e.y,55,e))hit(o,d*.8,false,.3)}
  if(both('fire','storm')){ignite(e);boom(e.x,e.y,34,d*.4,e,C('fire'))}}
 // Lightning runs from monster to monster; with nobody left to jump to it comes down on the first one again.
 function chain(e,n,d){const seen=[e];let a=e;for(let i=0;i<n;i++){let b=null,bd=140;for(const o of g.en)if(!o.dead&&!o.under&&!seen.includes(o)){const q=Math.hypot(o.x-a.x,o.y-a.y)-o.r;if(q<bd){bd=q;b=o}}
@@ -51,7 +53,7 @@ export function ground(x,y,r,t){const k=gk('holy')||.7,d=D('holy')*.22*k*(top('h
  const n={x,y,r,d:0,t,tick:.1,holy:d,heal:(2+1.2*k)*POW.holy,fol:top('holy')};g.clouds.push(n);ring(x,y,r,C('holy'));if(g.clouds.length>8)g.clouds.shift();return n}
 const onGround=()=>g.clouds.some(c=>c.holy&&Math.hypot(p.x-c.x,p.y-c.y)<c.r);
 const spin=(r,m)=>{if(p.w)melee(p.face,r,Math.PI,m*POW.blade)};
-const flames=(x,y,r,t)=>g.clouds.push({x,y,r,d:0,t,tick:0,fire:1});
+export const flames=(x,y,r,t)=>g.clouds.push({x,y,r,d:0,t,tick:0,fire:1});
 
 // What a gem adds to any skill (k = strength)
 const CAST={
@@ -66,7 +68,7 @@ const CAST={
  holy:{d:'also lights holy ground where you stand',f:()=>ground(p.x,p.y,58,4)}};
 const zap=(n,d)=>{const L=g.en.filter(e=>!e.dead&&!e.under).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);L.forEach((e,i)=>later(.04+i*.05,()=>{bolt({x:e.x,y:e.y,sky:1},e);strike(e,d)}))};
 const vanish=(t,n)=>{p.inv=Math.max(p.inv,t);p.stealth=Math.max(p.stealth,t+.3);p.amb=Math.max(p.amb||0,n);burst(p.x,p.y,C('shadow'),16,120)};
-const sip=(e,v)=>{heal(v*POW.blood);for(let i=0;i<3;i++)g.parts.push({x:e.x,y:e.y,vx:(p.x-e.x)*2,vy:(p.y-e.y)*2,t:0,life:.5,c:C('blood'),r:2.6})};
+export const sip=(e,v)=>{heal(v*POW.blood);for(let i=0;i<3;i++)g.parts.push({x:e.x,y:e.y,vx:(p.x-e.x)*2,vy:(p.y-e.y)*2,t:0,life:.5,c:C('blood'),r:2.6})};
 
 // The designed skill changes: a new name, what it does, and f(k, base) where base() casts the normal skill
 const ev=()=>g.skL>=1;
@@ -94,9 +96,23 @@ export const TWIST={
  Bulwark:{
   iron:{n:'Spiked Bulwark',d:'While you block, hitting back does double damage',f:(k,base)=>{base();p.spikes=g.t+3}},
   blade:{n:'Blade Guard',d:'Blades circle you for as long as you block',f:(k,base)=>{base();const w=g.pow;for(let i=0;i<8;i++)later(.15+i*.35,()=>withPow(w,()=>spin(66,.35+.15*k)))}},
-  holy:{n:'Sanctuary',d:'Wide holy ground around you while you block',f:(k,base)=>{base();ground(p.x,p.y,92,4.5)}}}};
+  holy:{n:'Sanctuary',d:'Wide holy ground around you while you block',f:(k,base)=>{base();ground(p.x,p.y,92,4.5)}}},
+ 'Spell Orb':{
+  fire:{n:'Rolling Sun',d:'Leaves burning ground where it rolls and explodes at the end',f:(k,base)=>base({g:'fire',k})},
+  frost:{n:'Giant Snowball',d:'Grows as it rolls, freezes whatever it rolls over and bursts at the end',f:(k,base)=>base({g:'frost',k})},
+  storm:{n:'Ball Lightning',d:'Strikes the two nearest monsters again and again as it rolls',f:(k,base)=>base({g:'storm',k})}},
+ Backstab:{
+  venom:{n:'Viper Bite',d:'Fills the monster with poison at once and leaves a cloud around it',f:(k,base)=>base({g:'venom',k})},
+  shadow:{n:'Five at Once',d:'Four more stabs on the monsters nearby before you are back',f:(k,base)=>base({g:'shadow',k})},
+  blood:{n:'Last Drop',d:'Heals you and finishes off weak monsters. After a kill it is ready again in 1.5 s',f:(k,base)=>base({g:'blood',k})}},
+ 'Shield Toss':{
+  iron:{n:'Anvil Toss',d:'Every bounce shakes and stuns the monsters around it, and you block everything for a moment after the catch',f:(k,base)=>base({g:'iron',k})},
+  blade:{n:'Buzzsaw',d:'Three more bounces, faster, and it cuts everything it flies through',f:(k,base)=>base({g:'blade',k})},
+  holy:{n:'Halo',d:'Every bounce lights holy ground under the monster it hits',f:(k,base)=>base({g:'holy',k})}}};
+// The gem that shapes skill i. The third skill follows the first gem.
+export const gemAt=i=>i<2?g.gems[i]:g.gems[0]||g.gems[1];
 export const twistOf=(cls,i,id)=>TWIST[SK[cls][i].n]&&TWIST[SK[cls][i].n][id]||null;
-export const skillName=i=>{const s=g.gems&&g.gems[i],t=s&&twistOf(p.w.cls,i,s.id);return t?t.n:SK[p.w.cls][i].n};
+export const skillName=i=>{const s=g.gems&&gemAt(i),t=s&&twistOf(p.w.cls,i,s.id);return t?t.n:SK[p.w.cls][i].n};
 export const gemDoes=(cls,i,id)=>{const t=twistOf(cls,i,id),S=SK[cls][i].n;return t?{from:S,to:t.n,d:t.d}:{from:S,to:null,d:`${S} ${CAST[id].d}`}};
 
 // Two different gems react. Pairs without their own reaction share the twin cast.
@@ -113,11 +129,11 @@ export const REACT={
 const TWIN={n:'Twin cast',d:'each skill also sets off a small version of the other gem',twin:1};
 export const reactOf=(a,b)=>!a||!b||a===b?null:REACT[[a,b].sort().join('+')]||TWIN;
 
-export function gemCast(i,base){const s=g.gems[i];if(!s)return base();const k=gk(s.id),n=g.ps.length,t=twistOf(p.w.cls,i,s.id);
+export function gemCast(i,base){const s=gemAt(i);if(!s)return base();const k=gk(s.id),n=g.ps.length,m=g.orbs.length,t=twistOf(p.w.cls,i,s.id);
  if(t)t.f(k,base);else{base();CAST[s.id].f(k)}
- for(const q of g.ps.slice(n))q.el=s.id;
- if(s.id==='storm'&&s.lv>=3)for(let j=0;j<12;j++)later(.3+j*.25,()=>{const L=g.en.filter(e=>!e.dead&&!e.under);if(!L.length||!p.w)return;const e=pick(L);bolt({x:e.x,y:e.y,sky:1},e);ring(e.x,e.y,26,C('storm'));strike(e,D('storm')*.42*k)});
- const o=g.gems[1-i],r=o&&reactOf(s.id,o.id);if(r&&r.twin)CAST[o.id].f(gk(o.id)*.5)}
+ for(const q of[...g.ps.slice(n),...g.orbs.slice(m)])q.el=s.id;
+ if(i<2&&s.id==='storm'&&s.lv>=3)for(let j=0;j<12;j++)later(.3+j*.25,()=>{const L=g.en.filter(e=>!e.dead&&!e.under);if(!L.length||!p.w)return;const e=pick(L);bolt({x:e.x,y:e.y,sky:1},e);ring(e.x,e.y,26,C('storm'));strike(e,D('storm')*.42*k)});
+ const o=g.gems[i===1?0:1],r=o&&reactOf(s.id,o.id);if(r&&r.twin)CAST[o.id].f(gk(o.id)*.5)}
 // Every hit of a weapon or a thrown/shot skill (not explosions, clouds or lightning). s: the shot, if there was one
 export function gemHit(e,s){if(s&&s.leech)sip(e,s.leech);if(!g.gems[0]&&!g.gems[1])return;const amb=s?s.amb:p.ambOn;
  if(gemLv('fire'))ignite(e);
@@ -135,7 +151,7 @@ export function gemKill(e){if(!p.w||!g.gems[0]&&!g.gems[1])return;const cold=e.f
  if(gemLv('venom')&&e.pois>0){const k=gk('venom');burst(e.x,e.y,C('venom'),14,140);puddle(e.x,e.y,30+5*k,D('venom')*.22*k);if(top('venom'))for(const o of near(e.x,e.y,72,e)){hit(o,D('venom')*.4*k,false,.2);poison(o,5)}}
  if(gemLv('blood')){sip(e,maxHp()*.014*gk('blood'));if(top('blood')&&++g.gc.kills>=8){g.gc.kills=0;p.frenzy=Math.max(p.frenzy,4);ring(p.x,p.y,80,C('blood'));txt(p.x,p.y-40,'FRENZY',C('blood'))}}
  if(both('shadow','blood'))p.amb=Math.min(6,(p.amb||0)+1)}
-function puddle(x,y,r,d){const c=g.clouds.find(c=>!c.holy&&!c.fire&&Math.hypot(c.x-x,c.y-y)<r*.6);if(c){c.t=Math.max(c.t,2);c.d=Math.max(c.d,d);c.r=Math.max(c.r,r);return}g.clouds.push({x,y,r,d,t:2.2,tick:0});if(g.clouds.length>10)g.clouds.shift()}
+export function puddle(x,y,r,d){const c=g.clouds.find(c=>!c.holy&&!c.fire&&Math.hypot(c.x-x,c.y-y)<r*.6);if(c){c.t=Math.max(c.t,2);c.d=Math.max(c.d,d);c.r=Math.max(c.r,r);return}g.clouds.push({x,y,r,d,t:2.2,tick:0});if(g.clouds.length>10)g.clouds.shift()}
 // Iron: called when something is blocked (skill, shield or the gem itself)
 export function gemBlock(){if(!gemLv('iron')||g.t<(p.blkT||0))return;p.blkT=g.t+.7;const k=gk('iron'),t=top('iron'),r=t?125:66,d=D('iron')*.9*k*(p.spikes>g.t?2:1);ring(p.x,p.y,r,C('iron'));burst(p.x,p.y,C('iron'),12,170);
  for(const e of inR(r)){hit(e,d,false,.5);if(t)e.stun=Math.max(e.stun||0,isB(e)?.1:.5)}if(gemLv('blade'))p.rip=1;if(gemLv('holy'))ground(p.x,p.y,48,3)}
@@ -168,4 +184,4 @@ export function pile(){if(g.noGems||!p.w)return offers();if(!g.gems[0]&&!g.gems[
  const path=pathCards(),r=offers(),plain=r.filter(o=>['attack','skill','body'].includes(o.kind));
  while(plain.length>2){const o=plain.splice(Math.floor(Math.random()*plain.length),1)[0];r.splice(r.indexOf(o),1)}
  return[...path,...shuffle(r)]}
-export function takeGem(o){g.gems[o.slot]={id:o.id,lv:o.lv};p.scd[o.slot]=0}
+export function takeGem(o){g.gems[o.slot]={id:o.id,lv:o.lv};p.scd[o.slot]=0;if(!o.slot)p.scd[2]=0}

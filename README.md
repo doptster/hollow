@@ -7,7 +7,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 *The game's self-trained bot playing a run. It learned its own strategy (how far to keep from monsters, when to cast each skill, which upgrades to take) by playing thousands of games against itself, and it is used to test the game's balance. [Watch it play live](https://doptster.github.io/hollow/bot-demo.html) · [Play the game](https://doptster.github.io/hollow/) · [How the bot trains](#self-training-bot)*
 
 - Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly). Then escape, or go deeper into Act II.
-- **Skill gems (trial):** each of your two skills has a socket. After floor 1 you choose one of three gems for the first skill, and that sets your path. Every later pile has a marked card for it: strengthen the gem, add a second one, or swap one the new wearer can't use well. Gems stay in the armour when a wearer dies.
+- **Skill gems (trial):** your first two skills each have a socket. After floor 1 you choose one of three gems for the first skill, and that sets your path. Every later pile has a marked card for it: strengthen the gem, add a second one, or swap one the new wearer can't use well. Gems stay in the armour when a wearer dies.
 
   | Class | Paths |
   |---|---|
@@ -15,10 +15,18 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   | Assassin | **Venom** (poisoned monsters burst into clouds), **Shadow** (skills ready sure critical ambushes), **Blood** (hits and kills heal) |
   | Crusader | **Iron** (takes less damage and hits back), **Blade** (faster, wider swings), **Holy** (ground that burns monsters and heals you) |
 
-  Each of these gems redesigns both skills of its class (Frost Nova can become Flame Nova, Deep Freeze or Static Nova). Level III adds a payoff such as a lightning storm, and two different gems react: with Frost and Lightning, frozen monsters explode in sparks. The other six classes can use every gem too, with simpler effects. Rules and numbers are in `src/gems.js`; `node tests/train/gems.cjs --even` measures how strong each path is.
+  The Mage, Assassin and Crusader also have a third skill (F, or the third round button) that takes its shape from your first gem:
+
+  | Third skill | With a gem |
+  |---|---|
+  | Mage: **Spell Orb** rolls slowly through the crowd | Fire: Rolling Sun · Frost: Giant Snowball · Lightning: Ball Lightning |
+  | Assassin: **Backstab** appears behind a monster, stabs it and returns | Venom: Viper Bite · Shadow: Five at Once · Blood: Last Drop |
+  | Crusader: **Shield Toss** bounces between monsters | Iron: Anvil Toss · Blade: Buzzsaw · Holy: Halo |
+
+  Each of these gems redesigns every skill of its class (Frost Nova can become Flame Nova, Deep Freeze or Static Nova). Level III adds a payoff such as a lightning storm, and two different gems react: with Frost and Lightning, frozen monsters explode in sparks. The other six classes can use every gem too, with simpler effects. Rules and numbers are in `src/gems.js`; `node tests/train/gems.cjs --even` measures how strong each path is.
 - After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
   - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
-  - **Skill:** evolve one of your two skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 18 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
+  - **Skill:** evolve one of your skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 21 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
   - **Combo** (gold): appears once you own both halves. Wildfire (Keen Edge + Smouldering Knuckle): crits set nearby monsters on fire. Spiked Rush (Rocket Soles + Hedgehog Plating): dashing deals 3× thorns. Prism (Mirror Visor + a tier II helm): reflected shots pierce for +50%. Momentum (Quick Hands + any skill upgrade): each skill cast gives +30% attack speed for 3 s.
   - **Body:** a better helm (crit, ult charge), chest (+50 HP and a 20% heal) or boots (speed), or a special piece: fire punches, thorns, a mirror visor or rocket boots.
   Everything stays with the armour, so later wearers benefit too.
@@ -27,7 +35,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 
 ## Features
 
-- **Class skills:** every class has two skills on cooldowns of 5 to 12 seconds (E and R, or the round buttons). Crusader: Shield Bash, Bulwark. Assassin: Fan of Knives, Smoke Bomb. Mage: Frost Nova, Blink. Necromancer: Bone Spear, Soul Drain. Ranger: Explosive Arrow, Leap Back. Bard: Power Chord, Lullaby. Berserker: Leap Slam, War Cry. Goose: Honk, Goose Rush. Cleric: Holy Nova, Mend. The ultimate locks for 25 seconds after use, so it's always the slowest.
+- **Class skills:** every class has two or three skills on cooldowns of 4 to 12 seconds (E, R and F, or the round buttons). Crusader: Shield Bash, Bulwark, Shield Toss. Assassin: Fan of Knives, Smoke Bomb, Backstab. Mage: Frost Nova, Blink, Spell Orb. Necromancer: Bone Spear, Soul Drain. Ranger: Explosive Arrow, Leap Back. Bard: Power Chord, Lullaby. Berserker: Leap Slam, War Cry. Goose: Honk, Goose Rush. Cleric: Holy Nova, Mend. The ultimate locks for 25 seconds after use, so it's always the slowest.
 - **Portrait, mobile-game layout:** a 9:16 arena that fills a phone screen, with the side panel stacked below it. On desktop the panel sits beside it.
 
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
@@ -99,7 +107,7 @@ Progress is saved in your browser's localStorage.
 ## Play
 
 - **On the web or your phone:** https://doptster.github.io/hollow/ (updated automatically on every push to `main`). On a phone, use *Add to Home Screen* to install it: it opens full-screen and works offline.
-- **Controls:** WASD or arrow keys to move (attacks are automatic), E and R for your two class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb), tap the round skill, Ult and Dash buttons, and tap ❚❚ to pause.
+- **Controls:** WASD or arrow keys to move (attacks are automatic), E, R and F for your class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb), tap the round skill, Ult and Dash buttons, and tap ❚❚ to pause.
 
 ## Develop
 

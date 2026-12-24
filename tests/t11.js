@@ -1,11 +1,11 @@
-// Class skills: every class's two skills fire, respect cooldowns and do something; ultimate lockout; E/R keys and buttons.
+// Class skills: every class's two or three skills fire, respect cooldowns and do something; ultimate lockout; E/R/F keys and buttons.
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.addInitScript(()=>{window.HOLLOW_NO_MINI=true});// t17 covers Absorb picks; an open pick would pause the ultimate-charge timing here
 await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);
 const r=await pg.evaluate(()=>{const out={};for(const cls of ['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric']){
  T.store.diff='normal';T.store.manual=true;T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls});g.floor=1;g.room='fight';T.startFloor();
  for(let i=0;i<90;i++)T.update(1/60);p.inv=0;
- const res={};for(const i of [0,1]){
+ const res={};for(let i=0;i<T.SK[cls].length;i++){
   // park the wearer next to an enemy so area skills have a target
   const e=g.en[0];if(e){p.x=e.x+30;p.y=e.y}const snap=g.en.map(e=>[e,e.hp]);const hpSum=()=>snap.reduce((a,[e,h])=>a+(h-Math.max(0,e.hp)),0);
   p.hp=60;p.scd[i]=0;const h0=-hpSum(),me0=p.hp,sc0=g.scrap;const fired=T.skill(i),again=T.skill(i);
@@ -19,9 +19,10 @@ let ok=true;for(const[k,v]of Object.entries(r)){if(k==='ult')continue;for(const[
 const u=r.ult,up=u.lockSeconds===25&&u.chargeAfter20s===0&&u.chargeAfter28s>0&&u.lockSeconds>u.maxSkillCd;console.log(up?'PASS':'FAIL','ultimate lockout',JSON.stringify(u));
 // real input: E key on desktop, skill button on a phone
 const pd=await b.newPage({viewport:{width:1200,height:820}});pd.on('pageerror',e=>errs.push(e.message));await pd.goto('file://'+process.cwd()+'/../dist-test/index.html');await pd.waitForTimeout(300);
-await pd.click('[data-act="start"]');await pd.click('[data-act="wearer"]');await pd.waitForTimeout(1500);await pd.evaluate(()=>{T.p.scd=[0,0]});await pd.focus('#cv');await pd.keyboard.press('e');await pd.waitForTimeout(100);await pd.keyboard.press('r');await pd.waitForTimeout(100);
-const kd=await pd.evaluate(()=>T.p.scd.map(x=>x>0));console.log(kd[0]&&kd[1]?'PASS':'FAIL','E and R keys cast skills',JSON.stringify(kd));await pd.screenshot({path:'skills_desktop.png'});
+await pd.click('[data-act="start"]');await pd.click('[data-act="wearer"]');await pd.waitForTimeout(1500);await pd.evaluate(()=>{T.p.w=T.WALL.find(w=>w.cls==='crusader');T.p.scd=[0,0,0];if(!T.g.en.length)T.spawnE('skel');Object.assign(T.g.en[0],{x:T.p.x+60,y:T.p.y-40})});await pd.focus('#cv');await pd.keyboard.press('e');await pd.waitForTimeout(100);await pd.keyboard.press('r');await pd.waitForTimeout(100);await pd.keyboard.press('f');await pd.waitForTimeout(100);
+const kd=await pd.evaluate(()=>T.p.scd.map(x=>x>0));console.log(kd[0]&&kd[1]&&kd[2]?'PASS':'FAIL','E, R and F keys cast skills',JSON.stringify(kd));await pd.screenshot({path:'skills_desktop.png'});
 const ctx=await b.newContext({...devices['iPhone 13']});const pm=await ctx.newPage();pm.on('pageerror',e=>errs.push(e.message));await pm.goto('file://'+process.cwd()+'/../dist-test/index.html');await pm.waitForTimeout(300);
 await pm.tap('[data-act="start"]');await pm.tap('[data-act="wearer"]');await pm.waitForTimeout(2500);const vis=await pm.isVisible('#tS1');await pm.tap('#tS1');await pm.waitForTimeout(150);
-const td=await pm.evaluate(()=>T.p.scd[0]>0);console.log(vis&&td?'PASS':'FAIL','phone skill button visible and casts');await pm.waitForTimeout(600);await pm.screenshot({path:'skills_phone.png'});
+const td=await pm.evaluate(()=>T.p.scd[0]>0);console.log(vis&&td?'PASS':'FAIL','phone skill button visible and casts');
+const b3=await pm.evaluate(async()=>{const vis=c=>{T.p.w=T.WALL.find(w=>w.cls===c);return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(!!document.querySelector('#tS3').offsetParent))))};const a=await vis('ranger'),b=await vis('mage');const R=['tA','tS1','tS2','tS3'].map(i=>{const q=document.getElementById(i).getBoundingClientRect();return[q.x+q.width/2,q.y+q.height/2,q.width/2]});let gap=99;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)gap=Math.min(gap,Math.hypot(R[i][0]-R[j][0],R[i][1]-R[j][1])-R[i][2]-R[j][2]);return[a,b,Math.round(gap)]});console.log(!b3[0]&&b3[1]&&b3[2]>=4?'PASS':'FAIL','the third button shows only for classes with a third skill, clear of the others ('+b3+')');await pm.waitForTimeout(600);await pm.screenshot({path:'skills_phone.png'});
 console.log('errors',errs.length?errs:'none');await b.close()})();
