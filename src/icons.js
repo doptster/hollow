@@ -27,3 +27,11 @@ const ICONS={
 };
 export const icon=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||ICONS.ult}</svg>`;
 export const ICON_KEYS=Object.keys(ICONS);
+// Gem icons: one cut-stone outline with the element's mark inside
+const GEM={fire:P('M12 6.5c.6 2.6 3.4 3.8 3.4 6.9a3.4 3.4 0 0 1-6.8 0c0-1.500.9-2.300 1.400-3.200.7.7 1 .9 1.200 1.700.7-1.300 1.100-3 .8-5.400z',F),
+ frost:P('M12 7v10M7.700 9.500l8.600 5M7.700 14.500l8.600-5'),storm:P('M13.200 6l-4.700 6.600h3.200L10.800 18l4.900-7h-3.300z',F),
+ venom:P('M12 6.500c2 2.900 3.500 4.700 3.500 6.900a3.500 3.500 0 0 1-7 0c0-2.200 1.500-4 3.500-6.900z',F),shadow:P('M14.800 14.900A5 5 0 1 1 11 7a4.300 4.300 0 0 0 3.800 7.900z',F),
+ blood:P('M12 17s-4.600-2.800-4.600-6a2.500 2.500 0 0 1 4.600-1.400A2.500 2.500 0 0 1 16.600 11c0 3.200-4.600 6-4.600 6z',F),
+ iron:P('M12 6.800l4 1.600v3.200c0 2.700-1.700 4.500-4 5.600-2.300-1.100-4-2.900-4-5.600V8.400z',F),blade:P('M15.800 7.200l-5 6.300 1.200 1.200 5-6.300zM9.400 13.200l2.900 2.900M8 16.500l1.800-1.500'),
+ holy:P('M12 7v10M8.800 10.200h6.400')};
+export const gemIcon=(id,col)=>`<svg class="gem" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#140e19" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.500l8.500 5.300v10.400L12 22.500l-8.500-5.300V6.800z" fill="${col}"/><path d="M12 1.500l8.500 5.300L12 9 3.500 6.800z" fill="#fff" fill-opacity=".35" stroke="none"/>${GEM[id]}</svg>`;

@@ -7,6 +7,15 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 *The game's self-trained bot playing a run. It learned its own strategy (how far to keep from monsters, when to cast each skill, which upgrades to take) by playing thousands of games against itself, and it is used to test the game's balance. [Watch it play live](https://doptster.github.io/hollow/bot-demo.html) · [Play the game](https://doptster.github.io/hollow/) · [How the bot trains](#self-training-bot)*
 
 - Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly). Then escape, or go deeper into Act II.
+- **Skill gems (trial):** each of your two skills has a socket. After floor 1 you choose one of three gems for the first skill, and that sets your path. Every later pile has a marked card for it: strengthen the gem, add a second one, or swap one the new wearer can't use well. Gems stay in the armour when a wearer dies.
+
+  | Class | Paths |
+  |---|---|
+  | Mage | **Fire** (burning monsters pass the fire on), **Frost** (hits freeze, frozen monsters shatter), **Lightning** (hits jump to other monsters) |
+  | Assassin | **Venom** (poisoned monsters burst into clouds), **Shadow** (skills ready sure critical ambushes), **Blood** (hits and kills heal) |
+  | Crusader | **Iron** (takes less damage and hits back), **Blade** (faster, wider swings), **Holy** (ground that burns monsters and heals you) |
+
+  Each of these gems redesigns both skills of its class (Frost Nova can become Flame Nova, Deep Freeze or Static Nova). Level III adds a payoff such as a lightning storm, and two different gems react: with Frost and Lightning, frozen monsters explode in sparks. The other six classes can use every gem too, with simpler effects. Rules and numbers are in `src/gems.js`; `node tests/train/gems.cjs --even` measures how strong each path is.
 - After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
   - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
   - **Skill:** evolve one of your two skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 18 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
@@ -107,7 +116,7 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 |---|---|
 | `npm run dev` | Local server with instant reload (also reachable from your phone on the same Wi-Fi) |
 | `npm run build` | `dist/`: the installable web app. `dist/index.html` is also a complete single-file copy of the game |
-| `npm run build:tester` | `dist-tester/`: the game with a test panel to switch wearer mid-fight, jump to a floor and see the frame rate |
+| `npm run build:tester` | `dist-tester/`: the game with a test panel to switch wearer mid-fight, try any skill gem at any level, jump to a floor and see the frame rate |
 | `npm run build:demo` | Rebuilds `bot-demo.html`, where the balance-test bot plays live |
 | `npm test` | Builds the game and runs every automated check (see [`tests/`](tests/README.md)) |
 | `npm run icons` | Re-renders the app icons in `public/` from the game's own model of the empty armour |

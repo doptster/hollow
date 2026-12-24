@@ -1,4 +1,5 @@
 // Everything drawn on the canvas: room, wearer, monsters, projectiles, effects and HUD.
+import {GEMS} from './gems.js';
 import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC,POWER_TIERS} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,cv,rnd,store,view} from './state.js';
@@ -298,12 +299,15 @@ export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(
  drawRoom();
  for(const d of g.drops){const b=Math.sin(d.t*6+d.x)*1.5;if(d.k==='soul'){ctx.globalAlpha=.35;circ(d.x,d.y+b,5,'#9be7ff');ctx.globalAlpha=1;circ(d.x,d.y+b,2.4,'#e8fbff')}else if(d.k==='coin'){circ(d.x,d.y+b,4,'#f2c14e');circ(d.x-1,d.y+b-1,1.5,'#fff3c4')}else{ctx.fillStyle='#ef6a47';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('♥',d.x,d.y+4+b)}}
  const items=g.en.map(e=>({y:e.y,f:()=>drawEnemy(e)}));for(const e of g.under||[])items.push({y:e.y-40,f:()=>drawUnder(e)});for(const a of g.allies)items.push({y:a.y,f:()=>drawAlly(a)});if(p.bulw>0&&p.w){ctx.globalAlpha=.55+Math.sin(g.t*14)*.15;ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-4,22,0,7);ctx.stroke();ctx.globalAlpha=1}if(p.holy>0&&p.w){ctx.globalAlpha=.18+Math.sin(g.t*10)*.05;circ(p.x,p.y,75,'#ffe08a');ctx.globalAlpha=1}
- for(const c of g.clouds){const[c1,c2]=c.fire?['#ff6b2b','#ffb347']:c.heal?['#8a63c4','#b89be6']:['#7bd35a','#a6ef7a'];ctx.globalAlpha=Math.min(1,c.t)*.28;circ(c.x,c.y,c.r,c1);ctx.globalAlpha=Math.min(1,c.t)*.5;circ(c.x+Math.sin(g.t*2+c.x)*c.r*.3,c.y,c.r*.45,c2);ctx.globalAlpha=1}
+ for(const c of g.clouds){const[c1,c2]=c.fire?['#ff6b2b','#ffb347']:c.holy?['#ffd76a','#fff0b8']:c.drain?['#d8284a','#ff7d92']:c.heal?['#8a63c4','#b89be6']:['#7bd35a','#a6ef7a'];ctx.globalAlpha=Math.min(1,c.t)*.28;circ(c.x,c.y,c.r,c1);ctx.globalAlpha=Math.min(1,c.t)*.5;circ(c.x+Math.sin(g.t*2+c.x)*c.r*.3,c.y,c.r*.45,c2);ctx.globalAlpha=1}
  for(const b of g.bombs){const k=1-b.t/b.max;ell(b.x,b.y,20*k+6,8*k+3,'rgba(255,90,40,.3)')}
  items.push({y:p.y,f:()=>drawHero(p.x,p.y,p.face,p.w,p.sw,p.walk,!p.w)});if(g.tr&&g.tr.nw&&g.tr.ent){const T=g.tr;if(T.ent)items.push({y:T.y,f:()=>drawEntrance(T)})}
  if(g.tr&&g.tr.ent)drawEntranceBack(g.tr);
  items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
- for(const s of g.ps){const a=Math.atan2(s.vy,s.vx);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);if(s.big)ctx.scale(2,2);
+ for(const b of g.bolts){ctx.globalAlpha=1-b.t/.22;const x1=b.sky?b.x2+12:b.x1,y1=b.sky?b.y2-190:b.y1,n=7;ctx.beginPath();ctx.moveTo(x1,y1);for(let i=1;i<=n;i++){const k=i/n,j=i<n?Math.sin(i*12.9+b.x2+Math.floor(g.t*28)*3.7)*9:0;ctx.lineTo(x1+(b.x2-x1)*k+j,y1+(b.y2-y1)*k-j*.5)}ctx.strokeStyle=b.c;ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.stroke()}ctx.globalAlpha=1;
+ if(p.w)g.gems.filter(Boolean).forEach((s,i)=>{const a=(RM()?1:g.t*1.9)+i*Math.PI;circ(p.x+Math.cos(a)*20,p.y-6+Math.sin(a)*8,2.4+s.lv*.6,GEMS[s.id].col)});
+ for(const s of g.ps){const a=Math.atan2(s.vy,s.vx);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);if(s.big)ctx.scale(2,2);if(s.el){ctx.globalAlpha=.35;circ(0,0,7,GEMS[s.el].col);ctx.globalAlpha=1}
+  if(s.kind==='wave'){ctx.strokeStyle=GEMS[s.el].col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(-14,0,24,-.8,.8);ctx.stroke()}else if(s.el&&s.el!=='fire'&&s.kind==='fire'){circ(0,0,5,GEMS[s.el].col);circ(1,-1,2,'#fff')}else
   if(s.kind==='fire'){circ(0,0,7,'rgba(255,120,40,.35)');circ(0,0,4.5,'#ff8a3d');circ(1,-1,2,'#fff3c4')}
   else if(s.kind==='dagger'){rect(-5,-1,10,2,'#d9dde0');rect(-7,-1.5,3,3,'#4a8a3a')}
   else if(s.kind==='bone'){rect(-5,-1.2,10,2.4,'#efe9d8');for(const[bx,by]of[[-5,-1.5],[-5,1.5],[5,-1.5],[5,1.5]])circ(bx,by,1.8,'#efe9d8')}

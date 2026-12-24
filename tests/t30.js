@@ -11,6 +11,8 @@ await pg.click('#tstB');await pg.waitForFunction(()=>document.querySelectorAll('
 await pg.click('#tst [data-f="4"]');await pg.waitForTimeout(900);ok(await pg.evaluate(()=>document.querySelector('.stage').classList.contains('boss')),'jumping to floor 5 starts the Gary fight');
 ok(await pg.evaluate(()=>/frames a second/.test(document.querySelector('#tstF').textContent)),'the frame rate is shown');
 ok(!await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('hollow')||'{}');return s.runs||s.played}),'nothing is saved while testing');
+await pg.click('#tstB');await pg.click('#tst [data-gem="0:storm"]');await pg.click('#tst [data-gem="0:storm"]');const gt=await pg.evaluate(()=>document.querySelector('#tstG').textContent);await pg.click('#tst [data-x]');await pg.waitForTimeout(600);
+ok(/Lightning II/.test(gt)&&await pg.evaluate(()=>/II/.test(document.querySelector('#tS1 .gb').textContent)),'the panel sets a gem and its level, and the skill button shows it');
 const real=path.join(root,'dist-test/index.html');ok(!fs.readFileSync(real,'utf8').includes('tstB'),'other builds do not contain the panel');
 if(process.env.SHOT){const S=process.env.SHOT;await pg.screenshot({path:S+'1.png'});await pg.click('#tstB');await pg.screenshot({path:S+'2.png'});await pg.click('#tst [data-x]');await pg.reload();await pg.waitForTimeout(1500);await pg.screenshot({path:S+'3.png'});await pg.click('#ov [data-act=start]');await pg.waitForTimeout(1200);await pg.screenshot({path:S+'4.png'})}
 console.log('ERRORS:',errs.length?errs:'none');await b.close()})();
