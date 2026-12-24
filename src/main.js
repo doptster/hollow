@@ -10,6 +10,7 @@ import {icon} from './icons.js';
 import {blank,g,p,update} from './game.js';
 import {installHooks} from './hooks.js';
 import {tA} from './input.js';
+import {installTester} from './tester.js';
 import {registerSW} from './pwa.js';
 import {$,H,S,W,cv,fit,store,view} from './state.js';
 import {start} from './r3d/view.js';
@@ -23,6 +24,7 @@ showTitle();
 {const d=readDare(),go=()=>{const d=readDare();if(d){history.replaceState(null,'',location.pathname+location.search);if(!g||g.mode==='title')showDare(d)}};if(d)requestAnimationFrame(()=>requestAnimationFrame(go));addEventListener('hashchange',go)}
 fit();
 if(import.meta.env.MODE==='test')installHooks();
+if(import.meta.env.MODE==='tester')installTester();
 const BOT=import.meta.env.MODE==='demo'?installBot():null;
 registerSW();
 // The 3D view is the default; Settings > 3D graphics (or ?gfx=2d) goes back to the sprites, and so does a browser

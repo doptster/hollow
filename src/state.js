@@ -17,7 +17,8 @@ store.up=Object.assign({helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0
 // Saving goes through a small adapter: localStorage on the web; inside a native iOS/Android wrapper (Capacitor) it is
 // mirrored to the native Preferences store too, because iOS may clear a web view's localStorage when space runs low.
 const NP=()=>{try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences}catch(e){return null}};
-export const save=()=>{const j=JSON.stringify(store);try{localStorage.setItem(SAVE_KEY,j)}catch(e){}try{const P=NP();P&&P.set({key:SAVE_KEY,value:j})}catch(e){}};
+export const hold={on:false};// the test panel stops saving once it has been used
+export const save=()=>{if(hold.on)return;const j=JSON.stringify(store);try{localStorage.setItem(SAVE_KEY,j)}catch(e){}try{const P=NP();P&&P.set({key:SAVE_KEY,value:j})}catch(e){}};
 // If localStorage came back empty but the native copy survived, restore from it (then reload so everything picks it up).
 try{const P=NP();if(P&&!localStorage.getItem(SAVE_KEY))P.get({key:SAVE_KEY}).then(r=>{if(r&&r.value){localStorage.setItem(SAVE_KEY,r.value);location.reload()}})}catch(e){}
 if(store.reduceMotion===undefined)try{store.reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){store.reduceMotion=false}

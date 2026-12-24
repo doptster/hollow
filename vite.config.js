@@ -2,9 +2,10 @@ import {defineConfig} from 'vite';
 import {viteSingleFile} from 'vite-plugin-singlefile';
 import {VitePWA} from 'vite-plugin-pwa';
 
-// Three builds from one source:
+// Four builds from one source:
 //   production (npm run build)       -> dist/       the game + PWA files; dist/index.html is a single self-contained file
 //   test       (npm run build:test)  -> dist-test/  same game with the window.T hook the Playwright tests use
+//   tester     (npm run build:tester) -> dist-tester/ the game with a panel to switch wearer, jump to a floor and see the frame rate
 //   demo       (npm run build:demo)  -> dist-demo/  the watch-the-bot page (copied to bot-demo.html)
 export default defineConfig(({mode})=>({
  base:'./',

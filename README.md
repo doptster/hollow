@@ -107,6 +107,7 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 |---|---|
 | `npm run dev` | Local server with instant reload (also reachable from your phone on the same Wi-Fi) |
 | `npm run build` | `dist/`: the installable web app. `dist/index.html` is also a complete single-file copy of the game |
+| `npm run build:tester` | `dist-tester/`: the game with a test panel to switch wearer mid-fight, jump to a floor and see the frame rate |
 | `npm run build:demo` | Rebuilds `bot-demo.html`, where the balance-test bot plays live |
 | `npm test` | Builds the game and runs every automated check (see [`tests/`](tests/README.md)) |
 | `npm run icons` | Re-renders the app icons in `public/` from the game's own model of the empty armour |
