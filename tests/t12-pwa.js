@@ -7,5 +7,6 @@ for(let i=0;i<20&&!(await pg.evaluate(()=>!!navigator.serviceWorker.controller))
 const ctrl=await pg.evaluate(()=>!!navigator.serviceWorker.controller);console.log(man==='HOLLOW'?'PASS':'FAIL','manifest served');console.log(ctrl?'PASS':'FAIL','service worker controls the page');
 srv.kill();await pg.waitForTimeout(500);let offline=false;try{await pg.reload();await pg.waitForTimeout(1200);offline=await pg.evaluate(()=>!!document.querySelector('[data-act=start]')&&document.fonts.check('700 16px "Pixelify Sans"'))}catch(e){console.log(e.message.split('\n')[0])}
 console.log(offline?'PASS':'FAIL','reloads offline, fonts included');await pg.screenshot({path:'/tmp/claude-0/s/867762028940/scratchpad/pwa_offline.png'});
+await ctx.close();// it would keep drawing the 3D title and slow the next page down
 const f=await b.newPage();f.on('pageerror',e=>errs.push('file:// '+e.message));await f.goto('file://'+process.cwd()+'/../dist/index.html');await f.waitForTimeout(800);console.log(await f.isVisible('[data-act=start]')?'PASS':'FAIL','dist/index.html works on its own (artifact copy)');
 console.log('errors',errs.length?errs:'none');await b.close();srv.kill()})();
