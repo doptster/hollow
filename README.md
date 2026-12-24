@@ -14,19 +14,31 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   | Mage | **Fire** (burning monsters pass the fire on), **Frost** (hits freeze, frozen monsters shatter), **Lightning** (hits jump to other monsters) |
   | Assassin | **Venom** (poisoned monsters burst into clouds), **Shadow** (skills ready sure critical ambushes), **Blood** (hits and kills heal) |
   | Crusader | **Iron** (takes less damage and hits back), **Blade** (faster, wider swings), **Holy** (ground that burns monsters and heals you) |
+  | Necromancer | **Venom**, **Blood**, **Frost** |
+  | Ranger | **Fire**, **Shadow**, **Lightning** |
+  | Bard | **Lightning**, **Frost**, **Holy** |
+  | Berserker | **Blade**, **Blood**, **Fire** |
+  | Goose | **Blade**, **Iron**, **Lightning** |
+  | Cleric | **Holy**, **Iron**, **Fire** |
 
-  The Mage, Assassin and Crusader also have a third skill (F, or the third round button) that takes its shape from your first gem:
+  Every class also has a third skill (F, or the third round button) that takes its shape from your first gem:
 
   | Third skill | With a gem |
   |---|---|
   | Mage: **Spell Orb** rolls slowly through the crowd | Fire: Rolling Sun · Frost: Giant Snowball · Lightning: Ball Lightning |
   | Assassin: **Backstab** appears behind a monster, stabs it and returns | Venom: Viper Bite · Shadow: Five at Once · Blood: Last Drop |
   | Crusader: **Shield Toss** bounces between monsters | Iron: Anvil Toss · Blade: Buzzsaw · Holy: Halo |
+  | Necromancer: **Open Grave** holds a crowd with bony hands, then a skeleton climbs out | Venom: Plague Pit · Blood: Hungry Grave · Frost: Cold Grave |
+  | Ranger: **Pumpkin Patch** lobs pumpkins that explode when stepped on | Fire: Jack-o'-Lanterns · Shadow: Night Harvest · Lightning: Thunder Pumpkins |
+  | Bard: **Big Drum** plays by itself in the middle of the crowd | Lightning: Thunder Drum · Frost: Winter Drum · Holy: Choir Drum |
+  | Berserker: **Dinner Time** pulls everyone in, then swings the pan | Blade: Chopping Board · Blood: Rare Steak · Fire: Flambé |
+  | Goose: **Angry Egg** explodes, and a goose hatches | Blade: Razor Egg · Iron: Iron Egg · Lightning: Thunder Egg |
+  | Cleric: **Falling Bell** drops a church bell on a crowd | Holy: Blessed Bell · Iron: Guardian Bell · Fire: Burning Bell |
 
-  Each of these gems redesigns every skill of its class (Frost Nova can become Flame Nova, Deep Freeze or Static Nova). Level III adds a payoff such as a lightning storm, and two different gems react: with Frost and Lightning, frozen monsters explode in sparks. The other six classes can use every gem too, with simpler effects. Rules and numbers are in `src/gems.js`; `node tests/train/gems.cjs --even` measures how strong each path is.
+  Each of these gems redesigns every skill of its class (Frost Nova can become Flame Nova, Deep Freeze or Static Nova). Level III adds a payoff such as a lightning storm, and two different gems react: with Frost and Lightning, frozen monsters explode in sparks. That makes 81 redesigned skills. A gem from another class's path still works, with a simpler and weaker effect. Rules and numbers are in `src/gems.js`; `node tests/train/gems.cjs --even` measures how strong each path is.
 - After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
   - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
-  - **Skill:** evolve one of your skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 21 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
+  - **Skill:** evolve one of your skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 27 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
   - **Combo** (gold): appears once you own both halves. Wildfire (Keen Edge + Smouldering Knuckle): crits set nearby monsters on fire. Spiked Rush (Rocket Soles + Hedgehog Plating): dashing deals 3× thorns. Prism (Mirror Visor + a tier II helm): reflected shots pierce for +50%. Momentum (Quick Hands + any skill upgrade): each skill cast gives +30% attack speed for 3 s.
   - **Body:** a better helm (crit, ult charge), chest (+50 HP and a 20% heal) or boots (speed), or a special piece: fire punches, thorns, a mirror visor or rocket boots.
   Everything stays with the armour, so later wearers benefit too.
@@ -35,7 +47,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 
 ## Features
 
-- **Class skills:** every class has two or three skills on cooldowns of 4 to 12 seconds (E, R and F, or the round buttons). Crusader: Shield Bash, Bulwark, Shield Toss. Assassin: Fan of Knives, Smoke Bomb, Backstab. Mage: Frost Nova, Blink, Spell Orb. Necromancer: Bone Spear, Soul Drain. Ranger: Explosive Arrow, Leap Back. Bard: Power Chord, Lullaby. Berserker: Leap Slam, War Cry. Goose: Honk, Goose Rush. Cleric: Holy Nova, Mend. The ultimate locks for 25 seconds after use, so it's always the slowest.
+- **Class skills:** every class has three skills on cooldowns of 4 to 12 seconds (E, R and F, or the round buttons). Crusader: Shield Bash, Bulwark, Shield Toss. Assassin: Fan of Knives, Smoke Bomb, Backstab. Mage: Frost Nova, Blink, Spell Orb. Necromancer: Bone Spear, Soul Drain, Open Grave. Ranger: Explosive Arrow, Leap Back, Pumpkin Patch. Bard: Power Chord, Lullaby, Big Drum. Berserker: Leap Slam, War Cry, Dinner Time. Goose: Honk, Goose Rush, Angry Egg. Cleric: Holy Nova, Mend, Falling Bell. The ultimate locks for 25 seconds after use, so it's always the slowest.
 - **Portrait, mobile-game layout:** a 9:16 arena that fills a phone screen, with the side panel stacked below it. On desktop the panel sits beside it.
 
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
