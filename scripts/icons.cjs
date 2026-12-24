@@ -1,8 +1,10 @@
-// Renders public/icon.svg to the PNG sizes phones and the web app manifest need. Run: node scripts/icons.js
+// Draws the app icons from the game's own model of the empty armour. Run: npm run build:test && node scripts/icons.cjs
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-(async()=>{const svg=fs.readFileSync(path.join(__dirname,'../public/icon.svg'),'utf8');const b=await chromium.launch();
- for(const[name,size,pad]of[['icon-192.png',192,0],['icon-512.png',512,0],['icon-maskable-512.png',512,.12],['apple-touch-icon.png',180,0]]){
-  const pg=await b.newPage({viewport:{width:size,height:size}});
-  await pg.setContent(`<body style="margin:0;background:#140e19"><div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center">${svg.replace('<svg ',`<svg width="${size*(1-2*pad)}" height="${size*(1-2*pad)}" `)}</div></body>`);
-  await pg.screenshot({path:path.join(__dirname,'../public',name)});await pg.close()}
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:640,height:1100},deviceScaleFactor:2});
+ await pg.goto('file://'+path.join(__dirname,'../dist-test/index.html')+'?gfx=3d');await pg.waitForFunction(()=>window.V3&&window.T);
+ // back: how far the camera stands, so the maskable icon keeps its grin inside the safe circle
+ for(const[name,size,back]of[['icon-192.png',192,1],['icon-512.png',512,1],['icon-maskable-512.png',512,1.3],['apple-touch-icon.png',180,1]]){
+  const url=await pg.evaluate(([size,back])=>{window.requestAnimationFrame=()=>0;const V=V3,R=V.R;V.portrait(T.WALL[0]);const r=V.heroRig(null),S=V.ps,cam=V.pc;r.show(true);T.store.skin='plain';V.suit(r,true);r.alpha=1;V.POSE(r.P,'',{T:1.35,ph:0,mv:0,u:-1,side:1,cast:0,jump:-1,hurt:0,look:0,land:0,blink:false});r.P.eyes.forEach(e=>e.rotation.set(0,0,0));r.root.rotation.set(0,0,0);V.place(r,0,0,0,.34,1);r.P.head.rotation.set(-.05,0,.06);S.add(r.group);S.background=null;R.setClearColor(0,0);
+   cam.position.set(0,1.62+1.5*back,8.3*back);cam.lookAt(-.02,1.6-.06*back,.1);cam.fov=20;cam.updateProjectionMatrix();R.render(S,cam);const el=R.domElement,s=el.width,c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),g=x.createRadialGradient(size*.5,size*.42,0,size*.5,size*.5,size*.75);g.addColorStop(0,'#ffc94a');g.addColorStop(.55,'#ff8a2a');g.addColorStop(1,'#c23a2a');x.fillStyle=g;x.fillRect(0,0,size,size);x.imageSmoothingQuality='high';x.drawImage(el,0,(el.height-s)/2,s,s,0,0,size,size);return c.toDataURL('image/png')},[size,back]);
+  fs.writeFileSync(path.join(__dirname,'../public',name),Buffer.from(url.split(',')[1],'base64'))}
  await b.close();console.log('icons written')})();

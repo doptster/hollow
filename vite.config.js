@@ -18,4 +18,5 @@ export default defineConfig(({mode})=>({
   includeManifestIcons:false,
   // vite-plugin-singlefile empties build.assetsDir, which would make the PWA plugin skip revision hashes on every file
   // (installed copies would never update). Nothing here is hash-named, so cache-bust everything.
-  workbox:{dontCacheBustURLsMatching:/^\b$/,clientsClaim:true,skipWaiting:true,globPatterns:['**/*.{html,js,css,png,svg,webmanifest}'],navigateFallback:'index.html'}})]:[])]}));
+  // (the sculpted characters make index.html bigger than the plugin's 2 MB default)
+  workbox:{maximumFileSizeToCacheInBytes:6e6,dontCacheBustURLsMatching:/^\b$/,clientsClaim:true,skipWaiting:true,globPatterns:['**/*.{html,js,css,png,svg,webmanifest}'],navigateFallback:'index.html'}})]:[])]}));

@@ -4,7 +4,7 @@
 import { THREE, grad, hot } from './models.js';
 
 const isDecal = o => o.isSprite || (o.isMesh && o.material.map);
-function collect(root, joints, keep) {
+export function collect(root, joints, keep) {
   const V = { pos: [], nor: [], col: [], aux: [], idx: [], skin: [] }, m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color(), gone = [];
   const jOf = o => { for (let q = o; q; q = q.parent) { const i = joints.indexOf(q); if (i >= 0) return i; } return 0; };
   const nth = (o, name) => { for (let q = o; q; q = q.parent) if (q.userData.part === name) return true; return false; };
@@ -27,13 +27,32 @@ function collect(root, joints, keep) {
 
 // ---------- shaders ----------
 const RIG_PARS = '\nattribute vec4 aux;uniform vec4 uTier;uniform float uExtra;varying float vGlow;varying float vTier;varying float vPiece;\n';
-const HIDE = `float hid=0.;{float z=aux.z,tr=z<.5?9.:z<1.5?uTier.x:z<2.5?uTier.y:z<3.5?uTier.z:z<4.5?uTier.w:0.;bool show=z>4.5?abs(uExtra-aux.w)<.5:tr>=aux.w;if(!show){transformed=vec3(0.);hid=1.;}vGlow=aux.y;vTier=(z>.5&&z<4.5)?tr:-1.;vPiece=(aux.w>.5&&z<4.5)?1.:0.;}`;
-const ONE_BONE = s => s.replace('#include <skinbase_vertex>', '#ifdef USE_SKINNING\nmat4 oneBone=getBoneMatrix(skinIndex.x);\n#endif')
+// aux.z says what a vertex belongs to: 0 nothing, 1-4 a piece of the helm, chest, boots or gauntlets shown from tier aux.w,
+// 5 a skin's extra; 6 is only seen without the armour, 7-10 only with it: 7 the armour itself, 8 its trim (takes the
+// helm's tier colour), 9 the teeth (gold at the top tier), 10 the parts nothing may tint
+const HIDE = `float hid=0.;{float z=aux.z,on=step(.1,uTier.x),tr=z<.5?9.:z<1.5?uTier.x:z<2.5?uTier.y:z<3.5?uTier.z:z<4.5?uTier.w:0.;bool show=z>6.5?on>.5:z>5.5?on<.5:z>4.5?abs(uExtra-aux.w)<.5:tr>=aux.w;if(!show){transformed=vec3(0.);hid=1.;}vGlow=aux.y;vTier=(z>.5&&z<4.5)?tr:z>6.5&&z<7.5?0.:z>7.5&&z<8.5?uTier.x:z>8.5&&z<9.5&&uTier.x>3.9?4.:-1.;vPiece=(aux.w>.5&&z<4.5)||(z>7.5&&z<8.5&&uTier.x>.9)||(z>8.5&&z<9.5&&uTier.x>3.9)?1.:0.;}`;
+// one bone per vertex, or two blended by skinIndex.z (only the tongue needs that)
+const ONE_BONE = s => s.replace('#include <skinbase_vertex>', '#ifdef USE_SKINNING\nmat4 oneBone=getBoneMatrix(skinIndex.x);if(skinIndex.z>0.)oneBone=oneBone*(1.-skinIndex.z/255.)+getBoneMatrix(skinIndex.y)*(skinIndex.z/255.);\n#endif')
   .replace('#include <skinnormal_vertex>', '#ifdef USE_SKINNING\nobjectNormal=mat3(oneBone)*objectNormal;\n#endif').replace('#include <skinning_vertex>', '#ifdef USE_SKINNING\ntransformed=(oneBone*vec4(transformed,1.)).xyz;\n#endif');
 const patchV = s => ONE_BONE(s).replace('#include <common>', '#include <common>' + RIG_PARS).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + HIDE);
 const DITHER = 'uniform float uAlpha;float bayer(vec2 p){vec2 q=mod(floor(p),4.);float a=q.x+q.y*4.;return fract(sin(a*12.9898+3.1)*43758.5453);}';
 const TC = ['#8a8398', '#c3ccd8', '#5fa4ea', '#a77bff', '#ffc53d'].map(c => new THREE.Color(c));
 export function rigUniforms() { return { uTier: { value: new THREE.Vector4() }, uExtra: { value: 0 }, uTC: { value: TC }, uSkin: { value: new THREE.Vector4(1, 1, 1, 0) }, uFlash: { value: 0 }, uFlashC: { value: new THREE.Color(1, 1, 1) }, uRim: { value: new THREE.Vector4(.75, .85, 1, .55) }, uAlpha: { value: 1 }, uCold: { value: 0 } }; }
+const FRAG_PARS = `#include <common>\n${DITHER}\nuniform vec3 uTC[5];uniform vec4 uSkin;uniform float uFlash;uniform vec3 uFlashC;uniform vec4 uRim;uniform float uCold;varying float vGlow;varying float vTier;varying float vPiece;`;
+// The characters' own finish: smooth painted plastic and metal, lit by a small studio reflected in it.
+const TOY_COL = `#include <color_fragment>
+      if(uAlpha<.995&&bayer(gl_FragCoord.xy)>uAlpha)discard;
+      if(vTier>-.5){int ti=int(vTier+.5);vec3 tc=ti==1?uTC[1]:ti==2?uTC[2]:ti==3?uTC[3]:ti>=4?uTC[4]:uTC[0];float lu=dot(diffuseColor.rgb,vec3(.3,.59,.11));
+        if(vPiece>.5)diffuseColor.rgb=tc*(.8+.3*lu);diffuseColor.rgb=mix(diffuseColor.rgb,uSkin.rgb*(.4+.9*lu),uSkin.a);}`;
+export const studio = { env: null };
+export function toyMat(U = rigUniforms()) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMap: studio.env, envMapIntensity: .7 }); m.U = U;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = patchV(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec2 surf;varying vec2 vSurf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurf=surf;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', FRAG_PARS + 'varying vec2 vSurf;').replace('#include <color_fragment>', TOY_COL).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vPiece>.5?.26:vSurf.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vPiece>.5?.45:vSurf.y;')
+      .replace('#include <opaque_fragment>', `vec3 V_=normalize(vViewPosition);float rim_=pow(1.-clamp(dot(normal,V_),0.,1.),3.);float hl_=smoothstep(-.25,.9,dot(normal,vec3(-.42,.55,.72)));outgoingLight*=mix(vec3(.5,.45,.66),vec3(.92),hl_);float mx_=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));outgoingLight*=mx_>.5?(.5+(mx_-.5)*.36)/mx_:1.;outgoingLight+=uRim.rgb*rim_*uRim.a*.3*(1.-vGlow);
+        outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.1,vGlow);outgoingLight=mix(outgoingLight,vec3(.55,.86,1.)*(.45+rim_*1.2),uCold);outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'hollow-toy'; return m;
+}
 export function bodyMat(U = rigUniforms()) {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: grad }); m.U = U;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = patchV(s.vertexShader);
@@ -86,8 +105,8 @@ export class Rig {
   constructor(T, first) {
     if (first) { this.P = T.P; this.joints = T.joints; } else { const root = T.P.root.clone(true), m = new Map(), walk = (a, b) => { m.set(a, b); a.children.forEach((c, i) => walk(c, b.children[i])); }; walk(T.P.root, root); const cp = v => Array.isArray(v) ? v.map(cp) : v && v.isObject3D ? m.get(v) || v : v; this.P = {}; for (const k in T.P) this.P[k] = cp(T.P[k]); this.joints = T.joints.map(o => m.get(o)); }
     if (this.P.faceMat) { const old = this.P.faceMat, fm = this.P.faceMat = old.clone(); fm.map = old.map; this.P.root.traverse(o => { if (o.isMesh && o.material === old) o.material = fm; }); this.face = fm; }
-    this.root = this.P.root; const U = this.U = rigUniforms(), sk = new THREE.Skeleton(this.joints, this.joints.map(() => ID)), mk = mat => { const s = new THREE.SkinnedMesh(T.geo, mat); s.bindMode = 'detached'; s.bind(sk, ID); s.matrixAutoUpdate = false; s.frustumCulled = false; s.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 30); s.boundingBox = new THREE.Box3(); return s; };
-    this.mesh = mk(bodyMat(U)); this.mesh.castShadow = true; this.mesh.customDepthMaterial = depthMat(U); this.line = mk(lineMat(U)); this.group = new THREE.Group(); this.group.matrixAutoUpdate = false; this.tilt = new THREE.Group(); this.tilt.rotation.x = LEAN; this.tilt.add(this.root); this.at = this.tilt.position; this.group.add(this.tilt, this.mesh, this.line); this.mk = mk; }
+    this.root = this.P.root; const U = this.U = rigUniforms(), sk = new THREE.Skeleton(this.joints, T.inv || this.joints.map(() => ID)), mk = mat => { const s = new THREE.SkinnedMesh(T.geo, mat); s.bindMode = 'detached'; s.bind(sk, ID); s.matrixAutoUpdate = false; s.frustumCulled = false; s.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 30); s.boundingBox = new THREE.Box3(); return s; };
+    this.mesh = mk((T.toy ? toyMat : bodyMat)(U)); this.mesh.castShadow = true; this.mesh.customDepthMaterial = depthMat(U); this.line = mk(lineMat(U)); this.group = new THREE.Group(); this.group.matrixAutoUpdate = false; this.tilt = new THREE.Group(); this.tilt.rotation.x = LEAN; this.tilt.add(this.root); this.at = this.tilt.position; this.group.add(this.tilt, this.mesh, this.line); this.mk = mk; }
   see(v) { if (v && !this.ghost) { this.ghost = this.mk(seeMat(this.U)); this.ghost.renderOrder = 8; this.group.add(this.ghost); } if (this.ghost) this.ghost.visible = v; }
   set alpha(a) { this.U.uAlpha.value = a; if (this.face) this.face.opacity = a; }
   show(v) { this.group.visible = v; }

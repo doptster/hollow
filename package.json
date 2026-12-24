@@ -10,7 +10,8 @@
     "build:demo": "vite build --mode demo && cp dist-demo/index.html bot-demo.html",
     "preview": "vite preview",
     "test": "npm run build:test && npm run build && cd tests && node run-all.js",
-    "icons": "node scripts/icons.cjs"
+    "icons": "npm run build:test && node scripts/icons.cjs",
+    "sculpt": "node art/sculpt.mjs"
   },
   "devDependencies": {
     "@fontsource/nunito": "^5.3.1",
