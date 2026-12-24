@@ -7,10 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "build:test": "vite build --mode test",
+    "build:tester": "vite build --mode tester",
     "build:demo": "vite build --mode demo && cp dist-demo/index.html bot-demo.html",
     "preview": "vite preview",
     "test": "npm run build:test && npm run build && cd tests && node run-all.js",
-    "icons": "node scripts/icons.cjs"
+    "icons": "npm run build:test && node scripts/icons.cjs",
+    "sculpt": "node art/sculpt.mjs"
   },
   "devDependencies": {
     "@fontsource/nunito": "^5.3.1",
@@ -21,5 +23,8 @@
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-singlefile": "^2.3.4"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
   }
 }

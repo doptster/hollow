@@ -75,11 +75,14 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 | Lady Honk | Goose | Pecks that can steal scrap, stunning honks | The Flock |
 | Brother Gerald | Cleric | Holy bolts that heal him, 2× damage to skeletons | Smite |
 
-- **Class looks:** each class wears its own suit over the armour, so you can tell them apart at a glance: a blue cape (Crusader), a dark hood and strap (Assassin), a violet robe and pointed hat (Mage), a dark hood and green robe (Necromancer), a green mantle and quiver (Ranger), puffed pink sleeves (Bard), red spiked pauldrons (Berserker), white with an orange tail (Goose) and a cream tabard (Cleric). The armour starts with a plain Padded Tunic in a darker shade of the wearer's class colour. A class emblem sits on the helm, on the back, next to the wearer's name in the HUD and on the wearer cards, the Hall of the Fallen, the pause screen and the death postcards.
+- **3D cast:** the game is drawn in real-time 3D. The curse always looks the same (yellow eyes, sharp teeth and a tongue that trails like a scarf), and the armour reshapes itself around whoever puts it on: a teapot for Grandma Edna, a church bell for Brother Gerald, an upturned mop bucket for Kevin. All 15 wearers have their own, and you can see them inside the mouth. Armour upgrades show on every shape: the helm's rim takes the tier colour, horns grow, and a tier 4 helm gives the curse gold teeth. The characters are original, sculpted in code (`art/`) and packed into `src/r3d/cast-data.js`. Settings can switch back to the 2D art described below.
+- **Class looks (2D):** each class wears its own suit over the armour, so you can tell them apart at a glance: a blue cape (Crusader), a dark hood and strap (Assassin), a violet robe and pointed hat (Mage), a dark hood and green robe (Necromancer), a green mantle and quiver (Ranger), puffed pink sleeves (Bard), red spiked pauldrons (Berserker), white with an orange tail (Goose) and a cream tabard (Cleric). The armour starts with a plain Padded Tunic in a darker shade of the wearer's class colour. A class emblem sits on the helm, on the back, next to the wearer's name in the HUD and on the wearer cards, the Hall of the Fallen, the pause screen and the death postcards.
 - **Homing shots:** basic ranged attacks (fireballs, bones, arrows, notes, holy bolts and daggers) curve towards the monster ahead of them, so a dodging bat or a sidestepping skeleton still gets hit. A fan of shots spreads over different monsters. Ultimates fly straight.
 - **Sprite art (on by default):** every class, the allies (the Necromancer's skeletons, ghosts and geese) and every monster (Gary and the Landlord included) are drawn with pixel-art sprites from **DawnLike** by DragonDePlatino, with DawnBringer's palette (CC-BY-SA 3.0; see `src/sprites/CREDITS.md`). The 16 px art is redrawn at 6x with smooth outlines and soft shading (`scripts/hd-sprites.py`), so it stays sharp on phone and desktop screens. Turn it off in Settings > Sprite art to get the drawn look back everywhere. Warnings, trait icons and health bars are unchanged. Wardrobe skins tint the whole sprite (and add their crown, halo, bucket or plume), and armour upgrades recolour the helm, chest and boots in their tier colour (faces and hands keep their colour); a tier 4 helm or chest adds a gold glow. The two-frame sprites get extra motion from the game: heroes hop, squash and kick up dust while walking, lean into melee swings and recoil with a muzzle flash on ranged shots; monsters hop or bob, tremble and swell while winding up, stretch when charging, snap forward when they bite and squash when hit (Reduce motion keeps just the frames). As the pack asks, its artist's own sprite, Platino, is hidden somewhere in the game.
 - **Power looks:** the stronger your armour, the grander the wearer looks. Effects stack in three stages, counted from the total tiers of helm, chest, weapon and boots (out of 16): a soul aura with drifting souls at 3, plus three orbiting crystal shards at 6, plus pale ghost wings at 10. They show on both the sprite and the drawn look, and allies (the Necromancer's skeletons, ghosts and the Goose's geese) carry the same stage at their smaller size; with Reduce motion they hold still.
 - **Monster tells:** modded monsters show an icon for each modifier (chevrons for fast, a shield for tough, three dots for splits). Goblins draw a dashed aim line just before they throw, Gary flashes a red ring before he attacks, and the Landlord winds up each attack.
+- **Last Words:** the game keeps the last few seconds of play in memory, so every death can be saved as a short vertical video: slow-motion ending, the wearer's last words and a gravestone with their epitaph. It works in every graphics style, nothing leaves the device unless you share it, and Settings turns it off (`src/clip.js`).
+- **Dare a friend:** after a run, send a link. It opens the same line-up of adventurers on the same difficulty, with your fallen wearer's grave (and last words) on the floor where they died. The whole dare is a few numbers inside the link, so there is no server and nothing personal in it (`src/dare.js`).
 - **Sound effects**, synthesised in the browser with no audio files.
 
 Progress is saved in your browser's localStorage.
@@ -104,9 +107,11 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 |---|---|
 | `npm run dev` | Local server with instant reload (also reachable from your phone on the same Wi-Fi) |
 | `npm run build` | `dist/`: the installable web app. `dist/index.html` is also a complete single-file copy of the game |
+| `npm run build:tester` | `dist-tester/`: the game with a test panel to switch wearer mid-fight, jump to a floor and see the frame rate |
 | `npm run build:demo` | Rebuilds `bot-demo.html`, where the balance-test bot plays live |
 | `npm test` | Builds the game and runs every automated check (see [`tests/`](tests/README.md)) |
-| `npm run icons` | Re-renders the app icons in `public/` from `public/icon.svg` |
+| `npm run icons` | Re-renders the app icons in `public/` from the game's own model of the empty armour |
+| `npm run sculpt` | Rebuilds the 3D characters from `art/cast.js` (add names, such as `npm run sculpt edna pip`, to rebuild only those) |
 
 **Code layout** (`src/`):
 - `main.js`: the entry point and frame loop.
@@ -114,6 +119,7 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 - `data.js`: all the content (classes, skills, enemies, floors, wearers).
 - `game.js`: the simulation.
 - `draw.js`: the canvas.
+- `r3d/`: the 3D view. `bite.js` holds the wearers and how they move; `models.js` and `poses.js` hold the monsters.
 - `ui.js`: menus and the side panel.
 - `input.js`: controls.
 - `audio.js`: sound.

@@ -1,7 +1,7 @@
 // Keyboard, mouse, the floating touch joystick and the on-screen buttons.
 import {AC,music,musicOn,toggleMute} from './audio.js';
 import {I,g,joy,keys,p} from './game.js';
-import {$,H,W,cv} from './state.js';
+import {$,H,W,cv,view} from './state.js';
 import {togglePause} from './ui.js';
 addEventListener('keydown',e=>{const k=e.code,ae=document.activeElement;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&(ae===document.body||ae===cv))e.preventDefault();if(keys[k])return;keys[k]=true;if(k==='Space'||k==='KeyQ')I.wantUlt=true;if(k==='KeyE'||k==='Digit1')I.wantSk[0]=true;if(k==='KeyR'||k==='Digit2')I.wantSk[1]=true;if(k==='KeyJ')I.wantAtk=true;if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyK')I.wantDash=true;if(k==='KeyM')toggleMute();if((k==='KeyP'||k==='Escape')&&g&&(g.mode==='play'||g.mode==='transfer'))togglePause()});
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -9,7 +9,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 let wasMusic=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasMusic=musicOn();music(false)}else if(wasMusic)music(true);if(import.meta.env.MODE!=='demo'&&document.hidden&&g&&!g.paused&&(g.mode==='play'||g.mode==='transfer'))togglePause()});
 // iOS only lets a page play sound after a tap: wake the audio context on the first one
 addEventListener('pointerdown',()=>{try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}},{capture:true});
-cv.addEventListener('pointerdown',e=>{if(!g||g.mode!=='play'||e.pointerType==='touch')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;p.face=Math.atan2(y-p.y,x-p.x);I.wantAtk=true;I.mouseHeld=true;cv.focus()});
+cv.addEventListener('pointerdown',e=>{if(!g||g.mode!=='play'||e.pointerType==='touch')return;const[cx,cy]=cpos(e),[x,y]=view.on?view.ground(cx,cy):[cx,cy];p.face=Math.atan2(y-p.y,x-p.x);I.wantAtk=true;I.mouseHeld=true;cv.focus()});
 addEventListener('pointerup',()=>{I.mouseHeld=false});
 export const cpos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!g||g.mode!=='play')return;e.preventDefault();const[x,y]=cpos(e);I.fj={id:e.pointerId,ox:x,oy:y,x,y};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
