@@ -82,6 +82,11 @@ const all4=(x,m)=>ok(x.length===4&&x.every(Boolean),m+' ('+x+')');
 all4(six.grave,'Open Grave holds the crowd and raises a skeleton; venom, blood and frost versions');all4(six.pump,'Pumpkin Patch waits for a monster to step on it; fire, shadow and lightning versions');
 all4(six.drum,'Big Drum plays five beats by itself; lightning, frost and holy versions');all4(six.dinner,'Dinner Time pulls everything in before the swing; blade, blood and fire versions');
 all4(six.egg,'Angry Egg explodes and hatches a goose; blade, iron and lightning versions');all4(six.bell,'Falling Bell drops on the crowd and stuns it; holy, iron and fire versions');ok(six.empty,'none of them is wasted on an empty room');
+// ---- the page where you choose a wearer, on a computer: full-width cards, no name or text squeezed or cut off ----
+const lay=[];for(const[w,h]of[[1280,900],[1280,640],[390,844]]){const q=await b.newPage({viewport:{width:w,height:h}});q.on('pageerror',e=>errs.push(e.message));await q.goto(pg.url());await q.waitForFunction(()=>window.T);
+ lay.push(await q.evaluate(()=>{const n=x=>T.WALL.find(w=>w.n===x);T.store.played=1;T.store.tips=false;T.store.muted=true;T.startRun();document.querySelector('[data-act=wearer]').click();T.g.gems=[{id:'fire',lv:2},{id:'storm',lv:1}];T.g.queue.unshift(n('Chef Bernard'),n('Brother Gerald'),n('Gravedigger Moss'));T.p.hp=-1e6;for(let i=0;i<400&&T.g.mode!=='choose';i++)T.update(1/60);
+  const o=document.querySelector('#ov'),c=[...o.querySelectorAll('.wc')];return c.length===3&&o.scrollWidth<=o.clientWidth&&c.every(x=>x.clientWidth>o.clientWidth*.85&&x.scrollWidth<=x.clientWidth&&[...x.querySelectorAll('.icons>span')].every(s=>s.clientHeight<30))}));await q.close()}
+ok(lay.every(Boolean),'wearer cards fill the page on a computer, a short window and a phone ('+lay+')');
 // ---- a whole run ----
 const rn=await pg.evaluate(()=>{const P=T.BASELINE;return[1,2,3].map(seed=>{const r=T.playRun(P,{seed,human:'average'});return r.gems})});ok(rn.every(x=>/\d/.test(x)),'the bot builds a path in full runs ('+rn.join(' | ')+')');
 console.log('ERRORS:',errs.length?errs:'none');await b.close()})();
