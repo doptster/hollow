@@ -5,7 +5,7 @@ import {BONDS,bondLv,CURSES,heatOf,LEG,RARE,ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOO
 import {H,W,X0,X1,Y0,Y1,angd,clamp,cv,logEl,pick,rnd,save,shuffle,store} from './state.js';
 import {burnRate,gemAmbush,gemAttack,gemBlock,gemCloud,gemHaste,gemHit,gemHurt,gemKill,gemMul,gemReach,pile,poisonDrink,poisonRate} from './gems.js';
 import {updOrbs} from './third.js';
-import {checkAch,gameOver,showMini,hide,renderSide,showBetween,showChoose,showShop,showShrine,win,winAct2} from './ui.js';
+import {checkAch,gameOver,hide,renderSide,showBetween,showChoose,showShop,showShrine,win,winAct2} from './ui.js';
 export const D=()=>g&&g.dd?g.dd:DIFF[store.diff]||DIFF.normal;
 // g.pow: a temporary multiplier while a skill or the ultimate is being cast (skill and ultimate upgrades); see withPow
 export const withPow=(w,f)=>{const o=g.pow;g.pow=w||1;try{return f()}finally{g.pow=o}};
@@ -80,7 +80,6 @@ export function update(dt){
  if(g.door&&(g.exitT-=dt)<=0)floorDone();
  if(MI('regen')&&p.w)p.hp=Math.min(maxHp(),p.hp+.3*MI('regen')*dt);
  if(p.hp<=0&&g.mode==='play')die();
- else if(g.pendingMini>0&&g.mode==='play'&&p.w&&!window.HOLLOW_NO_MINI)showMini();
 }
 export function nearest(r){let b=null,bd=r;for(const e of g.en){const d=Math.hypot(e.x-p.x,e.y-p.y)-e.r;if(d<bd){bd=d;b=e}}return b}
 export function roll(m){const am=gemAmbush(),c=Math.random()<crit()||am>0,rage=(p.w.cls==='berserker'?1+(1-clamp(p.hp/maxHp(),0,1))*1.5:1)*(p.rage>0?1.5:1);return[dmg()*m*(c?2+.5*g.up.keen:1)*(am?am*.75:1)*rage,c]}
@@ -254,5 +253,5 @@ export function rollRarity(r){const legs=Object.keys(LEG).filter(k=>!g.leg[k]);l
  else if(x<RARE.l+RARE.r&&!(g.cur&&g.cur.loot))r[i]={...r[i],rar:'r',desc:r[i].desc+' · Gleaming: +1 Absorb level'}}if(leg)r.push(leg);return r}
 // Bonds deepen when a wearer dies in the armour or escapes in it; level-ups are shown on the end screen.
 export function bondUp(n,v){if(!BONDS[n])return;const B=store.bond=store.bond||{},l0=bondLv(n);B[n]=(B[n]||0)+v;const l1=bondLv(n);if(l1>l0)g.bondUps.push({n,lv:l1})}
-// Souls fill the Absorb bar; a full bar queues a quick pick of small perks (shown by showMini in ui.js)
-export function gainSoul(v){g.soul+=v;while(g.soul>=soulNeed(g.soulLv)){g.soul-=soulNeed(g.soulLv);g.soulLv++;g.pendingMini++}}
+// Souls fill the Absorb bar. A full bar banks a level without stopping the fight; the perks are picked once the floor is cleared (showMini in ui.js)
+export function gainSoul(v){g.soul+=v;while(g.soul>=soulNeed(g.soulLv)){g.soul-=soulNeed(g.soulLv);g.soulLv++;g.pendingMini++;if(p.w){txt(p.x,p.y-44,'Level '+(g.soulLv+1)+'!','#9be7ff');sfx('skill')}}}

@@ -18,7 +18,7 @@ const names=await pg.evaluate(()=>[5,6,7,8].map(i=>T.floorAt(i).name+(T.floorAt(
 ok(names.join('|')==="The Wet Cellar|Beetle Run|Candle Chapel|The Counting House*",'Act II has four floors and ends at The Counting House boss floor ('+names.join(', ')+')');
 // the Landlord: three attacks, each with a wind-up first
 const L=await pg.evaluate(()=>{const g=T.g,p=T.p;g.floor=8;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];g.under=[];g.shots=[];p.hp=p.max=1e6;p.x=180;p.y=520;T.spawnE('landlord');const e=g.en[0];e.hp=e.max=1e7;e.spd=0;
- const step=n=>{for(let i=0;i<n;i++){g.pendingMini=0;g.mode='play';T.update(1/60);p.hp=1e6;p.inv=1}};// keep a soul level-up pick from pausing the fight
+ const step=n=>{for(let i=0;i<n;i++){g.mode='play';T.update(1/60);p.hp=1e6;p.inv=1}};
  const out={};
  for(const atk of['notes','bailiffs','lockout']){g.shots=[];g.en=[e];const r0=Math.random;Math.random=()=>atk==='notes'?.1:atk==='bailiffs'?.6:.9;e.cd=0;step(1);Math.random=r0;e.cd=99;
   const wind=e.mode==='wind'&&e.atk===atk,before=g.shots.length+g.en.length;step(atk==='lockout'?52:32);
