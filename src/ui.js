@@ -218,7 +218,7 @@ export function showHowTo(){const t=touch();show(`<h2>How to play</h2><ul class=
  <li><b>You are the armour.</b> Adventurers put you on and fight. When one dies, you pick the next wearer; you keep every upgrade.</li><li><b>Escape</b>: beat Gary on floor 5 to win. After that you can go deeper into Act II, four harder floors that end at the Landlord, and then on into Endless Descent.</li>
  <li><b>Move</b>: ${t?'drag anywhere on the arena; a joystick appears under your thumb':'WASD or the arrow keys'}. Attacks are automatic.</li>
  <li><b>Skills</b>: ${t?'the round buttons':'E, R and F'}. Each class has three; they recharge in seconds, so use them often.</li>
- <li><b>Ultimate</b>: ${t?'the big button':'Space or Q'} when the bar under your HP is full. It charges over time and with kills.</li>
+ <li><b>Ultimate</b>: ${t?'the big button':'Space or Q'} when the blue bar over your head is full. It charges over time and with kills.</li>
  <li><b>Skill gems</b> are your path. After floor 1 you choose one of three gems for your first skill, and a third skill follows it; later piles always have a card to strengthen it, add a second gem or swap it. Level III adds a big payoff, two different gems react, and gems stay in the armour when a wearer dies.</li>
  <li><b>Between floors</b> absorb one loot card: <b>Attack</b> (hit harder), <b>Skill</b> (evolve a skill), <b>Body</b> (survive). Owning both halves of a combo unlocks a gold <b>Combo</b> card.</li>
  <li><b>Corruption</b> rises with greedy choices: more damage, but above 50% it drains your wearer.</li>

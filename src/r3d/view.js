@@ -1,7 +1,7 @@
 // The 3D view: reads the game state each frame and shows it as a real-time three.js scene. It never changes the game,
 // so a seeded run plays out the same in 2D and in 3D. HUD, damage numbers and speech bubbles stay on the 2D canvas on top.
 import { CL, EB, MODC, SKINS, WEARERS, isB } from '../data.js';
-import { bubble, crowdMark, crowded, drawHUD, drawPart2D, modIcon, powerStage } from '../draw.js';
+import { bubble, crowdMark, crowded, drawHUD, drawPart2D, heroBars, HERO_BARS, monsterBars, modIcon, powerStage } from '../draw.js';
 import { entPos, g, p } from '../game.js';
 import { gemCol } from '../gems.js';
 import { H, S, W, X0, X1, Y0, Y1, clamp, ctx, cv, store, view } from '../state.js';
@@ -264,15 +264,15 @@ export class View {
   overlay() {
     ctx.setTransform(S, 0, 0, S, 0, 0); ctx.clearRect(0, 0, W, H); if (this.dim > .01) { const [x, y] = g.tr ? this.project(g.tr.x, g.tr.y, .8) : [W / 2, H / 2], gr = ctx.createRadialGradient(x, y, 40, x, y, 190); gr.addColorStop(0, 'rgba(5,3,10,0)'); gr.addColorStop(1, `rgba(5,3,10,${this.dim})`); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); this.dim *= .8; } if (g.mode === 'title') { for (const [t, x, y, h, c, sz] of this.texts) { const [X, Y] = this.project(x, y, h), f = c === '#fff'; ctx.font = `700 ${sz}px Pixelify Sans, monospace`; ctx.textAlign = 'center'; const w = ctx.measureText(t).width + 16; ctx.fillStyle = 'rgba(16,10,21,.78)'; ctx.beginPath(); ctx.roundRect(X - w / 2, Y - sz - 2, w, sz + 10, 8); ctx.fill(); ctx.fillStyle = f ? '#fff' : c; ctx.fillText(t, X, Y); } return; }
     const hp = p.w && g.mode === 'play' ? this.project(p.x, p.y, 0) : null, top = hp ? this.project(p.x, p.y, this.hh || 3)[1] : 0; // the wearer on screen
-    for (const e of g.en) { if (e.dead) continue; const A = this.act.get(e); if (!A) continue; const S2 = SIZE[A.k], [x, y] = this.project(e.x + (A.ox || 0), e.y + (A.oy || 0), S2[1] + (e.mod ? .15 : 0)); if (e.mod) modIcon(e, x, y - 7); if (!isB(e) && e.hp < e.max) { const y2 = y + (e.mod ? 2 : -3); if (hp && abs(x - hp[0]) < 26 && y2 > top + 4 && y2 < hp[1] - 12) continue; ctx.fillStyle = 'rgba(16,9,20,.85)'; ctx.beginPath(); ctx.roundRect(x - 12, y2 - 1, 24, 5, 2.5); ctx.fill(); ctx.fillStyle = '#ff7a55'; ctx.beginPath(); ctx.roundRect(x - 11, y2, 22 * clamp(e.hp / e.max, 0, 1), 3, 1.5); ctx.fill(); } }
+    for (const e of g.en) { if (e.dead) continue; const A = this.act.get(e); if (!A) continue; const S2 = SIZE[A.k], [x, y] = this.project(e.x + (A.ox || 0), e.y + (A.oy || 0), S2[1] + (e.mod ? .15 : 0)); if (e.mod) modIcon(e, x, y - 7); const y2 = y - (isB(e) ? 12 : e.mod ? -2 : 3); if (!isB(e) && hp && abs(x - hp[0]) < 34 && y2 > top - 20 && y2 < hp[1] - 12) continue; monsterBars(e, x, y2); }
     for (const q of g.parts) if (q.txt) { const [x, y] = this.project(q.x, q.y + 14, 1.15); drawPart2D(q, x, y); } ctx.globalAlpha = 1;
     for (const [t, x, y, h, c, sz] of this.texts) { const [X, Y] = this.project(x, y, h); ctx.font = `700 ${sz}px Pixelify Sans, monospace`; ctx.textAlign = 'center'; ctx.fillStyle = '#0d0910'; ctx.fillText(t, X + 1, Y + 1); ctx.fillStyle = c; ctx.fillText(t, X, Y); }
     // speech: the armour's line sits closest to the wearer, and any line that would cover another moves up above it
     const said = [], speak = (x, y, text, arm) => { ctx.font = (arm ? 'italic 700 ' : '700 ') + '11px Nunito, sans-serif'; const w = min(ctx.measureText(text).width + 14, W - 8), l = clamp(x - w / 2, 4, W - w - 4); for (let i = 0; i < said.length; i++) { const b = said[i]; if (l < b[1] && l + w > b[0] && abs(y - b[2]) < 24) { y = b[2] - 25; i = -1; } } said.push([l, l + w, y]); bubble(x, y, text, arm); };
-    if (g.abub) { const [x, y] = this.project(p.x, p.y, p.w ? this.hh || 3 : 1.9); speak(x, y - 7, g.abub.text, true); }
-    if (g.bub) { const at = g.bub.at ? g.bub.at() : p, [x, y] = this.project(at.x, at.y + (g.bub.at ? 40 : 0), g.bub.at ? 2.7 : this.hh || 3); speak(x, y - 7, g.bub.text, false); }
-    for (const e of g.en) if (e.say) { const A = this.act.get(e), [x, y] = this.project(e.x + (A?.ox || 0), e.y + (A?.oy || 0), SIZE[e.type][1]); speak(x, hp && abs(x - hp[0]) < 90 && y > top - 20 && y < hp[1] + 20 ? top - 7 : y - 6, e.say.text, false); }
-    if (g.mode === 'play' && p.w) { const [x, y] = this.project(p.x, p.y, this.hh || 3); crowdMark(x, y); }
+    if (g.abub) { const [x, y] = this.project(p.x, p.y, p.w ? this.hh || 3 : 1.9); speak(x, y - 10 - (p.w ? HERO_BARS : 0), g.abub.text, true); }
+    if (g.bub) { const at = g.bub.at ? g.bub.at() : p, [x, y] = this.project(at.x, at.y + (g.bub.at ? 40 : 0), g.bub.at ? 2.7 : this.hh || 3); speak(x, y - 10 - (g.bub.at ? 0 : HERO_BARS), g.bub.text, false); }
+    for (const e of g.en) if (e.say) { const A = this.act.get(e), [x, y] = this.project(e.x + (A?.ox || 0), e.y + (A?.oy || 0), SIZE[e.type][1]); speak(x, hp && abs(x - hp[0]) < 90 && y > top - 20 && y < hp[1] + 20 ? top - 7 - HERO_BARS : y - (isB(e) ? 42 : 13), e.say.text, false); }
+    if (g.mode === 'play' && p.w) { const [x, y] = this.project(p.x, p.y, this.hh || 3); heroBars(x, y - 5); crowdMark(x, y - HERO_BARS - 5); }
     drawHUD();
   }
 }
