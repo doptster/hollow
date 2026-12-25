@@ -106,10 +106,6 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .cb.set b{font-size:14px}#savecode{width:100%;box-sizing:border-box;background:#0d0910;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
 .btn.danger{border-color:var(--rust);color:var(--rust)}.howto{text-align:left;padding-left:18px}.howto li{margin:6px 0}
 
-.ov.mini{align-items:flex-end;background:linear-gradient(transparent 40%,rgba(10,6,14,.85))}.ov.mini .box{max-width:100%;padding:10px 12px;background:rgba(29,21,38,.96);animation:miniIn .22s ease-out}
-.ov.mini .mh{font:800 16px Nunito,sans-serif;color:var(--teal);margin-bottom:6px;text-align:center}.ov.mini .cards{grid-template-columns:repeat(3,1fr);gap:6px}.ov.mini .cb{padding:8px}.ov.mini .cb b{font-size:15px}.ov.mini .cb small{font-size:12px}
-@container(max-width:300px){.ov.mini .cards{grid-template-columns:minmax(0,1fr)}}
-@keyframes miniIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 
 /* Loot rarity and the card reveal */
 .cb .rt{display:block;font:700 10px Nunito,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}

@@ -10,7 +10,7 @@ import {emblemCanvas,emblemURL} from './draw.js';
 import {$,clamp,cv,exportSave,importSave,logEl,ov,pick,save,shuffle,store,view} from './state.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function show(html){ov.innerHTML='<div class="box">'+html+'</div>';ov.classList.remove('t3');ov.classList.add('on');const b=ov.querySelector('.btn');b&&b.focus({preventScroll:true})}
-export function hide(){ov.classList.remove('on','mini','t3');ov.innerHTML=''}
+export function hide(){ov.classList.remove('on','t3');ov.innerHTML=''}
 export function payRust(won){const A=g.act2base;const r=A?Math.round(((g.floor-A.floor)*6+Math.floor((g.kills-A.kills)/4)+(g.landlordDead?40:0)+(won?40:0))*D().rust*1.5):Math.round((g.floor*6+Math.floor(g.kills/4)+(g.garyDead?25:0)+(won?30:0))*D().rust);store.rust+=r;save();return r}
 // Shop and Shrine are side rooms: they don't count as a floor. Leaving one goes back to the doors for the same floor,
 // now offering only the ways down into it (Fight or Elite).
@@ -101,7 +101,8 @@ function gemCard(o,i,rv){const G=GEMS[o.id],S=gemDoes(p.w.cls,o.slot,o.id),ot=g.
  return`<button class="cb gemc${rv?' rv':''}${g.picked===i?' chosen':''}" style="--i:${i};--gc:${G.col}" data-act="pick" data-i="${i}" ${g.picked!==false?'disabled':''}><i class="rt">${esc(tag)}</i><b class="gt">${gemIcon(o.id,G.col)}${esc(o.title)}</b>${body}<em>+${o.corr} corruption</em></button>`}
 const gemFit=w=>{const s=g.gems&&g.gems.filter(Boolean);return s&&s.length?`<span class="fit">${s.map(x=>`<span class="${suits(x.id,w.cls)?'yes':''}">${gemIcon(x.id,GEMS[x.id].col)}${suits(x.id,w.cls)?`${esc(GEMS[x.id].n)} at 100%`:`${esc(GEMS[x.id].n)} at 70%`}</span>`).join('')}</span>`:''};
 const gemSheet=()=>{const s=g.gems.filter(Boolean);if(!s.length)return'';const r=reactOf(g.gems[0]&&g.gems[0].id,g.gems[1]&&g.gems[1].id);return`<ul class="abil">${g.gems.map((x,i)=>{if(!x)return'';const G=GEMS[x.id],S=gemDoes(p.w.cls,i,x.id),t3=SK[p.w.cls][2]&&gemAt(2)===x&&gemDoes(p.w.cls,2,x.id),T3=t3&&t3.to?t3:null;return`<li>${gemIcon(x.id,G.col)}<div><b>${esc(G.n)} gem ${ROMAN[x.lv]}</b> <span class="kk">in ${esc(S.from)}${suits(x.id)?'':` · 70% strength on ${esc(CL[p.w.cls].n)}`}</span><small>${S.to?`<b>${esc(S.to)}:</b> `:''}${esc(S.d)}. ${T3?`<b>${esc(T3.to)}:</b> ${esc(T3.d)}. `:''}${esc(G.line)}${x.lv>=3?` <b>Level III:</b> ${esc(G.top)}.`:''}</small></div></li>`}).join('')}</ul>${r?`<p class="small"><b>${esc(r.n)}</b> (both gems together): ${esc(r.d)}.</p>`:''}`};
-export function showBetween(){const f=floorAt(g.floor-1),nx=floorAt(g.floor);const path1=g.offers.length&&g.offers.every(o=>o.act==='set'&&o.slot===0&&o.k==='gem');
+export function showBetween(){if(g.pendingMini>0&&p.w)return showMini();
+ const f=floorAt(g.floor-1),nx=floorAt(g.floor);const path1=g.offers.length&&g.offers.every(o=>o.act==='set'&&o.slot===0&&o.k==='gem');
  const rv=g.picked===false&&!g.offers.seen&&!store.reduceMotion;g.offers.seen=true;
  const cards=g.offers.map((o,i)=>o.k==='gem'?gemCard(o,i,rv):`<button class="cb${o.k==='combo'?' combo':''}${o.rar?' rar-'+o.rar:''}${rv?' rv':''}${g.picked===i?' chosen':''}" style="--i:${i}" data-act="pick" data-i="${i}" ${g.picked!==false?'disabled':''}>${o.rar?`<i class="rt">${o.rar==='l'?'Legendary':'Rare'}</i>`:''}<b>${esc(o.title)}</b><small>${esc(o.desc)}</small><em>${o.corr>0?'+'+o.corr+' corruption':o.corr+' corruption'}</em></button>`).join('');
  const ANVIL=false,forge=!ANVIL?'':Object.keys(SLOTS).map(k=>{const t=g.arm[k],c=(t+1)*12,ok=t<4&&g.scrap>=c;return`<button class="cb" data-act="forge" data-s="${k}" ${ok?'':'disabled'}><b>${SLOTS[k].label}</b><small>${t<4?`→ ${SLOTS[k].tiers[t+1]} · ${c} scrap`:'Maxed'}</small></button>`}).join('');
@@ -124,7 +125,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
  else if(a==='armoury')showArmoury();
  else if(a==='back')showTitle();
  else if(a==='hall')showHall();
- else if(a==='mini'){const m=MINI.find(x=>x.id===b.dataset.id);if(!m||g.mode!=='mini')return;const before=maxHp();g.mini[m.id]=(g.mini[m.id]||0)+1;p.hp+=maxHp()-before;g.pendingMini=Math.max(0,g.pendingMini-1);sfx('absorb');hide();g.mode='play';renderSide();cv.focus()}
+ else if(a==='mini'){const m=MINI.find(x=>x.id===b.dataset.id);if(!m||!(g.pendingMini>0))return;const before=maxHp();g.mini[m.id]=(g.mini[m.id]||0)+1;p.hp+=maxHp()-before;g.pendingMini--;g.miniOpts=g.miniOpts.filter(x=>x!==m);g.miniGot=g.pendingMini>0;if(!g.miniGot)g.miniOpts=null;sfx('absorb');renderSide();showBetween()}
  else if(a==='settings')showSettings();
  else if(a==='howto')showHowTo();
  else if(a==='sback'){if(g&&g.paused)showPause();else if(g&&(g.mode==='over'||g.mode==='won'))showTitle();else showTitle()}
@@ -220,14 +221,14 @@ export function showHowTo(){const t=touch();show(`<h2>How to play</h2><ul class=
  <li><b>Skills</b>: ${t?'the round buttons':'E, R and F'}. Each class has three; they recharge in seconds, so use them often.</li>
  <li><b>Ultimate</b>: ${t?'the big button':'Space or Q'} when the blue bar over your head is full. It charges over time and with kills.</li>
  <li><b>Skill gems</b> are your path. After floor 1 you choose one of three gems for your first skill, and a third skill follows it; later piles always have a card to strengthen it, add a second gem or swap it. Level III adds a big payoff, two different gems react, and gems stay in the armour when a wearer dies.</li>
- <li><b>Between floors</b> absorb one loot card: <b>Attack</b> (hit harder), <b>Skill</b> (evolve a skill), <b>Body</b> (survive). Owning both halves of a combo unlocks a gold <b>Combo</b> card.</li>
+ <li><b>Between floors</b> pick a small perk for each level you gained, then absorb one loot card: <b>Attack</b> (hit harder), <b>Skill</b> (evolve a skill), <b>Body</b> (survive). Owning both halves of a combo unlocks a gold <b>Combo</b> card.</li>
  <li><b>Corruption</b> rises with greedy choices: more damage, but above 50% it drains your wearer.</li>
  <li><b>Pause</b> (${t?'❚❚':'P'}) to read exactly what the current wearer can do.</li>
  <li>Every run earns <b>rust</b> for the Armoury, progress towards hidden wearers and achievements, even a lost one.</li></ul><div class="row"><button class="btn" data-act="settings">Back</button></div>`)}
 
-// Absorb level-up: a quick pick of 3 small perks at the bottom of the arena; the run waits
-export function showMini(){const opts=shuffle(MINI.filter(m=>(g.mini[m.id]||0)<5)).slice(0,3);if(!opts.length){g.pendingMini=0;return}g.mode='mini';sfx('skill');
- show(`<div class="mh">Absorb level ${g.soulLv}! Pick one</div><div class="cards">${opts.map(m=>{const r=(g.mini[m.id]||0)+1;return`<button class="cb" data-act="mini" data-id="${m.id}"><b>${esc(m.n)} ${ROMAN[r]}</b><small>${esc(m.d(r))}</small></button>`}).join('')}</div>`);ov.classList.add('mini')}
+// Absorb level-ups: levels gained during the fight are picked here, after the floor and before the loot. One screen covers them all.
+export function showMini(){const n=g.pendingMini,O=(g.miniOpts=g.miniOpts||shuffle(MINI.filter(m=>(g.mini[m.id]||0)<5)).slice(0,Math.min(6,n+2)));if(!O.length){g.pendingMini=0;g.miniOpts=null;return showBetween()}
+ show(`<h2>You grew ${g.miniGot||n>1?'stronger':'a level'}</h2><div class="h3">${n>1?`Pick ${Math.min(n,O.length)} small perks`:g.miniGot?'Pick one more':'Pick one small perk'}</div><div class="cards minis">${O.map(m=>{const r=(g.mini[m.id]||0)+1;return`<button class="cb" data-act="mini" data-id="${m.id}"><b>${esc(m.n)} ${ROMAN[r]}</b><small>${esc(m.d(r))}</small></button>`}).join('')}</div>`)}
 
 // Curse Levels picker: tap a curse to raise its rank (wraps back to off). Heat = sum of ranks × weight.
 export function showCurses(){const C=store.curses||{},h=heatOf(C);

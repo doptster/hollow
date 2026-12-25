@@ -3,7 +3,6 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m)};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1200,height:820}});const pg=await ctx.newPage();
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>m.type()==='error'&&errs.push(m.text()));
 const url='file://'+process.cwd()+'/../dist-test/index.html';
-await pg.addInitScript(()=>{window.HOLLOW_NO_MINI=true});// t17 covers Absorb picks; keep them out of this live-loop test
 await pg.goto(url);await pg.waitForTimeout(300);
 await pg.screenshot({path:'n_title.png'});
 // difficulty persists
@@ -20,7 +19,7 @@ ok(await pg.evaluate(()=>{try{['swing','hit','crit','kill','hurt','coin','heal',
 // natural play
 for(let i=0;i<30;i++){const k=['KeyW','KeyA','KeyD','KeyS'][i%4];await pg.keyboard.down(k);await pg.keyboard.press('Space');await pg.waitForTimeout(120);await pg.keyboard.up(k)}
 // clear floor -> between -> doors
-await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.scrap=200;T.floorDone()});await pg.waitForTimeout(100);
+await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.scrap=200;T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(100);
 await pg.click('[data-act=pick][data-i="0"]');await pg.click('[data-act=doors]');
 ok(await pg.locator('[data-act=room]').count()===2,'door choice shows 2 rooms');
 await pg.screenshot({path:'n_doors.png'});
@@ -36,7 +35,7 @@ const minis=await pg.evaluate(()=>{T.g.paused=true;const e=T.g.en[0];e.mod='spli
  const n=T.g.en.filter(x=>!ids.has(x)&&x.type==='slime'&&!x.dead).length;T.g.paused=false;return n});
 ok(minis===2,'splits spawns minis');
 // shop
-await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.floor=1;T.floorDone()});await pg.waitForTimeout(100);
+await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.floor=1;T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(100);
 await pg.evaluate(()=>{T.g.doorOpts={floor:T.g.floor,r:['shop','shrine']}});await pg.click('[data-act=doors]');await pg.evaluate(()=>{T.p.hp=10});await pg.click('[data-act=room][data-r=shop]');
 await pg.screenshot({path:'n_shop.png'});
 await pg.evaluate(()=>{T.p.hp=10});const sc=await pg.evaluate(()=>T.g.scrap);await pg.click('[data-act=shop][data-id=band]');
@@ -49,10 +48,10 @@ await pg.evaluate(()=>{T.g.floor=3;T.g.room='shrine';T.startFloor()});await pg.s
 const c0=await pg.evaluate(()=>T.g.corr);await pg.click('[data-act=shrine][data-c=feed]');
 ok(await pg.evaluate(c=>T.g.corr===Math.min(100,c+25)&&T.g.floor===3&&T.g.mode==='between',c0)&&await pg.locator('[data-act=room][data-r=fight]').count()===1,'shrine feed adds corruption, then the floor still has to be fought');
 await pg.click('[data-act=room][data-r=fight]');await pg.waitForTimeout(100);
-await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.floorDone()});await pg.waitForTimeout(100);await pg.click('[data-act=pick]');await pg.click('[data-act=go]');await pg.waitForTimeout(300);
+await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(100);await pg.click('[data-act=pick]');await pg.click('[data-act=go]');await pg.waitForTimeout(300);
 ok(await pg.evaluate(()=>T.g.floor===4&&T.g.en.length+T.g.spawnQ.length>0&&T.g.mode==='play'),'Gary floor starts');
 // win
-await pg.evaluate(()=>{T.g.kills=40;T.g.garyDead=true;T.g.en=[];T.g.spawnQ=[];T.floorDone()});await pg.waitForTimeout(200);
+await pg.evaluate(()=>{T.g.kills=40;T.g.garyDead=true;T.g.en=[];T.g.spawnQ=[];T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(200);
 const r1=await pg.evaluate(()=>T.store.rust);ok(r1>140,'win pays rust: '+r1);
 await pg.screenshot({path:'n_win.png'});
 // game over path
