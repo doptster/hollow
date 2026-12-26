@@ -8,7 +8,7 @@ import {hide,renderSide,startRun} from './ui.js';
 const ALL=WEARERS.concat(EXTRA),CLS=Object.keys(CL),LIST=[...ALL].sort((a,b)=>CLS.indexOf(a.cls)-CLS.indexOf(b.cls)),FL=['1','2','3','4','5 Gary','6','7','8','9 Landlord'];
 const opt={safe:false,arm:false,fps:true},pics={};let gems=null,open=false,was=false,next=null,arm0=null,shown=0;
 const CSS=`#tstB{position:absolute;right:6px;top:68px;z-index:70;min-height:44px;padding:0 12px;border-radius:22px;border:2px solid rgba(255,255,255,.3);background:rgba(20,14,25,.82);color:#5fe3c0;font:800 14px Nunito,sans-serif;cursor:pointer}.ov.on~#tstB{top:6px;right:16px}
-#tstF{position:absolute;left:8px;top:74px;z-index:2;pointer-events:none;font:800 13px/1.3 Nunito,sans-serif;color:#fff;background:rgba(20,14,25,.6);border-radius:8px;padding:4px 8px}
+#tstF{position:absolute;left:6px;top:5px;z-index:2;pointer-events:none;font:800 13px/1.3 Nunito,sans-serif;color:#fff;background:rgba(20,14,25,.6);border-radius:8px;padding:4px 8px}
 #tst{position:absolute;inset:0;z-index:80;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(20,14,25,.97);color:#f7efe3;padding:12px;font:700 14px/1.35 Nunito,sans-serif;text-align:left}#tst[hidden],#tstF[hidden],#tstB[hidden]{display:none}
 #tst header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#140e19;margin:-12px -12px 8px;padding:10px 12px;z-index:1}#tst h2{margin:0;font:900 20px/1.2 Nunito,sans-serif;color:#f7efe3}#tst h3{margin:16px 0 8px;font:900 16px/1.2 Nunito,sans-serif;color:#f7efe3}
 #tst button{font:800 14px/1.2 Nunito,sans-serif;color:#f7efe3;background:#2a1c40;border:2px solid #4b3a66;border-radius:12px;min-height:44px;padding:6px 10px;cursor:pointer}#tst button[aria-pressed=true]{border-color:#5fe3c0;background:#1d3a38}#tst button:focus-visible,#tstB:focus-visible{outline:3px solid #5fe3c0;outline-offset:2px}
@@ -42,7 +42,7 @@ export function installTester(){
   close()};
  addEventListener('keydown',e=>{if(open&&e.code==='Escape'){e.stopImmediatePropagation();close()}},true);
  let t0=performance.now(),last=t0,n=0,slow=0,G=null;
- const tick=t=>{requestAnimationFrame(tick);n++;slow=Math.max(slow,t-last);last=t;if(t-t0>=1000){const V=window.V3,q=V&&view.on?', '+['low','medium','high'][V.tier]+' detail':'';F.innerHTML=`${Math.round(n*1000/(t-t0))} frames a second${q}<br>slowest frame ${Math.round(slow)} ms`;t0=t;n=slow=0}
+ const tick=t=>{requestAnimationFrame(tick);n++;slow=Math.max(slow,t-last);last=t;if(t-t0>=1000){const V=window.V3,q=V&&view.on?' · '+['low','medium','high'][V.tier]:'';F.textContent=`${Math.round(n*1000/(t-t0))} fps${q} · slowest ${Math.round(slow)} ms`;t0=t;n=slow=0}
   B.hidden=open;F.hidden=!opt.fps||open||ov.classList.contains('on');if(G!==g){G=g;arm0=null}
   if(open){g.paused=true;if(view.on&&view.portrait&&shown<LIST.length){const w=LIST[shown++];try{pics[w.n]=view.portrait(w)}catch(e){}const i=D.querySelector(`[data-w="${ALL.indexOf(w)}"] i`);if(i&&pics[w.n]){const m=new Image;m.alt='';m.src=pics[w.n];i.replaceWith(m)}}return}
   if(gems&&g.mode!=='title'&&g.gems){g.gems=gems;gems=null}

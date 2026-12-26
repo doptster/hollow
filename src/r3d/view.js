@@ -12,7 +12,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { ALLY, MON } from './poses.js';
 import { BEAM, CRACK, DASH, DISC, DOT, FEATHER, FLAME, GAP, GLOW, HIT, LANE, PUFF, Quads, RING, RUNE, SHADE, STAR, SWING, SWIRL, WEB, rgb } from './fx.js';
 import { fontsReady } from './floor.js';
-import { HX, HZ, K, buildRoom, dropRoom, themeFor, wx, wz } from './room.js';
+import { HX, HZ, K, bakeFloor, buildRoom, dropRoom, themeFor, wx, wz } from './room.js';
 
 const { sin, cos, PI, abs, min, max, hypot, atan2, exp } = Math, TAU = PI * 2, RM = () => store.reduceMotion;
 const CFX = { crusader: '#f2d46b', assassin: '#b9a2ff', cleric: '#fff1a8', ranger: '#c7ef7a', bard: '#ff9ccf', necro: '#7dffa0', mage: '#8fd8ff', berserker: '#ff8a66', goose: '#ffd27a' }, EL = { fire: 0xff7a2e, frost: 0x7fdcff, storm: 0xffe14a, venom: 0x8fdc5a, shadow: 0xa77bff, blood: 0xff4d6a, iron: 0xb9c9d9, blade: 0xff9f5a, holy: 0xffd76a };
@@ -22,6 +22,8 @@ const PITCH = .92, HERO = 1.08, hsh = n => { const s = sin(n * 127.1) * 43758.54
 const lerpA = (a, b, t) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return a + d * t; };
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 
+// the quality steps: sharpness (canvas pixels per screen pixel, never more than the screen has), then detail
+const LV = [[2, 2], [1.7, 2], [1.45, 1], [1.25, 1], [1, 1], [1, 0]];
 const OHNO = ['Barely used.', 'Oh well. Next!', 'It was like that when I got here.', 'Five stars. Would wear again.', 'Nobody look at me.', 'They knew the risks. Probably.', 'Finders, keepers.'];
 
 export class View {
@@ -33,7 +35,8 @@ export class View {
     this.hl = new THREE.PointLight(0xffd9a0, 0, 7, 1.6); this.tl = [0, 1, 2, 3].map(() => new THREE.PointLight(0xffa445, 9, 8.5, 1.5)); this.scene.add(this.hemi, this.sun, this.sun.target, this.hl, ...this.tl);
     this.white = new THREE.Color(1, 1, 1); this.fx = new Quads(1800, 5); this.ground = new Quads(700, 2); this.ground.mesh.material.polygonOffsetFactor = -3; this.scene.add(this.fx.mesh, this.ground.mesh);
     this.things = {}; for (const k in THINGS) { const t = this.things[k] = new Things(THINGS[k](), k === 'grave' || k === 'ice' ? 40 : k === 'orb' || k === 'sun' || k === 'snow' || k === 'shield' || k === 'saw' ? 8 : 90); this.scene.add(t.group); }
-    this.T = {}; this.pool = {}; this.act = new Map(); this.dead = []; this.hero = null; this.heroes = new Map(); this.room = null; this.lastT = 0; this.zoom = 0; this.foc = new THREE.Vector3(); this.kick = 0; this.orbit = 0; this.w = this.h = 0; this.tier = 2; this.slow = 0; this.ft = 16; this.frames = 0; this.mon3 = 0;
+    this.T = {}; this.pool = {}; this.act = new Map(); this.dead = []; this.hero = null; this.heroes = new Map(); this.room = null; this.lastT = 0; this.zoom = 0; this.foc = new THREE.Vector3(); this.kick = 0; this.orbit = 0; this.w = this.h = 0; this.tier = 2; this.ft = 16; this.mon3 = 0; this.lv = 0; this.q = { d: [], best: 0, from: 0, at: 0, off: false }; if (store.gfxl > 0 && store.gfxl < LV.length) this.level(store.gfxl);
+    canvas.addEventListener('webglcontextrestored', () => { this.rk = null; });
     this.POSE = poseBite; this.cast9 = WEARERS.slice(0, 9); view.portrait = w => { try { return this.portrait(w); } catch { return ''; } }; this.frameCam(); view.ground = (x, y) => this.unproject(x, y); view.at = (x, y) => view.on ? this.project(x, y, .8) : [x, y]; this.warm();
   }
   // bake the templates a few at a time so the first fights do not stutter
@@ -63,11 +66,21 @@ export class View {
     if (sk) { c.position.x += (Math.random() - .5) * sk; c.position.y += (Math.random() - .5) * sk; v2.x += (Math.random() - .5) * sk; } c.lookAt(v2); if (sk) c.rotation.z += (Math.random() - .5) * sk * .06; c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
   }
   // ---------- rooms ----------
-  setRoom() { const fl = g.mode === 'title' ? 0 : g.floor, key = fl; if (this.room && this.rk === key) return; if (this.room) dropRoom(this.room); this.rk = key; const t = themeFor(fl, EB()), r = this.room = buildRoom(t, fl + 1); this.scene.add(r.group); this.hemi.color.setHex(t.sky).lerp(this.white ||= new THREE.Color(1, 1, 1), .55); this.hemi.groundColor.setHex(t.gnd); this.sun.color.setHex(t.sun); this.tl.forEach((l, i) => { l.color.setHex(t.fl); l.position.set(...r.lights[i]); }); this.scene.background.setHex(t.grout).lerp(new THREE.Color(0x120c17), .6).multiplyScalar(.5); this.open = 0; }
-  // ---------- quality: drop shadows and resolution when frames take too long ----------
-  resize() { const w = cv.clientWidth || 360, dpr = min(devicePixelRatio || 1, this.tier === 2 ? 2 : this.tier === 1 ? 1.5 : 1.15), k = w + '|' + dpr; if (k === this.rkS) return; this.rkS = k; this.R.setPixelRatio(dpr); this.R.setSize(w, Math.round(w * H / W), false); }
-  quality(now) { const d = now - (this.ln || now); this.ln = now; if (store.gfxq || d <= 0 || d > 250) return; this.ft += (d - this.ft) * .04; if (++this.frames < 150) return; if (this.ft > 24 && this.tier > 0) { this.setTier(this.tier - 1); } }
-  setTier(t) { this.tier = t; this.frames = 0; this.ft = 16; this.sun.castShadow = t > 0; const s = t === 2 ? [1024, 1536] : [512, 768]; if (this.sun.shadow.mapSize.x !== s[0]) { this.sun.shadow.mapSize.set(...s); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } this.tl.forEach((l, i) => l.visible = t === 2 || (t === 1 && i > 1)); }
+  setRoom() { const fl = g.mode === 'title' ? 0 : g.floor, key = fl; if (this.room && this.rk === key) return; if (this.room) dropRoom(this.room); this.rk = key; const t = themeFor(fl, EB()), r = this.room = buildRoom(t, fl + 1); this.scene.add(r.group); this.hemi.color.setHex(t.sky).lerp(this.white ||= new THREE.Color(1, 1, 1), .55); this.hemi.groundColor.setHex(t.gnd); this.sun.color.setHex(t.sun); this.tl.forEach((l, i) => { l.color.setHex(t.fl); l.position.set(...r.lights[i]); }); this.scene.background.setHex(t.grout).lerp(new THREE.Color(0x120c17), .6).multiplyScalar(.5); this.open = 0; this.light(r); this.better(); }
+  light(r) { bakeFloor(this.R, r, [this.hemi, this.sun, ...this.tl]); }
+  // ---------- quality: aims for 60 frames a second by lowering the resolution in small steps, and shadows last ----------
+  resize() { const w = cv.clientWidth || 360, dpr = min(devicePixelRatio || 1, LV[this.lv][0]), k = w + '|' + dpr; if (k === this.rkS) return; this.rkS = k; this.R.setPixelRatio(dpr); this.R.setSize(w, Math.round(w * H / W), false); }
+  // Every 40 frames: too slow on average (the worst tenth left out) means one step down. If even the last step is no faster,
+  // the picture was never the cause (a phone in low power mode shows 30 at most), so the first step comes back for good.
+  quality(now) {
+    const d = now - (this.ln || now), q = this.q; this.ln = now; if (store.gfxq || q.off || d <= 0 || d > 250 || g.paused || (g.mode !== 'play' && g.mode !== 'title')) return; q.d.push(d); if (q.d.length < 40) return;
+    const a = q.d.sort((x, y) => x - y).slice(0, 36), ms = a.reduce((x, y) => x + y) / 36; q.d = []; this.ft = ms; if (ms < 18.6) { q.from = 0; return; }
+    if (!q.from) { q.from = ms; q.at = this.lv; } q.best = max(q.best, min(this.lv + 1, LV.length - 1)); if (this.lv < LV.length - 1) this.level(this.lv + 1); else if (ms > q.from * .88) { this.level(q.at); q.off = true; }
+  }
+  // a new room is a good moment to try one step sharper, unless that step has already proved too slow
+  better() { const q = this.q; if (this.lv > 0 && this.lv - 1 >= q.best && !store.gfxq) this.level(this.lv - 1); q.d = []; }
+  level(n) { this.lv = n; store.gfxl = n; if (LV[n][1] !== this.tier) this.setTier(LV[n][1]); this.q.d = []; }
+  setTier(t) { this.tier = t; this.sun.castShadow = t > 0; const s = t === 2 ? [1024, 1536] : [512, 768]; if (this.sun.shadow.mapSize.x !== s[0]) { this.sun.shadow.mapSize.set(...s); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } }
   // ---------- one rig in place ----------
   place(r, x, z, h, face, s) { r.at.set(x, h, z); r.root.rotation.y = face; if (typeof s === 'number') r.root.scale.setScalar(s); }
   actor(o, k) { let A = this.act.get(o); if (!A) { A = { k, r: this.take(k), T: 0, off: hsh(this.act.size + o.x) * TAU, ph: hsh(o.y) * 6, mv: 0, bite: 0, shot: 0, face: 0, x: o.x, y: o.y, cd: o.cd, mode: o.mode, new: 1 }; this.act.set(o, A); } A.seen = this.fn; return A; }
@@ -80,10 +93,10 @@ export class View {
     this.camera(dt || .016, T); this.fx.end(); this.ground.end(); for (const k in this.things) this.things[k].end(); this.R.render(this.scene, this.cam); this.overlay();
   }
   scenery(T, dt) {
-    const r = this.room; if (r.wet && fontsReady()) { r.wet = false; r.art.userData.repaint(); } if (r.art) { const m = r.art.material, busy = g.mode === 'play' && g.en.some(e => !e.dead) && g.t > 3; m.opacity += ((busy ? .5 : 1) - m.opacity) * .03; }
+    const r = this.room; if (r.wet && fontsReady()) { r.wet = false; r.art.userData.repaint(); this.light(r); } if (r.art) { const m = r.litU.uMix, busy = g.mode === 'play' && g.en.some(e => !e.dead) && g.t > 3; m.value += ((busy ? .5 : 1) - m.value) * .03; r.litU.uLamp.value.copy(this.hl.position); r.litU.uLampC.value.copy(this.hl.color).multiplyScalar(this.hl.intensity); }
     const t = r.theme, fx = this.fx, gr = this.ground, rm = RM();
     r.flames.forEach(f => { const n = rm ? 1 : .9 + .1 * sin(T * 11 + f.o) + .06 * sin(T * 23 + f.o * 2); fx.add(FLAME, f.x, f.y + .32 * f.s, f.z, .3 * f.s, .42 * f.s * n, t.fl, 1, 0, 0, f.o); if (f.s > .6) fx.add(GLOW, f.x, f.y + .25, f.z, 1.5 * f.s * n, 1.5 * f.s * n, t.fl, .3); });
-    if (this.tier === 2 || this.tier === 1) this.tl.forEach((l, i) => l.intensity = 13 * (rm ? 1 : .92 + .08 * sin(T * 9 + i * 2) + .05 * sin(T * 21 + i)));
+    this.tl.forEach((l, i) => l.intensity = 13 * (rm ? 1 : .92 + .08 * sin(T * 9 + i * 2) + .05 * sin(T * 21 + i)));
     if (this.tier > 0) r.glints.forEach((q, i) => { const k = (T * .6 + i * .37) % 1; q[3] ? fx.add(GLOW, q[0], q[1], q[2], .45, .45, q[3], .3 + .12 * sin(T * 2 + i)) : k < .3 && fx.add(STAR, q[0] + sin(i * 9) * .25, q[1] + .1, q[2], .16 * sin(k / .3 * PI), .16 * sin(k / .3 * PI), 0xfff3c4, 1); });
     for (const [x, z, s, a] of r.pools || []) { gr.add(DISC, x, .02, z, s, s * .72, 0x2f8fa0, .55, 1, a, 1); const k = (T * .35 + a) % 1; gr.add(RING, x + sin(a * 7) * s * .3, .03, z, s * .5 * k, s * .36 * k, 0xbff4ff, .5 * (1 - k), 1, 0, .1, 1); }
     for (const [x, y, z, s] of r.shafts) fx.add(BEAM, x - s * .5, y - .6, z + 1.2, 1.3, 2.4, 0xffd8a8, .16, 0, s * .5);
