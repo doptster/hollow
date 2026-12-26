@@ -82,7 +82,7 @@ export class View {
   level(n) { this.lv = n; store.gfxl = n; if (LV[n][1] !== this.tier) this.setTier(LV[n][1]); this.q.d = []; }
   setTier(t) { this.tier = t; this.sun.castShadow = t > 0; const s = t === 2 ? [896, 1344] : [512, 768]; if (this.sun.shadow.mapSize.x !== s[0]) { this.sun.shadow.mapSize.set(...s); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } }
   // ---------- one rig in place ----------
-  place(r, x, z, h, face, s) { r.at.set(x, h, z); r.root.rotation.y = face; if (typeof s === 'number') r.root.scale.setScalar(s); }
+  place(r, x, z, h, face, s) { r.at.set(x, h, z); r.root.rotation.set(0, face, 0); /* also clears the tilt a death or title scene left behind */ if (typeof s === 'number') r.root.scale.setScalar(s); }
   actor(o, k) { let A = this.act.get(o); if (!A) { A = { k, r: this.take(k), T: 0, off: hsh(this.act.size + o.x) * TAU, ph: hsh(o.y) * 6, mv: 0, bite: 0, shot: 0, face: 0, x: o.x, y: o.y, cd: o.cd, mode: o.mode, new: 1 }; this.act.set(o, A); } A.seen = this.fn; return A; }
   // ---------- the frame ----------
   frame(now) {
