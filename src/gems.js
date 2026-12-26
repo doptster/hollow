@@ -15,7 +15,7 @@ export const GEMS={
  storm:{n:'Lightning',col:'#ffe14a',line:'Every third hit sends lightning on to other monsters.',top:'This skill calls a 3 s lightning storm'},
  venom:{n:'Venom',col:'#8fdc5a',line:'Your hits poison. Poisoned monsters burst into a cloud when they die.',top:'Bursts give monsters nearby full poison'},
  shadow:{n:'Shadow',col:'#a77bff',line:'After this skill your next attacks are ambushes: sure critical hits for far more damage.',top:'Every ambush also throws a ring of blades'},
- blood:{n:'Blood',col:'#ff4d6a',line:'Your hits draw blood: extra damage and a little healing. Every kill heals you more.',top:'Every eighth kill starts a 4 s frenzy'},
+ blood:{n:'Blood',col:'#ff4d6a',line:'Your hits draw blood: extra damage and a little healing. Every kill heals you more.',top:'Every 16th kill starts a 4 s frenzy'},
  iron:{n:'Iron',col:'#b9c9d9',line:'You take less damage, and what is blocked hits back at everything close to you.',top:'Hitting back reaches twice as far and stuns'},
  blade:{n:'Blade',col:'#ff9f5a',line:'You attack faster. Swings reach further, and shots go through a monster.',top:'Every third attack throws a cutting wave'},
  holy:{n:'Holy',col:'#ffd76a',line:'Every eighth hit lights holy ground: it burns monsters and heals you.',top:'Holy ground follows you'}};
@@ -79,7 +79,7 @@ const call=id=>(k,base)=>base({g:id,k});// the third skills know their gem versi
 const shots=(base,f)=>{const n=g.ps.length;base();for(const s of g.ps.slice(n))f(s)};
 // something that follows a moment later, as strong as the skill was, unless the wearer is gone by then
 const then=(t,f)=>{const w=g.pow,who=p.w;later(t,()=>{if(p.w===who&&g.mode==='play')withPow(w,f)})};
-const cone=()=>{const a=aimA();return g.en.filter(e=>!e.dead&&!e.under&&Math.hypot(e.x-p.x,e.y-p.y)<135+e.r&&angd(Math.atan2(e.y-p.y,e.x-p.x),a)<.7)};// what Power Chord reaches
+const cone=()=>{const a=aimA();return g.en.filter(e=>!e.dead&&!e.under&&Math.hypot(e.x-p.x,e.y-p.y)<150+e.r&&angd(Math.atan2(e.y-p.y,e.x-p.x),a)<.7)};// what Power Chord reaches
 export const TWIST={
  'Frost Nova':{
   fire:{n:'Flame Nova',d:'Fire instead of ice: heavy damage all round you, and everything burns',f:k=>{ring(p.x,p.y,105,C('fire'));ring(p.x,p.y,70,'#ffb347');flames(p.x,p.y,92,1.4);for(const e of inR(105)){if(ev())e.vuln=3;hit(e,D('fire')*(1+.5*k),false,1.8);ignite(e,4)}}},
@@ -236,7 +236,7 @@ export function gemKill(e){if(!p.w||!g.gems[0]&&!g.gems[1])return;const cold=e.f
  if(gemLv('frost')&&cold){const k=gk('frost');ring(e.x,e.y,62,C('frost'));burst(e.x,e.y,'#e4fbff',22,240);later(.06,()=>{for(const o of near(e.x,e.y,62,e)){hit(o,D('frost')*.8*k,false,.4);if(top('frost'))freeze(o,1.2);else o.chl=(o.chl||0)+2}})}
  if(both('frost','storm')&&cold)chain(e,3,D('storm')*.6*gk('storm'));
  if(gemLv('venom')&&e.pois>0){const k=gk('venom');burst(e.x,e.y,C('venom'),14,140);puddle(e.x,e.y,30+5*k,D('venom')*.22*k);if(top('venom'))for(const o of near(e.x,e.y,72,e)){hit(o,D('venom')*.4*k,false,.2);poison(o,5)}}
- if(gemLv('blood')){sip(e,maxHp()*.014*gk('blood'));if(top('blood')&&++g.gc.kills>=8){g.gc.kills=0;p.frenzy=Math.max(p.frenzy,4);ring(p.x,p.y,80,C('blood'));txt(p.x,p.y-40,'FRENZY',C('blood'))}}
+ if(gemLv('blood')){sip(e,maxHp()*.014*gk('blood')*(e.w||1));if(top('blood')&&++g.gc.kills>=16){g.gc.kills=0;p.frenzy=Math.max(p.frenzy,4);ring(p.x,p.y,80,C('blood'));txt(p.x,p.y-40,'FRENZY',C('blood'))}}
  if(both('shadow','blood'))p.amb=Math.min(6,(p.amb||0)+1)}
 export function puddle(x,y,r,d){const c=g.clouds.find(c=>!c.holy&&!c.fire&&Math.hypot(c.x-x,c.y-y)<r*.6);if(c){c.t=Math.max(c.t,2);c.d=Math.max(c.d,d);c.r=Math.max(c.r,r);return}g.clouds.push({x,y,r,d,t:2.2,tick:0});if(g.clouds.length>10)g.clouds.shift()}
 // Iron: called when something is blocked (skill, shield or the gem itself)

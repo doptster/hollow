@@ -12,7 +12,7 @@ const live=()=>g.en.filter(e=>!e.dead&&!e.under),dist=(a,b)=>Math.hypot(a.x-b.x,
 const nobody=()=>{p.scd[2]=.6;txt(p.x,p.y-28,'Nobody near','#ffffff')};
 
 // ---- Mage: a slow orb that rolls at the biggest crowd ----
-const ORB={v:105,r:26,life:2.8,tick:.3};
+const ORB={v:105,r:32,life:2.8,tick:.3};
 function crowd(){let b=null,bs=-1e9;const L=live();for(const e of L){const s=L.filter(o=>dist(o,e)<80).length*90-dist(e,p);if(s>bs){bs=s;b=e}}return b}
 export function spellOrb({g:el,k=1}={}){const t=crowd(),a=t?Math.atan2(t.y-p.y,t.x-p.x):p.face;p.face=a;
  for(let i=0;i<(ev()?2:1);i++){const b=a+i*Math.PI;g.orbs.push({k:'orb',tw:el,gk:k,x:p.x+Math.cos(b)*16,y:p.y+Math.sin(b)*16,vx:Math.cos(b)*ORB.v,vy:Math.sin(b)*ORB.v,r:ORB.r,t:0,roll:0,tick:0,zap:0,met:[],d:dmg()*.6,gd:el?D(el):0})}}
@@ -30,8 +30,8 @@ function orbStep(o,dt){o.t+=dt;o.roll+=ORB.v*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x
 export function backstab({g:el,k=1}={}){if(!nearest(300))return nobody();
  const home={x:p.x,y:p.y},who=p.w,w=g.pow,L=live().sort((a,b)=>dist(a,p)-dist(b,p)),M=[3];if(ev())M.push(3);if(el==='shadow')for(let i=0;i<4;i++)M.push(.28*k*pw('shadow'));
  const ok=()=>p.w===who&&g.mode==='play',stab=(e,m)=>{if(!ok())return;if(e.dead||e.under){e=nearest(300);if(!e)return}
-  const a=Math.atan2(e.y-p.y,e.x-p.x);burst(p.x,p.y,'#8a63c4',10,110);p.x=clamp(e.x+Math.cos(a)*(e.r+16),X0+10,X1-10);p.y=clamp(e.y+Math.sin(a)*(e.r+16),Y0+12,Y1-10);p.face=a+Math.PI;p.act=1;ring(e.x,e.y,26,el==='venom'?'#8fdc5a':el==='blood'?'#ff4d6a':'#a77bff');
-  withPow(w,()=>{hit(e,dmg()*m,true,.3);onHit(e);if(e.dead)return;e.pois=Math.min(5,(e.pois||0)+1);e.poisT=4;e.poisD=Math.max(e.poisD||0,dmg()*.35);
+  const a=Math.atan2(e.y-p.y,e.x-p.x);burst(p.x,p.y,'#8a63c4',10,110);p.x=clamp(e.x+Math.cos(a)*(e.r+16),X0+10,X1-10);p.y=clamp(e.y+Math.sin(a)*(e.r+16),Y0+12,Y1-10);p.face=a+Math.PI;p.act=1;ring(e.x,e.y,55,el==='venom'?'#8fdc5a':el==='blood'?'#ff4d6a':'#a77bff');
+  withPow(w,()=>{for(const o of near(e.x,e.y,55,e))hit(o,dmg()*m*.4,false,.4);hit(e,dmg()*m,true,.3);onHit(e);if(e.dead)return;e.pois=Math.min(5,(e.pois||0)+1);e.poisT=4;e.poisD=Math.max(e.poisD||0,dmg()*.35);
    if(el==='venom')poison(e,5);if(el==='blood'&&!isB(e)&&e.hp<e.max*.25)hit(e,e.hp+1,true,.3)});
   if(el==='venom')withPow(w,()=>{puddle(e.x,e.y,46+4*k,D('venom')*.3*k);for(const o of near(e.x,e.y,46))poison(o,2)});
   if(el==='blood'){sip(e,maxHp()*.025*k);if(e.dead)p.scd[2]=Math.min(p.scd[2],1.5)}};
@@ -40,13 +40,13 @@ export function backstab({g:el,k=1}={}){if(!nearest(300))return nobody();
 
 // ---- Crusader: a shield that bounces from monster to monster, or off you and back when there is only one ----
 export function shieldToss({g:el,k=1}={}){const t=nearest(320);if(!t)return nobody();p.face=Math.atan2(t.y-p.y,t.x-p.x);
- g.orbs.push({k:'shield',tw:el,gk:k,x:p.x,y:p.y,vx:0,vy:0,t:0,n:3+(ev()?3:0)+(el==='blade'?3:0),v:el==='blade'?540:430,d:dmg()*.6,gd:el?D(el):0,tg:t,last:null,seen:[],cut:[]})}
+ g.orbs.push({k:'shield',tw:el,gk:k,x:p.x,y:p.y,vx:0,vy:0,t:0,n:5+(ev()?3:0)+(el==='blade'?3:0),v:el==='blade'?640:540,d:dmg()*.6,gd:el?D(el):0,tg:t,last:null,seen:[],cut:[]})}
 const again=(o,from,r)=>live().filter(e=>e!==o.last&&dist(e,from)<r).sort((a,b)=>o.seen.filter(x=>x===a).length-o.seen.filter(x=>x===b).length||dist(a,from)-dist(b,from))[0]||null;
 function shieldStep(o,dt){o.t+=dt;if(o.tg&&(o.tg.dead||o.tg.under))o.tg=again(o,o,200);
  const q=o.tg||p,dx=q.x-o.x,dy=q.y-o.y,l=Math.hypot(dx,dy)||1,s=Math.min(l,o.v*dt);o.vx=dx/l*o.v;o.vy=dy/l*o.v;o.x+=dx/l*s;o.y+=dy/l*s;
  if(o.tw==='blade')for(const e of near(o.x,o.y,14))if(e!==o.tg&&e!==o.last&&!o.cut.includes(e)){o.cut.push(e);hit(e,o.d*.5,false,.1);gemHit(e,o)}
  if(l-s>(o.tg?o.tg.r+6:12)&&o.t<6)return;
- if(o.tg&&o.t<6){const e=o.tg;o.n--;o.last=e;o.seen.push(e);o.cut=[];ring(e.x,e.y,28,'#ffe08a');hit(e,o.d,false,.4);gemHit(e,o);e.stun=Math.max(e.stun||0,isB(e)?.1:.25);
+ if(o.tg&&o.t<6){const e=o.tg;o.n--;o.last=e;o.seen.push(e);o.cut=[];ring(e.x,e.y,28,'#ffe08a');hit(e,o.d*(o.seen.length>1&&o.seen.every(q=>q===e)?.5:1),false,.4);gemHit(e,o);e.stun=Math.max(e.stun||0,isB(e)?.1:.25);
   if(o.tw==='iron'){ring(e.x,e.y,55,'#b9c9d9');g.shake=Math.max(g.shake,4);for(const b of near(e.x,e.y,55,e)){hit(b,o.gd*.25*o.gk,false,.4);b.stun=Math.max(b.stun||0,isB(b)?.1:.35)}}
   if(o.tw==='holy'){ground(e.x,e.y,34,1.6)}
   o.tg=o.n>0?again(o,o,200):null;return}
@@ -104,7 +104,7 @@ function eggStep(o,dt){o.t+=dt;if(o.t<1.1)return;o.dead=1;g.shake=Math.max(g.sha
 
 // ---- Cleric: a church bell on the crowd ----
 const FALL=.5;
-export function fallingBell({g:el,k=1}={}){const t=spot();if(!t)return nobody();p.face=Math.atan2(t.y-p.y,t.x-p.x);const[x,y]=inside(t.x,t.y);add({k:'bell',tw:el,gk:k,x,y,r:72,n:0,max:ev()?2:1,d:dmg()*1.6,ring:0});if(el==='iron'){p.bulw=Math.max(p.bulw,1.1+.25*k);ring(p.x,p.y,40,'#b9c9d9')}}
+export function fallingBell({g:el,k=1}={}){const t=spot();if(!t)return nobody();p.face=Math.atan2(t.y-p.y,t.x-p.x);const[x,y]=inside(t.x,t.y);add({k:'bell',tw:el,gk:k,x,y,r:84,n:0,max:ev()?2:1,d:dmg()*1.6,ring:0});if(el==='iron'){p.bulw=Math.max(p.bulw,1.1+.25*k);ring(p.x,p.y,40,'#b9c9d9')}}
 function bellStep(o,dt){o.t+=dt;if(o.n<o.max&&o.t>=FALL){o.t=0;o.n++;if(o.n<o.max)o.t=.05;g.shake=Math.max(g.shake,7);boom(o.x,o.y,o.r,o.d,null,'#fff3a0');
   for(const e of near(o.x,o.y,o.r)){if(e.type==='skel')hit(e,o.d,false,0);stun(e,1)}if(o.tw==='holy'){ground(o.x,o.y,85,5);for(const e of near(o.x,o.y,85))hit(e,o.gd*.6*o.gk,false,0)};if(o.tw==='fire')flames(o.x,o.y,64,2);return}
  if(o.n<o.max)return;if(o.tw==='fire'&&o.ring<3&&o.t>=.4){o.t=0;o.ring++;boom(o.x,o.y,o.r+6,o.gd*.28*o.gk,null,'#ff7a2e');for(const e of near(o.x,o.y,o.r))e.burn=Math.max(e.burn||0,3);return}

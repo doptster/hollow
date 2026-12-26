@@ -41,7 +41,7 @@ ok(mm.lonely>=0,'a hidden mimic wakes on its own once the rest of the room is de
 const rc=await pg.evaluate(new Function(setup+`T.spawnE('mole');const e=g.en[0];e.up=0;step(2);const cleared=g.door;return{cleared,under:g.under.length}`));
 ok(!rc.cleared&&rc.under===1,'the door stays shut while a mole is underground');
 // they all die and drop scrap
-const dd=await pg.evaluate(new Function(setup+`const out={};for(const t of['beetle','mole','acolyte','mimic']){g.en=[];g.under=[];g.drops=[];T.spawnE(t);const e=g.en[0]||g.under[0];if(e.under){e.under=0;g.under=[];g.en=[e]}T.hit(e,1e9,false);out[t]=g.drops.some(d=>d.k==='coin')}return out`));
+const dd=await pg.evaluate(new Function(setup+`const out={};for(const t of['beetle','mole','acolyte','mimic']){g.en=[];g.under=[];g.drops=[];T.spawnE(t);const e=g.en[0]||g.under[0];if(e.under){e.under=0;g.under=[];g.en=[e]}e.w=1;T.hit(e,1e9,false);out[t]=g.drops.some(d=>d.k==='coin')}return out`));
 ok(Object.values(dd).every(Boolean),'every new monster dies and drops scrap ('+JSON.stringify(dd)+')');
 // Endless Descent mixes them in; Act 1 floors do not
 const fl=await pg.evaluate(()=>{const types=i=>T.floorAt(i).sp.map(s=>s[0]);const act1=[0,1,2,3,4].flatMap(types);const deep=types(5);return{act1:act1.some(t=>['beetle','mole','acolyte','mimic'].includes(t)),deep}});
