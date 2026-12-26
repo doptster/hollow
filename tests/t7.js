@@ -8,7 +8,7 @@ const r=await pg.evaluate(()=>{const out={};for(const cls of ['crusader','assass
  out[cls]={shotsPerCast:maxPs,clouds,swR,kills:g.kills}}return out});
 for(const[k,v]of Object.entries(r))console.log(k.padEnd(10),JSON.stringify(v));
 ok(r.mage.shotsPerCast>=4&&r.ranger.shotsPerCast>=4&&r.bard.shotsPerCast>=4&&r.necro.shotsPerCast>=3,'multi-shot at weapon level 3');
-ok(r.assassin.clouds>0,'assassin poison clouds');ok(r.crusader.swR===82,'crusader reach 82');ok(r.berserker.swR===72,'berserker radius 72');
+ok(r.assassin.clouds>0,'assassin poison clouds');ok(r.crusader.swR===88,'crusader reach 88');ok(r.berserker.swR===80,'berserker radius 80');
 // auto-advance
 const adv=await pg.evaluate(()=>{T.store.diff='easy';T.newRun();const g=T.g;g.en=[];g.spawnQ=[];g.drops.push({x:60,y:60,k:'coin',v:5,t:0});const s0=g.scrap;let t=0;while(g.mode==='play'&&t<3){T.update(1/60);t+=1/60}return{mode:g.mode,t:+t.toFixed(2),scrap:g.scrap-s0,floor:g.floor}});
 ok(adv.mode==='between'&&adv.t<1.6&&adv.scrap>=5,'auto-advance after clear in '+adv.t+'s, coins collected: '+adv.scrap);

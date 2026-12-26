@@ -11,7 +11,7 @@ import {$,clamp,cv,exportSave,importSave,logEl,ov,pick,save,shuffle,store,view} 
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function show(html){ov.innerHTML='<div class="box">'+html+'</div>';ov.classList.remove('t3');ov.classList.add('on');const b=ov.querySelector('.btn');b&&b.focus({preventScroll:true})}
 export function hide(){ov.classList.remove('on','t3');ov.innerHTML=''}
-export function payRust(won){const A=g.act2base;const r=A?Math.round(((g.floor-A.floor)*6+Math.floor((g.kills-A.kills)/4)+(g.landlordDead?40:0)+(won?40:0))*D().rust*1.5):Math.round((g.floor*6+Math.floor(g.kills/4)+(g.garyDead?25:0)+(won?30:0))*D().rust);store.rust+=r;save();return r}
+export function payRust(won){const A=g.act2base;const r=A?Math.round(((g.floor-A.floor)*6+Math.floor((g.kills-A.kills)/8)+(g.landlordDead?40:0)+(won?40:0))*D().rust*1.5):Math.round((g.floor*6+Math.floor(g.kills/8)+(g.garyDead?25:0)+(won?30:0))*D().rust);store.rust+=r;save();return r}
 // Shop and Shrine are side rooms: they don't count as a floor. Leaving one goes back to the doors for the same floor,
 // now offering only the ways down into it (Fight or Elite).
 export function leaveRoom(){g.doorOpts={floor:g.floor,r:shuffle(['fight','elite']),side:g.room};showDoors()}
