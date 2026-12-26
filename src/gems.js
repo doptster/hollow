@@ -8,6 +8,7 @@
 import {aimA,isB,inR,SK,ROMAN} from './data.js';
 import {boom,burst,dmg,g,hit,maxHp,melee,nearest,offers,p,pshot,txt,withPow} from './game.js';
 import {angd,pick,shuffle} from './state.js';
+import {mend} from './own.js';
 
 export const GEMS={
  fire:{n:'Fire',col:'#ff7a2e',line:'Your hits burn. A burning monster passes the fire on when it dies.',top:'Burning monsters explode when they die'},
@@ -38,7 +39,7 @@ export const pw=id=>POW[id]*(p.w&&FIT[p.w.cls]&&FIT[p.w.cls][id]||1),D=id=>dmg()
 
 const later=(t,f)=>g.timers.push({t,f});
 export const near=(x,y,r,not)=>g.en.filter(e=>e!==not&&!e.dead&&!e.under&&Math.hypot(e.x-x,e.y-y)<r+e.r);
-export const heal=v=>{if(v>0&&p.hp>0)p.hp=Math.min(maxHp(),p.hp+v)};
+export const heal=v=>{if(v>0&&p.hp>0)mend(v)};
 const ring=(x,y,r,c)=>g.rings.push({x,y,r,t:0,c});
 export const bolt=(a,b,c=C('storm'))=>{g.bolts.push({x1:a.x,y1:a.y,x2:b.x,y2:b.y,sky:a.sky||0,t:0,c});if(g.bolts.length>24)g.bolts.shift()};
 export const ignite=(e,t=3)=>{e.burn=Math.max(e.burn||0,t)};

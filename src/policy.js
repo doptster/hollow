@@ -3,7 +3,7 @@
 // demo page (src/bot.js) plays with either the trained numbers or the hand-written BASELINE.
 // Only included in the test and demo builds.
 import {equip,g,p,I,joy} from './game.js';
-import {SK,POWER_TIERS,WEARERS} from './data.js';
+import {EXTRA,SK,POWER_TIERS,WEARERS} from './data.js';
 import {W,ov} from './state.js';
 
 const CLASSES=['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric'];
@@ -111,11 +111,11 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  return null}
 
 // Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
-export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false,cls=null,noGems=false}){const H=human==='perfect'?null:makeHuman(human,seed);
+export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false,cls=null,who=null,plain=false,noGems=false}){const H=human==='perfect'?null:makeHuman(human,seed);
  const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
  try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0,...workshop};store.unlocked=[];const cur0=store.curses,w0=store.wins;store.curses=curses;if(Object.keys(curses).length)store.wins=Math.max(1,w0||0);newRun();store.curses=cur0;store.wins=w0;
-  // cls: every wearer is a numbered copy of one class (to compare paths); noGems: the loot piles from before the gem trial
-  if(noGems)g.noGems=true;if(cls){const b=WEARERS.find(w=>w.cls===cls);let k=0;const copy=()=>({...b,n:b.n+' '+ ++k});g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);equip(copy())}
+  // cls: every wearer is a numbered copy of one class (to compare paths); who: the same with one named wearer (plain: without the trick that is theirs alone); noGems: the loot piles from before the gem trial
+  if(noGems)g.noGems=true;if(cls||who){let b=who?WEARERS.concat(EXTRA).find(w=>w.n===who):WEARERS.find(w=>w.cls===cls);if(plain)b={...b,own:null};let k=0;const copy=()=>({...b,n:b.n+' '+ ++k});g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);equip(copy())}
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
   let steps=0,menuGuard=0;const choices={},rw=[0];const cap=maxMinutes*3600;
   let won1=false;

@@ -79,7 +79,13 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Settings:** sound, music, vibration, reduce motion (no shake or flashes; wearers appear instantly), manual aim and tips; a How to play page; a save code to back up your progress or move it to another device; and an erase button. Opens from the title screen and the pause menu.
 - **Privacy:** nothing leaves your device: no accounts, ads, analytics or tracking (see `public/privacy.html`).
 - **Music and vibration:** a small synthesised music loop, and short vibrations on hits, deaths and big landings on phones that support it. Both can be turned off in the pause menu.
-- **Hidden wearers:** six more adventurers, each a twist on a class, unlocked by lifetime milestones: Barnaby the Bucket Knight (reach floor 3), Madame Fizz (win on Normal or Cursed), Gravedigger Moss (mourn 25 wearers), Twig (defeat 500 monsters), Sister Agnes (win with the "A Decent Bucket" ending) and Sir Honksalot (win while a Goose wears you).
+- **Hidden wearers:** six more adventurers, unlocked by lifetime milestones. They share a class's skills and gems, but each has one trick of their own (`src/own.js`, strength measured by the bot with `tests/train/own.cjs`):
+  - **Barnaby** (Crusader, reach floor 3): every 10 seconds one hit does nothing but go CLANG and stun everything nearby.
+  - **Madame Fizz** (Mage, win on Normal or Cursed): fireballs burst into four rockets that fly on to other monsters.
+  - **Gravedigger Moss** (Necromancer, mourn 25 wearers): raises one huge skeleton that grows, instead of many small ones.
+  - **Twig** (Ranger, defeat 500 monsters): shoots up to 40% faster while moving.
+  - **Sister Agnes** (Cleric, win with the "A Decent Bucket" ending): healing at full health builds up and bursts out as damage.
+  - **Sir Honksalot** (Goose, win while a Goose wears you): three goslings follow him everywhere and peck.
 - **Guided first run:** your very first run starts with Sir Brenda (sturdy and forgiving) and short tips at the top of the arena about skills, the ultimate, pausing and low HP. The loot and door screens explain the choices. Tips can be turned on or off from the pause menu.
 - **Bars on the characters:** your health (green) and ultimate charge (blue) float over your head, with your level beside them. Monsters show health in red and, if they have a special attack, a blue bar that fills until they use it. There is no top bar: the floor and your scrap are on the pause screen, and scrap shows between floors and in the shop.
 - **Pause to read your wearer:** P, Escape or the ❚❚ button pauses the game and shows what the current wearer can do: HP, damage per hit, attacks per second, crit and speed, then the basic attack, both skills (with their current cooldowns and upgrades), the ultimate and its charge, dash, specials and training.
