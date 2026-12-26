@@ -55,7 +55,10 @@ export function toyMat(U = rigUniforms()) {
         outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.1,vGlow);outgoingLight=mix(outgoingLight,vec3(.55,.86,1.)*(.45+rim_*1.2),uCold);outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'hollow-toy'; return m;
 }
-export function bodyMat(U = rigUniforms()) {
+// The four torches only light the room itself, in this material (the floor has them baked in). As real lamps they would
+// be worked out again for every pixel of every monster and wearer, where they hardly show.
+export const torch = { uTP: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uTL: { value: new THREE.Color() } };
+export function bodyMat(U = rigUniforms(), room = false) {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: grad }); m.U = U;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = patchV(s.vertexShader);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${DITHER}\nuniform vec3 uTC[5];uniform vec4 uSkin;uniform float uFlash;uniform vec3 uFlashC;uniform vec4 uRim;uniform float uCold;varying float vGlow;varying float vTier;varying float vPiece;`)
@@ -68,7 +71,9 @@ export function bodyMat(U = rigUniforms()) {
         /* rounder shapes: a soft second shade, tinted plum, and highlights that never burn out */
         float hl_=smoothstep(-.1,.95,dot(normal,vec3(-.42,.55,.72)));outgoingLight*=mix(vec3(.6,.55,.72),vec3(1.),hl_);float mx_=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));outgoingLight*=mx_>.62?(.62+(mx_-.62)*.42)/mx_:1.;outgoingLight+=uRim.rgb*rim_*uRim.a*(1.-vGlow);
         outgoingLight=mix(outgoingLight,diffuseColor.rgb,vGlow);outgoingLight=mix(outgoingLight,vec3(.55,.86,1.)*(.45+rim_*1.2),uCold);outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => 'hollow-body'; return m;
+  if (room) { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); Object.assign(s.uniforms, torch); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTw,vTn;').replace('#include <project_vertex>', '#include <project_vertex>\nvTw=(modelMatrix*vec4(transformed,1.)).xyz;vTn=mat3(modelMatrix)*objectNormal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTP[4],uTL;varying vec3 vTw,vTn;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{vec3 tn_=normalize(vTn),ts_=vec3(0.);for(int i=0;i<4;i++){vec3 td_=uTP[i]-vTw;float tl_=length(td_),tq_=tl_/8.5;tq_*=tq_;tq_=clamp(1.-tq_*tq_,0.,1.);ts_+=getGradientIrradiance(tn_,td_/tl_)*tq_*tq_/(tl_*sqrt(tl_));}reflectedLight.directDiffuse+=ts_*uTL*RECIPROCAL_PI*diffuseColor.rgb;}'); }; }
+  m.customProgramCacheKey = () => room ? 'hollow-room' : 'hollow-body'; return m;
 }
 const olUniform = { uOL: { value: 1 } };
 export const setOutline = k => { olUniform.uOL.value = k; };
@@ -116,7 +121,7 @@ export class Rig {
 }
 // Static scenery and instanced things share the same shader without bones.
 const statU = rigUniforms(); statU.uRim.value.w = .16; const thingU = rigUniforms(); thingU.uRim.value.w = .5;
-export const statMats = { body: bodyMat(statU), line: lineMat(statU) }, thingMats = { body: bodyMat(thingU), line: lineMat(thingU) };
+export const statMats = { body: bodyMat(statU, true), line: lineMat(statU) }, thingMats = { body: bodyMat(thingU), line: lineMat(thingU) };
 export function bakeStatic(obj) { obj.updateMatrixWorld(true); const wrap = new THREE.Group(); wrap.add(obj); return collect(wrap, [wrap], []); }
 export function staticMesh(obj, shadow = true) { const geo = bakeStatic(obj), g = new THREE.Group(), a = new THREE.Mesh(geo, statMats.body), b = new THREE.Mesh(geo, statMats.line); a.receiveShadow = true; a.castShadow = shadow; g.add(a, b); g.userData.geo = geo; return g; }
 export class Things {
