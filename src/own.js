@@ -7,7 +7,7 @@ import {sfx} from './audio.js';
 
 export const own=id=>!!(p.w&&p.w.own&&p.w.own.id===id);
 // Numbers to tune. Nothing outside this table decides how strong a trick is.
-export const OWN={rockets:4,rocket:.3,bigD:.8,bigGrow:.25,bigMax:8,clangCd:10,clangR:85,clangT:1,run:.4,spillR:85,spillMin:8,spillMax:40,spillD:.12,babies:3,babyD:.38,babyLeash:140};
+export const OWN={rockets:4,rocket:.3,bigD:.8,bigGrow:.25,bigMax:8,clangCd:15,clangR:75,clangT:.8,run:.4,spillR:85,spillMin:8,spillMax:40,spillD:.12,babies:3,babyD:.38,babyLeash:140};
 const ring=(x,y,r,c)=>g.rings.push({x,y,r,t:0,c});
 
 // ---- Madame Fizz: a fireball ends in little rockets. They do not set off gems, or every gem would count five hits for one ----

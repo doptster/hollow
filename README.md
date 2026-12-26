@@ -80,7 +80,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Privacy:** nothing leaves your device: no accounts, ads, analytics or tracking (see `public/privacy.html`).
 - **Music and vibration:** a small synthesised music loop, and short vibrations on hits, deaths and big landings on phones that support it. Both can be turned off in the pause menu.
 - **Hidden wearers:** six more adventurers, unlocked by lifetime milestones. They share a class's skills and gems, but each has one trick of their own (`src/own.js`, strength measured by the bot with `tests/train/own.cjs`):
-  - **Barnaby** (Crusader, reach floor 3): every 10 seconds one hit does nothing but go CLANG and stun everything nearby.
+  - **Barnaby** (Crusader, reach floor 3): every 15 seconds one hit does nothing but go CLANG and stun everything nearby.
   - **Madame Fizz** (Mage, win on Normal or Cursed): fireballs burst into four rockets that fly on to other monsters.
   - **Gravedigger Moss** (Necromancer, mourn 25 wearers): raises one huge skeleton that grows, instead of many small ones.
   - **Twig** (Ranger, defeat 500 monsters): shoots up to 40% faster while moving.

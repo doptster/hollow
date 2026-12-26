@@ -1,9 +1,10 @@
 // How strong are the hidden wearers' own tricks? The bot plays runs in which every wearer is the same person: the first
 // wearer of the class, the hidden one without the trick ("plain") and the hidden one with it. Same seeds for all three.
-// Usage: node tests/train/own.cjs [--who "Twig,Barnaby"] [--seeds 200] [--own '{"rocket":.25}'] [--out file.json]
+// Usage: node tests/train/own.cjs [--who "Twig,Barnaby"] [--seeds 200] [--own '{"rocket":.25}'] [--hp 140, with one --who] [--out file.json]
 const fs=require('fs'),path=require('path'),os=require('os');const {makePool}=require('./pool.cjs');
 const sarg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d},N=+sarg('seeds',200);
 (async()=>{const pool=await makePool(Math.min(4,os.cpus().length)),{BASELINE}=pool.spec;await pool.all(()=>{T.store.muted=true});if(sarg('own'))await pool.all(`Object.assign(T.OWN.OWN,${sarg('own')})`);
+ if(sarg('hp'))await pool.all(`for(const w of T.WALL)if(${JSON.stringify(sarg('who'))}===w.n)w.hp=${+sarg('hp')}`);
  const P={...BASELINE,...JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../training/tuned/best-policy.json'),'utf8')).params};
  // each class where it wins about half its runs, as in gems.cjs
  const TOP={diff:'cursed',curses:{thick:3,teeth:3}},ALL={'Barnaby':['Sir Brenda',TOP],'Madame Fizz':['Kevin',{diff:'normal'}],'Gravedigger Moss':['Grandma Edna',{diff:'cursed'}],'Twig':['Doug',{diff:'cursed'}],'Sister Agnes':['Brother Gerald',{diff:'cursed'}],'Sir Honksalot':['Lady Honk',{diff:'normal'}]};
