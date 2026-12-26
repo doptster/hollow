@@ -1,6 +1,6 @@
 // Runs every check suite. t3-t11 use ../dist-test (npm run build:test); t12-pwa uses ../dist (npm run build).
 const {execFileSync}=require('child_process');
-const suites=[['t3.js',17],['t6.js',0],['t7.js',13],['t8.js',5],['t10.js',4],['t11.js',31],['t12-pwa.js',4],['t13.js',13],['t14.js',5],['t15.js',9],['t16.js',9],['t17.js',12],['t18.js',10],['t19.js',11],['t20.js',8],['t21.js',12],['t22.js',10],['t23.js',13],['t24.js',13],['t25.js',12],['t27.js',9],['t28.js',9],['t29.js',5],['t30.js',8],['t31.js',36]];let bad=0;
+const suites=[['t3.js',17],['t6.js',0],['t7.js',13],['t8.js',5],['t10.js',4],['t11.js',31],['t12-pwa.js',4],['t13.js',13],['t14.js',5],['t15.js',9],['t16.js',9],['t17.js',13],['t18.js',10],['t19.js',11],['t20.js',8],['t21.js',12],['t22.js',10],['t23.js',13],['t24.js',13],['t25.js',12],['t27.js',9],['t28.js',9],['t29.js',5],['t30.js',8],['t31.js',36]];let bad=0;
 for(const[f,want]of suites){let out='',late='';try{out=execFileSync('node',[f],{cwd:__dirname,encoding:'utf8',timeout:300000})}catch(e){out=(e.stdout||'')+(e.stderr||'');if(e.code==='ETIMEDOUT')late='(stopped after 5 minutes)'}
  const pass=(out.match(/^PASS/gm)||[]).length,fail=(out.match(/^FAIL/gm)||[]).length,errs=/errors?:? none|ERRORS: none/i.test(out);
  const ok=fail===0&&errs&&(!want||pass>=want);if(!ok)bad++;console.log(ok?'ok  ':'FAIL',f.padEnd(7),want?`${pass}/${want} checks`:'',errs?'':late||'(page errors or crash)');if(!ok)console.log(out.split('\n').filter(l=>!/^PASS/.test(l)).slice(0,15).join('\n'))}

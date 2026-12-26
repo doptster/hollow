@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(String(e.stack||e.message||e).slice(0,300)));
 const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(200);
-await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,reduceMotion:false})});
+await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,reduceMotion:false});T.FEAT.perks=true});
 // distribution over 4000 rolls: about 70 / 25 / 5
 // a Legendary is added to the pile instead of replacing a card, so the kinds on offer stay intact
 const d=await pg.evaluate(()=>{T.newRun();const c={n:0,r:0,l:0};for(let i=0;i<4000;i++){T.g.leg={};const r=T.rollRarity([{k:'atk',title:'x',desc:'y',corr:8}]);if(r.some(o=>o.k==='leg'))c.l++;else c[r[0].rar||'n']++}return c});

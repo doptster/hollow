@@ -1,7 +1,7 @@
 // The simulation: run and floor flow, spawning, movement, combat, class effects, ultimate, damage, death and loot.
 import {buzz,sfx} from './audio.js';
 import {dareLine,wearerOf} from './dare.js';
-import {BONDS,bondLv,CURSES,heatOf,LEG,RARE,ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOORS,GARY,MI,soulNeed,MUTS,dailyMut,daySeed,floorAt,seeded,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill,EB,FLOORS2,LANDLORD,isB} from './data.js';
+import {BONDS,bondLv,CURSES,heatOf,LEG,RARE,ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOORS,GARY,MI,FEAT,soulNeed,MUTS,dailyMut,daySeed,floorAt,seeded,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill,EB,FLOORS2,LANDLORD,isB} from './data.js';
 import {H,W,X0,X1,Y0,Y1,angd,clamp,cv,logEl,pick,rnd,save,shuffle,store} from './state.js';
 import {burnRate,gemAmbush,gemAttack,gemBlock,gemCloud,gemHaste,gemHit,gemHurt,gemKill,gemMul,gemReach,pile,poisonDrink,poisonRate} from './gems.js';
 import {updOrbs} from './third.js';
@@ -147,7 +147,7 @@ export function kill(e){if(e.dead)return;e.dead=1;g.kills++;if(g.choose)store.ki
  if(p.w&&!isB(e)&&!(g.ulock>0)){g.ult=Math.min(100,g.ult+(e.mod?12:4)*(1+g.arm.helm*.25)*(1+.25*g.up.ult)*(1+.1*MI('ultc')));if(p.w.cls==='necro'&&Math.random()<.3&&g.allies.filter(a=>a.k==='skel').length<4+g.arm.gaunt)ally('skel',e.x,e.y,15)}
  if(e.raise&&p.w&&!isB(e)&&g.allies.filter(a=>a.k==='skel').length<8)ally('skel',e.x,e.y,15);
  if(e.mod==='splits')for(let i=0;i<2;i++)g.en.push({type:'slime',x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),hp:12*D().hp,max:12*D().hp,spd:.9,r:8,dmg:6*D().dm,t:0,cd:9,kx:rnd(-160,160),ky:rnd(-160,160),burn:0,flash:0,vx:0,vy:0});
- g.drops.push({x:e.x+rnd(-6,6),y:e.y+rnd(-6,6),k:'soul',v:isB(e)?10:e.mod&&!e.ce?3:1,t:0});if(Math.random()<D().heart)g.drops.push({x:e.x,y:e.y,k:'heart',t:0});
+ if(FEAT.perks)g.drops.push({x:e.x+rnd(-6,6),y:e.y+rnd(-6,6),k:'soul',v:isB(e)?10:e.mod&&!e.ce?3:1,t:0});if(Math.random()<D().heart)g.drops.push({x:e.x,y:e.y,k:'heart',t:0});
  gemKill(e);
  if(p.w&&p.w.leech)p.hp=Math.min(maxHp(),p.hp+p.w.leech);
  if(e.type==='landlord'){g.landlordDead=true}
@@ -248,10 +248,10 @@ export function offers(){const o={attack:[],skill:[],body:[]};
 
 // Each loot card rolls a rarity: Rare adds a free Absorb level; a Legendary roll adds one unique card not yet owned
 // to the pile (at most one per pile), so the pile keeps its Attack/Skill/Body choices.
-export function rollRarity(r){const legs=Object.keys(LEG).filter(k=>!g.leg[k]);let leg=null;for(let i=0;i<r.length;i++){const x=Math.random();
+export function rollRarity(r){const legs=Object.keys(LEG).filter(k=>!g.leg[k]&&(FEAT.perks||k!=='furnace'));let leg=null;for(let i=0;i<r.length;i++){const x=Math.random();
  if(x<RARE.l){if(!leg&&legs.length){const k=legs[Math.floor(Math.random()*legs.length)];leg={k:'leg',kind:'legendary',id:k,rar:'l',title:LEG[k].n,desc:`Legendary · ${LEG[k].d}`,corr:5}}}
- else if(x<RARE.l+RARE.r&&!(g.cur&&g.cur.loot))r[i]={...r[i],rar:'r',desc:r[i].desc+' · Gleaming: +1 Absorb level'}}if(leg)r.push(leg);return r}
+ else if(FEAT.perks&&x<RARE.l+RARE.r&&!(g.cur&&g.cur.loot))r[i]={...r[i],rar:'r',desc:r[i].desc+' · Gleaming: +1 Absorb level'}}if(leg)r.push(leg);return r}
 // Bonds deepen when a wearer dies in the armour or escapes in it; level-ups are shown on the end screen.
 export function bondUp(n,v){if(!BONDS[n])return;const B=store.bond=store.bond||{},l0=bondLv(n);B[n]=(B[n]||0)+v;const l1=bondLv(n);if(l1>l0)g.bondUps.push({n,lv:l1})}
 // Souls fill the Absorb bar. A full bar banks a level without stopping the fight; the perks are picked once the floor is cleared (showMini in ui.js)
-export function gainSoul(v){g.soul+=v;while(g.soul>=soulNeed(g.soulLv)){g.soul-=soulNeed(g.soulLv);g.soulLv++;g.pendingMini++;if(p.w){txt(p.x,p.y-44,'Level '+(g.soulLv+1)+'!','#9be7ff');sfx('skill')}}}
+export function gainSoul(v){if(!FEAT.perks)return;g.soul+=v;while(g.soul>=soulNeed(g.soulLv)){g.soul-=soulNeed(g.soulLv);g.soulLv++;g.pendingMini++;if(p.w){txt(p.x,p.y-44,'Level '+(g.soulLv+1)+'!','#9be7ff');sfx('skill')}}}
