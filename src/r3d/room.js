@@ -33,8 +33,8 @@ export function buildRoom(t, seed) {
       const T = [[X0 + b, y + tilt[0], Z0 + b], [X0 + b, y + tilt[1], z1 - b], [x1 - b, y + tilt[2], z1 - b], [x1 - b, y + tilt[3], Z0 + b]], O = [[X0, y - .1, Z0], [X0, y - .1, z1], [x1, y - .1, z1], [x1, y - .1, Z0]];
       quad(T[0], T[1], T[2], T[3], c); quad(O[0], O[1], T[1], T[0], e); quad(O[1], O[2], T[2], T[1], d); quad(O[2], O[3], T[3], T[2], d); quad(O[3], O[0], T[0], T[3], e); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; G.add(m); out.floor = m;
-    const under = new THREE.Mesh(new THREE.PlaneGeometry(40, 60).rotateX(-PI / 2), new THREE.MeshLambertMaterial({ color: t.grout })); under.position.y = -.11; under.receiveShadow = true; G.add(under); out.own.push(g, m.material, under.geometry, under.material); }
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); out.floor = m;
+    const under = new THREE.Mesh(new THREE.PlaneGeometry(40, 60).rotateX(-PI / 2), new THREE.MeshLambertMaterial({ color: t.grout })); under.position.y = -.11; under.renderOrder = 6; G.add(under); out.own.push(g, m.material, under.geometry, under.material); }
   const P = (g, c, x, y, z, o = {}, a = 0, b = 0, d = 0) => put(S, part(g, c, { t: .022, ...o }), x, y, z, a, b, d);
   const flame = (x, y, z, s = 1) => out.flames.push({ x, y, z, s, o: R() * 9 });
   // ---- walls ----
@@ -83,9 +83,46 @@ export function buildRoom(t, seed) {
   if (t.n === 'counting') { const pig = (x, y, w, i) => { for (let u = -w / 2 + .2; u < w / 2 - .1; u += .3) R() < .55 ? P(box(.2, .44, .3), [0x6b4a2b, 0x4a2f3a, 0x2f4a44][R() * 3 | 0], x + u, y + .24, -HZ, { t: .008 }) : [0, 1, 2, 3].slice(0, 1 + R() * 4).forEach(k => P(cyl(.1, .1, .06, 10), 0xf2c14e, x + u, y + .06 + k * .07, -HZ + .04, { t: .006, e: 0x3a2600 })); }; shelf(-3.95, 2.8, .1, pig); shelf(3.95, 2.8, .1, pig); text(['RENT IS DUE', 'it is always due'], 0, 3.95, -HZ + .1, 2.2, .76, '#8b2f3a', '#ffe9c4');
     sides((s, z) => { const [x, y] = L(s, z), k = R(); k < .5 ? pile(x, y, z, F(.6, .85), 7) : k < .8 ? (P(box(.56, .5, .56), 0x4a4654, x, y + .25, z), P(cyl(.12, .12, .06, 14), 0xc9a227, x - s * .3, y + .26, z, { t: .01 }, 0, 0, PI / 2)) : [0, 1, 2, 3, 4].forEach(i => P(box(.4, .05, .3), i % 2 ? 0xf4ecd8 : 0xe0d4b8, x, y + .03 + i * .055, z, { t: .006 }, 0, F(-.3, .3))); }); }
   if (t.n === 'deep') { for (const x of [-4.9, -3.4, 3.4, 4.9]) for (let i = 0; i < 3; i++) P(new THREE.OctahedronGeometry(F(.2, .42)), 0, x + F(-.35, .35), F(.3, 1.2), -HZ + .05, { mat: hot(.3, 1.2, 1) }, F(-.4, .4), F(0, 2), F(-.4, .4)).scale.y = 2; sides((s, z) => { const [x, y] = L(s, z), k = R(); if (k < .5) for (let i = 0; i < 3; i++) P(new THREE.OctahedronGeometry(F(.12, .26)), 0, x + F(-.2, .2), y + .2, z + F(-.3, .3), { mat: hot(.3, 1.1, .95), t: .014 }, F(-.4, .4), 0, F(-.4, .4)).scale.y = 2.1; else if (k < .8) skull(x, y, z, 1.3, -s * 1.4); else P(cyl(.24, .3, F(.6, 1.6), 8), t.cap, x, y + .4, z); }); text(['No wifi', 'past this point'], 0, 3.95, -HZ + .1, 1.8, .74, '#140c28', '#5fe3c0'); }
-  const art = out.art = floorArt(t.n, seed); G.add(art); out.own.push(art.geometry, art.material, art.material.map); out.wet = !fontsReady();
+  const art = out.art = floorArt(t.n, seed); out.own.push(art.geometry, art.material, art.material.map); out.wet = !fontsReady();
   // floor dressing everywhere: cracks and moss clumps, kept clear of the lettering
   for (let i = 0; i < 16; i++) { const x = F(-5.8, 5.8), z = F(-10.3, 10.3), n = 2 + R() * 3 | 0; if (abs(x) < 4.9 && abs(z) < 6.4) continue; for (let j = 0; j < n; j++) flat(new THREE.CylinderGeometry(F(.05, .13), F(.09, .17), .04, 7), i % 3 ? 0x5c7050 : new THREE.Color(t.tile[1]).multiplyScalar(1.2).getHex(), x + F(-.28, .28), .008, z + F(-.2, .2)); }
   const st = staticMesh(S, true); G.add(st); out.own.push(st.userData.geo); return out;
+}
+// ---------- the floor, lit once ----------
+// The floor fills the screen, so it is the costliest thing to draw: three layers (grout, tiles, painted art), each lit by
+// every lamp in the room for every pixel. None of that changes from frame to frame, so it is drawn once from above into two
+// pictures, with and without the art, and the game shows one flat plane that only adds the moving shadows and the wearer's glow.
+const BX = 7.5, BZ = HZ + HZ * 2 / 14, TX = 896, TY = 1464;
+const FLOOR_V = `#include <common>
+#include <shadowmap_pars_vertex>
+varying vec2 vUv;varying vec3 vW;
+void main(){vUv=uv;
+#include <beginnormal_vertex>
+#include <defaultnormal_vertex>
+#include <begin_vertex>
+#include <project_vertex>
+#include <worldpos_vertex>
+#include <shadowmap_vertex>
+vW=(modelMatrix*vec4(transformed,1.)).xyz;}`;
+const FLOOR_F = `uniform sampler2D uBare,uArt;uniform float uMix;uniform vec3 uShade,uLamp,uLampC;varying vec2 vUv;varying vec3 vW;
+#include <common>
+#include <packing>
+#include <bsdfs>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
+void main(){vec3 c=mix(texture2D(uBare,vUv).rgb,texture2D(uArt,vUv).rgb,uMix);vec3 d=uLamp-vW;float l=length(d),f=pow(max(l,.01),-1.6)*pow(clamp(1.-pow(l/7.,4.),0.,1.),2.)*d.y/l;
+c*=mix(uShade,vec3(1.),getShadowMask())+uLampC*f*.2;gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
+export function bakeFloor(R, r, lights) {
+  const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-BX, BX, BZ, -BZ, 1, 30); cam.up.set(0, 0, -1); cam.position.set(0, 12, 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); s.background = new THREE.Color(r.theme.grout).multiplyScalar(1.2); s.add(r.floor, r.art);
+  for (const l of lights) { const c = l.clone(); c.castShadow = false; if (l.isPointLight) c.intensity = 13; s.add(c); if (c.target) s.add(c.target); }
+  const old = R.getRenderTarget(), au = R.shadowMap.autoUpdate, op = r.art.material.opacity; R.shadowMap.autoUpdate = false;
+  if (!r.lit) { r.lit = [0, 1].map(() => new THREE.WebGLRenderTarget(TX, TY, { type: THREE.HalfFloatType, depthBuffer: true, samples: 4 })); const u = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, { uBare: { value: null }, uArt: { value: null }, uMix: { value: 1 }, uShade: { value: new THREE.Color() }, uLamp: { value: new THREE.Vector3() }, uLampC: { value: new THREE.Color(0, 0, 0) } }]); u.uBare.value = r.lit[0].texture; u.uArt.value = r.lit[1].texture; r.litU = u;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(BX * 2, BZ * 2).rotateX(-PI / 2), new THREE.ShaderMaterial({ uniforms: u, vertexShader: FLOOR_V, fragmentShader: FLOOR_F, lights: true })); m.position.y = -.012; m.receiveShadow = true; m.renderOrder = 5; r.group.add(m); r.own.push(...r.lit, m.geometry, m.material); }
+  const [h, sun] = lights, a = h.color.clone().multiplyScalar(h.intensity), b = sun.color.clone().multiplyScalar(sun.intensity * .796); r.litU.uShade.value.setRGB(a.r / (a.r + b.r), a.g / (a.g + b.g), a.b / (a.b + b.b)); r.art.material.opacity = 1;
+  r.lit.forEach((t, i) => { r.art.visible = !!i; R.setRenderTarget(t); R.render(s, cam); }); r.art.material.opacity = op; R.setRenderTarget(old); R.shadowMap.autoUpdate = au;
 }
 export function dropRoom(r) { r.group.removeFromParent(); r.own.forEach(o => o.dispose()); }

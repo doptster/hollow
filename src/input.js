@@ -3,7 +3,7 @@ import {AC,music,musicOn,toggleMute} from './audio.js';
 import {I,g,joy,keys,p} from './game.js';
 import {$,H,W,cv,view} from './state.js';
 import {togglePause} from './ui.js';
-addEventListener('keydown',e=>{const k=e.code,ae=document.activeElement;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&(ae===document.body||ae===cv))e.preventDefault();if(keys[k])return;keys[k]=true;if(k==='Space'||k==='KeyQ')I.wantUlt=true;if(k==='KeyE'||k==='Digit1')I.wantSk[0]=true;if(k==='KeyR'||k==='Digit2')I.wantSk[1]=true;if(k==='KeyJ')I.wantAtk=true;if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyK')I.wantDash=true;if(k==='KeyM')toggleMute();if((k==='KeyP'||k==='Escape')&&g&&(g.mode==='play'||g.mode==='transfer'))togglePause()});
+addEventListener('keydown',e=>{const k=e.code,ae=document.activeElement;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&(ae===document.body||ae===cv))e.preventDefault();if(keys[k])return;keys[k]=true;if(k==='Space'||k==='KeyQ')I.wantUlt=true;if(k==='KeyE'||k==='Digit1')I.wantSk[0]=true;if(k==='KeyR'||k==='Digit2')I.wantSk[1]=true;if(k==='KeyF'||k==='Digit3')I.wantSk[2]=true;if(k==='KeyJ')I.wantAtk=true;if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyK')I.wantDash=true;if(k==='KeyM')toggleMute();if((k==='KeyP'||k==='Escape')&&g&&(g.mode==='play'||g.mode==='transfer'))togglePause()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 let wasMusic=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasMusic=musicOn();music(false)}else if(wasMusic)music(true);if(import.meta.env.MODE!=='demo'&&document.hidden&&g&&!g.paused&&(g.mode==='play'||g.mode==='transfer'))togglePause()});
@@ -21,7 +21,7 @@ export const tA=$('#tA');
 tA.addEventListener('pointerdown',e=>{e.preventDefault();I.wantUlt=true});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>tA.addEventListener(t,()=>I.touchAtk=false));
 $('#tD').addEventListener('pointerdown',e=>{e.preventDefault();I.wantDash=true});
-[0,1].forEach(i=>$('#tS'+(i+1)).addEventListener('pointerdown',e=>{e.preventDefault();I.wantSk[i]=true}));
+[0,1,2].forEach(i=>$('#tS'+(i+1)).addEventListener('pointerdown',e=>{e.preventDefault();I.wantSk[i]=true}));
 document.getElementById('muteBtn').addEventListener('click',toggleMute);
 // Any key or tap during a wearer's entrance skips to the end of it (pause keys and on-screen buttons excepted)
 const skipEnt=e=>{if(!g||g.mode!=='transfer'||!g.tr||!g.tr.ent||g.paused)return;if(e.type==='keydown'&&['Escape','KeyP'].includes(e.code))return;if(e.target&&e.target.closest&&e.target.closest('button'))return;g.tr.ent.skip=true};

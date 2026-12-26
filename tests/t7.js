@@ -8,13 +8,14 @@ const r=await pg.evaluate(()=>{const out={};for(const cls of ['crusader','assass
  out[cls]={shotsPerCast:maxPs,clouds,swR,kills:g.kills}}return out});
 for(const[k,v]of Object.entries(r))console.log(k.padEnd(10),JSON.stringify(v));
 ok(r.mage.shotsPerCast>=4&&r.ranger.shotsPerCast>=4&&r.bard.shotsPerCast>=4&&r.necro.shotsPerCast>=3,'multi-shot at weapon level 3');
-ok(r.assassin.clouds>0,'assassin poison clouds');ok(r.crusader.swR===82,'crusader reach 82');ok(r.berserker.swR===72,'berserker radius 72');
+ok(r.assassin.clouds>0,'assassin poison clouds');ok(r.crusader.swR===88,'crusader reach 88');ok(r.berserker.swR===80,'berserker radius 80');
 // auto-advance
 const adv=await pg.evaluate(()=>{T.store.diff='easy';T.newRun();const g=T.g;g.en=[];g.spawnQ=[];g.drops.push({x:60,y:60,k:'coin',v:5,t:0});const s0=g.scrap;let t=0;while(g.mode==='play'&&t<3){T.update(1/60);t+=1/60}return{mode:g.mode,t:+t.toFixed(2),scrap:g.scrap-s0,floor:g.floor}});
 ok(adv.mode==='between'&&adv.t<1.6&&adv.scrap>=5,'auto-advance after clear in '+adv.t+'s, coins collected: '+adv.scrap);
 // loot card
-const cards=await pg.evaluate(()=>[...document.querySelectorAll('[data-act=pick] b')].map(b=>b.textContent+' — '+b.nextSibling.textContent));
-console.log(cards);ok(cards.some(c=>/ — Attack ·/.test(c))&&cards.some(c=>/ — (Skill|Ultimate) ·/.test(c))&&cards.some(c=>/ — (Helm|Chest|Boots|Special) ·/.test(c)),'one Attack, one Skill and one Body card offered');
+// the first pile is the choice of a skill gem; the usual pile (one card of each kind) comes after it
+const cards=await pg.evaluate(()=>({first:T.g.offers.map(o=>o.k),usual:T.offers().map(o=>o.desc)}));console.log(cards);const U=cards.usual;
+ok(cards.first.join()==='gem,gem,gem'&&U.some(c=>/^Attack ·/.test(c))&&U.some(c=>/^(Skill|Ultimate) ·/.test(c))&&U.some(c=>/^(Helm|Chest|Boots|Special) ·/.test(c)),'the first pile is three gems; later ones have one Attack, one Skill and one Body card');
 await pg.screenshot({path:'w_loot.png'});
 // balance: skill tiers, ult card, chest card, fight-room heal
 const bal=await pg.evaluate(()=>{const ov=document.querySelector('#ov');const pickCard=o=>{T.g.offers=[o];T.g.picked=null;const btn=document.createElement('button');btn.dataset.act='pick';btn.dataset.i='0';ov.appendChild(btn);btn.click();btn.remove()};

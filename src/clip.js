@@ -6,10 +6,10 @@ import { CLS_LOOK, emblemCanvas } from './draw.js';
 import { floorAt } from './data.js';
 import { g, p } from './game.js';
 import { cv, store, view } from './state.js';
-const FW = 270, FH = 480, COLS = 8, N = 60, VW = 540, VH = 960, { PI, floor, max, min, sin } = Math;
+const FW = 270, FH = 480, COLS = 8, N = 40, VW = 540, VH = 960, { PI, floor, max, min, sin } = Math;
 const EPI = ['The armour is fine, thanks for asking.', 'Died doing what they loved: not dodging.', 'Returned to sender.', 'One careful owner.', 'Next!', 'Would wear again. The armour, I mean.', 'Gone, but the boots still fit.', 'In lieu of flowers, send a replacement.', 'Management accepts no responsibility.', 'It was a good helmet day until it wasn\'t.'];
 const mk = () => { const c = document.createElement('canvas'); c.width = FW * COLS; c.height = FH * Math.ceil(N / COLS); return c; };
-let ring = null, spare = null, fr = [], head = 0, last = -1, lost = 0, me = null, born = 0, k0 = 0, dying = null, step = 1 / 18, cost = 0, game = null;
+let ring = null, spare = null, fr = [], head = 0, last = -1, lost = 0, me = null, born = 0, k0 = 0, dying = null, step = 1 / 12, cost = 0, game = null;
 export let clip = null; export const clipOn = () => store.lastWords !== false;
 // called right after each drawn frame; gl is the WebGL canvas when the 3D view drew it
 export function snap(gl) {
@@ -18,7 +18,7 @@ export function snap(gl) {
   if (g.lost.length > lost) { lost = g.lost.length; const w = g.lost[lost - 1], q = fr[fr.length - 1]; dying = { w, t: g.t, x: q ? q.x : W2, y: q ? q.y : H2, lived: g.t - born, kills: g.kills - k0, floor: g.floor + 1, place: floorAt(g.floor).name, epi: EPI[(lost * 7 + (store.mourned || 0)) % EPI.length], n: store.mourned || lost }; }
   if ((g.mode !== 'play' && g.mode !== 'transfer') || g.paused) return; if (dying && g.t > dying.t + .55) { seal(); return; } if (last >= 0 && g.t - last < step && g.t >= last) return; last = g.t;
   if (g.mode === 'transfer' && !dying) return; const t0 = performance.now(); ring = ring || mk(); const x = ring.getContext('2d'), i = head; head = (head + 1) % N; const X = i % COLS * FW, Y = floor(i / COLS) * FH; x.fillStyle = '#120c17'; x.fillRect(X, Y, FW, FH); try { if (gl) x.drawImage(gl, X, Y, FW, FH); x.drawImage(cv, X, Y, FW, FH); } catch (e) { return; }
-  const at = view.at ? view.at(p.x, p.y) : [p.x, p.y]; fr.push({ i, t: g.t, x: at[0] / 360 * FW, y: at[1] / 640 * FH }); if (fr.length > N) fr.shift(); cost = cost * .95 + (performance.now() - t0) * .05; if (cost > 5) step = 1 / 9;
+  const at = view.at ? view.at(p.x, p.y) : [p.x, p.y]; fr.push({ i, t: g.t, x: at[0] / 360 * FW, y: at[1] / 640 * FH }); if (fr.length > N) fr.shift(); cost = cost * .95 + (performance.now() - t0) * .05; if (cost > 5) step = 1 / 8;
 }
 const W2 = FW / 2, H2 = FH / 2;
 function seal() { const d = dying; dying = null; if (fr.length < 6) { fr = []; return; } const old = spare || null; clip = { ...d, atlas: ring, fr, pt: null }; spare = ring; ring = old && old !== spare ? old : null; fr = []; head = 0; last = -1; const pt = view.portrait && view.portrait(d.w); if (pt) { const im = new Image(); im.src = pt; clip.pt = im; } const c = clip; c.tD = d.t; c.t0 = c.fr[0].t; c.slow = max(c.t0, d.t - .65); c.end = c.fr[c.fr.length - 1].t; c.A = c.slow - c.t0; c.B = c.A + (c.end - c.slow) / .36; c.len = c.B + 4.4; }

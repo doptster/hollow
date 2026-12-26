@@ -7,9 +7,38 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 *The game's self-trained bot playing a run. It learned its own strategy (how far to keep from monsters, when to cast each skill, which upgrades to take) by playing thousands of games against itself, and it is used to test the game's balance. [Watch it play live](https://doptster.github.io/hollow/bot-demo.html) · [Play the game](https://doptster.github.io/hollow/) · [How the bot trains](#self-training-bot)*
 
 - Clear five dungeon floors and beat the boss, Gary (a mimic, allegedly). Then escape, or go deeper into Act II.
-- After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
+- **Skill gems (trial):** your first two skills each have a socket. After floor 1 you choose one of three gems for the first skill, and that sets your path. Every later pile has a marked card for it: strengthen the gem, add a second one, or swap one the new wearer can't use well. Gems stay in the armour when a wearer dies.
+
+  | Class | Paths |
+  |---|---|
+  | Mage | **Fire** (burning monsters pass the fire on), **Frost** (hits freeze, frozen monsters shatter), **Lightning** (hits jump to other monsters) |
+  | Assassin | **Venom** (poisoned monsters burst into clouds), **Shadow** (skills ready sure critical ambushes), **Blood** (hits and kills heal) |
+  | Crusader | **Iron** (takes less damage and hits back), **Blade** (faster, wider swings), **Holy** (ground that burns monsters and heals you) |
+  | Necromancer | **Venom**, **Blood**, **Frost** |
+  | Ranger | **Fire**, **Shadow**, **Lightning** |
+  | Bard | **Lightning**, **Frost**, **Holy** |
+  | Berserker | **Blade**, **Blood**, **Fire** |
+  | Goose | **Blade**, **Iron**, **Lightning** |
+  | Cleric | **Holy**, **Iron**, **Fire** |
+
+  Every class also has a third skill (F, or the third round button) that takes its shape from your first gem:
+
+  | Third skill | With a gem |
+  |---|---|
+  | Mage: **Spell Orb** rolls slowly through the crowd | Fire: Rolling Sun · Frost: Giant Snowball · Lightning: Ball Lightning |
+  | Assassin: **Backstab** appears behind a monster, stabs it and returns | Venom: Viper Bite · Shadow: Five at Once · Blood: Last Drop |
+  | Crusader: **Shield Toss** bounces between monsters | Iron: Anvil Toss · Blade: Buzzsaw · Holy: Halo |
+  | Necromancer: **Open Grave** holds a crowd with bony hands, then a skeleton climbs out | Venom: Plague Pit · Blood: Hungry Grave · Frost: Cold Grave |
+  | Ranger: **Pumpkin Patch** lobs pumpkins that explode when stepped on | Fire: Jack-o'-Lanterns · Shadow: Night Harvest · Lightning: Thunder Pumpkins |
+  | Bard: **Big Drum** plays by itself in the middle of the crowd | Lightning: Thunder Drum · Frost: Winter Drum · Holy: Choir Drum |
+  | Berserker: **Dinner Time** pulls everyone in, then swings the pan | Blade: Chopping Board · Blood: Rare Steak · Fire: Flambé |
+  | Goose: **Angry Egg** explodes, and a goose hatches | Blade: Razor Egg · Iron: Iron Egg · Lightning: Thunder Egg |
+  | Cleric: **Falling Bell** drops a church bell on a crowd | Holy: Blessed Bell · Iron: Guardian Bell · Fire: Burning Bell |
+
+  Each of these gems redesigns every skill of its class (Frost Nova can become Flame Nova, Deep Freeze or Static Nova). Level III adds a payoff such as a lightning storm, and two different gems react: with Frost and Lightning, frozen monsters explode in sparks. That makes 81 redesigned skills. A gem from another class's path still works, with a simpler and weaker effect. Rules and numbers are in `src/gems.js`; `node tests/train/gems.cjs --even` measures how strong each path is.
+- After each cleared floor, absorb one upgrade: one tap takes the card and moves you on (or take nothing). The loot pile always has one card of each kind, plus a full heal half the time:
   - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
-  - **Skill:** evolve one of your two skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 18 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
+  - **Skill:** evolve one of your skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 27 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
   - **Combo** (gold): appears once you own both halves. Wildfire (Keen Edge + Smouldering Knuckle): crits set nearby monsters on fire. Spiked Rush (Rocket Soles + Hedgehog Plating): dashing deals 3× thorns. Prism (Mirror Visor + a tier II helm): reflected shots pierce for +50%. Momentum (Quick Hands + any skill upgrade): each skill cast gives +30% attack speed for 3 s.
   - **Body:** a better helm (crit, ult charge), chest (+50 HP and a 20% heal) or boots (speed), or a special piece: fire punches, thorns, a mirror visor or rocket boots.
   Everything stays with the armour, so later wearers benefit too.
@@ -18,7 +47,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 
 ## Features
 
-- **Class skills:** every class has two skills on cooldowns of 5 to 12 seconds (E and R, or the round buttons). Crusader: Shield Bash, Bulwark. Assassin: Fan of Knives, Smoke Bomb. Mage: Frost Nova, Blink. Necromancer: Bone Spear, Soul Drain. Ranger: Explosive Arrow, Leap Back. Bard: Power Chord, Lullaby. Berserker: Leap Slam, War Cry. Goose: Honk, Goose Rush. Cleric: Holy Nova, Mend. The ultimate locks for 25 seconds after use, so it's always the slowest.
+- **Class skills:** every class has three skills on cooldowns of 4 to 12 seconds (E, R and F, or the round buttons). Crusader: Shield Bash, Bulwark, Shield Toss. Assassin: Fan of Knives, Smoke Bomb, Backstab. Mage: Frost Nova, Blink, Spell Orb. Necromancer: Bone Spear, Soul Drain, Open Grave. Ranger: Explosive Arrow, Leap Back, Pumpkin Patch. Bard: Power Chord, Lullaby, Big Drum. Berserker: Leap Slam, War Cry, Dinner Time. Goose: Honk, Goose Rush, Angry Egg. Cleric: Holy Nova, Mend, Falling Bell. The ultimate locks for 25 seconds after use, so it's always the slowest.
 - **Portrait, mobile-game layout:** a 9:16 arena that fills a phone screen, with the side panel stacked below it. On desktop the panel sits beside it.
 
 - **The Armoury:** every run earns rust, even a lost one. Spend it between runs on better starting gear, extra wearers, a bigger loot pile, a starting special piece, or more scrap.
@@ -32,16 +61,16 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   - **Bailiffs:** beetles charge in from the walls.
   - **Lockout:** a ring of keys closes in, with one marked gap.
 
-  Below half health he attacks faster. Beating him earns the "With Interest" ending, ×1.5 rust for Act II and two achievements, and the Hall records who has beaten him per class. Act II has a brown tint, and the HUD reads `Act II · floor 7/9`.
+  Below half health he attacks faster. Beating him earns the "With Interest" ending, ×1.5 rust for Act II and two achievements, and the Hall records who has beaten him per class. Act II has a brown tint, and the pause screen reads `Act II, floor 7 of 9`.
 - **New monsters:** four join the old ones in Act II and in Endless Descent, each with a warning first:
   - **Bull Beetle:** paws the ground, shows a red lane, then charges and stuns itself on a wall.
   - **Tunnel Mole:** burrows (it can't be hit), and a crack opens under you before it bites.
   - **Candle Acolyte:** keeps away and heals a hurt monster every few seconds, with a glowing line to its target. Kill it first.
   - **Coin Mimic:** looks like a scrap pile until you come close, then twitches and lunges.
 - **Endless Descent:** after a win (or after Act II), keep going down. Floors keep coming, 12% tougher each time, with a new colour every five floors and a boss every fifth floor, alternating Gary's relatives and the Landlord's (The Landlord's Nephew, The Letting Agent…). Your deepest floor is recorded.
-- **Absorb level-ups:** kills drop soul wisps that fill a bar under the ultimate. Each full bar pauses for a quick pick of 3 small perks (attack speed, crit, skill damage, magnet and more), each stacking to rank V. The armour keeps them when a wearer dies.
+- **Absorb level-ups (switched off for now, `FEAT.perks` in `src/data.js`):** kills drop soul wisps that fill the ring around your level, next to your health bar. Each full ring banks a level without stopping the fight. Once the floor is cleared you pick a small perk for every level (attack speed, crit, skill damage, magnet and more), each stacking to rank V. The armour keeps them when a wearer dies.
 - **Gear tiers:** armour upgrades climb a colour ladder, iron, steel blue, violet, then gold, on the armour itself, the loot cards and the gear slots.
-- **Loot rarity:** every loot card can roll Rare (gives a free Absorb level too), and a loot pile can gain an extra Legendary card: Second Skin, Haunted Plate, Soul Furnace or Bottomless Pockets, each once per run. Cards flip in one at a time, and a Legendary arrives with a gold burst.
+- **Loot rarity:** a loot pile can gain an extra Legendary card: Second Skin, Haunted Plate or Bottomless Pockets, each once per run. (Rare cards and the Soul Furnace pay in Absorb levels, so they are off along with them.) Cards flip in one at a time, and a Legendary arrives with a gold burst.
 - **Curse Levels:** after your first escape, stack up to 9 curses (Swarming, Thick-Skinned, Short Queue, Hasty Gary…) for up to Heat 27. Each point of heat pays +10% rust. The Hall records your highest heat per class, with heat achievements and two new skins.
 - **Wearer bonds and the diary:** dying in the armour (or escaping in it) deepens a wearer's bond. Each bond level unlocks a new line and +5% HP and damage for that wearer, and Bond III unlocks their last chapter. Five pages of the armour's diary unlock as you play and reveal who cursed it.
 - **Achievements:** 47 jokey achievements ("A Bad Day at the Office": lose 3 wearers on one floor), awarded with a toast, listed with progress bars in the Hall of the Fallen. The end screen shows the closest one.
@@ -50,10 +79,18 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Settings:** sound, music, vibration, reduce motion (no shake or flashes; wearers appear instantly), manual aim and tips; a How to play page; a save code to back up your progress or move it to another device; and an erase button. Opens from the title screen and the pause menu.
 - **Privacy:** nothing leaves your device: no accounts, ads, analytics or tracking (see `public/privacy.html`).
 - **Music and vibration:** a small synthesised music loop, and short vibrations on hits, deaths and big landings on phones that support it. Both can be turned off in the pause menu.
-- **Hidden wearers:** six more adventurers, each a twist on a class, unlocked by lifetime milestones: Barnaby the Bucket Knight (reach floor 3), Madame Fizz (win on Normal or Cursed), Gravedigger Moss (mourn 25 wearers), Twig (defeat 500 monsters), Sister Agnes (win with the "A Decent Bucket" ending) and Sir Honksalot (win while a Goose wears you).
+- **Hidden wearers:** six more adventurers, unlocked by lifetime milestones. They share a class's skills and gems, but each has one trick of their own (`src/own.js`, strength measured by the bot with `tests/train/own.cjs`):
+  - **Barnaby** (Crusader, reach floor 3): every 15 seconds one hit does nothing but go CLANG and stun everything nearby.
+  - **Madame Fizz** (Mage, win on Normal or Cursed): fireballs burst into four rockets that fly on to other monsters.
+  - **Gravedigger Moss** (Necromancer, mourn 25 wearers): raises one huge skeleton that grows, instead of many small ones.
+  - **Twig** (Ranger, defeat 500 monsters): shoots up to 40% faster while moving.
+  - **Sister Agnes** (Cleric, win with the "A Decent Bucket" ending): healing at full health builds up and bursts out as damage.
+  - **Sir Honksalot** (Goose, win while a Goose wears you): three goslings follow him everywhere and peck.
 - **Guided first run:** your very first run starts with Sir Brenda (sturdy and forgiving) and short tips at the top of the arena about skills, the ultimate, pausing and low HP. The loot and door screens explain the choices. Tips can be turned on or off from the pause menu.
+- **Bars on the characters:** your health (green) and ultimate charge (blue) float over your head, with your level beside them. Monsters show health in red and, if they have a special attack, a blue bar that fills until they use it. There is no top bar: the floor and your scrap are on the pause screen, and scrap shows between floors and in the shop.
 - **Pause to read your wearer:** P, Escape or the ❚❚ button pauses the game and shows what the current wearer can do: HP, damage per hit, attacks per second, crit and speed, then the basic attack, both skills (with their current cooldowns and upgrades), the ultimate and its charge, dash, specials and training.
 - **Difficulty:** Easy (8 wearers; monsters have 1.6× HP, 1.1× damage, 1.3× count), Normal (4 wearers; 2.4× HP, 1.7× damage, 1.6× count, 20% faster) or Cursed (4 wearers; 2.7× HP, 2.3× damage, 2.2× count, 40% faster, ×1.5 rust). Monsters arrive in waves.
+- **Crowds:** floors without a boss hold about two and a half times as many monsters, each with about half the health, and they come in packs. Every class can hit several at once: swings are wide, and shots splash onto whatever stands next to their target. A lone boss takes the same damage as before. Each kill pays less scrap, ultimate charge and healing, so a whole floor is worth about the same.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
   - **Fight:** a regular floor. Clearing it heals 20% of max HP.
   - **Elite:** 70% as many monsters, but fast, tough or splitting ones, for double scrap.
@@ -90,7 +127,7 @@ Progress is saved in your browser's localStorage.
 ## Play
 
 - **On the web or your phone:** https://doptster.github.io/hollow/ (updated automatically on every push to `main`). On a phone, use *Add to Home Screen* to install it: it opens full-screen and works offline.
-- **Controls:** WASD or arrow keys to move (attacks are automatic), E and R for your two class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb), tap the round skill, Ult and Dash buttons, and tap ❚❚ to pause.
+- **Controls:** WASD or arrow keys to move (attacks are automatic), E, R and F for your class skills, Space or Q for your ultimate, Shift to dash (needs Rocket Soles), P to pause, M to mute. On a phone, drag anywhere on the arena to move (a floating joystick appears under your thumb), tap the round skill, Ult and Dash buttons, and tap ❚❚ to pause.
 
 ## Develop
 
@@ -107,7 +144,7 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 |---|---|
 | `npm run dev` | Local server with instant reload (also reachable from your phone on the same Wi-Fi) |
 | `npm run build` | `dist/`: the installable web app. `dist/index.html` is also a complete single-file copy of the game |
-| `npm run build:tester` | `dist-tester/`: the game with a test panel to switch wearer mid-fight, jump to a floor and see the frame rate |
+| `npm run build:tester` | `dist-tester/`: the game with a test panel to switch wearer mid-fight, try any skill gem at any level, jump to a floor and see the frame rate |
 | `npm run build:demo` | Rebuilds `bot-demo.html`, where the balance-test bot plays live |
 | `npm test` | Builds the game and runs every automated check (see [`tests/`](tests/README.md)) |
 | `npm run icons` | Re-renders the app icons in `public/` from the game's own model of the empty armour |

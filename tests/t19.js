@@ -21,7 +21,7 @@ ok(md.w===md.w0-2&&md.noheal&&md.heart===10&&md.shop===0,'Short Queue removes we
 ok(Math.abs(md.rust-2.6)<1e-9,'each heat adds +10% rust (Heat 16 → ×2.6)');
 // Elite Everything, Hasty Gary, Cursed Loot
 // 200 piles: a legendary joins some piles at random, so 20 piles was too few to see the one-card drop reliably
-const ex=await pg.evaluate(()=>{const s=T.store;s.curses={};T.newRun();const g=T.g;let n0=0;for(let i=0;i<200;i++)n0+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;
+const ex=await pg.evaluate(()=>{const s=T.store;T.FEAT.perks=true;/* off in the game for now; Rare cards and souls are what these curses act on */s.curses={};T.newRun();const g=T.g;let n0=0;for(let i=0;i<200;i++)n0+=T.offers().filter(o=>o.k!=='heal'&&o.k!=='combo').length;
  s.curses={elite:2,gary:2,loot:1};T.newRun();
  let n1=0,gl=0;for(let i=0;i<200;i++){const o=T.offers();n1+=o.filter(o=>o.k!=='heal'&&o.k!=='combo').length;gl+=o.filter(o=>o.rar==='r').length}return{n0:n0/200,n1:n1/200,gl}});
 ok(ex.n1<=ex.n0-.9&&ex.gl===0,'Cursed Loot removes a card from every pile and all Gleaming rolls ('+ex.n0+' → '+ex.n1+', '+ex.gl+')');

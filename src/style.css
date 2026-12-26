@@ -9,6 +9,8 @@ body{margin:0;background:radial-gradient(1200px 600px at 30% -10%,#33223f,transp
 .band{padding:clamp(16px,3vw,36px) max(4vw,14px)}
 header{max-width:1240px;margin:0 auto;padding-bottom:6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
 h1{font:700 clamp(36px,6vw,52px)/1.05 'Pixelify Sans',monospace;margin:0;color:var(--teal);text-shadow:0 0 18px rgba(95,227,192,.35)}
+
+.logo{display:none}/* phones have no page header, so the title screen carries the name */
 header p{margin:0;color:var(--dim);max-width:60ch}
 .play{display:grid;grid-template-columns:auto 280px;justify-content:center;gap:20px;max-width:1240px;margin:0 auto;padding-top:10px;align-items:start}
 @media(max-width:880px){.play{grid-template-columns:minmax(0,1fr)}}
@@ -16,7 +18,7 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 /* 3D view: the WebGL canvas sits under the 2D one, which then only draws the HUD */
 #gl{position:absolute;left:0;top:0;width:100%;height:100%;display:none}.v3 #gl{display:block}.v3 #cv{position:relative;background:radial-gradient(ellipse 75% 62% at 50% 52%,transparent 55%,rgba(8,3,14,.55))}
 #cv{display:block;width:100%;aspect-ratio:360/640;cursor:crosshair;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
-.tbtns{position:absolute;right:6px;bottom:8px;width:150px;height:142px;z-index:2;pointer-events:none}
+.tbtns{position:absolute;right:6px;bottom:8px;width:172px;height:142px;z-index:2;pointer-events:none}
 @media(pointer:coarse){.keys{display:none}.tbtns i.k{display:none}}
 .tbtns button{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.18);font:800 10px/1.1 Nunito,sans-serif;touch-action:none;opacity:.9;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .tbtns i{font-style:normal;font-size:9px;opacity:.7}
@@ -24,18 +26,19 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 .tbtns i.k{position:absolute;bottom:4px;font-size:8px;line-height:1}#tA i.k{bottom:6px}
 .tbtns i.cd{position:absolute;bottom:2px;font-size:11px;line-height:1;opacity:1;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}#tA i.cd{bottom:4px;font-size:12px}
 .tbtns .cool svg.ic{opacity:.6;transform:translateY(-3px)}#tA:not(.ready) svg.ic{opacity:.6}
-#tA{width:66px;height:66px;right:0;bottom:0;font-size:12px}#tS1,#tS2{width:52px;height:52px;color:#0f0a13}#tS1{right:74px;bottom:2px}#tS2{right:7px;bottom:74px}#tD{width:42px;height:42px;right:68px;bottom:64px}#tD.off{display:none}
-#tS1.cool,#tS2.cool{color:var(--ink);text-shadow:0 1px 2px #000}
-@media(max-width:700px){header.band{padding:10px 14px 2px}header p{display:none}h1{font-size:28px}.play.band{padding:6px 8px 20px}.stage{width:min(100%,calc((100vh - 64px)*.5625));min-width:0;border-width:3px}.keys{display:none}}
-.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(16,10,21,.84);padding:14px;overflow:auto}
+#tA{width:66px;height:66px;right:0;bottom:0;font-size:12px}#tS1,#tS2,#tS3{width:52px;height:52px;color:#0f0a13}#tS3{right:70px;bottom:65px;display:none}.three #tS3{display:flex}.three #tD{right:127px;bottom:38px}#tS1{right:74px;bottom:2px}#tS2{right:7px;bottom:74px}#tD{width:42px;height:42px;right:68px;bottom:64px}#tD.off{display:none}
+#tS1.cool,#tS2.cool,#tS3.cool{color:var(--ink);text-shadow:0 1px 2px #000}
+@media(max-width:700px){header.band{display:none}.logo{display:block;position:absolute;top:10px;left:0;right:0;text-align:center;font:700 34px/1.05 'Pixelify Sans',monospace;color:var(--teal);text-shadow:0 0 18px rgba(95,227,192,.35),0 2px 6px #000}.play.band{padding:6px 8px 20px}.stage{width:min(100%,calc((100vh - 18px)*.5625));min-width:0;border-width:3px}.keys{display:none}}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(16,10,21,.98);padding:14px;overflow:auto;scrollbar-width:thin;scrollbar-color:#5a4a6c transparent}
+.box{container-type:inline-size}
 .ov.on{display:flex}
 @media(max-width:600px){.ov{position:fixed;z-index:10;padding:20px 16px;background:rgba(22,15,28,.98)}.box p{font-size:15px}}
 .box{max-width:620px;width:100%;text-align:center;margin:auto}
-.box h2{font:700 clamp(26px,4vw,40px)/1.05 'Pixelify Sans',monospace;margin:0 0 6px;color:var(--teal);text-wrap:balance}
+.box h2{font:700 clamp(25px,7cqi,40px)/1.05 'Pixelify Sans',monospace;margin:0 0 6px;color:var(--teal);text-wrap:balance}
 .box p{margin:4px 0 12px;color:var(--dim)}
 .box .lead{color:var(--ink);font-size:17px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}
-@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}}
+/* the game area is at most 440px wide on any screen, so cards with text get the full width */
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0 14px}
 .cb{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
 .cb b{display:block;font:800 17px Nunito,sans-serif;color:var(--ink)}
 .cb small{display:block;color:var(--dim);font-size:13px;line-height:1.35;margin-top:3px}
@@ -82,11 +85,11 @@ kbd{font:700 12px Nunito;border:1px solid var(--line);border-bottom-width:2px;bo
 html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media (display-mode:standalone){header.band,.keys{display:none}.play.band{padding-top:6px}}
 /* pause button, first-run tips, wearer picker and the pause-screen wearer sheet */
-.pausebtn{position:absolute;top:50px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(16,10,21,.6);color:var(--ink);font:800 12px/1 Nunito,sans-serif;cursor:pointer;padding:0}
-.tip{position:absolute;left:10px;right:52px;top:50px;z-index:2;background:rgba(16,10,21,.88);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.pausebtn{position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(16,10,21,.6);color:var(--ink);font:800 12px/1 Nunito,sans-serif;cursor:pointer;padding:0}
+.tip{position:absolute;left:10px;right:52px;top:8px;z-index:2;background:rgba(16,10,21,.88);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
 .tip.on{opacity:1;transform:none}.tip kbd,.hint kbd{font-size:11px}
 .hint{background:rgba(95,227,192,.08);border-left:3px solid var(--teal);border-radius:6px;padding:6px 10px;text-align:left;font-size:14px}
-.wc{display:flex;flex-direction:column;gap:3px}.wc .cls{font-weight:700;font-size:13px}.wc .icons{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px}.wc .icons i{display:inline-flex;color:var(--teal)}.wc .icons svg.ic{width:20px;height:20px}.wc .icons small{margin-right:8px;font-size:12px}
+.wc{display:flex;flex-direction:column;gap:3px}.wc .cls{font-weight:700;font-size:13px}.wc .own,.hc .own{color:#ffe1a3}.wc .own b,.hc .own b{display:inline;font-size:inherit}.wc .icons{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:3px}.wc .icons>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.wc .icons i{display:inline-flex;color:var(--teal)}.wc .icons svg.ic{width:20px;height:20px}.wc .icons small{margin:0;font-size:13px}
 .sheet{text-align:left;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}.sheet .h3{margin:0}.sheet .small{margin:4px 0;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:8px 0}.stats span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;color:var(--dim)}.stats b{display:block;font-size:16px;color:var(--ink)}
 .abil{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.abil li{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.abil svg.ic{width:24px;height:24px;flex:none;color:var(--teal);margin-top:2px}.abil small{display:block;color:var(--dim);font-size:13px}.abil .kk{font-size:12px;color:var(--gold)}
@@ -105,9 +108,6 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .cb.set b{font-size:14px}#savecode{width:100%;box-sizing:border-box;background:#0d0910;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
 .btn.danger{border-color:var(--rust);color:var(--rust)}.howto{text-align:left;padding-left:18px}.howto li{margin:6px 0}
 
-.ov.mini{align-items:flex-end;background:linear-gradient(transparent 40%,rgba(10,6,14,.85))}.ov.mini .box{max-width:100%;padding:10px 12px;background:rgba(29,21,38,.96);animation:miniIn .22s ease-out}
-.ov.mini .mh{font:800 16px Nunito,sans-serif;color:var(--teal);margin-bottom:6px;text-align:center}.ov.mini .cards{grid-template-columns:repeat(3,1fr);gap:6px}.ov.mini .cb{padding:8px}.ov.mini .cb small{font-size:11px}
-@keyframes miniIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 
 /* Loot rarity and the card reveal */
 .cb .rt{display:block;font:700 10px Nunito,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
@@ -141,6 +141,7 @@ details.chap{font-size:12px;color:var(--dim);margin-top:4px}details.chap summary
 .v3 .ov.t3 .row{gap:6px;margin:0}.v3 .ov.t3 .btn.alt{padding:8px 10px;font-size:13px}.v3 .ov.t3 .btn:not(.alt){flex:1 0 100%;padding:13px;font-size:20px}
 .v3 .ov.t3 .meta{font-size:11px;margin:8px 0 0}
 .wc.has{position:relative;min-height:104px;padding-left:104px}.wc .pt{position:absolute;left:8px;top:8px;width:86px;height:86px;border-radius:10px}
+@container(max-width:330px){.wc.has{min-height:72px;padding-left:74px}.wc .pt{width:56px;height:56px}}
 /* Last Words: the replay of a wearer's end */
 .lw{display:flex;gap:12px;align-items:center;text-align:left;background:#120c17;border:2px solid #3b2c48;border-radius:12px;padding:8px;margin:10px 0}.lw canvas{width:96px;height:171px;border-radius:8px;flex:none}.lw b{font-family:'Pixelify Sans',monospace;color:var(--glow,#5fe3c0);font-size:18px}.lw p{margin:4px 0 10px;font-size:14px}
 .dpt{width:96px;height:96px;border-radius:10px;flex:none;image-rendering:pixelated}
@@ -149,4 +150,13 @@ details.chap{font-size:12px;color:var(--dim);margin-top:4px}details.chap summary
 /* no joined fl/fi: in the pixel font they read as an A */
 *{font-variant-ligatures:none!important}
 /* tips sit below the boss's name and health bar */
-.tip{transition:opacity .25s,transform .25s,top .25s}.stage.boss .tip{top:15.5%}
+.tip{transition:opacity .25s,transform .25s,top .25s}
+
+/* skill gems */
+svg.gem{width:22px;height:22px;flex:none;vertical-align:-5px}
+.cb.gemc{border-color:var(--gc);background:linear-gradient(170deg,color-mix(in srgb,var(--gc) 20%,var(--panel)),var(--panel) 62%)}
+.cb.gemc .rt{color:var(--gc);font-size:13px;letter-spacing:0;text-transform:none}.cb.gemc .gt{display:flex;align-items:center;gap:7px;font-size:19px}.cb.gemc .gt svg.gem{width:30px;height:30px}
+.cb.gemc small{margin-top:6px;color:#d9cde6}.cb.gemc small b{display:inline;font:inherit;font-weight:800;color:var(--ink)}.cb.gemc small b.chg,.cb.gemc small b.pay{display:block;font-size:15px}.cb.gemc small b.pay{color:var(--gold)}
+.fit{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:700 13px/1.3 Nunito,sans-serif;color:var(--dim)}.fit .yes{color:var(--teal)}.fit svg.gem{width:18px;height:18px;margin-right:4px;vertical-align:-4px}
+.tbtns b.gb{position:absolute;top:-9px;left:-7px;display:flex;align-items:center;pointer-events:none}.tbtns b.gb svg.gem{width:23px;height:23px;filter:drop-shadow(0 1px 1px #000)}.tbtns b.gb i{position:absolute;left:20px;top:1px;font:900 11px/1 Nunito,sans-serif;opacity:1;color:#fff;text-shadow:0 0 2px #000,0 1px 3px #000}
+.abil svg.gem{width:24px;height:24px;margin-top:2px}

@@ -6,7 +6,8 @@ import {installBot} from './bot.js';
 import {CL,SK} from './data.js';
 import {draw as draw2D} from './draw.js';
 import {snap} from './clip.js';
-import {icon} from './icons.js';
+import {gemIcon,icon} from './icons.js';
+import {GEMS,gemAt,gemDoes,skillName} from './gems.js';
 import {blank,g,p,update} from './game.js';
 import {installHooks} from './hooks.js';
 import {tA} from './input.js';
@@ -39,9 +40,9 @@ let last=performance.now();
 const btnTxt={};
 function setB(el,h){if(btnTxt[el.id]!==h){btnTxt[el.id]=h;el.innerHTML=h}}
 // the buttons step back while the wearer fights underneath them
-function underBtns(){const[x,y]=view.at?view.at(p.x,p.y):[p.x,p.y];return x>W-160&&y>H-172}
-function updBtns(){const on=g&&(g.mode==='play'||g.mode==='transfer')&&p.w&&!g.paused;$('.tbtns').style.display=on?'':'none';$('#pauseBtn').style.display=g&&!BOT&&(g.mode==='play'||g.mode==='transfer')&&!g.paused?'':'none';$('.tbtns').classList.toggle('under',!!on&&underBtns());if(!on)return;const col=CL[p.w.cls].col;
- [0,1].forEach(i=>{const el=$('#tS'+(i+1)),S=SK[p.w.cls][i],c=Math.max(0,p.scd[i]),pc=c/S.cd*100;el.classList.toggle('cool',c>0);el.style.background=c>0?`conic-gradient(rgba(15,10,19,.82) ${pc}%, ${col}55 0)`:col;el.style.boxShadow=c>0?'':`0 0 12px ${col}99`;setB(el,icon(S.n)+(c>0?`<i class="cd">${Math.ceil(c)}</i>`:`<i class="k">${i?'R':'E'}</i>`));if(el.title!==S.n){el.title=S.n;el.setAttribute('aria-label',`${S.n}: ${S.d}`)}});
+function underBtns(){const[x,y]=view.at?view.at(p.x,p.y):[p.x,p.y];return x>W-(SK[p.w.cls].length>2?176:160)&&y>H-172}
+function updBtns(){const on=g&&(g.mode==='play'||g.mode==='transfer')&&p.w&&!g.paused;$('.tbtns').style.display=on?'':'none';$('#pauseBtn').style.display=g&&!BOT&&(g.mode==='play'||g.mode==='transfer')&&!g.paused?'':'none';$('.tbtns').classList.toggle('under',!!on&&underBtns());if(!on)return;const col0=CL[p.w.cls].col;
+ const K3=SK[p.w.cls];$('.tbtns').classList.toggle('three',K3.length>2);K3.forEach((S,i)=>{const el=$('#tS'+(i+1)),c=Math.max(0,p.scd[i]),pc=Math.ceil(c/S.cd*50)*2,gm=gemAt(i),nm=skillName(i),col=gm?GEMS[gm.id].col:col0;el.classList.toggle('cool',c>0);const bg=c>0?`conic-gradient(rgba(15,10,19,.82) ${pc}%, ${col}55 0)`:col;if(el.bg!==bg){el.bg=bg;el.style.background=bg;el.style.boxShadow=c>0?'':`0 0 12px ${col}99`}setB(el,icon(S.n)+(c>0?`<i class="cd">${Math.ceil(c)}</i>`:`<i class="k">${'ERF'[i]}</i>`)+(gm?`<b class="gb">${gemIcon(gm.id,GEMS[gm.id].col)}<i>${'I'.repeat(gm.lv)}</i></b>`:''));if(el.title!==nm){el.title=nm;el.setAttribute('aria-label',`${nm}: ${S.d}${gm?`. ${GEMS[gm.id].n} gem: ${gemDoes(p.w.cls,i,gm.id).d}`:''}`)}});
  tA.classList.toggle('ready',g.ult>=100);setB(tA,icon('ult')+(g.ulock>0?`<i class="cd">${Math.ceil(g.ulock)}</i>`:'<i class="k">Space</i>'));{const u=`Ultimate: ${CL[p.w.cls].u}`;if(tA.title!==u){tA.title=u;tA.setAttribute('aria-label',u)}}{const d=$('#tD');d.classList.toggle('off',!g.sp.rocket);setB(d,icon('dash')+'<i class="k">Shift</i>')}}
 function frame(now){updBtns();const dt=Math.min(.05,(now-last)/1000);last=now;if(g&&!g.paused){const n=BOT?BOT.speed:1;for(let k=0;k<n&&!g.paused;k++){if(BOT)BOT.tick(dt);update(dt)}guideTick(dt)}draw(now);snap(view.on?V3.R.domElement:null);if(BOT)BOT.draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
