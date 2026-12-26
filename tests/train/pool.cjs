@@ -9,7 +9,7 @@ async function makePool(n){
  // jobs: [{P, seeds, diff, human, curses?, deeper?, workshop?, trace?}] -> results arrays, in order
  async function run(jobs){const out=new Array(jobs.length);let next=0;
   await Promise.all(workers.map(async w=>{while(next<jobs.length){const k=next++;const j=jobs[k];
-   out[k]=await w.pg.evaluate(({P,seeds,diff,human,curses,deeper,maxMinutes,workshop,trace,cls,noGems})=>seeds.map(seed=>{const r=T.playRun(P,{seed,diff,human:human||'perfect',curses:curses||{},deeper:!!deeper,maxMinutes:maxMinutes||25,workshop:workshop||{},trace:!!trace,cls:cls||null,noGems:!!noGems});return {...r,wearers:r.wearers}}),j);
+   out[k]=await w.pg.evaluate(({P,seeds,diff,human,curses,deeper,maxMinutes,workshop,trace,cls,who,plain,noGems})=>seeds.map(seed=>{const r=T.playRun(P,{seed,diff,human:human||'perfect',curses:curses||{},deeper:!!deeper,maxMinutes:maxMinutes||25,workshop:workshop||{},trace:!!trace,cls:cls||null,who:who||null,plain:!!plain,noGems:!!noGems});return {...r,wearers:r.wearers}}),j);
    if(w.errs.length)throw new Error('page error: '+w.errs[0])}}));return out}
  return {run,spec,eval:f=>workers[0].pg.evaluate(f),all:f=>Promise.all(workers.map(w=>w.pg.evaluate(f))),close:()=>Promise.all(workers.map(w=>w.b.close()))}}
 module.exports={makePool};

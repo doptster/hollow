@@ -2,6 +2,7 @@
 import {GEMS} from './gems.js';
 import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,FEAT,soulNeed,MODC,SKINS,SLOTS,TC,POWER_TIERS} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
+import {own} from './own.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,cv,rnd,store,view} from './state.js';
 // DawnLike redrawn at 6x with smooth outlines and soft shading (scripts/hd-sprites.py makes both from sprites/dawnlike.png)
 import dlURL from './sprites/dawnlike-hd.png';
@@ -284,7 +285,8 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
  if(e.frz>0){ctx.globalAlpha=.45;circ(e.x,e.y,e.r+3,'#9be7ff');ctx.globalAlpha=1}
  if(e.stun>0){ctx.fillStyle='#ff7ac0';ctx.font='700 11px sans-serif';ctx.textAlign='center';for(let i=0;i<2;i++){const a=g.t*4+i*Math.PI;ctx.fillText('♪',e.x+Math.cos(a)*(e.r+4),e.y-e.r-6+Math.sin(a)*4)}}
  if(e.say)bubble(e.x,e.y-48,e.say.text,false)}
-export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);softShadow(0,8,7,2.5,.3);ctx.globalAlpha=Math.min(1,a.t);
+export const ROCKET=['#ff5ad0','#ffe14a','#5fe3ff','#8fff7a'];
+export function drawAlly(a){ctx.save();ctx.translate(a.x,a.y);if(a.big||a.baby){const k=a.big?1.5+.09*a.n:.8;ctx.translate(0,8*(1-k));ctx.scale(k,k)}softShadow(0,8,7,2.5,.3);ctx.globalAlpha=Math.min(1,a.t);
  // allies share the wearer's power look, at their own smaller size
  const pst=p.w?powerStage():0;if(pst&&a.ph===undefined)a.ph=(allyPh=(allyPh+2.39)%100);if(pst)powerFx(false,pst,9,.3,a.ph);
  if(spritesOn()&&dlReady()&&(a.k==='skel'||a.k==='ghost'||a.k==='goose')){const k=a.k==='goose'?'goose':a.k,fr=Math.floor(a.walk*.8)%2,sc=k==='goose'?1.5:1.5;ctx.save();if((a.face<0)!==!!SP[k][2])ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;if(k==='skel'){ctx.shadowColor='#5fe3c0';ctx.shadowBlur=6}if(k==='ghost')ctx.globalAlpha*=.75;blitDL(k,fr,-8*sc,9-16*sc+(RM()||k==='ghost'?0:-Math.abs(Math.sin(a.walk*.8*Math.PI/2))*2),sc);ctx.restore();allyFrames++}
@@ -298,7 +300,7 @@ export function drawPart2D(q,x,y){ctx.globalAlpha=1-q.t/q.life;const crit=q.c===
 export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(g.shake&&!store.reduceMotion)ctx.translate(rnd(-g.shake,g.shake)*.5,rnd(-g.shake,g.shake)*.5);
  drawRoom();
  for(const d of g.drops){const b=Math.sin(d.t*6+d.x)*1.5;if(d.k==='soul'){ctx.globalAlpha=.35;circ(d.x,d.y+b,5,'#9be7ff');ctx.globalAlpha=1;circ(d.x,d.y+b,2.4,'#e8fbff')}else if(d.k==='coin'){circ(d.x,d.y+b,4,'#f2c14e');circ(d.x-1,d.y+b-1,1.5,'#fff3c4')}else{ctx.fillStyle='#ef6a47';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('♥',d.x,d.y+4+b)}}
- const items=g.en.map(e=>({y:e.y,f:()=>drawEnemy(e)}));for(const e of g.under||[])items.push({y:e.y-40,f:()=>drawUnder(e)});for(const a of g.allies)items.push({y:a.y,f:()=>drawAlly(a)});if(p.bulw>0&&p.w){ctx.globalAlpha=.55+Math.sin(g.t*14)*.15;ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-4,22,0,7);ctx.stroke();ctx.globalAlpha=1}if(p.holy>0&&p.w){ctx.globalAlpha=.18+Math.sin(g.t*10)*.05;circ(p.x,p.y,75,'#ffe08a');ctx.globalAlpha=1}
+ const items=g.en.map(e=>({y:e.y,f:()=>drawEnemy(e)}));for(const e of g.under||[])items.push({y:e.y-40,f:()=>drawUnder(e)});for(const a of g.allies)items.push({y:a.y,f:()=>drawAlly(a)});if(p.w&&(own('bucket')&&p.clang<=0||p.spill>0)){ctx.globalAlpha=.75;ctx.strokeStyle=p.spill>0?'#fff3a0':'#dfe8f2';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+10,16+p.spill*.5,6+p.spill*.2,0,0,7);ctx.stroke();ctx.globalAlpha=1}if(p.bulw>0&&p.w){ctx.globalAlpha=.55+Math.sin(g.t*14)*.15;ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-4,22,0,7);ctx.stroke();ctx.globalAlpha=1}if(p.holy>0&&p.w){ctx.globalAlpha=.18+Math.sin(g.t*10)*.05;circ(p.x,p.y,75,'#ffe08a');ctx.globalAlpha=1}
  for(const c of g.clouds){const[c1,c2]=c.fire?['#ff6b2b','#ffb347']:c.holy?['#ffd76a','#fff0b8']:c.drain?['#d8284a','#ff7d92']:c.heal?['#8a63c4','#b89be6']:['#7bd35a','#a6ef7a'];ctx.globalAlpha=Math.min(1,c.t)*.28;circ(c.x,c.y,c.r,c1);ctx.globalAlpha=Math.min(1,c.t)*.5;circ(c.x+Math.sin(g.t*2+c.x)*c.r*.3,c.y,c.r*.45,c2);ctx.globalAlpha=1}
  for(const b of g.bombs){const k=1-b.t/b.max;ell(b.x,b.y,20*k+6,8*k+3,'rgba(255,90,40,.3)')}
  items.push({y:p.y,f:()=>drawHero(p.x,p.y,p.face,p.w,p.sw,p.walk,!p.w)});if(g.tr&&g.tr.nw&&g.tr.ent){const T=g.tr;if(T.ent)items.push({y:T.y,f:()=>drawEntrance(T)})}
@@ -310,7 +312,7 @@ export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(
   else if(o.k!=='shield')drawThird(o,c);
   else{ell(o.x,o.y+12,10,4,'rgba(0,0,0,.3)');ctx.translate(o.x,o.y-4);ctx.rotate(o.t*18);if(o.tw==='blade')for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);rect(9,-2,6,4,'#d9dde0')}circ(0,0,11,'#f2c14e');circ(0,0,8.5,c);rect(-1.5,-6,3,12,'#fff3c4');rect(-6,-1.5,12,3,'#fff3c4')}ctx.restore()}
  for(const s of g.ps){const a=Math.atan2(s.vy,s.vx);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);if(s.big)ctx.scale(2,2);if(s.el){ctx.globalAlpha=.35;circ(0,0,7,GEMS[s.el].col);ctx.globalAlpha=1}
-  if(s.kind==='wave'){ctx.strokeStyle=GEMS[s.el].col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(-14,0,24,-.8,.8);ctx.stroke()}else if(s.el&&s.el!=='fire'&&s.kind==='fire'){circ(0,0,5,GEMS[s.el].col);circ(1,-1,2,'#fff')}else
+  if(s.kind==='rocket'){const c=ROCKET[s.hue%4];rect(-9,-1,8,2,c);circ(0,0,3,c);circ(1,-1,1.3,'#fff')}else if(s.kind==='wave'){ctx.strokeStyle=GEMS[s.el].col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(-14,0,24,-.8,.8);ctx.stroke()}else if(s.el&&s.el!=='fire'&&s.kind==='fire'){circ(0,0,5,GEMS[s.el].col);circ(1,-1,2,'#fff')}else
   if(s.kind==='fire'){circ(0,0,7,'rgba(255,120,40,.35)');circ(0,0,4.5,'#ff8a3d');circ(1,-1,2,'#fff3c4')}
   else if(s.kind==='dagger'){rect(-5,-1,10,2,'#d9dde0');rect(-7,-1.5,3,3,'#4a8a3a')}
   else if(s.kind==='bone'){rect(-5,-1.2,10,2.4,'#efe9d8');for(const[bx,by]of[[-5,-1.5],[-5,1.5],[5,-1.5],[5,1.5]])circ(bx,by,1.8,'#efe9d8')}
