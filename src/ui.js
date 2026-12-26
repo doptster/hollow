@@ -1,6 +1,6 @@
 // HTML overlays (title, loot, doors, shop, shrine, Armoury, pause, game over, win) and the side panel.
 import {buzz,music,sfx,toggleMute} from './audio.js';
-import {BONDS,BOND_AT,DIARY,bondLv,CURSES,HEAT_MAX,heatOf,ACH,ARM,ATK,CL,COMBOS,LEG,MINI,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
+import {BONDS,BOND_AT,DIARY,bondLv,CURSES,HEAT_MAX,heatOf,ACH,ARM,ATK,CL,COMBOS,LEG,MINI,FEAT,DIFF,EXTRA,MUTS,SKINS,WEARERS,FLOORS,dailyMut,dayKey,floorAt,PERKS,ROMAN,ROOMS,SK,SLOTS,SPECIALS,TC,WPN} from './data.js';
 import {GEMS,PATHS,gemAt,gemDoes,pile,reactOf,skillName,suits,takeGem} from './gems.js';
 import {bondUp,D,blank,crit,dmg,equip,g,log,maxHp,newRun,p,spd,startFloor,txt,voice} from './game.js';
 import {canFilm,card as lwCard,current as lwClip,clipOn,film,preview} from './clip.js';
@@ -221,7 +221,7 @@ export function showHowTo(){const t=touch();show(`<h2>How to play</h2><ul class=
  <li><b>Skills</b>: ${t?'the round buttons':'E, R and F'}. Each class has three; they recharge in seconds, so use them often.</li>
  <li><b>Ultimate</b>: ${t?'the big button':'Space or Q'} when the blue bar over your head is full. It charges over time and with kills.</li>
  <li><b>Skill gems</b> are your path. After floor 1 you choose one of three gems for your first skill, and a third skill follows it; later piles always have a card to strengthen it, add a second gem or swap it. Level III adds a big payoff, two different gems react, and gems stay in the armour when a wearer dies.</li>
- <li><b>Between floors</b> pick a small perk for each level you gained, then absorb one loot card: <b>Attack</b> (hit harder), <b>Skill</b> (evolve a skill), <b>Body</b> (survive). Owning both halves of a combo unlocks a gold <b>Combo</b> card.</li>
+ <li><b>Between floors</b> ${FEAT.perks?'pick a small perk for each level you gained, then ':''}absorb one loot card: <b>Attack</b> (hit harder), <b>Skill</b> (evolve a skill), <b>Body</b> (survive). Owning both halves of a combo unlocks a gold <b>Combo</b> card.</li>
  <li><b>Corruption</b> rises with greedy choices: more damage, but above 50% it drains your wearer.</li>
  <li><b>Pause</b> (${t?'❚❚':'P'}) to read exactly what the current wearer can do.</li>
  <li>Every run earns <b>rust</b> for the Armoury, progress towards hidden wearers and achievements, even a lost one.</li></ul><div class="row"><button class="btn" data-act="settings">Back</button></div>`)}

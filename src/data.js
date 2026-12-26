@@ -199,6 +199,8 @@ export const SKINS={
  keys:{n:'Master Key',d:'Brass trim and a jangling key ring. The building is yours now.',by:'act2',mix:['#c9a227',.4],extra:'keys'}};
 
 // ---- Absorb level-ups: souls from kills fill a bar; each level offers a pick of 3 small perks (up to rank 5 each) ----
+// Switched off for now: with perks false there are no soul wisps, no level ring, no small perks and no Rare cards or Soul Furnace (both only pay in levels). Set it to true to bring them all back.
+export const FEAT={perks:false};
 export const MI=k=>g&&g.mini&&g.mini[k]||0;
 export const MINI=[
  {id:'dmg',n:'Sharper Edges',d:r=>`+${4*r}% damage`},

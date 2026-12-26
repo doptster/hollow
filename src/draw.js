@@ -1,6 +1,6 @@
 // Everything drawn on the canvas: room, wearer, monsters, projectiles, effects and HUD.
 import {GEMS} from './gems.js';
-import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,soulNeed,MODC,SKINS,SLOTS,TC,POWER_TIERS} from './data.js';
+import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,FEAT,soulNeed,MODC,SKINS,SLOTS,TC,POWER_TIERS} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
 import {H,S,TOP,W,X0,X1,Y0,Y1,clamp,ctx,cv,rnd,store,view} from './state.js';
 // DawnLike redrawn at 6x with smooth outlines and soft shading (scripts/hd-sprites.py makes both from sprites/dawnlike.png)
@@ -347,12 +347,12 @@ export function monsterBars(e,x,y){const b=isB(e),w=b?96:26,h=b?7:3.5,q=charge(e
  rr(x-w/2-1.2,y-1.2,w+2.4,H2+2.4,3,'rgba(16,9,20,.88)');bar(x-w/2,y,w,h,Math.max(0,e.hp/e.max),b?'#f2a03d':HPM);if(mh)bar(x-w/2,y+h+1,w,mh,q,MANA);
  if(b){ctx.textAlign='center';ctx.font='800 11px Nunito, sans-serif';const n=g.floor>=EB()?floorAt(g.floor).name.toUpperCase():e.type==='landlord'?'THE LANDLORD (RENT IS DUE)':'GARY, A MIMIC (ALLEGEDLY)',tx=clamp(x,ctx.measureText(n).width/2+6,W-ctx.measureText(n).width/2-6);ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#140e19';ctx.strokeText(n,tx,y-5);ctx.fillStyle='#f3ecf8';ctx.fillText(n,tx,y-5);ctx.textAlign='left'}}
 export const HERO_BARS=19;// how much room they take above the head
-export function heroBars(x,y){const w=54,hp=clamp(p.hp/maxHp(),0,1),full=g.ult>=100,low=hp<.3,X=clamp(x+8,w/2+22,W-w/2-6)-w/2,rm=RM();y=Math.max(y,32)-16;
+export function heroBars(x,y){const w=54,hp=clamp(p.hp/maxHp(),0,1),full=g.ult>=100,low=hp<.3,X=clamp(x+(FEAT.perks?8:0),w/2+(FEAT.perks?22:6),W-w/2-6)-w/2,rm=RM();y=Math.max(y,32)-16;
  rr(X-1.5,y-1.5,w+3,16.5,4,'rgba(16,9,20,.9)');bar(X,y,w,8.5,hp,low?(rm||Math.sin(g.t*9)>-.2?'#ff4a4a':'#ff9a8a'):g.corr>50?'#b05cff':HPW);
  bar(X,y+9.8,w,3.7,g.ulock>0?0:g.ult/100,full?(rm?'#8ff0ff':`hsl(195,100%,${68+Math.sin(g.t*8)*14}%)`):MANA);
  ctx.textAlign='center';ctx.font='800 9px Nunito, sans-serif';ctx.lineJoin='round';ctx.lineWidth=2.4;ctx.strokeStyle='rgba(16,9,20,.85)';const t=String(Math.ceil(Math.max(0,p.hp)));ctx.strokeText(t,X+w/2,y+7.6);ctx.fillStyle='#fff';ctx.fillText(t,X+w/2,y+7.6);
  // level: the ring fills with soul wisps
- const cx=X-9,cy=y+6.8;circ(cx,cy,9,'rgba(16,9,20,.95)');ctx.lineWidth=2;ctx.strokeStyle='#33424f';ctx.beginPath();ctx.arc(cx,cy,7.3,0,7);ctx.stroke();ctx.strokeStyle='#9be7ff';ctx.beginPath();ctx.arc(cx,cy,7.3,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(g.soul/soulNeed(g.soulLv),0,1));ctx.stroke();ctx.fillStyle='#e8fbff';ctx.fillText(g.soulLv+1,cx,cy+3.2);ctx.textAlign='left'}
+ if(!FEAT.perks){ctx.textAlign='left';return}const cx=X-9,cy=y+6.8;circ(cx,cy,9,'rgba(16,9,20,.95)');ctx.lineWidth=2;ctx.strokeStyle='#33424f';ctx.beginPath();ctx.arc(cx,cy,7.3,0,7);ctx.stroke();ctx.strokeStyle='#9be7ff';ctx.beginPath();ctx.arc(cx,cy,7.3,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(g.soul/soulNeed(g.soulLv),0,1));ctx.stroke();ctx.fillStyle='#e8fbff';ctx.fillText(g.soulLv+1,cx,cy+3.2);ctx.textAlign='left'}
 let markA=0;export function crowdMark(x,y){markA+=((crowded()>2&&!g.bub&&!g.abub?1:0)-markA)*.2;if(markA<.05)return;const b=RM()?0:Math.sin(g.t*7)*2;ctx.save();ctx.globalAlpha=markA;ctx.translate(x,y+b);ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(8,-7);ctx.lineTo(0,4);ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#140e19';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#5fe3c0';ctx.fill();ctx.strokeStyle='#eafff8';ctx.lineWidth=1.4;ctx.stroke();ctx.restore()}
 export function drawHUD(){ctx.letterSpacing='.02px';
  if(g.flash&&!store.reduceMotion){ctx.globalAlpha=g.flash.t*.5;ctx.fillStyle=g.flash.c;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}

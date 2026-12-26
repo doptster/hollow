@@ -4,6 +4,11 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(String(e.stack||e.message||e).slice(0,300)));
 const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(200);
 await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false})});
+// for now the whole thing is switched off: a cleared floor goes straight to the loot
+const off=await pg.evaluate(()=>{T.newRun();const g=T.g,p=T.p,was=T.FEAT.perks;g.en=[];g.spawnQ=['slime'];g.drops=[];const e={type:'slime',x:p.x+40,y:p.y,hp:1,max:1,spd:.9,r:8,dmg:1,t:0,cd:9,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0};g.en.push(e);T.hit(e,999);T.gainSoul(500);const souls=g.drops.filter(d=>d.k==='soul').length;let odd=0;for(let i=0;i<600;i++){g.leg={};for(const o of T.rollRarity([{k:'atk',desc:''}]))if(o.rar==='r'||o.id==='furnace')odd++}g.en=[];g.spawnQ=[];T.floorDone();T.showBetween();return{was,souls,odd,lv:g.soulLv,pend:g.pendingMini,minis:document.querySelectorAll('[data-act="mini"]').length,loot:document.querySelectorAll('[data-act="pick"]').length}});
+ok(off.was===false&&!off.souls&&!off.odd&&!off.lv&&!off.pend&&!off.minis&&off.loot>=2,'small perks are off: no souls, levels, Rare cards or perk screen, straight to the loot ('+JSON.stringify(off)+')');
+// the rest checks that they still work when switched back on
+await pg.evaluate(()=>{T.FEAT.perks=true});
 // kills drop soul wisps that fill the bar
 const k=await pg.evaluate(()=>{T.newRun();const g=T.g,p=T.p;g.en=[];g.spawnQ=['slime','slime'];g.drops=[];g.spawnT=99;const e={type:'slime',x:p.x+40,y:p.y,hp:1,max:1,spd:.9,r:8,dmg:1,t:0,cd:9,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0};g.en.push(e);T.hit(e,999);const n=g.drops.filter(d=>d.k==='soul').length;for(let i=0;i<120;i++)T.update(1/60);return{n,soul:g.soul+g.soulLv}});
 ok(k.n>=1&&k.soul>=1,'kills drop soul wisps that the armour absorbs ('+JSON.stringify(k)+')');
