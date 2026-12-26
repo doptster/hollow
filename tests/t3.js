@@ -20,11 +20,17 @@ ok(await pg.evaluate(()=>{try{['swing','hit','crit','kill','hurt','coin','heal',
 for(let i=0;i<30;i++){const k=['KeyW','KeyA','KeyD','KeyS'][i%4];await pg.keyboard.down(k);await pg.keyboard.press('Space');await pg.waitForTimeout(120);await pg.keyboard.up(k)}
 // clear floor -> between -> doors
 await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.scrap=200;T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(100);
-await pg.click('[data-act=pick][data-i="0"]');await pg.click('[data-act=doors]');
+await pg.click('[data-act=pick][data-i="0"]');await pg.waitForSelector('[data-act=room]',{timeout:3000});// one tap: the doors follow by themselves
 ok(await pg.locator('[data-act=room]').count()===2,'door choice shows 2 rooms');
+// one tap takes exactly one card; "Take nothing" still leaves the pile alone; the pause screen names the floor and the scrap
+const tap=await pg.evaluate(async()=>{const g=T.g,wait=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s),room=g.doorOpts;const pile=()=>{g.picked=false;g.offers=[{k:'atk',kind:'attack',id:'keen',title:'Keen',desc:'',corr:0},{k:'atk',kind:'attack',id:'swift',title:'Swift',desc:'',corr:0}];g.up.keen=g.up.swift=0;T.showBetween()};
+ pile();const skip=q('[data-next]').textContent;q('[data-act=pick]').click();const lit=!!q('.cb.chosen'),b=q('[data-next]').hidden;document.querySelectorAll('[data-act=pick]')[1].click();await wait(600);const o={skip,lit,b,took:[g.up.keen,g.up.swift],doors:document.querySelectorAll('[data-act=room]').length};
+ pile();q('[data-next]').click();await wait(500);o.none=[g.up.keen,g.up.swift,document.querySelectorAll('[data-act=room]').length];const mode=g.mode;g.mode='play';g.paused=false;q('#ov').classList.remove('on');q('#pauseBtn').click();o.pause=q('#ov').textContent;q('[data-act=resume]').click();g.mode=mode;g.doorOpts=room;return o});
+ok(tap.skip==='Take nothing'&&tap.lit&&tap.b&&tap.took.join()==='1,0'&&tap.doors===2&&tap.none.join()==='0,0,2','one tap takes a card and opens the doors, or take nothing');
+ok(/Floor 2 of 5: .+ · \w+ · 200 scrap/.test(tap.pause),'the pause screen shows the floor, the difficulty and the scrap');
 await pg.screenshot({path:'n_doors.png'});
 // force elite
-await pg.evaluate(()=>{T.g.doorOpts.r=['elite','shop']});await pg.click('[data-act=doors]').catch(()=>{});
+
 await pg.evaluate(()=>{T.g.room='elite';document.querySelector('#ov').classList.remove('on');T.g.paused=true;T.startFloor();T.p.hp=1e6});
 // step until the first monsters are in, before any can die and split (split children carry no modifier)
 ok(await pg.evaluate(()=>{for(let i=0;i<300&&T.g.en.length<2;i++)T.update(1/60);const r=T.g.en.length>0&&T.g.en.every(e=>e.mod);T.g.paused=false;return r}),'elite enemies all have modifiers');
@@ -48,7 +54,8 @@ await pg.evaluate(()=>{T.g.floor=3;T.g.room='shrine';T.startFloor()});await pg.s
 const c0=await pg.evaluate(()=>T.g.corr);await pg.click('[data-act=shrine][data-c=feed]');
 ok(await pg.evaluate(c=>T.g.corr===Math.min(100,c+25)&&T.g.floor===3&&T.g.mode==='between',c0)&&await pg.locator('[data-act=room][data-r=fight]').count()===1,'shrine feed adds corruption, then the floor still has to be fought');
 await pg.click('[data-act=room][data-r=fight]');await pg.waitForTimeout(100);
-await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(100);await pg.click('[data-act=pick]');await pg.click('[data-act=go]');await pg.waitForTimeout(300);
+await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(100);await pg.click('[data-act=pick]');await pg.waitForTimeout(900);// one tap also leads straight to the boss
+
 ok(await pg.evaluate(()=>T.g.floor===4&&T.g.en.length+T.g.spawnQ.length>0&&T.g.mode==='play'),'Gary floor starts');
 // win
 await pg.evaluate(()=>{T.g.kills=40;T.g.garyDead=true;T.g.en=[];T.g.spawnQ=[];T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(200);

@@ -36,7 +36,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   | Cleric: **Falling Bell** drops a church bell on a crowd | Holy: Blessed Bell · Iron: Guardian Bell · Fire: Burning Bell |
 
   Each of these gems redesigns every skill of its class (Frost Nova can become Flame Nova, Deep Freeze or Static Nova). Level III adds a payoff such as a lightning storm, and two different gems react: with Frost and Lightning, frozen monsters explode in sparks. That makes 81 redesigned skills. A gem from another class's path still works, with a simpler and weaker effect. Rules and numbers are in `src/gems.js`; `node tests/train/gems.cjs --even` measures how strong each path is.
-- After each cleared floor, absorb one upgrade. The loot pile always has one card of each kind, plus a full heal half the time:
+- After each cleared floor, absorb one upgrade: one tap takes the card and moves you on (or take nothing). The loot pile always has one card of each kind, plus a full heal half the time:
   - **Attack:** a Weapon level (every class reads it differently: longer sword, more fireballs, more arrows…), Quick Hands, Keen Edge or Heavy Hitter.
   - **Skill:** evolve one of your skills. Tier I (Evolution) gives it a new effect: Frost Nova makes frozen monsters take +50% damage, Fan of Knives throws 18 piercing daggers, Goose Rush brings a goose ally, and so on for all 27 skills. Tier II (Mastery) adds +50% power. Each tier also cuts the cooldown by 20%, and casting an evolved skill makes the wearer untouchable for a moment (0.3 s, 0.5 s once mastered). Or upgrade the ultimate (+25% charge, +20% power, and half a charge right away).
   - **Combo** (gold): appears once you own both halves. Wildfire (Keen Edge + Smouldering Knuckle): crits set nearby monsters on fire. Spiked Rush (Rocket Soles + Hedgehog Plating): dashing deals 3× thorns. Prism (Mirror Visor + a tier II helm): reflected shots pierce for +50%. Momentum (Quick Hands + any skill upgrade): each skill cast gives +30% attack speed for 3 s.
@@ -61,7 +61,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   - **Bailiffs:** beetles charge in from the walls.
   - **Lockout:** a ring of keys closes in, with one marked gap.
 
-  Below half health he attacks faster. Beating him earns the "With Interest" ending, ×1.5 rust for Act II and two achievements, and the Hall records who has beaten him per class. Act II has a brown tint, and the HUD reads `Act II · floor 7/9`.
+  Below half health he attacks faster. Beating him earns the "With Interest" ending, ×1.5 rust for Act II and two achievements, and the Hall records who has beaten him per class. Act II has a brown tint, and the pause screen reads `Act II, floor 7 of 9`.
 - **New monsters:** four join the old ones in Act II and in Endless Descent, each with a warning first:
   - **Bull Beetle:** paws the ground, shows a red lane, then charges and stuns itself on a wall.
   - **Tunnel Mole:** burrows (it can't be hit), and a crack opens under you before it bites.
@@ -81,7 +81,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Music and vibration:** a small synthesised music loop, and short vibrations on hits, deaths and big landings on phones that support it. Both can be turned off in the pause menu.
 - **Hidden wearers:** six more adventurers, each a twist on a class, unlocked by lifetime milestones: Barnaby the Bucket Knight (reach floor 3), Madame Fizz (win on Normal or Cursed), Gravedigger Moss (mourn 25 wearers), Twig (defeat 500 monsters), Sister Agnes (win with the "A Decent Bucket" ending) and Sir Honksalot (win while a Goose wears you).
 - **Guided first run:** your very first run starts with Sir Brenda (sturdy and forgiving) and short tips at the top of the arena about skills, the ultimate, pausing and low HP. The loot and door screens explain the choices. Tips can be turned on or off from the pause menu.
-- **Bars on the characters:** your health (green) and ultimate charge (blue) float over your head, with your level beside them. Monsters show health in red and, if they have a special attack, a blue bar that fills until they use it. The top of the screen keeps only your scrap and the floor.
+- **Bars on the characters:** your health (green) and ultimate charge (blue) float over your head, with your level beside them. Monsters show health in red and, if they have a special attack, a blue bar that fills until they use it. There is no top bar: the floor and your scrap are on the pause screen, and scrap shows between floors and in the shop.
 - **Pause to read your wearer:** P, Escape or the ❚❚ button pauses the game and shows what the current wearer can do: HP, damage per hit, attacks per second, crit and speed, then the basic attack, both skills (with their current cooldowns and upgrades), the ultimate and its charge, dash, specials and training.
 - **Difficulty:** Easy (8 wearers; monsters have 1.6× HP, 1.1× damage, 1.3× count), Normal (4 wearers; 2.4× HP, 1.7× damage, 1.6× count, 20% faster) or Cursed (4 wearers; 2.7× HP, 2.3× damage, 2.2× count, 40% faster, ×1.5 rust). Monsters arrive in waves.
 - **Branching paths:** after floors 1 to 3, choose between two doors:
