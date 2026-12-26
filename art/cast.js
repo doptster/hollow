@@ -7,8 +7,8 @@ const march = (f, x, y) => { let z = 1.4; for (let i = 0; i < 90; i++) { const d
 const gown = (top, lo, r0, r1, n, f, pow = .8) => (x, y, z) => { const u = min(1, max(0, (top - y) / (top - lo))), a = atan2(x, z), R = r0 + (r1 - r0) * u ** pow + cos(a * n) * f * u; return max((hypot(x, z * 1.1) - R) * .75, y - top, lo + cos(a * n) * f * u - y); };
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * PI * 2, i));
 
-// Faces: 'sweet' (rag dolls with button eyes) is the game's look. For comparing, set FACE to plush, china, doll, bot, legend or plain before `npm run sculpt`.
-const FV = (k => k === 'plain' ? '' : k)((typeof process !== 'undefined' && process.env.FACE) || 'sweet'), CUTE = ['sweet', 'plush', 'china'].includes(FV);
+// Faces: 'doll' (stitched rag dolls: button eyes, sewn mouths, a patch) is the game's look. For comparing, set FACE to sweet, plush, china, bot, legend or plain before `npm run sculpt`.
+const FV = (k => k === 'plain' ? '' : k)((typeof process !== 'undefined' && process.env.FACE) || 'doll'), CUTE = ['sweet', 'plush', 'china'].includes(FV);
 // ---------- the people ----------
 export const WHO = {
   brenda: { skin: '#e8ab84', hair: '#c2491d', cloth: '#2f6fe0' }, edna: { skin: '#f3cdb2', hair: '#f4eef6', cloth: '#8a4fd0' }, chef: { skin: '#d9935f', hair: '#33211a', cloth: '#f3ead9' },
