@@ -43,7 +43,7 @@ export function installTester(){
  addEventListener('keydown',e=>{if(open&&e.code==='Escape'){e.stopImmediatePropagation();close()}},true);
  let t0=performance.now(),last=t0,n=0,slow=0,G=null;
  const tick=t=>{requestAnimationFrame(tick);n++;slow=Math.max(slow,t-last);last=t;if(t-t0>=1000){const V=window.V3,q=V&&view.on?' · '+['low','medium','high'][V.tier]:'';F.textContent=`${Math.round(n*1000/(t-t0))} fps${q} · slowest ${Math.round(slow)} ms`;t0=t;n=slow=0}
-  B.hidden=open;F.hidden=!opt.fps||open||ov.classList.contains('on');if(G!==g){G=g;arm0=null}
+  B.hidden=open;F.hidden=!opt.fps||open||ov.classList.contains('on')||!!document.querySelector('.tip.on');if(G!==g){G=g;arm0=null}
   if(open){g.paused=true;if(view.on&&view.portrait&&shown<LIST.length){const w=LIST[shown++];try{pics[w.n]=view.portrait(w)}catch(e){}const i=D.querySelector(`[data-w="${ALL.indexOf(w)}"] i`);if(i&&pics[w.n]){const m=new Image;m.alt='';m.src=pics[w.n];i.replaceWith(m)}}return}
   if(gems&&g.mode!=='title'&&g.gems){g.gems=gems;gems=null}
   if(next&&g.mode==='play'&&p.w){const w=next;next=null;equip(w)}
