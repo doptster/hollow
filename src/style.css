@@ -9,6 +9,8 @@ body{margin:0;background:radial-gradient(1200px 600px at 30% -10%,#33223f,transp
 .band{padding:clamp(16px,3vw,36px) max(4vw,14px)}
 header{max-width:1240px;margin:0 auto;padding-bottom:6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
 h1{font:700 clamp(36px,6vw,52px)/1.05 'Pixelify Sans',monospace;margin:0;color:var(--teal);text-shadow:0 0 18px rgba(95,227,192,.35)}
+
+.logo{display:none}/* phones have no page header, so the title screen carries the name */
 header p{margin:0;color:var(--dim);max-width:60ch}
 .play{display:grid;grid-template-columns:auto 280px;justify-content:center;gap:20px;max-width:1240px;margin:0 auto;padding-top:10px;align-items:start}
 @media(max-width:880px){.play{grid-template-columns:minmax(0,1fr)}}
@@ -26,7 +28,7 @@ header p{margin:0;color:var(--dim);max-width:60ch}
 .tbtns .cool svg.ic{opacity:.6;transform:translateY(-3px)}#tA:not(.ready) svg.ic{opacity:.6}
 #tA{width:66px;height:66px;right:0;bottom:0;font-size:12px}#tS1,#tS2,#tS3{width:52px;height:52px;color:#0f0a13}#tS3{right:70px;bottom:65px;display:none}.three #tS3{display:flex}.three #tD{right:127px;bottom:38px}#tS1{right:74px;bottom:2px}#tS2{right:7px;bottom:74px}#tD{width:42px;height:42px;right:68px;bottom:64px}#tD.off{display:none}
 #tS1.cool,#tS2.cool,#tS3.cool{color:var(--ink);text-shadow:0 1px 2px #000}
-@media(max-width:700px){header.band{padding:10px 14px 2px}header p{display:none}h1{font-size:28px}.play.band{padding:6px 8px 20px}.stage{width:min(100%,calc((100vh - 64px)*.5625));min-width:0;border-width:3px}.keys{display:none}}
+@media(max-width:700px){header.band{display:none}.logo{display:block;position:absolute;top:10px;left:0;right:0;text-align:center;font:700 34px/1.05 'Pixelify Sans',monospace;color:var(--teal);text-shadow:0 0 18px rgba(95,227,192,.35),0 2px 6px #000}.play.band{padding:6px 8px 20px}.stage{width:min(100%,calc((100vh - 18px)*.5625));min-width:0;border-width:3px}.keys{display:none}}
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(16,10,21,.98);padding:14px;overflow:auto;scrollbar-width:thin;scrollbar-color:#5a4a6c transparent}
 .box{container-type:inline-size}
 .ov.on{display:flex}
@@ -83,8 +85,8 @@ kbd{font:700 12px Nunito;border:1px solid var(--line);border-bottom-width:2px;bo
 html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media (display-mode:standalone){header.band,.keys{display:none}.play.band{padding-top:6px}}
 /* pause button, first-run tips, wearer picker and the pause-screen wearer sheet */
-.pausebtn{position:absolute;top:26px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(16,10,21,.6);color:var(--ink);font:800 12px/1 Nunito,sans-serif;cursor:pointer;padding:0}
-.tip{position:absolute;left:10px;right:52px;top:26px;z-index:2;background:rgba(16,10,21,.88);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.pausebtn{position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(16,10,21,.6);color:var(--ink);font:800 12px/1 Nunito,sans-serif;cursor:pointer;padding:0}
+.tip{position:absolute;left:10px;right:52px;top:8px;z-index:2;background:rgba(16,10,21,.88);border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
 .tip.on{opacity:1;transform:none}.tip kbd,.hint kbd{font-size:11px}
 .hint{background:rgba(95,227,192,.08);border-left:3px solid var(--teal);border-radius:6px;padding:6px 10px;text-align:left;font-size:14px}
 .wc{display:flex;flex-direction:column;gap:3px}.wc .cls{font-weight:700;font-size:13px}.wc .icons{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:3px}.wc .icons>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.wc .icons i{display:inline-flex;color:var(--teal)}.wc .icons svg.ic{width:20px;height:20px}.wc .icons small{margin:0;font-size:13px}

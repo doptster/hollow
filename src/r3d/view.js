@@ -18,7 +18,7 @@ const { sin, cos, PI, abs, min, max, hypot, atan2, exp } = Math, TAU = PI * 2, R
 const CFX = { crusader: '#f2d46b', assassin: '#b9a2ff', cleric: '#fff1a8', ranger: '#c7ef7a', bard: '#ff9ccf', necro: '#7dffa0', mage: '#8fd8ff', berserker: '#ff8a66', goose: '#ffd27a' }, EL = { fire: 0xff7a2e, frost: 0x7fdcff, storm: 0xffe14a, venom: 0x8fdc5a, shadow: 0xa77bff, blood: 0xff4d6a, iron: 0xb9c9d9, blade: 0xff9f5a, holy: 0xffd76a };
 // how big each model stands (world units are 26 game pixels) and how high its icons and health bar sit
 const SIZE = { slime: [1.2, 1.3], platino: [1.2, 1.45], skel: [1.74, 1.95], bat: [1.36, 1.85], gob: [1.52, 1.92], beetle: [1.04, 1.3], mole: [1.32, 1.4], acolyte: [1.34, 2.25], mimic: [1.12, 1.02], gary: [1.62, 3], landlord: [1.4, 4.45], ghost: [1.1, 1.5], minigoose: [1.1, 1.2] };
-const PITCH = .8, HERO = 1.08, hsh = n => { const s = sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+const PITCH = .92, HERO = 1.08, hsh = n => { const s = sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const lerpA = (a, b, t) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return a + d * t; };
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e3 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 
