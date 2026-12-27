@@ -110,15 +110,19 @@ export const ROMAN=['','I','II','III','IV','V'];
 export const CLS_OF={'Sir Brenda':'crusader',Pip:'assassin','Brother Gerald':'cleric',Doug:'ranger','Lute-ella':'bard','Grandma Edna':'necro',Kevin:'mage','Chef Bernard':'berserker','Lady Honk':'goose'};
 export const ULTL={crusader:['BY THE LIGHT! Sorry, was that loud?'],assassin:['Nothing personal.','Now you see me…'],mage:['Is this… the right spell?','I read about this one!'],necro:['Up you get, dearies.','Back to work, boys.'],ranger:['Arrows! Like seeds, but angrier.'],bard:['♪ Everybody DANCE ♪'],berserker:['YES, CHEF!'],goose:['HONK HONK HONK'],cleric:['Smite. Politely.']};
 // Hidden wearers: twists on the classes, unlocked by lifetime milestones (checked at the end of each real run in ui.js).
+// For now the game has one wearer per class, so all six are shelved. To bring one back, put the name in BACK.
+// SHELF keeps its order: dare links (dare.js) store wearers by position.
 // unlock.have(store) counts progress towards unlock.need.
-export const EXTRA=[
+export const SHELF=[
  {n:'Barnaby',c:'Bucket Knight',cls:'crusader',col:'#7d8a99',hp:125,spd:1.5,dmg:1.05,own:{id:'bucket',n:'Second Bucket',d:'Every 15 s one hit does nothing at all: CLANG, and every monster nearby is stunned'},skin:'#d9a07a',hair:'#5a3a22',wpn:'sword',hi:['Two buckets! Double protection.','Is it dark in here, or is it me?'],hurt:['Dented!','My good bucket!'],kill:['Bucketed.','Clang!'],die:'Bury me in a… you know.',unlock:{text:'Reach floor 3',need:3,have:s=>s.best||0}},
  {n:'Madame Fizz',c:'Pyromancer',cls:'mage',col:'#e05ad0',hp:50,spd:2.1,dmg:1.25,own:{id:'fizz',n:'Fireworks',d:'Fireballs burst into four little rockets that fly on to other monsters'},skin:'#f1c8a5',hair:'#7a3bd1',wpn:'brolly',hi:['Ooh, fireproof. Mostly.','Stand back, darlings.'],hurt:['My eyebrows!','Rude!'],kill:['Flambé!','Ta-da!'],die:'That… was not the finale I planned.',unlock:{text:'Win a run on Normal or Cursed',need:1,have:s=>s.hardWins||0}},
  {n:'Gravedigger Moss',c:'Gravedigger',cls:'necro',col:'#4f7a5a',hp:90,spd:1.8,dmg:1.4,own:{id:'big',n:'One Big Lad',d:'Raises one huge skeleton instead of small ones. It grows with every body, hits everything around it and blocks shots'},skin:'#c9b49a',hair:'#3a3a3a',wpn:'fork',hi:['I\'ve dug worse holes than this.','Plenty of room down here.'],hurt:['Oof. Shallow grave.','Watch the shovel!'],kill:['Back you go.','Another customer.'],die:'Dig it… deep…',unlock:{text:'Mourn 25 wearers',need:25,have:s=>s.mourned||0}},
  {n:'Twig',c:'Scout',cls:'ranger',col:'#9bbf4a',hp:80,spd:2.6,dmg:.95,own:{id:'run',n:'On the Run',d:'Shoots up to 40% faster while moving'},skin:'#e8b48a',hair:'#6b4a1d',wpn:'dagger',hi:['Light as a leaf!','Bit big. I\'ll grow.'],hurt:['Snap!','Ow, splinters!'],kill:['Got one!','Easy!'],die:'Tell the trees I tried.',unlock:{text:'Defeat 500 monsters',need:500,have:s=>s.kills||0}},
  {n:'Sister Agnes',c:'Nun',cls:'cleric',col:'#cfd6e8',hp:80,spd:1.9,dmg:.95,regen:4,own:{id:'grace',n:'Overflowing Grace',d:'Healing at full health is never wasted: it builds up and bursts out as damage around her'},skin:'#f0cdb4',hair:'#1d1d2a',wpn:'mace',hi:['Hm. A tin confessional.','Behave, armour.'],hurt:['Language!','Mind your manners!'],kill:['Repent.','Shoo.'],die:'I forgive you. Mostly.',unlock:{text:'Win with the "A Decent Bucket" ending',need:1,have:s=>s.cleanWins||0}},
  {n:'Sir Honksalot',c:'Goose Knight',cls:'goose',col:'#e8e2c8',hp:120,spd:2.2,dmg:.9,own:{id:'babies',n:'Goslings',d:'Three goslings follow him everywhere and peck whatever comes close'},skin:'#ffffff',hair:'#f29a2e',wpn:'beak',hi:['HONK. (Knightly.)','Honk honk. (Chivalry.)'],hurt:['HONK!','*indignant flapping*'],kill:['Honk.','*victory waddle*'],die:'…honourable honk.',unlock:{text:'Win a run while a Goose wears you',need:1,have:s=>s.gooseWins||0}}];
-WEARERS.concat(EXTRA).forEach(w=>{w.cls=w.cls||CLS_OF[w.n];const c=CL[w.cls];w.c=c.n;w.perk=`${c.d}. Skills: ${SK[w.cls].map(S=>S.n).join(', ')}. Ultimate: ${c.u}.`;delete w.leech;delete w.reach;delete w.atkSpd;if(w.cls==='bard')w.regen=2});
+const BACK=[];
+export const EXTRA=SHELF.filter(w=>BACK.includes(w.n));
+WEARERS.concat(SHELF).forEach(w=>{w.cls=w.cls||CLS_OF[w.n];const c=CL[w.cls];w.c=c.n;w.perk=`${c.d}. Skills: ${SK[w.cls].map(S=>S.n).join(', ')}. Ultimate: ${c.u}.`;delete w.leech;delete w.reach;delete w.atkSpd;if(w.cls==='bard')w.regen=2});
 export const EN={slime:{hp:22,spd:.7,r:11,dmg:8,sc:2},skel:{hp:34,spd:1.15,r:10,dmg:12,sc:3},bat:{hp:14,spd:2,r:8,dmg:6,sc:2},gob:{hp:26,spd:.9,r:10,dmg:9,sc:4},beetle:{hp:48,spd:.55,r:13,dmg:14,sc:4},mole:{hp:30,spd:.8,r:10,dmg:12,sc:3},acolyte:{hp:24,spd:.8,r:10,dmg:6,sc:4},mimic:{hp:40,spd:1,r:11,dmg:14,sc:8},landlord:{hp:1000,spd:.7,r:26,dmg:22,sc:90,boss:1},gary:{boss:1,hp:700,spd:.85,r:30,dmg:18,sc:60}};
 // Crowds: on floors without a boss every monster type comes in larger numbers with less health: [count, health].
 // What a kill pays (scrap, ult charge, hearts) shrinks by the same count, so a floor is worth what it was.
@@ -191,7 +195,7 @@ export const ACH=[
  {id:'heat10',n:'Hot Under the Collar',d:'Win a run at Heat 10 or more.',need:10,have:s=>Math.min(10,s.heatMax||0)},
  {id:'heat15',n:'Forged in Spite',d:'Win a run at Heat 15 or more.',need:15,have:s=>Math.min(15,s.heatMax||0)},
  {id:'act2',n:'Paid in Full',d:'Beat the Landlord at the bottom of Act II.',need:1,have:cnt('act2Wins'),skin:'keys'},
- {id:'act2goose',n:'No Pets Allowed',d:'Beat the Landlord while a Goose wears you.',need:1,have:cnt('act2Goose')}];
+ {id:'act2goose',n:'No Pets Allowed',d:'Beat the Landlord while a Goose wears you.',need:1,have:cnt('act2Goose')}].filter(a=>a.id!=='hidden'||EXTRA.length);
 // ---- Armour skins (cosmetic only). 'by' is the achievement that unlocks it. ----
 export const SKINS={
  plain:{n:'Standard Issue',d:'Rusty, dented, yours.'},

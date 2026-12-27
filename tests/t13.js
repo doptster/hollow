@@ -40,8 +40,8 @@ const hw=await pg.evaluate(()=>{const S=T.store;S.unlocked=[];S.hardWins=0;S.pla
  T.startRun();const inPool1=[...T.g.queue,...T.g.pool].some(w=>w.n==='Madame Fizz');
  const run=T.playRun({...T.BASELINE},{seed:1,diff:'easy',maxMinutes:.05});const afterTrain=S.unlocked.length;S.unlocked=['Madame Fizz'];return{inPool0,unl,prog,inPool1,afterTrain}});
 console.log(JSON.stringify(hw));
-ok(!hw.inPool0&&hw.unl&&hw.inPool1,'winning on Normal unlocks Madame Fizz and adds her to the next run');
-ok(/New wearer unlocked: Madame Fizz/.test(hw.prog)&&/(rust until|afford an Armoury)/.test(hw.prog),'end screen shows the unlock and what the rust is close to');
+ok(!hw.inPool0&&!hw.unl&&!hw.inPool1,'winning on Normal unlocks nobody while the second wearers of each class are shelved');
+ok(!/hidden wearer|New wearer/i.test(hw.prog)&&/(rust until|afford an Armoury)/.test(hw.prog),'end screen shows what the rust is close to and promises no hidden wearers');
 ok(hw.afterTrain===0,'bot runs (playRun) always use the base wearers');
 // Hall of the Fallen
 // picking a Skill card heals 15% right away and readies that skill
@@ -52,8 +52,8 @@ console.log(JSON.stringify(skp));ok(skp.txt&&skp.hp===65&&skp.cd===0,'a Skill ca
 // pinned to the mage: Frost Nova sets no invulnerability of its own (a random wearer's dash or leap would)
 const inv=await pg.evaluate(()=>{T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls:'mage'});g.mode='play';const cast=L=>{g.up.sk[0]=L;p.scd[0]=0;p.inv=0;T.skill(0);return +p.inv.toFixed(2)};return[cast(0),cast(1),cast(2)]});
 ok(inv[0]===0&&inv[1]===.3&&inv[2]===.5,'evolved skills give 0.3 s of invulnerability on cast, mastered 0.5 s ('+inv+')');
-const hall=await pg.evaluate(()=>{T.showHall();const t=document.querySelector('#ov').textContent;return{cards:document.querySelectorAll('.hc').length,locked:document.querySelectorAll('.hc.locked').length,exp:6-T.store.unlocked.length,t:/Hall of the Fallen/.test(t)}});
+const hall=await pg.evaluate(()=>{T.showHall();const t=document.querySelector('#ov').textContent;return{cards:document.querySelectorAll('.hc').length,locked:document.querySelectorAll('.hc.locked').length,t:/Hall of the Fallen/.test(t)}});
 console.log(JSON.stringify(hall));
-ok(hall.t&&hall.cards===15&&hall.locked===hall.exp&&hall.locked<6,'Hall of the Fallen: 15 wearers, '+hall.locked+' still hidden');
+ok(hall.t&&hall.cards===9&&hall.locked===0,'Hall of the Fallen: nine wearers, one per class');
 await pg.screenshot({path:'p_hall.png'});
 console.log('errors',errs.length?errs:'none');await b.close()})();
