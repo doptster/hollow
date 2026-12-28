@@ -136,7 +136,7 @@ export const PROMO={
  ranger:[{id:'run',n:'Pathfinder',t:'On the Run',d:'Shoots up to 30% faster while moving',hi:'Keep up, hat.'},
   {id:'still',n:'Sharpshooter',t:'Deep Breath',d:'Stand still for a moment and arrows hit up to twice as hard. Moving off breaks the aim',hi:'Shh. Nobody move. Especially me.'}],
  crusader:[{id:'bucket',n:'Warden',t:'Clang',d:'Every 15 s one hit does nothing at all: CLANG, and every monster nearby is stunned',hi:'None shall pass. One may knock.'},
-  {id:'grudge',n:'Avenger',t:'Kept the Receipts',d:'Every blow you block is written down. The next Shield Bash pays it all back, up to three times as hard and in a wide blast',hi:'I am very calm. I have made a list.'}],
+  {id:'grudge',n:'Avenger',t:'Kept the Receipts',d:'Every blow you block is written down. The next use of your first skill pays it all back, up to three times as hard and in a wide blast',hi:'I am very calm. I have made a list.'}],
  assassin:[{id:'toxic',n:'Toxicologist',t:'Side Effects',d:'Poisoned monsters burst when they die, and poison everything around them',hi:'Trust me. I read half the label.'},
   {id:'ghost',n:'Phantom',t:'Never Here',d:'Dodges more often. Each dodge turns you into a ghost for 1.5 s: nothing can touch you and every hit is critical',hi:'Boo. Professionally.'}],
  bard:[{id:'baton',n:'Conductor',t:'All Together Now',d:'Every fourth attack is played by the whole room and hits everybody',hi:'From the top, please. And a one, and a two…'},

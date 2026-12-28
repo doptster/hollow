@@ -6,6 +6,7 @@ import {H,W,X0,X1,Y0,Y1,angd,clamp,cv,logEl,pick,rnd,save,shuffle,store} from '.
 import {burnRate,gemAmbush,gemAttack,gemBlock,gemCloud,gemHaste,gemHit,gemHurt,gemKill,gemMul,gemReach,pile,poisonDrink,poisonRate} from './gems.js';
 import {updOrbs} from './third.js';
 import {allyStay,allyUp,fork,helpDmg,on,panic,soak} from './help.js';
+import {SX,rally} from './swap6.js';
 import {bite,gnaw,hopStep,lure,quick,skillsOf} from './swap.js';
 import {OWN,allyHit,beat,blocked,clang,danceP,dodgeP,eat,ownHit,ownKill,pace,payback,shine,spook,contract,crumble,demote,fizz,haste,mend,own,ownAlly,ownReset,ownTick,raiseBig,steady,titleOf} from './own.js';
 import {checkAch,gameOver,hide,renderSide,showBetween,showChoose,showShop,showShrine,win,winAct2} from './ui.js';
@@ -13,7 +14,7 @@ export const D=()=>g&&g.dd?g.dd:DIFF[store.diff]||DIFF.normal;
 // g.pow: a temporary multiplier while a skill or the ultimate is being cast (skill and ultimate upgrades); see withPow
 export const withPow=(w,f)=>{const o=g.pow;g.pow=w||1;try{return f()}finally{g.pow=o}};
 export const BB=()=>g.choose&&p.w?1+.05*bondLv(p.w.n):1;
-export const maxHp=()=>Math.round((p.w.hp+g.arm.chest*50-(g.ws?g.ws.chest:0)*25)*(1+.04*MI('hp'))*BB()),dmg=()=>(10*p.w.dmg+g.arm.gaunt*2-(g.ws?g.ws.gaunt:0))*(1+g.corr/200)*(1+.15*g.up.heavy)*(CL[p.w.cls].dm||1)*(g.pow||1)*(g.dmgX||1)*(1+.04*MI('dmg'))*BB()*shine()*helpDmg(),crit=()=>.05+g.arm.helm*.15+.1*g.up.keen+(p.w.crit||0)+.03*MI('crit'),spd=()=>p.w.spd*60*(1+g.arm.boots*.12)*(p.w.cls==='bard'?1.15:1)*(1+.04*MI('speed'))*pace(),reach=()=>30*(p.w.reach||1)+g.arm.gaunt*2;
+export const maxHp=()=>Math.round((p.w.hp+g.arm.chest*50-(g.ws?g.ws.chest:0)*25)*(1+.04*MI('hp'))*BB()),dmg=()=>(10*p.w.dmg+g.arm.gaunt*2-(g.ws?g.ws.gaunt:0))*(1+g.corr/200)*(1+.15*g.up.heavy)*(CL[p.w.cls].dm||1)*(g.pow||1)*(g.dmgX||1)*(1+.04*MI('dmg'))*BB()*shine()*helpDmg()*(rally()?SX.flagD:1),crit=()=>.05+g.arm.helm*.15+.1*g.up.keen+(p.w.crit||0)+.03*MI('crit'),spd=()=>p.w.spd*60*(1+g.arm.boots*.12)*(p.w.cls==='bard'?1.15:1)*(1+.04*MI('speed'))*pace()*(p.zip>g.t?p.zipV:1),reach=()=>30*(p.w.reach||1)+g.arm.gaunt*2;
 export let g,p;
 export const joy={x:0,y:0,id:null},I={fj:null,touchAtk:false,wantAtk:false,wantUlt:false,mouseHeld:false,wantDash:false,wantSk:[false,false,false]};
 export const keys={};
@@ -86,7 +87,7 @@ export function update(dt){
  if(MI('regen')&&p.w)mend(.3*MI('regen')*dt);
  if(p.hp<=0&&g.mode==='play')die();
 }
-export function nearest(r){let b=null,bd=r;for(const e of g.en){const d=Math.hypot(e.x-p.x,e.y-p.y)-e.r;if(d<bd){bd=d;b=e}}return b}
+export function nearest(r){let b=null,bd=r;for(const e of g.en){if(e.dead)continue;const d=Math.hypot(e.x-p.x,e.y-p.y)-e.r;if(d<bd){bd=d;b=e}}return b}
 export function roll(m){const am=gemAmbush(),c=Math.random()<crit()||am>0||p.spook>0,rage=(p.w.cls==='berserker'?1+(1-clamp(p.hp/maxHp(),0,1))*1.5:1)*(p.rage>0?1.5:1);return[dmg()*m*(c?2+.5*g.up.keen:1)*(am?am*.75:1)*rage,c]}
 export function pshot(ang,v,kind,m,o){if(!p.w)return;const[d,c]=roll(m);g.ps.push(Object.assign({x:p.x+Math.cos(ang)*12,y:p.y-4+Math.sin(ang)*12,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,kind,d,c,hits:[],pierce:0,life:1.6},o||{}))}
 export function melee(ang,range,arc,m){range*=g.area||1;p.sw=1;p.swR=range;p.swA=arc;p.swAng=ang;let any=false;
@@ -160,7 +161,7 @@ export function kill(e){if(e.dead)return;e.dead=1;g.kills++;if(g.choose)store.ki
  if(e.type==='landlord'){g.landlordDead=true}
  if(e.type==='gary'){g.garyDead=true;if(g.choose)store.garyKills=(store.garyKills||0)+1;buzz(200);g.shake=16;burst(e.x,e.y,'#f2c14e',60,260);say('Did we… just kill a chest?');setTimeout(()=>voice('Gary had excellent hinges. Mine now.'),1500);g.en.forEach(o=>o!==e&&kill(o))}
  else if(p.w&&Math.random()<.22&&!g.bub)say(pick(p.w.kill))}
-export function hurt(a,vx,vy){buzz(18);if(p.holy>0)return;if(p.bulw>0){burst(p.x,p.y,'#ffe08a',6,80);p.inv=.25;gemBlock();blocked(a);return}if(clang()){gemBlock();return}if(p.w.cls==='assassin'&&Math.random()<dodgeP()){p.inv=.35;txt(p.x,p.y-26,'dodge','#5fe3c0');spook();return}if(p.w.cls==='crusader'){blocked(a*.4);a*=.6}a=soak(gemHurt(a));sfx('hurt');p.hp-=a;p.inv=.7+.1*g.arm.boots;const l=Math.hypot(vx,vy)||1;p.kx=vx/l*260;p.ky=vy/l*260;g.shake=7;burst(p.x,p.y,'#ef6a47',10,120);panic();if(p.hp>0&&Math.random()<.35&&!g.bub)say(pick(p.w.hurt))}
+export function hurt(a,vx,vy){buzz(18);if(p.holy>0)return;if(p.bulw>0){burst(p.x,p.y,'#ffe08a',6,80);p.inv=.25;gemBlock();blocked(a);return}if(clang()){gemBlock();return}if(p.w.cls==='assassin'&&Math.random()<dodgeP()){p.inv=.35;txt(p.x,p.y-26,'dodge','#5fe3c0');spook();return}if(p.w.cls==='crusader'){blocked(a*.4);a*=.6}if(rally())a*=SX.flagH;a=soak(gemHurt(a));sfx('hurt');p.hp-=a;p.inv=.7+.1*g.arm.boots;const l=Math.hypot(vx,vy)||1;p.kx=vx/l*260;p.ky=vy/l*260;g.shake=7;burst(p.x,p.y,'#ef6a47',10,120);panic();if(p.hp>0&&Math.random()<.35&&!g.bub)say(pick(p.w.hurt))}
 export function updEnemy(e,dt){
  const wax=g.orbs.length?lure(e):null,T=wax||p,dx=T.x-e.x,dy=T.y-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;let s=e.spd*60*(e.slow>0?.6:1),vx=0,vy=0;if(e.slow>0)e.slow-=dt;if(e.vuln>0)e.vuln-=dt;
  e.t+=dt;e.age=(e.age||0)+dt;e.flash-=dt;e.bite=Math.max(0,(e.bite||0)-dt);if(e.say&&(e.say.t-=dt)<=0)e.say=null;

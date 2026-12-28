@@ -6,6 +6,7 @@ import {bolt,flames,freeze,ground,heal,near,poison,puddle,strike,D} from './gems
 import {ally,boom,burst,dmg,g,hit,maxHp,nearest,p,txt} from './game.js';
 import {add,crowd,inside,stun,touch} from './third.js';
 import {widen} from './help.js';
+import {boomerknives,brambleRun,brambleStep,chiliStep,crackStep,crowStep,discoBall,discoStep,earworm,extraSpicy,featherStep,flagStep,flockOff,flockStep,groundbreaker,hotPotato,knivesStep,markStep,pillowFight,priceOnHead,scarecrow,spudStep,warBanner,wormStep} from './swap6.js';
 import {X0,X1,Y0,Y1,clamp,pick} from './state.js';
 import {sfx} from './audio.js';
 
@@ -58,23 +59,49 @@ function vigil({g:el,k=1}={}){const[x,y]=inside(p.x+(p.x>(X0+X1)/2?-34:34),p.y+4
 function candleStep(o,dt){o.t+=dt;if((o.tick-=dt)<=0&&o.t<o.life){o.tick=.5;if(Math.hypot(p.x-o.x,p.y-o.y)<o.r*(g.area||1))heal(maxHp()*SW.candleHeal*.5*o.hx);for(const e of near(o.x,o.y,o.r)){hit(e,o.d+(o.tw==='fire'?o.gd*.18*o.gk:0),false,.05);e.burn=Math.max(e.burn||0,1.5);touch(o,e)}}
  if(o.t<o.life)return;o.dead=1;if(o.ev)boom(o.x,o.y,o.r,o.d/SW.candleD*2,null,'#ffd76a');else burst(o.x,o.y,'#ffd76a',14,100)}
 
-export const STEP2={hail:hailStep,wax:waxStep,sermon:sermonStep,candle:candleStep};
+export const STEP2={hail:hailStep,wax:waxStep,sermon:sermonStep,candle:candleStep,
+ crack:crackStep,flag:flagStep,knives:knivesStep,mark:markStep,crow:crowStep,bramble:brambleStep,worm:wormStep,disco:discoStep,spud:spudStep,chili:chiliStep,flock:flockStep,feather:featherStep};
 export const ALT={
  mage:[{n:'Hailstorm',cd:8,d:'Ice falls on the crowd for 4 s and follows it · 55% damage for each stone · slows',f:hailstorm,evo:'every fifth stone is huge and freezes what it hits'},
   {n:'Wax Double',cd:9,d:'Hop away and leave a fake you · monsters attack it for up to 3 s · then it explodes for 220% damage',f:waxDouble,evo:'it lasts half as long again and leaves burning wax'}],
  necro:[{n:'Rattle',cd:7,d:'Your skeletons leap into the crowd for 50% damage each and attack twice as fast for 4 s · raises up to two first',f:rattle,evo:'landing also stuns, and up to four are raised first'},
   {n:'Night Shift',cd:12,d:'Five skeletons climb out around you and work for 7 s',f:nightShift,evo:'eight skeletons'}],
  cleric:[{n:'Long Sermon',cd:8,d:'A holy beam for 2.4 s · 45% damage five times a second to all in line (×2 on skeletons) · heals you while it hits',f:longSermon,evo:'goes on for 4 s'},
-  {n:'Vigil Candle',cd:13,d:'A candle at your side for 7 s · heals 6% of your health a second while you are near it · burns monsters around it',f:vigil,evo:'goes out with a 200% blast'}]};
+  {n:'Vigil Candle',cd:13,d:'A candle at your side for 7 s · heals 6% of your health a second while you are near it · burns monsters around it',f:vigil,evo:'goes out with a 200% blast'}],
+ // these twelve are in swap6.js
+ crusader:[{n:'Groundbreaker',cd:6,d:'A crack runs away from you · four bursts of 110% damage in a line · stun 0.8 s',f:groundbreaker,evo:'the crack runs half as far again'},
+  {n:'War Banner',cd:12,d:'Plant a banner for 7 s · near it you hit 35% harder and take half the damage',f:warBanner,evo:'also hits and stuns everything around it when it lands'}],
+ assassin:[{n:'Boomerknives',cd:6,d:'Six poison knives fly out and come back to you · 80% damage each way to everything they pass',f:boomerknives,evo:'nine knives'},
+  {n:'Price on Your Head',cd:11,d:'You slip out of reach for 1 s · the toughest monster takes 50% more damage for 6 s · if it dies it bursts for 170% and the price passes on, up to four times · if not, it takes 250%',f:priceOnHead,evo:'passes on up to seven times'}],
+ ranger:[{n:'Scarecrow',cd:10,d:'A scarecrow with a bow shoots for you for 8 s · about two arrows a second · 55% damage',f:scarecrow,evo:'two scarecrows'},
+  {n:'Bramble Run',cd:9,d:'Run 40% faster for 3 s · brambles grow behind you · they hold monsters, slow them and hurt them for 30% again and again',f:brambleRun,evo:'lasts 5 s'}],
+ bard:[{n:'Earworm',cd:7,d:'A worm hums in the ear of one monster after another · 9 bites of 28% · stuns each one as it leaves',f:earworm,evo:'15 bites'},
+  {n:'Disco Ball',cd:11,d:'Hangs over the crowd for 5 s · 25% damage twice a second · on every third beat they all have to dance',f:discoBall,evo:'lasts 7 s'}],
+ berserker:[{n:'Hot Potato',cd:7,d:'Throw a potato that hops from monster to monster and explodes four times · 120% damage each, the last one bigger · burns',f:hotPotato,evo:'explodes six times'},
+  {n:'Extra Spicy',cd:11,d:'Eat a chili and breathe fire for 2.4 s · 45% damage five times a second · burns · you rage meanwhile · heals 20',f:extraSpicy,evo:'lasts 3.6 s'}],
+ goose:[{n:'Flock Off',cd:7,d:'Five geese run through the room in a row · 110% damage and a short stun to everybody in the way',f:flockOff,evo:'eight geese'},
+  {n:'Pillow Fight',cd:10,d:'A storm of feathers around you for 4 s · 45% damage four times a second · knocks shots out of the air · you run 20% faster',f:pillowFight,evo:'lasts 6 s'}]};
 // the skill in slot i of a class right now
-export const skAt=(i,cls=p.w.cls)=>g&&g.alt&&g.alt[i]&&ALT[cls]&&ALT[cls][i]||SK[cls][i];
+export const skAt=(i,cls=p.w.cls)=>g&&g.alt&&g.alt[i]&&ALT[cls][i]||SK[cls][i];
 export const skillsOf=cls=>SK[cls].map((_,i)=>skAt(i,cls));
 // swap gems a pile may offer
-export const swaps=()=>[0,1].filter(i=>!g.alt[i]&&ALT[p.w.cls]&&ALT[p.w.cls][i]);
+export const swaps=()=>[0,1].filter(i=>!g.alt[i]);
 export const TWIST2={
  Hailstorm:{fire:{n:'Cinder Rain',d:'Glowing cinders instead of ice: every one hits harder and burns',f:call('fire')},frost:{n:'Whiteout',d:'Every stone freezes what it hits',f:call('frost')},storm:{n:'Thunderhail',d:'Every third stone brings a bolt of lightning down with it',f:call('storm')}},
  'Wax Double':{fire:{n:'Roman Candle',d:'A second, bigger explosion that leaves burning ground',f:call('fire')},frost:{n:'Ice Sculpture',d:'Shatters and freezes everything around it',f:call('frost')},storm:{n:'Lightning Rod',d:'Strikes two monsters near it twice a second for as long as it stands',f:call('storm')}},
  Rattle:{venom:{n:'Rotten Teeth',d:'Every hit of theirs poisons',f:call('venom')},blood:{n:'Thirsty Bones',d:'Every hit of theirs heals you a little',f:call('blood')},frost:{n:'Cold Hands',d:'Their hits slow, and every third one freezes',f:call('frost')}},
  'Night Shift':{venom:{n:'Graveyard Shift',d:'They climb out of a poison cloud, and their hits poison',f:call('venom')},blood:{n:'Blood Drive',d:'Every hit of theirs heals you a little',f:call('blood')},frost:{n:'Cold Storage',d:'Freezes everything close to you as they climb out, and their hits slow',f:call('frost')}},
  'Long Sermon':{holy:{n:'Open-Air Mass',d:'Lights holy ground along the beam',f:call('holy')},iron:{n:'Stern Lecture',d:'You block everything for the first moments',f:call('iron')},fire:{n:'Fire and Brimstone',d:'Burns everything it touches, for more damage',f:call('fire')}},
- 'Vigil Candle':{holy:{n:'Altar Candle',d:'Stands on wide holy ground',f:call('holy')},iron:{n:'Storm Lantern',d:'You block everything for the first two seconds',f:call('iron')},fire:{n:'Bonfire',d:'Burns harder, on burning ground',f:call('fire')}}};
+ 'Vigil Candle':{holy:{n:'Altar Candle',d:'Stands on wide holy ground',f:call('holy')},iron:{n:'Storm Lantern',d:'You block everything for the first two seconds',f:call('iron')},fire:{n:'Bonfire',d:'Burns harder, on burning ground',f:call('fire')}},
+ Groundbreaker:{iron:{n:'Fault Line',d:'Stuns for twice as long, and you block everything while it runs',f:call('iron')},blade:{n:'Sword Harvest',d:'Swords come up through the crack: every burst cuts again',f:call('blade')},holy:{n:'Pilgrim\'s Road',d:'Holy ground all along the crack',f:call('holy')}},
+ 'War Banner':{iron:{n:'Garrison',d:'You block everything at first, and monsters near the banner slow down',f:call('iron')},blade:{n:'Blade Standard',d:'Blades circle the banner and cut whatever comes near',f:call('blade')},holy:{n:'Church Bunting',d:'Stands on wide holy ground',f:call('holy')}},
+ Boomerknives:{venom:{n:'Sticky Knives',d:'Every knife leaves a poison cloud where it turns round',f:call('venom')},shadow:{n:'Behind You',d:'On the way back every hit is a critical one',f:call('shadow')},blood:{n:'Homesick Knives',d:'Every hit heals you a little, out and back',f:call('blood')}},
+ 'Price on Your Head':{venom:{n:'Poisoned Contract',d:'Fills the wanted monster with poison, and its death leaves a poison cloud',f:call('venom')},shadow:{n:'No Witnesses',d:'Every death hides you for a moment and readies an ambush',f:call('shadow')},blood:{n:'Blood Money',d:'Every death heals you',f:call('blood')}},
+ Scarecrow:{fire:{n:'Straw on Fire',d:'Shoots burning arrows that explode, and goes up in flames at the end',f:call('fire')},shadow:{n:'Night Watch',d:'Shoots at two monsters at once, and every hit is a critical one',f:call('shadow')},storm:{n:'Weathervane',d:'Every second shot brings a bolt of lightning down',f:call('storm')}},
+ 'Bramble Run':{fire:{n:'Bushfire',d:'The brambles burn',f:call('fire')},shadow:{n:'Gone to Seed',d:'Nothing can touch you for the first second, and ambushes are ready',f:call('shadow')},storm:{n:'Live Wire',d:'The brambles strike monsters near them with lightning',f:call('storm')}},
+ Earworm:{storm:{n:'Bad Reception',d:'Lightning follows it from one head to the next',f:call('storm')},frost:{n:'Brain Freeze',d:'Slows the monster it is in and freezes it as it leaves',f:call('frost')},holy:{n:'Catchy Hymn',d:'Every bite heals you a little',f:call('holy')}},
+ 'Disco Ball':{storm:{n:'Strobe Light',d:'Lightning strikes two of the dancers on every beat',f:call('storm')},frost:{n:'Ice Disco',d:'Slows the crowd, and every third beat freezes it',f:call('frost')},holy:{n:'Stained Glass',d:'Lights holy ground under the crowd',f:call('holy')}},
+ 'Hot Potato':{blade:{n:'Crinkle Cut',d:'Blades fly out of every explosion and cut again',f:call('blade')},blood:{n:'Comfort Food',d:'Every explosion heals you',f:call('blood')},fire:{n:'Jacket Potato',d:'Every explosion leaves burning ground',f:call('fire')}},
+ 'Extra Spicy':{blade:{n:'Sharp Aftertaste',d:'You also spin the pan as you breathe',f:call('blade')},blood:{n:'Bloody Hot',d:'Every monster you burn heals you',f:call('blood')},fire:{n:'Ghost Pepper',d:'Reaches a third further and leaves burning ground',f:call('fire')}},
+ 'Flock Off':{blade:{n:'Sharp Beaks',d:'Every goose bites as it runs past, for more damage',f:call('blade')},iron:{n:'Armoured Column',d:'Stuns for longer, and you block everything while they set off',f:call('iron')},storm:{n:'Storm Geese',d:'Lightning strikes every second monster they run over',f:call('storm')}},
+ 'Pillow Fight':{blade:{n:'Razor Down',d:'The feathers reach further and cut deeper',f:call('blade')},iron:{n:'Down Armour',d:'You block everything for the first moments',f:call('iron')},storm:{n:'Static Cling',d:'Lightning strikes two monsters near you twice a second',f:call('storm')}}};

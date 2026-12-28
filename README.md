@@ -93,13 +93,13 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   | Blood Price | 50% more skill damage | each skill costs 3% of your health |
   | Panic Button | when a hit leaves you under 30% health, your first skill goes off for free | once every 10 seconds |
 
-  - **Swap gems** replace a skill: Frost Nova → Hailstorm and Blink → Wax Double (Mage), Bone Spear → Rattle and Soul Drain → Night Shift (Necromancer), Holy Nova → Long Sermon and Mend → Vigil Candle (Cleric). Each has its own version for the three element gems of its class.
-  - Both stay in the armour when a wearer dies. A gem the next class can't use sleeps, without its price, and a later pile offers to replace a sleeping helper. The code is in `src/help.js` and `src/swap.js`; the bot measures their strength with `tests/train/helpers.cjs` (`training/helpers/strength.json`).
+  - **Swap gems** replace a skill: Frost Nova → Hailstorm and Blink → Wax Double (Mage), Bone Spear → Rattle and Soul Drain → Night Shift (Necromancer), Holy Nova → Long Sermon and Mend → Vigil Candle (Cleric), Shield Bash → Groundbreaker and Bulwark → War Banner (Crusader), Fan of Knives → Boomerknives and Smoke Bomb → Price on Your Head (Assassin), Explosive Arrow → Scarecrow and Leap Back → Bramble Run (Ranger), Power Chord → Earworm and Lullaby → Disco Ball (Bard), Leap Slam → Hot Potato and War Cry → Extra Spicy (Berserker), Honk → Flock Off and Goose Rush → Pillow Fight (Goose). Each has its own version for the three element gems of its class.
+  - Both stay in the armour when a wearer dies. A swap gem works on every class: it swaps the same slot of whoever comes next. A helper gem the next class can't use sleeps, without its price, and a later pile offers to replace it. The code is in `src/help.js`, `src/swap.js` and `src/swap6.js`; the bot measures their strength with `tests/train/helpers.cjs` (`training/helpers/strength.json`).
 - **Promotions:** a wearer who clears a floor alive picks one of two advanced classes, each with a new trick and a new hat. It is gone when they fall; gems and armour stay (`PROMO` in `src/data.js`, the tricks in `src/own.js`, strength measured by the bot with `tests/train/promo.cjs`):
   - **Wizard:** fireballs burst into four rockets. **Chronomancer:** every 8 seconds time stops for the monsters nearby.
   - **Gravelord:** raises one huge skeleton that grows. **Bonecaller:** skeletons rise twice as often and crumble in a blast.
   - **Pathfinder:** shoots faster while moving. **Sharpshooter:** hits up to twice as hard after standing still for a moment.
-  - **Warden:** every 15 seconds one hit only goes CLANG and stuns everything nearby. **Avenger:** blocked blows charge up the next Shield Bash.
+  - **Warden:** every 15 seconds one hit only goes CLANG and stuns everything nearby. **Avenger:** blocked blows charge up the first skill.
   - **Toxicologist:** poisoned monsters burst when they die. **Phantom:** a dodge means 1.5 seconds as an untouchable ghost that always crits.
   - **Conductor:** every fourth attack hits the whole room. **Rockstar:** dancing monsters hurt their neighbours.
   - **Butcher:** kills make you faster. **Head Chef:** monsters leave snacks that heal and enrage you.

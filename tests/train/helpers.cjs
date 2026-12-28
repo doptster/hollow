@@ -1,9 +1,9 @@
 // How strong is each helper gem and swap gem? The bot plays runs in which every wearer is the same class and the armour
 // starts with one of them ("none": without). Same seeds for all, promotions and element gems as usual, no other extras.
-// Usage: node tests/train/helpers.cjs [--cls mage,necro,cleric] [--only none,wide,swap1] [--seeds 100] [--human average] [--hp '{"split":0.6}'] [--sw '{"waxD":2}'] [--pairs a+b,c+d] [--out file.json]
+// Usage: node tests/train/helpers.cjs [--cls mage,necro,cleric] [--only none,wide,swap1] [--seeds 100] [--human average] [--hp '{"split":0.6}'] [--sw '{"waxD":2}'] [--sx '{"crowD":0.6}'] [--pairs a+b,c+d] [--out file.json]
 const fs=require('fs'),path=require('path'),os=require('os');const {makePool}=require('./pool.cjs');
 const sarg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d},N=+sarg('seeds',100);
-(async()=>{const pool=await makePool(Math.min(4,os.cpus().length)),{BASELINE}=pool.spec;await pool.all(()=>{T.store.muted=true});await pool.all(`(()=>{Object.assign(T.HELPERS.HP,${sarg('hp','{}')});Object.assign(T.SWAP.SW,${sarg('sw','{}')})})()`);
+(async()=>{const pool=await makePool(Math.min(4,os.cpus().length)),{BASELINE}=pool.spec;await pool.all(()=>{T.store.muted=true});await pool.all(`(()=>{Object.assign(T.HELPERS.HP,${sarg('hp','{}')});Object.assign(T.SWAP.SW,${sarg('sw','{}')});Object.assign(T.SX,${sarg('sx','{}')})})()`);
  const INFO=await pool.eval(()=>({ids:T.HELPERS.HELP_IDS,works:Object.fromEntries(Object.keys(T.SPEC&&T.GEM.PATHS).map(c=>[c,T.HELPERS.HELP_IDS.filter(id=>T.HELPERS.works(id,c))])),alt:Object.fromEntries(Object.entries(T.SWAP.ALT).map(([c,L])=>[c,L.map(o=>o.n)]))}));
  const P={...BASELINE,...JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../training/tuned/best-policy.json'),'utf8')).params};
  const seeds=Array.from({length:N},(_,k)=>778000001+k*104729),jobs=[],human=sarg('human','average'),only=sarg('only')&&sarg('only').split(',');

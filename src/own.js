@@ -93,7 +93,7 @@ export function ownTick(dt){if(p.spook>0)p.spook-=dt;if(p.rushT>0&&(p.rushT-=dt)
  if(own('grace'))grace();
  if(own('babies')){const L=g.allies.filter(a=>a.baby);for(let i=0;i<OWN.babies;i++)if(!L.some(a=>a.i===i)){g.allies.push({k:'goose',baby:1,i,x:p.x+(i-1)*16,y:p.y+14,t:1e9,cd:.3*i,walk:0,face:1});burst(p.x+(i-1)*16,p.y+14,'#ffe27a',5,70)}}}
 // a new wearer: goslings go home, and nothing is left over from the last one
-export function ownReset(){p.shield=0;p.clang=0;p.spill=0;p.run=0;p.clk=2;p.clkT=0;p.aim=0;p.grudge=p.spook=p.beat=p.mosh=p.rushN=p.rushT=p.gold=p.bolts=0;p.scr=g.scrap;g.allies=g.allies.filter(a=>!a.baby)}
+export function ownReset(){p.shield=0;p.flag=p.zip=0;p.clang=0;p.spill=0;p.run=0;p.clk=2;p.clkT=0;p.aim=0;p.grudge=p.spook=p.beat=p.mosh=p.rushN=p.rushT=p.gold=p.bolts=0;p.scr=g.scrap;g.allies=g.allies.filter(a=>!a.baby)}
 // ---- Twig: how much faster the bow reloads right now ----
 export const haste=()=>(own('run')?1+OWN.run*p.run:1)*pace();
 // ---- Sharpshooter: how much harder an arrow hits after standing still ----

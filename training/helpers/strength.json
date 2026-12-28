@@ -1,5 +1,5 @@
 {
- "what": "Win rate of the bot (average player) when the armour starts with one helper or swap gem; Mage on Normal, Necromancer and Cleric on Cursed; promotions on",
+ "what": "Win rate of the bot (average player) when the armour starts with one helper or swap gem; each class at a difficulty where it wins about half where possible (Mage on Normal, Necromancer and Cleric on Cursed); promotions on. The later six classes: swap gems only",
  "results": {
   "mage none": {
    "win": 0.18,
@@ -272,6 +272,174 @@
    "lost": 3.32,
    "minutes": 2.508,
    "runs": 75
+  },
+  "bard none": {
+   "win": 0.41,
+   "ci": 0.096,
+   "floors": 3.74,
+   "lost": 5.27,
+   "minutes": 2.584
+  },
+  "assassin none": {
+   "win": 0.5,
+   "ci": 0.098,
+   "floors": 4.37,
+   "lost": 5.38,
+   "minutes": 2.387
+  },
+  "ranger none": {
+   "win": 0.84,
+   "ci": 0.072,
+   "floors": 4.82,
+   "lost": 3.74,
+   "minutes": 2.164
+  },
+  "goose none": {
+   "win": 0.13,
+   "ci": 0.066,
+   "floors": 3.05,
+   "lost": 6.61,
+   "minutes": 2.083
+  },
+  "berserker none": {
+   "win": 0.79,
+   "ci": 0.08,
+   "floors": 4.77,
+   "lost": 4.44,
+   "minutes": 3.599
+  },
+  "crusader none": {
+   "win": 0.893,
+   "ci": 0.07,
+   "floors": 4.89,
+   "lost": 3.29,
+   "minutes": 4.868
+  },
+  "berserker swap1 Hot Potato": {
+   "win": 0.813,
+   "ci": 0.088,
+   "floors": 4.8,
+   "lost": 4.21,
+   "minutes": 3.192
+  },
+  "berserker swap2 Extra Spicy": {
+   "win": 0.787,
+   "ci": 0.093,
+   "floors": 4.77,
+   "lost": 3.96,
+   "minutes": 3.365
+  },
+  "berserker swap1+2": {
+   "win": 0.827,
+   "ci": 0.086,
+   "floors": 4.81,
+   "lost": 4.25,
+   "minutes": 3.071
+  },
+  "bard swap1 Earworm": {
+   "win": 0.6,
+   "ci": 0.111,
+   "floors": 4.15,
+   "lost": 5,
+   "minutes": 2.695
+  },
+  "bard swap2 Disco Ball": {
+   "win": 0.533,
+   "ci": 0.113,
+   "floors": 4.17,
+   "lost": 5.32,
+   "minutes": 2.629
+  },
+  "bard swap1+2": {
+   "win": 0.653,
+   "ci": 0.108,
+   "floors": 4.27,
+   "lost": 4.35,
+   "minutes": 2.54
+  },
+  "assassin swap1 Boomerknives": {
+   "win": 0.533,
+   "ci": 0.113,
+   "floors": 4.31,
+   "lost": 5.23,
+   "minutes": 2.36
+  },
+  "assassin swap2 Price on Your Head": {
+   "win": 0.547,
+   "ci": 0.113,
+   "floors": 4.47,
+   "lost": 5.36,
+   "minutes": 2.347
+  },
+  "assassin swap1+2": {
+   "win": 0.573,
+   "ci": 0.112,
+   "floors": 4.51,
+   "lost": 5.64,
+   "minutes": 2.384
+  },
+  "ranger swap1 Scarecrow": {
+   "win": 0.933,
+   "ci": 0.056,
+   "floors": 4.93,
+   "lost": 3.08,
+   "minutes": 2.092
+  },
+  "ranger swap2 Bramble Run": {
+   "win": 0.947,
+   "ci": 0.051,
+   "floors": 4.95,
+   "lost": 2.51,
+   "minutes": 2.08
+  },
+  "ranger swap1+2": {
+   "win": 0.96,
+   "ci": 0.044,
+   "floors": 4.95,
+   "lost": 2.24,
+   "minutes": 2.037
+  },
+  "goose swap1 Flock Off": {
+   "win": 0.147,
+   "ci": 0.08,
+   "floors": 3.25,
+   "lost": 6.81,
+   "minutes": 2.04
+  },
+  "goose swap2 Pillow Fight": {
+   "win": 0.16,
+   "ci": 0.083,
+   "floors": 3.17,
+   "lost": 6.72,
+   "minutes": 2.389
+  },
+  "goose swap1+2": {
+   "win": 0.08,
+   "ci": 0.061,
+   "floors": 3.2,
+   "lost": 6.31,
+   "minutes": 2.129
+  },
+  "crusader swap1 Groundbreaker": {
+   "win": 0.96,
+   "ci": 0.044,
+   "floors": 4.95,
+   "lost": 3.19,
+   "minutes": 4.743
+  },
+  "crusader swap2 War Banner": {
+   "win": 0.88,
+   "ci": 0.074,
+   "floors": 4.88,
+   "lost": 3.67,
+   "minutes": 4.628
+  },
+  "crusader swap1+2": {
+   "win": 0.92,
+   "ci": 0.061,
+   "floors": 4.91,
+   "lost": 3.31,
+   "minutes": 4.541
   }
  },
  "wholeGame": {
@@ -285,6 +453,11 @@
    "withoutTheNewCards": 0.845,
    "swapGemsOnly": 0.83,
    "helperGemsOnly": 0.815
+  },
+  "allNineClassesHaveSwaps": {
+   "normal": 0.91,
+   "cursed": 0.785,
+   "runs": 400
   }
  }
 }
