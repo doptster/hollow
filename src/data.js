@@ -3,7 +3,7 @@ import {sfx} from './audio.js';
 import {gemCast,skillName} from './gems.js';
 import {angryEgg,backstab,bigDrum,dinnerTime,fallingBell,openGrave,pumpkins,shieldToss,spellOrb} from './third.js';
 import {ally,boom,burst,dmg,g,hit,maxHp,nearest,p,pshot,txt,withPow} from './game.js';
-import {mend} from './own.js';
+import {mend,payback} from './own.js';
 import {S,X0,X1,Y0,Y1,angd,clamp,store} from './state.js';
 // Normal only: multiplies monster [health, damage, number] per floor, always staying below what Cursed has. Floor 1 and Gary (floor 5) stay as they are, so a first run starts gently.
 // Floors 6 to 9 only count once a run goes deeper; Endless Descent has its own scaling and is left alone.
@@ -95,7 +95,7 @@ export const SK={
  cleric:[{n:'Holy Nova',cd:7,d:'150% damage within 110 (×2 on skeletons) · heal 3 per enemy',f(){g.rings.push({x:p.x,y:p.y,r:110,t:0,c:'#fff3a0'});burst(p.x,p.y,'#fff3a0',22,200);let n=0;for(const e of inR(110)){hit(e,dmg()*(e.type==='skel'?3:1.5),false,E()?3:1);n++}mend((E()?6:3)*n)},evo:'heals 6 per monster and knocks them back'},
   {n:'Mend',cd:12,d:'Heal 30% of max HP · 0.8 s untouchable',f(){mend(maxHp()*.3);p.inv=Math.max(p.inv,.8);sfx('heal');txt(p.x,p.y-30,'+'+Math.round(maxHp()*.3),'#5fe3c0');burst(p.x,p.y,'#fff3a0',18,120);if(E())boom(p.x,p.y,90,dmg()*1.5,null,'#fff3a0')},evo:'also a 150% holy blast around you'},
   {n:'Falling Bell',cd:10,d:'A church bell drops on a crowd · 160% damage (×2 on skeletons) · stun 1 s',f:fallingBell,evo:'drops twice'}]};
-export function skill(i){if(g.mode!=='play'||!p.w||!SK[p.w.cls][i]||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.8**L*(1-.04*MI('cdr'));if(g.combo&&g.combo.momentum)p.mom=3;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,skillName(i),CL[p.w.cls].col);if(L)p.inv=Math.max(p.inv,L>=2?.5:.3);g.skL=L;try{withPow((L>=2?1.5:1)*(1+.07*MI('skd')),()=>gemCast(i,o=>S.f(o)))}finally{g.skL=0}return true}
+export function skill(i){if(g.mode!=='play'||!p.w||!SK[p.w.cls][i]||p.scd[i]>0)return false;const S=SK[p.w.cls][i],L=g.up.sk[i];p.scd[i]=S.cd*.8**L*(1-.04*MI('cdr'));if(g.combo&&g.combo.momentum)p.mom=3;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,skillName(i),CL[p.w.cls].col);if(L)p.inv=Math.max(p.inv,L>=2?.5:.3);g.skL=L;try{withPow((L>=2?1.5:1)*(1+.07*MI('skd'))*payback(i),()=>gemCast(i,o=>S.f(o)))}finally{g.skL=0}return true}
 export const nb=L=>1+Math.floor((L+1)/2);
 export const WPN={crusader:{n:'Longsword',d:L=>`Reach ${58+10*L} · ${Math.round((1.1+.15*L)*100)}% sword damage`},
  assassin:{n:'Venom Daggers',d:L=>`Poison cloud radius ${18+10*L}`},
@@ -123,15 +123,27 @@ export const SHELF=[
 const BACK=[];
 export const EXTRA=SHELF.filter(w=>BACK.includes(w.n));
 WEARERS.concat(SHELF).forEach(w=>{w.cls=w.cls||CLS_OF[w.n];const c=CL[w.cls];w.c=c.n;w.perk=`${c.d}. Skills: ${SK[w.cls].map(S=>S.n).join(', ')}. Ultimate: ${c.u}.`;delete w.leech;delete w.reach;delete w.atkSpd;if(w.cls==='bard')w.regen=2});
-// Promotions (trial): a wearer who clears a floor alive picks one of two advanced classes for the class they have.
-// It lasts until that wearer dies. id is the trick in own.js; classes that are not listed here have no promotion yet.
+// Promotions: a wearer who clears a floor alive picks one of two advanced classes for the class they have.
+// It lasts until that wearer dies. id is the trick in own.js and the hat in r3d/hats.js.
 export const PROMO={
  mage:[{id:'fizz',n:'Wizard',t:'Fireworks',d:'Fireballs burst into four little rockets that fly on to other monsters',hi:'A hat. A real wizard hat. Nobody touch it.'},
   {id:'time',n:'Chronomancer',t:'Coffee Break',d:'Every 8 s, time stops for 2 s for every monster near you, and shots around you slow to a crawl',hi:'I have stopped time. I will use it to sit down.'}],
  necro:[{id:'big',n:'Gravelord',t:'One Big Lad',d:'Raises one huge skeleton instead of small ones. It grows with every body, hits everything around it and blocks shots',hi:'Go big or go home. They cannot go home.'},
   {id:'bones',n:'Bonecaller',t:'Short Contracts',d:'Skeletons rise twice as often. After 6 s they crumble in a blast that hurts and stuns every monster close by',hi:'Up you get. Down you go. Mind the bang.'}],
  ranger:[{id:'run',n:'Pathfinder',t:'On the Run',d:'Shoots up to 30% faster while moving',hi:'Keep up, hat.'},
-  {id:'still',n:'Sharpshooter',t:'Deep Breath',d:'Stand still for a moment and arrows hit up to twice as hard. Moving off breaks the aim',hi:'Shh. Nobody move. Especially me.'}]};
+  {id:'still',n:'Sharpshooter',t:'Deep Breath',d:'Stand still for a moment and arrows hit up to twice as hard. Moving off breaks the aim',hi:'Shh. Nobody move. Especially me.'}],
+ crusader:[{id:'bucket',n:'Warden',t:'Clang',d:'Every 15 s one hit does nothing at all: CLANG, and every monster nearby is stunned',hi:'None shall pass. One may knock.'},
+  {id:'grudge',n:'Avenger',t:'Kept the Receipts',d:'Every blow you block is written down. The next Shield Bash pays it all back, up to three times as hard and in a wide blast',hi:'I am very calm. I have made a list.'}],
+ assassin:[{id:'toxic',n:'Toxicologist',t:'Side Effects',d:'Poisoned monsters burst when they die, and poison everything around them',hi:'Trust me. I read half the label.'},
+  {id:'ghost',n:'Phantom',t:'Never Here',d:'Dodges more often. Each dodge turns you into a ghost for 1.5 s: nothing can touch you and every hit is critical',hi:'Boo. Professionally.'}],
+ bard:[{id:'baton',n:'Conductor',t:'All Together Now',d:'Every fourth attack is played by the whole room and hits everybody',hi:'From the top, please. And a one, and a two…'},
+  {id:'rock',n:'Rockstar',t:'Mosh Pit',d:'Monsters dance more often, and every dancing monster hurts the ones next to it',hi:'HELLO, DUNGEON! Are you ready to be evicted?'}],
+ berserker:[{id:'rush',n:'Butcher',t:'Rush Order',d:'Every kill makes you 7% faster for 3 s, on your feet and with the pan, up to 6 times',hi:'Next! Who is next? NEXT!'},
+  {id:'snack',n:'Head Chef',t:'Leftovers',d:'Some monsters leave a snack behind. Eating it heals you and makes you angry for a moment: 50% more damage',hi:'Nothing is wasted in my kitchen. Nothing.'}],
+ goose:[{id:'babies',n:'Mother Goose',t:'Goslings',d:'Three goslings follow you everywhere and peck whatever comes close',hi:'Honk. (These are my children. Be afraid.)'},
+  {id:'gold',n:'Golden Goose',t:'Inflation',d:'Every scrap you pick up makes you hit 1% harder, up to 50%',hi:'Honk. (I am worth more than you.)'}],
+ cleric:[{id:'grace',n:'Saint',t:'Overflowing Grace',d:'Healing at full health is never wasted: it builds up and bursts out as damage around you',hi:'I forgive you all. In advance.'},
+  {id:'bell',n:'Exorcist',t:'Ring It Out',d:'Every fourth bolt that hits drops a small bell on the spot, which hurts and stuns everything around it',hi:'Out, out, out. Mind the step.'}]};
 export const EN={slime:{hp:22,spd:.7,r:11,dmg:8,sc:2},skel:{hp:34,spd:1.15,r:10,dmg:12,sc:3},bat:{hp:14,spd:2,r:8,dmg:6,sc:2},gob:{hp:26,spd:.9,r:10,dmg:9,sc:4},beetle:{hp:48,spd:.55,r:13,dmg:14,sc:4},mole:{hp:30,spd:.8,r:10,dmg:12,sc:3},acolyte:{hp:24,spd:.8,r:10,dmg:6,sc:4},mimic:{hp:40,spd:1,r:11,dmg:14,sc:8},landlord:{hp:1000,spd:.7,r:26,dmg:22,sc:90,boss:1},gary:{boss:1,hp:700,spd:.85,r:30,dmg:18,sc:60}};
 // Crowds: on floors without a boss every monster type comes in larger numbers with less health: [count, health].
 // What a kill pays (scrap, ult charge, hearts) shrinks by the same count, so a floor is worth what it was.

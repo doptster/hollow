@@ -233,7 +233,7 @@ export function showHowTo(){const t=touch();show(`<h2>How to play</h2><ul class=
  <li><b>Skills</b>: ${t?'the round buttons':'E, R and F'}. Each class has three; they recharge in seconds, so use them often.</li>
  <li><b>Ultimate</b>: ${t?'the big button':'Space or Q'} when the blue bar over your head is full. It charges over time and with kills.</li>
  <li><b>Skill gems</b> are your path. After floor 1 you choose one of three gems for your first skill, and a third skill follows it; later piles always have a card to strengthen it, add a second gem or swap it. Level III adds a big payoff, two different gems react, and gems stay in the armour when a wearer dies.</li>
- <li><b>Promotions:</b> a Mage, Necromancer or Ranger who clears a floor alive picks one of two advanced classes, each with a new trick. It is gone when they fall, so keep them breathing.</li>
+ <li><b>Promotions:</b> anybody who clears a floor alive picks one of two advanced classes, each with a new trick and a new hat. It is gone when they fall, so keep them breathing.</li>
  <li><b>Between floors</b> ${FEAT.perks?'pick a small perk for each level you gained, then ':''}absorb one loot card: <b>Attack</b> (hit harder), <b>Skill</b> (evolve a skill), <b>Body</b> (survive). Owning both halves of a combo unlocks a gold <b>Combo</b> card.</li>
  <li><b>Corruption</b> rises with greedy choices: more damage, but above 50% it drains your wearer.</li>
  <li><b>Pause</b> (${t?'❚❚':'P'}) to read exactly what the current wearer can do.</li>

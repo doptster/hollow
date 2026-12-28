@@ -105,8 +105,8 @@ function eggStep(o,dt){o.t+=dt;if(o.t<1.1)return;o.dead=1;g.shake=Math.max(g.sha
 // ---- Cleric: a church bell on the crowd ----
 const FALL=.5;
 export function fallingBell({g:el,k=1}={}){const t=spot();if(!t)return nobody();p.face=Math.atan2(t.y-p.y,t.x-p.x);const[x,y]=inside(t.x,t.y);add({k:'bell',tw:el,gk:k,x,y,r:84,n:0,max:ev()?2:1,d:dmg()*1.6,ring:0});if(el==='iron'){p.bulw=Math.max(p.bulw,1.1+.25*k);ring(p.x,p.y,40,'#b9c9d9')}}
-function bellStep(o,dt){o.t+=dt;if(o.n<o.max&&o.t>=FALL){o.t=0;o.n++;if(o.n<o.max)o.t=.05;g.shake=Math.max(g.shake,7);boom(o.x,o.y,o.r,o.d,null,'#fff3a0');
-  for(const e of near(o.x,o.y,o.r)){if(e.type==='skel')hit(e,o.d,false,0);stun(e,1)}if(o.tw==='holy'){ground(o.x,o.y,85,5);for(const e of near(o.x,o.y,85))hit(e,o.gd*.6*o.gk,false,0)};if(o.tw==='fire')flames(o.x,o.y,64,2);return}
+function bellStep(o,dt){o.t+=dt;if(o.n<o.max&&o.t>=FALL){o.t=0;o.n++;if(o.n<o.max)o.t=.05;g.shake=Math.max(g.shake,o.mini?2:7);boom(o.x,o.y,o.r,o.d,null,'#fff3a0');
+  for(const e of near(o.x,o.y,o.r)){if(e.type==='skel')hit(e,o.d,false,0);stun(e,o.mini||1)}if(o.tw==='holy'){ground(o.x,o.y,85,5);for(const e of near(o.x,o.y,85))hit(e,o.gd*.6*o.gk,false,0)};if(o.tw==='fire')flames(o.x,o.y,64,2);return}
  if(o.n<o.max)return;if(o.tw==='fire'&&o.ring<3&&o.t>=.4){o.t=0;o.ring++;boom(o.x,o.y,o.r+6,o.gd*.28*o.gk,null,'#ff7a2e');for(const e of near(o.x,o.y,o.r))e.burn=Math.max(e.burn||0,3);return}
  if(o.t>.7){o.dead=1;burst(o.x,o.y,'#fff3a0',12,110)}}
 const STEP={cloth:(o,dt)=>{o.t+=dt;if(o.t>1.1)o.dead=1},orb:orbStep,shield:shieldStep,grave:graveStep,pumpkin:pumpkinStep,drum:drumStep,egg:eggStep,bell:bellStep};

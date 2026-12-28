@@ -1,68 +1,213 @@
 {
  "human": "average",
- "seeds": 200,
  "still": 0.5,
  "results": {
   "mage (normal) no promotion": {
    "win": 0.25,
    "ci": 0.06001249869818786,
    "floors": 3.415,
-   "lost": 6.475
+   "lost": 6.475,
+   "runs": 200
   },
   "mage (normal) fizz": {
    "win": 0.285,
    "ci": 0.06256284999902098,
    "floors": 3.615,
-   "lost": 6.185
+   "lost": 6.185,
+   "runs": 200
   },
   "mage (normal) time": {
    "win": 0.305,
    "ci": 0.06380921406818924,
    "floors": 3.59,
-   "lost": 6.07
+   "lost": 6.07,
+   "runs": 200
   },
   "necro (cursed) no promotion": {
    "win": 0.655,
    "ci": 0.06588268209476598,
    "floors": 4.46,
-   "lost": 4.72
+   "lost": 4.72,
+   "runs": 200
   },
   "necro (cursed) big": {
    "win": 0.785,
    "ci": 0.056937072281598736,
    "floors": 4.735,
-   "lost": 4.28
+   "lost": 4.28,
+   "runs": 200
   },
   "necro (cursed) bones": {
    "win": 0.75,
    "ci": 0.06001249869818786,
    "floors": 4.68,
-   "lost": 4.505
+   "lost": 4.505,
+   "runs": 200
   },
   "ranger (cursed) no promotion": {
    "win": 0.82,
    "ci": 0.053245664612248014,
    "floors": 4.795,
-   "lost": 3.995
+   "lost": 3.995,
+   "runs": 200
   },
   "ranger (cursed) run": {
    "win": 0.93,
    "ci": 0.035361572363230676,
    "floors": 4.93,
-   "lost": 3.33
+   "lost": 3.33,
+   "runs": 200
   },
   "ranger (cursed) still": {
    "win": 0.87,
    "ci": 0.04660927804632893,
    "floors": 4.84,
-   "lost": 3.37
+   "lost": 3.37,
+   "runs": 200
+  },
+  "crusader (cursed) no promotion": {
+   "win": 1,
+   "ci": 0,
+   "floors": 5,
+   "lost": 1.87,
+   "runs": 100
+  },
+  "crusader (cursed) bucket": {
+   "win": 1,
+   "ci": 0,
+   "floors": 5,
+   "lost": 1.27,
+   "runs": 100
+  },
+  "crusader (cursed) grudge": {
+   "win": 1,
+   "ci": 0,
+   "floors": 5,
+   "lost": 1.55,
+   "runs": 100
+  },
+  "assassin (cursed) no promotion": {
+   "win": 0.94,
+   "ci": 0.04654742098118865,
+   "floors": 4.94,
+   "lost": 2.81,
+   "runs": 100
+  },
+  "assassin (cursed) toxic": {
+   "win": 0.98,
+   "ci": 0.02744000000000001,
+   "floors": 4.98,
+   "lost": 2.02,
+   "runs": 100
+  },
+  "assassin (cursed) ghost": {
+   "win": 0.95,
+   "ci": 0.04271720964669862,
+   "floors": 4.95,
+   "lost": 2,
+   "runs": 100
+  },
+  "bard (cursed) no promotion": {
+   "win": 0.3,
+   "ci": 0.08981848362113447,
+   "floors": 3.42,
+   "lost": 5.81,
+   "runs": 100
+  },
+  "bard (cursed) baton": {
+   "win": 0.39,
+   "ci": 0.09559898744233644,
+   "floors": 3.76,
+   "lost": 5.7,
+   "runs": 100
+  },
+  "bard (cursed) rock": {
+   "win": 0.42,
+   "ci": 0.09673746740534404,
+   "floors": 3.6,
+   "lost": 5.23,
+   "runs": 100
+  },
+  "berserker (cursed) no promotion": {
+   "win": 0.93,
+   "ci": 0.05000881522291843,
+   "floors": 4.93,
+   "lost": 2.2,
+   "runs": 100
+  },
+  "berserker (cursed) rush": {
+   "win": 0.99,
+   "ci": 0.01950175376728976,
+   "floors": 4.99,
+   "lost": 1.8,
+   "runs": 100
+  },
+  "berserker (cursed) snack": {
+   "win": 1,
+   "ci": 0,
+   "floors": 5,
+   "lost": 1.73,
+   "runs": 100
+  },
+  "goose (normal) no promotion": {
+   "win": 0.1,
+   "ci": 0.058800000000000005,
+   "floors": 3.13,
+   "lost": 6.77,
+   "runs": 100
+  },
+  "goose (normal) babies": {
+   "win": 0.1,
+   "ci": 0.058800000000000005,
+   "floors": 3.05,
+   "lost": 6.33,
+   "runs": 100
+  },
+  "goose (normal) gold": {
+   "win": 0.17,
+   "ci": 0.07362402868629235,
+   "floors": 3.29,
+   "lost": 6.63,
+   "runs": 100
+  },
+  "cleric (cursed) no promotion": {
+   "win": 0.63,
+   "ci": 0.09462964440385475,
+   "floors": 4.49,
+   "lost": 5.46,
+   "runs": 100
+  },
+  "cleric (cursed) grace": {
+   "win": 0.72,
+   "ci": 0.08800378173692311,
+   "floors": 4.63,
+   "lost": 4.66,
+   "runs": 100
+  },
+  "cleric (cursed) bell": {
+   "win": 0.75,
+   "ci": 0.08487048957087498,
+   "floors": 4.7,
+   "lost": 4.22,
+   "runs": 100
   }
  },
- "whole game, average player": {
-  "normal without promotions": 0.89,
-  "normal with": 0.925,
-  "cursed without": 0.755,
-  "cursed with": 0.765,
-  "runs each": 200
+ "whole game, all nine classes, 200 runs each": {
+  "casual normal": {
+   "without": 0.815,
+   "with": 0.9
+  },
+  "average normal": {
+   "without": 0.89,
+   "with": 0.95
+  },
+  "expert normal": {
+   "without": 0.93,
+   "with": 0.94
+  },
+  "average cursed": {
+   "without": 0.755,
+   "with": 0.825
+  }
  }
 }
