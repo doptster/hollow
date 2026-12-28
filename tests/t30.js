@@ -13,6 +13,8 @@ ok(await pg.evaluate(()=>/fps/.test(document.querySelector('#tstF').textContent)
 ok(!await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('hollow')||'{}');return s.runs||s.played}),'nothing is saved while testing');
 await pg.click('#tstB');await pg.click('#tst [data-gem="0:storm"]');await pg.click('#tst [data-gem="0:storm"]');const gt=await pg.evaluate(()=>document.querySelector('#tstG').textContent);await pg.click('#tst [data-x]');await pg.waitForTimeout(600);
 ok(/Lightning II/.test(gt)&&await pg.evaluate(()=>/II/.test(document.querySelector('#tS1 .gb').textContent)),'the panel sets a gem and its level, and the skill button shows it');
+const adv=[];for(const m of['Wizard','Rockstar']){await pg.click('#tstB');await pg.click(`#tst .w .a:text-is("${m}")`);await pg.waitForTimeout(300);await pg.click('#tstB');adv.push(await pg.evaluate(()=>[...document.querySelectorAll('#tstP [aria-pressed=true]')].map(x=>x.textContent).join()));await pg.click('#tst [data-x]')}
+ok(adv.join()==='Wizard,Rockstar','one tap starts as an advanced class, whoever was wearing the armour ('+adv+')');
 const real=path.join(root,'dist-test/index.html');ok(!fs.readFileSync(real,'utf8').includes('tstB'),'other builds do not contain the panel');
 if(process.env.SHOT){const S=process.env.SHOT;await pg.screenshot({path:S+'1.png'});await pg.click('#tstB');await pg.screenshot({path:S+'2.png'});await pg.click('#tst [data-x]');await pg.reload();await pg.waitForTimeout(1500);await pg.screenshot({path:S+'3.png'});await pg.click('#ov [data-act=start]');await pg.waitForTimeout(1200);await pg.screenshot({path:S+'4.png'})}
 console.log('ERRORS:',errs.length?errs:'none');await b.close()})();
