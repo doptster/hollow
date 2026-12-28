@@ -209,5 +209,29 @@
    "without": 0.755,
    "with": 0.825
   }
+ },
+ "tougher Normal, floors 2 to 4, with promotions, 400 runs each": {
+  "casual": {
+   "before": 0.905,
+   "after": 0.9025,
+   "lost before": 2.45,
+   "lost after": 2.8
+  },
+  "average": {
+   "before": 0.955,
+   "after": 0.9025,
+   "lost before": 2.0,
+   "lost after": 2.35
+  },
+  "expert": {
+   "before": 0.955,
+   "after": 0.955,
+   "lost before": 1.97,
+   "lost after": 2.2
+  },
+  "average cursed, unchanged": {
+   "win": 0.85,
+   "lost": 3.6
+  }
  }
 }
