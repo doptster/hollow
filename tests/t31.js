@@ -12,7 +12,7 @@ await pg.evaluate(()=>{const mk=(x,y,o)=>({type:'skel',x,y,hp:1e6,max:1e6,spd:0,
 const ring=[[40,0],[-40,0],[0,45],[0,-45]];
 
 // ---- loot ----
-const l=await pg.evaluate(()=>{const r={};let s=scene('mage',[null,null],[]);s.g.floor=0;s.g.mode='play';T.floorDone();r.first=s.g.offers.map(o=>o.k+o.id+o.slot);r.head=document.querySelector('#ov').textContent.includes('Choose a gem');
+const l=await pg.evaluate(()=>{const r={};let s=scene('mage',[null,null],[]);s.g.floor=0;s.g.mode='play';T.floorDone();/* a Mage is promoted first (t34) */document.querySelector('#ov [data-act=promote]').click();r.first=s.g.offers.map(o=>o.k+o.id+o.slot);r.head=document.querySelector('#ov').textContent.includes('Choose a gem');
  document.querySelector('[data-act=pick][data-i="1"]').click();r.got=JSON.stringify(s.g.gems);r.corr=s.g.corr;
  r.every=true;r.order=true;r.max=0;for(let i=0;i<200;i++){const o=T.GEM.pile();if(!o.some(c=>c.k==='gem'&&c.act==='up'&&c.id==='frost'))r.every=false;if(o[0].k!=='gem')r.order=false;r.max=Math.max(r.max,o.length)}
  const set=T.GEM.pile().find(c=>c.act==='set');r.second=set&&set.slot===1&&set.id!=='frost';

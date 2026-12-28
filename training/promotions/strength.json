@@ -1,0 +1,68 @@
+{
+ "human": "average",
+ "seeds": 200,
+ "still": 0.5,
+ "results": {
+  "mage (normal) no promotion": {
+   "win": 0.25,
+   "ci": 0.06001249869818786,
+   "floors": 3.415,
+   "lost": 6.475
+  },
+  "mage (normal) fizz": {
+   "win": 0.285,
+   "ci": 0.06256284999902098,
+   "floors": 3.615,
+   "lost": 6.185
+  },
+  "mage (normal) time": {
+   "win": 0.305,
+   "ci": 0.06380921406818924,
+   "floors": 3.59,
+   "lost": 6.07
+  },
+  "necro (cursed) no promotion": {
+   "win": 0.655,
+   "ci": 0.06588268209476598,
+   "floors": 4.46,
+   "lost": 4.72
+  },
+  "necro (cursed) big": {
+   "win": 0.785,
+   "ci": 0.056937072281598736,
+   "floors": 4.735,
+   "lost": 4.28
+  },
+  "necro (cursed) bones": {
+   "win": 0.75,
+   "ci": 0.06001249869818786,
+   "floors": 4.68,
+   "lost": 4.505
+  },
+  "ranger (cursed) no promotion": {
+   "win": 0.82,
+   "ci": 0.053245664612248014,
+   "floors": 4.795,
+   "lost": 3.995
+  },
+  "ranger (cursed) run": {
+   "win": 0.93,
+   "ci": 0.035361572363230676,
+   "floors": 4.93,
+   "lost": 3.33
+  },
+  "ranger (cursed) still": {
+   "win": 0.87,
+   "ci": 0.04660927804632893,
+   "floors": 4.84,
+   "lost": 3.37
+  }
+ },
+ "whole game, average player": {
+  "normal without promotions": 0.89,
+  "normal with": 0.925,
+  "cursed without": 0.755,
+  "cursed with": 0.765,
+  "runs each": 200
+ }
+}

@@ -5,7 +5,7 @@ import {CROWD,CROWD_DMG,ON_SCREEN,BONDS,bondLv,CURSES,heatOf,LEG,RARE,ARM,ATK,CL
 import {H,W,X0,X1,Y0,Y1,angd,clamp,cv,logEl,pick,rnd,save,shuffle,store} from './state.js';
 import {burnRate,gemAmbush,gemAttack,gemBlock,gemCloud,gemHaste,gemHit,gemHurt,gemKill,gemMul,gemReach,pile,poisonDrink,poisonRate} from './gems.js';
 import {updOrbs} from './third.js';
-import {allyHit,clang,fizz,haste,mend,own,ownAlly,ownReset,ownTick,raiseBig} from './own.js';
+import {OWN,allyHit,clang,contract,crumble,demote,fizz,haste,mend,own,ownAlly,ownReset,ownTick,raiseBig,steady,titleOf} from './own.js';
 import {checkAch,gameOver,hide,renderSide,showBetween,showChoose,showShop,showShrine,win,winAct2} from './ui.js';
 export const D=()=>g&&g.dd?g.dd:DIFF[store.diff]||DIFF.normal;
 // g.pow: a temporary multiplier while a skill or the ultimate is being cast (skill and ultimate upgrades); see withPow
@@ -15,7 +15,7 @@ export const maxHp=()=>Math.round((p.w.hp+g.arm.chest*50-(g.ws?g.ws.chest:0)*25)
 export let g,p;
 export const joy={x:0,y:0,id:null},I={fj:null,touchAtk:false,wantAtk:false,wantUlt:false,mouseHeld:false,wantDash:false,wantSk:[false,false,false]};
 export const keys={};
-export function blank(mode,opt={}){g={mode,floor:0,scrap:0,corr:0,arm:{helm:store.up.helm,chest:store.up.chest,gaunt:store.up.gaunt,boots:store.up.boots},ws:{chest:store.up.chest||0,gaunt:store.up.gaunt||0},sp:{},up:{swift:0,keen:0,heavy:0,sk:[0,0,0],ult:0},combo:{},gems:[null,null],gc:{zap:0,holy:0,kills:0,n:0},bolts:[],orbs:[],leg:{},bondUps:[],mini:{},soul:0,soulLv:0,pendingMini:0,pow:1,lost:[],en:[],under:[],shots:[],parts:[],drops:[],graves:[],spawnQ:[],spT:0,door:false,shake:0,t:0,bub:null,abub:null,tr:null,kills:0,ult:0,ps:[],clouds:[],allies:[],bombs:[],rings:[],decals:[],timers:[],flash:null,banner:null,picked:false,paused:false};p={x:W/2,y:H/2+20,face:-Math.PI/2,hp:0,inv:0,atk:0,sw:0,dash:0,dcd:0,walk:0,w:null,kx:0,ky:0,holy:0,stealth:0,frenzy:0,clang:0,spill:0,run:0,scd:[0,0,0],bulw:0,rage:0,mom:0,dashA:null,dashV:3.4,swR:30,swA:1.1,swAng:0};
+export function blank(mode,opt={}){g={mode,floor:0,scrap:0,corr:0,arm:{helm:store.up.helm,chest:store.up.chest,gaunt:store.up.gaunt,boots:store.up.boots},ws:{chest:store.up.chest||0,gaunt:store.up.gaunt||0},sp:{},up:{swift:0,keen:0,heavy:0,sk:[0,0,0],ult:0},combo:{},gems:[null,null],gc:{zap:0,holy:0,kills:0,n:0},bolts:[],orbs:[],leg:{},bondUps:[],mini:{},soul:0,soulLv:0,pendingMini:0,pow:1,lost:[],en:[],under:[],shots:[],parts:[],drops:[],graves:[],spawnQ:[],spT:0,door:false,shake:0,t:0,bub:null,abub:null,tr:null,kills:0,ult:0,ps:[],clouds:[],allies:[],bombs:[],rings:[],decals:[],timers:[],flash:null,banner:null,picked:false,paused:false};p={x:W/2,y:H/2+20,face:-Math.PI/2,hp:0,inv:0,atk:0,sw:0,dash:0,dcd:0,walk:0,w:null,kx:0,ky:0,holy:0,stealth:0,frenzy:0,clang:0,spill:0,run:0,clk:0,clkT:0,aim:0,pro:null,earned:false,scd:[0,0,0],bulw:0,rage:0,mom:0,dashA:null,dashV:3.4,swR:30,swA:1.1,swAng:0};
  // Daily Curse: Normal difficulty plus the day's twist; the wearer line-up is seeded from the date so everyone gets the same one
  const r0=Math.random;if(opt.dare){g.dare=opt.dare;g.dd=DIFF[opt.dare.diff]}
  else if(opt.daily){const M=MUTS[g.mut=dailyMut(opt.daily)],b=DIFF.normal,m=M.diff||{};g.daily=opt.daily;g.dd={...b,n:'Daily Curse',hp:b.hp*(m.hp||1),dm:b.dm*(m.dm||1),cnt:b.cnt*(m.cnt||1),spd:b.spd*(m.spd||1),w:b.w+(m.w||0),heart:M.noheal?0:b.heart};g.dmgX=M.dmg||1;g.noheal=!!M.noheal;g.corr=M.corr||0;Math.random=seeded(daySeed(opt.daily))}
@@ -25,7 +25,7 @@ export function newRun(){blank('play');sfx('door');logEl.innerHTML='';hide();equ
 export function say(t,at){g.bub={t:3,text:t,at};log(p.w?p.w.n:'?',t)}
 export function voice(t){g.abub={t:3,text:t};log(null,t)}
 export function log(who,t){const li=document.createElement('li');if(who){li.innerHTML='<b></b> ';li.firstChild.textContent=who+':';li.append(t)}else{li.className='arm';li.textContent='You: '+t}logEl.prepend(li);while(logEl.children.length>40)logEl.lastChild.remove()}
-export function equip(w){p.w=w;p.holy=p.stealth=p.frenzy=p.bulw=p.rage=p.amb=p.rip=p.blkT=p.spikes=0;p.ambOn=false;ownReset();p.scd=[1.5,3,4];p.hp=maxHp();p.inv=1.6;if(g.leg&&g.leg.skin&&g.lost.length)g.ult=100;const bl=g.choose&&BONDS[w.n]?bondLv(w.n):0;say(bl&&Math.random()<.6?BONDS[w.n][Math.min(bl,2)-1]:pick(w.hi));setTimeout(()=>g.mode!=='title'&&voice(pick(ARM.new)),900);for(const e of g.en){const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot(e.x-p.x,e.y-p.y);if(d<150){e.kx=Math.cos(a)*420;e.ky=Math.sin(a)*420}}burst(p.x,p.y,'#5fe3c0',24,160);renderSide()}
+export function equip(w){p.w=w;p.holy=p.stealth=p.frenzy=p.bulw=p.rage=p.amb=p.rip=p.blkT=p.spikes=0;p.ambOn=false;demote();ownReset();p.scd=[1.5,3,4];p.hp=maxHp();p.inv=1.6;if(g.leg&&g.leg.skin&&g.lost.length)g.ult=100;const bl=g.choose&&BONDS[w.n]?bondLv(w.n):0;say(bl&&Math.random()<.6?BONDS[w.n][Math.min(bl,2)-1]:pick(w.hi));setTimeout(()=>g.mode!=='title'&&voice(pick(ARM.new)),900);for(const e of g.en){const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.hypot(e.x-p.x,e.y-p.y);if(d<150){e.kx=Math.cos(a)*420;e.ky=Math.sin(a)*420}}burst(p.x,p.y,'#5fe3c0',24,160);renderSide()}
 // A dared run: the friend's wearer lies where they fell, still complaining
 function dareGrave(){const d=g.dare;if(!d||g.floor!==d.floor-1)return;const w=wearerOf(d.who),x=W/2+62,y=250;g.graves.push({x,y,n:d.who});g.bub={t:5,text:w.die,at:()=>({x,y})};log(d.who+' (the dare)',w.die)}
 export function startFloor(){const f=floorAt(g.floor);g.en=[];g.under=[];g.shots=[];g.ps=[];g.clouds=[];g.allies=[];g.bombs=[];g.timers=[];g.bolts=[];g.orbs=[];g.drops=[];g.graves=[];g.decals=[];g.door=false;g.spawnQ=[];g.mult=(1+g.floor*.3)*(g.floor>=EB()?1.12**(g.floor-EB()+1):1);p.x=W/2;p.y=Y1-30;p.face=-Math.PI/2;g.banner=null;
@@ -50,7 +50,7 @@ export function update(dt){
  if(g.mode!=='play'){I.wantUlt=false;I.wantSk=[false,false,false];I.fj=null;joy.x=joy.y=0;return}
  if(g.spawnQ.length&&((g.spT-=dt)<=0||g.en.length<(g.crowd?4:2))){const n=Math.min(g.spawnQ.length,(3+g.floor)*(g.crowd?2:1),Math.max(1,ON_SCREEN-g.en.length));let at={};for(let i=0;i<n;i++){if(i%4===0)at={};spawn(g.spawnQ.pop(),g.crowd?at:null)}g.spT=4.5}
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
- const ml=Math.hypot(mx,my);if(ml>.15){mx/=Math.max(1,ml);my/=Math.max(1,ml);p.face=Math.atan2(my,mx);p.walk+=dt*12;p.runA=p.face;p.run=Math.min(1,p.run+dt*4)}else{mx=my=0;p.run=Math.max(0,p.run-dt*6)}
+ const ml=Math.hypot(mx,my);if(ml>.15){mx/=Math.max(1,ml);my/=Math.max(1,ml);p.face=Math.atan2(my,mx);p.walk+=dt*12;p.runA=p.face;p.run=Math.min(1,p.run+dt*4);p.aim=Math.max(0,p.aim-dt/OWN.aimOff)}else{mx=my=0;p.run=Math.max(0,p.run-dt*6);p.aim=Math.min(1,p.aim+dt/OWN.aimT)}
  if(I.wantDash&&g.sp.rocket&&p.dcd<=0){p.dash=.22;p.dcd=.9;p.dashA=null;p.dashV=3.4;p.dhit=null;burst(p.x,p.y+8,'#ffb347',14,120)}I.wantDash=false;
  const v=spd()*(p.dash>0?p.dashV:1);
  if(p.dash>0&&(p.dashA!=null||!ml)){const a=p.dashA!=null?p.dashA:p.face;mx=Math.cos(a);my=Math.sin(a)}else if(p.dash<=0)p.dashA=null;
@@ -103,7 +103,7 @@ export function fire(ang){const k=p.w.cls,C=CL[k],L=g.arm.gaunt;p.face=ang;p.act
  else if(k==='ranger'){const n=1+L;fan(n,.12,a=>pshot(a,360,'arrow',.75*mm(n),{pierce:99,sp:26}))}
  else if(k==='bard'){const n=1+L;fan(n,.25,a=>pshot(a+rnd(-.08,.08),220,'note',.62*mm(n),{sp:56}))}
  else pshot(ang,260,'holy',.95,{sp:40+8*L})});
- const taken=[];for(let i=n0;i<g.ps.length;i++){const s=g.ps[i];if(s.free)continue;if(own('fizz'))s.fizz=1;s.home=1;s.tg=seekTarget(s,taken);if(s.tg)taken.push(s.tg)}}
+ const taken=[],st=steady();for(let i=n0;i<g.ps.length;i++){const s=g.ps[i];if(s.free)continue;if(own('fizz'))s.fizz=1;s.d*=st;s.home=1;s.tg=seekTarget(s,taken);if(s.tg)taken.push(s.tg)}}
 // Homing basic attacks: each shot locks onto the closest monster roughly ahead of it, preferring one its
 // siblings in the same fan have not taken (so a fan still spreads),
 // then turns towards it. A shot whose target dies or burrows (or that pierced it) looks for the next one ahead.
@@ -125,11 +125,11 @@ export function onHit(e,s){if(!p.w)return;gemHit(e,s);const k=p.w.cls,boss=isB(e
 // Every class's shots also reach the monsters next to the one they hit. The one they hit gets nothing extra, so a lone boss notices no difference.
 function splash(s,e){let n=0;for(const o of g.en)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<s.sp+o.r){hit(o,s.d*.5,false,.2);n++;if(s.pois&&!o.dead){o.pois=Math.min(5,(o.pois||0)+1);o.poisT=4;o.poisD=Math.max(o.poisD||0,s.d*.65)}if(s.kind==='bone')o.slow=2}if(n){const c=CL[p.w.cls].col;g.rings.push({x:e.x,y:e.y,r:s.sp,t:.12,c});burst(e.x,e.y,c,5,s.sp*3)}}
 export function boom(x,y,r,d,skip,c){burst(x,y,c||'#ff8a3d',14,r*3);g.rings.push({x,y,r,t:0,c:c||'#ff8a3d'});for(const e of g.en)if(e!==skip&&!e.dead&&Math.hypot(e.x-x,e.y-y)<r+e.r)hit(e,d,false,.5)}
-export function ally(k,x,y,life){if(k==='skel'&&own('big'))return raiseBig(x,y,life);g.allies.push({k,x,y,t:life,cd:.3,spd:k==='goose'?140:k==='ghost'?120:95,d:dmg()*(k==='goose'?.35:k==='ghost'?.8:.5),walk:0,face:1});burst(x,y,k==='goose'?'#ffffff':'#5fe3c0',10,90)}
+export function ally(k,x,y,life){if(k==='skel'&&own('big'))return raiseBig(x,y,life);if(k==='skel')life=contract(life);g.allies.push({k,x,y,t:life,cd:.3,spd:k==='goose'?140:k==='ghost'?120:95,d:dmg()*(k==='goose'?.35:k==='ghost'?.8:.5),walk:0,face:1});burst(x,y,k==='goose'?'#ffffff':'#5fe3c0',10,90)}
 export function updAllies(dt){for(const a of g.allies){a.t-=dt;a.cd-=dt;a.walk+=dt*10;if(ownAlly(a,dt))continue;let b=null,bd=1e9;for(const e of g.en){const d=Math.hypot(e.x-a.x,e.y-a.y);if(d<bd){bd=d;b=e}}
   const tx=b?b.x:p.x,ty=b?b.y:p.y,dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1;a.face=dx;
   if(b&&d<b.r+(a.big?18:9)){if(a.cd<=0&&!allyHit(a)){a.cd=.6;hit(b,a.d,false,.3)}}else if(b||d>40){a.x+=dx/d*a.spd*dt;a.y+=dy/d*a.spd*dt}}
- g.allies=g.allies.filter(a=>a.t>0)}
+ const gone=own('bones')?g.allies.filter(a=>a.t<=0&&a.k==='skel'):[];g.allies=g.allies.filter(a=>a.t>0);crumble(gone)}
 export function classTick(dt){const k=p.w.cls;p.stealth-=dt;p.frenzy-=dt;ownTick(dt);
  if(g.corr>50&&p.hp>1){p.hp=Math.max(1,p.hp-(g.corr-50)/50*3*dt);if(Math.random()<dt*6)g.parts.push({x:p.x+rnd(-7,7),y:p.y-6,vx:rnd(-8,8),vy:-35,t:0,life:.7,c:'#b05cff',r:2});if(!g.drainSaid){g.drainSaid=true;voice('Mm. You taste better than you look.')}}
  if(g.ulock>0)g.ulock-=dt;else g.ult=Math.min(100,g.ult+dt*(1+g.corr/100)*(1+g.arm.helm*.25)*(1+.25*g.up.ult)*(1+.1*MI('ultc')));
@@ -149,7 +149,7 @@ export function hit(e,d,c,kf=1){if(e.dead)return;if(e.vuln>0)d*=1.5;d*=gemMul(e)
 const BURST={slime:'#7bd35a',bat:'#8a63c4',beetle:'#4f86b8',mole:'#9a7650',acolyte:'#f2d46b',mimic:'#f2c14e'};
 export function kill(e){if(e.dead)return;e.dead=1;g.kills++;if(g.choose)store.kills=(store.kills||0)+1;sfx(isB(e)?'gary':'kill');const d=EN[e.type];burst(e.x,e.y,BURST[e.type]||'#e9e4d4',18,150);g.parts.push({x:e.x,y:e.y,vx:0,vy:0,t:0,life:.35,c:'rgba(220,210,235,.8)',r:e.r*(isB(e)?1.4:1),poof:1,rot:crnd()});
  const w=e.w||1,n=isB(e)?14:Math.random()<w?1+(Math.random()<.4?1:0):0;for(let i=0;i<n;i++)g.drops.push({x:e.x+rnd(-10,10),y:e.y+rnd(-10,10),k:'coin',v:Math.ceil(d.sc/n*(isB(e)?1:1.5)*(e.mod?2:1)*(1+store.up.scrap*.25)),t:0});
- if(p.w&&!isB(e)&&!(g.ulock>0)){g.ult=Math.min(100,g.ult+(e.mod?12:4)*w*(1+g.arm.helm*.25)*(1+.25*g.up.ult)*(1+.1*MI('ultc')));if(p.w.cls==='necro'&&(Math.random()<.15||own('big')&&!g.allies.some(a=>a.big))&&g.allies.filter(a=>a.k==='skel').length<4+g.arm.gaunt)ally('skel',e.x,e.y,15)}
+ if(p.w&&!isB(e)&&!(g.ulock>0)){g.ult=Math.min(100,g.ult+(e.mod?12:4)*w*(1+g.arm.helm*.25)*(1+.25*g.up.ult)*(1+.1*MI('ultc')));if(p.w.cls==='necro'&&(Math.random()<(own('bones')?OWN.rise:.15)||own('big')&&!g.allies.some(a=>a.big))&&g.allies.filter(a=>a.k==='skel').length<4+g.arm.gaunt)ally('skel',e.x,e.y,15)}
  if(e.raise&&p.w&&!isB(e)&&g.allies.filter(a=>a.k==='skel').length<8)ally('skel',e.x,e.y,15);
  if(e.mod==='splits')for(let i=0;i<2;i++)g.en.push({type:'slime',x:e.x+rnd(-12,12),y:e.y+rnd(-12,12),hp:12*D().hp,max:12*D().hp,spd:.9,r:8,dmg:6*D().dm,t:0,cd:9,kx:rnd(-160,160),ky:rnd(-160,160),burn:0,flash:0,vx:0,vy:0});
  if(FEAT.perks)g.drops.push({x:e.x+rnd(-6,6),y:e.y+rnd(-6,6),k:'soul',v:isB(e)?10:e.mod&&!e.ce?3:1,t:0});if(Math.random()<D().heart*w)g.drops.push({x:e.x,y:e.y,k:'heart',t:0});
@@ -200,7 +200,7 @@ export function updUnder(e,dt){e.t+=dt;
   else if(Math.hypot(p.x-e.x,p.y-e.y)<70||(!g.en.length&&!g.spawnQ.length)){e.mode='tell';e.mt=.5}return}
  if(e.mode==='dig'){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,v=130*D().spd*dt;if(d>4){e.x+=dx/d*Math.min(d,v);e.y+=dy/d*Math.min(d,v)}if((e.mt-=dt)<=0||d<6){e.mode='tell';e.mt=.7}}
  else if(e.mode==='tell'){if((e.mt-=dt)<=0){e.under=0;e.mode='walk';e.up=rnd(2,3);e.age=0;burst(e.x,e.y,'#8a6a45',18,150);g.shake=Math.max(g.shake,3);const dx=p.x-e.x,dy=p.y-e.y;if(p.w&&Math.hypot(dx,dy)<e.r+20&&p.dash<=0&&p.inv<=0)hurt(e.dmg*1.3,dx||1,dy)}}}
-export function die(){sfx('die');buzz(150);const w=p.w;g.lost.push(w);(g.fl=g.fl||{})[g.floor]=(g.fl[g.floor]||0)+1;store.mourned++;if(g.choose){bondUp(w.n,1);const F=store.fallen=store.fallen||{},f=F[w.n]=F[w.n]||{deaths:0,floor:0};f.deaths++;f.floor=Math.max(f.floor,g.floor+1);(store.graves=store.graves||[]).push({n:w.n,c:w.c,floor:g.floor+1,run:(store.runs||0)+1,line:w.die});if(store.graves.length>40)store.graves.shift()}save();g.graves.push({x:p.x+20,y:p.y,n:w.n});if(g.leg.haunt)ally('ghost',p.x+20,p.y,12);const gx=p.x+20,gy=p.y-14;g.bub={t:3,text:w.die,at:()=>({x:gx,y:gy})};log(w.n,w.die);p.w=null;g.shake=12;burst(p.x,p.y,'#5fe3c0',30,180);g.shots=[];
+export function die(){sfx('die');buzz(150);const w=p.w;g.lost.push(w);(g.fl=g.fl||{})[g.floor]=(g.fl[g.floor]||0)+1;store.mourned++;if(g.choose){bondUp(w.n,1);const F=store.fallen=store.fallen||{},f=F[w.n]=F[w.n]||{deaths:0,floor:0};f.deaths++;f.floor=Math.max(f.floor,g.floor+1);(store.graves=store.graves||[]).push({n:w.n,c:titleOf(w),floor:g.floor+1,run:(store.runs||0)+1,line:w.die});if(store.graves.length>40)store.graves.shift()}save();g.graves.push({x:p.x+20,y:p.y,n:w.n});if(g.leg.haunt)ally('ghost',p.x+20,p.y,12);const gx=p.x+20,gy=p.y-14;g.bub={t:3,text:w.die,at:()=>({x:gx,y:gy})};log(w.n,w.die);g.lostPro=!!p.pro;demote();p.w=null;g.shake=12;burst(p.x,p.y,'#5fe3c0',30,180);g.shots=[];
  const many=g.choose&&g.queue.length>1,nw=many?null:g.queue.shift()||null;g.mode='transfer';g.tr={t:0,nw,pick:many,x:W/2,y:Y1+10,said:false};setTimeout(()=>voice(pick(ARM.die)),1200);renderSide()}
 // Class-themed entrances: the next wearer arrives at the armour in a way that fits their class (drawn by drawEntrance in draw.js).
 export const ENT={crusader:1.5,mage:1.4,necro:1.6,assassin:1.1,ranger:1.3,bard:1.5,berserker:1.3,goose:1.4,cleric:1.5};
@@ -230,7 +230,7 @@ export function updTransfer(dt){const T=g.tr;T.t+=dt;for(const e of g.en){e.t+=d
  if(T.t>1.6){if(!T.ent){const k=ENT[T.nw.cls]?T.nw.cls:'crusader';T.x=p.x;T.y=p.y;T.side=p.x<W/2?-1:1;T.ent={k,t:0,dur:store.reduceMotion?.01:ENT[k],fx:{}}}
   if(!T.said){T.said=true;g.bub={t:2.4,text:pick(ARM.arrive),at:()=>({x:T.x,y:T.y-56})};log(T.nw.n,g.bub.text)}
   const E=T.ent;E.t+=dt;T.walk=(T.walk||0)+dt*12;if(!E.skip&&!store.reduceMotion)entFx(E,T);if(E.skip||E.t>=E.dur){g.mode='play';g.tr=null;equip(T.nw)}}}
-export function floorDone(){sfx('door');g.banner=null;g.floor++;if(g.dare&&!g.dareWon&&g.floor>=g.dare.floor){g.dareWon=true;store.daresWon=(store.daresWon||0)+1}store.best=Math.max(store.best,Math.min(g.floor,FLOORS.length));if(g.act2&&g.choose)store.act2Best=Math.max(store.act2Best||0,g.floor);if(g.endless&&g.choose)store.deepest=Math.max(store.deepest||0,g.floor+1);save();if(g.choose)checkAch(null);if(!g.endless&&g.act2&&g.floor>=EB())return winAct2();if(!g.endless&&!g.act2&&g.floor>=FLOORS.length)return win();g.mode='between';g.picked=false;if(!g.noheal)mend(20);g.offers=pile();showBetween()}
+export function floorDone(){sfx('door');if(p.w)p.earned=true;g.banner=null;g.floor++;if(g.dare&&!g.dareWon&&g.floor>=g.dare.floor){g.dareWon=true;store.daresWon=(store.daresWon||0)+1}store.best=Math.max(store.best,Math.min(g.floor,FLOORS.length));if(g.act2&&g.choose)store.act2Best=Math.max(store.act2Best||0,g.floor);if(g.endless&&g.choose)store.deepest=Math.max(store.deepest||0,g.floor+1);save();if(g.choose)checkAch(null);if(!g.endless&&g.act2&&g.floor>=EB())return winAct2();if(!g.endless&&!g.act2&&g.floor>=FLOORS.length)return win();g.mode='between';g.picked=false;if(!g.noheal)mend(20);g.offers=pile();showBetween()}
 // Floor rewards come in three kinds, and each loot screen offers one of each (plus a 4th card with the Armoury perk,
 // and a full-heal card half the time):
 //  Attack: the weapon tier (class effect, +2 damage) or an attack upgrade (ATK in data.js)

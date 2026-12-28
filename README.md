@@ -79,11 +79,15 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Settings:** sound, music, vibration, reduce motion (no shake or flashes; wearers appear instantly), manual aim and tips; a How to play page; a save code to back up your progress or move it to another device; and an erase button. Opens from the title screen and the pause menu.
 - **Privacy:** nothing leaves your device: no accounts, ads, analytics or tracking (see `public/privacy.html`).
 - **Music and vibration:** a small synthesised music loop, and short vibrations on hits, deaths and big landings on phones that support it. Both can be turned off in the pause menu.
+- **Promotions (trial):** a Mage, Necromancer or Ranger who clears a floor alive picks one of two advanced classes, each with a new trick and a new hat. It is gone when they fall; gems and armour stay (`PROMO` in `src/data.js`, the tricks in `src/own.js`, strength measured by the bot with `tests/train/promo.cjs`):
+  - **Wizard:** fireballs burst into four rockets. **Chronomancer:** every 8 seconds time stops for the monsters nearby.
+  - **Gravelord:** raises one huge skeleton that grows. **Bonecaller:** skeletons rise twice as often and crumble in a blast.
+  - **Pathfinder:** shoots faster while moving. **Sharpshooter:** hits up to twice as hard after standing still for a moment.
 - **Shelved wearers:** the game has one wearer per class for now. Six more are finished but switched off (`SHELF` and `BACK` in `src/data.js`), so no run, page or achievement mentions them. They share a class's skills and gems, but each has one trick of their own (`src/own.js`, strength measured by the bot with `tests/train/own.cjs`):
   - **Barnaby** (Crusader, reach floor 3): every 15 seconds one hit does nothing but go CLANG and stun everything nearby.
   - **Madame Fizz** (Mage, win on Normal or Cursed): fireballs burst into four rockets that fly on to other monsters.
   - **Gravedigger Moss** (Necromancer, mourn 25 wearers): raises one huge skeleton that grows, instead of many small ones.
-  - **Twig** (Ranger, defeat 500 monsters): shoots up to 40% faster while moving.
+  - **Twig** (Ranger, defeat 500 monsters): shoots up to 30% faster while moving.
   - **Sister Agnes** (Cleric, win with the "A Decent Bucket" ending): healing at full health builds up and bursts out as damage.
   - **Sir Honksalot** (Goose, win while a Goose wears you): three goslings follow him everywhere and peck.
 - **Guided first run:** your very first run starts with Sir Brenda (sturdy and forgiving) and short tips at the top of the arena about skills, the ultimate, pausing and low HP. The loot and door screens explain the choices. Tips can be turned on or off from the pause menu.

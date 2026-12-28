@@ -97,6 +97,8 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
   let bi=0,bs=-1e9;g.offers.forEach((o,i)=>{const s=score(o)-i*1e-6;if(s>bs){bs=s;bi=i}});
   if(g.offers.length>1&&slip()){const rk=g.offers.map((o,i)=>[score(o)-i*1e-6,i]).sort((a,b)=>b[0]-a[0]);bi=rk[1][0]>-1e9?rk[1][1]:bi}const b=picks.find(x=>+x.dataset.i===bi)||picks[0];b.click();const o=g.offers[bi];return {why:`took "${o.title}"`,key:'loot:'+(o.k==='gem'?'gem':o.k==='leg'?'legendary':o.k==='heal'?'heal':o.k==='sp'?'special':o.k==='atk'?'attack':o.k==='sk'?'skill':o.k==='combo'?'combo':o.k==='ult'?'ult':o.slot==='gaunt'?'weapon':o.slot)}}
  const mn=btns('mini');if(mn.length){let b=mn[0],bs=-1e9;for(const x of mn){const sc=(P['mini.'+x.dataset.id]??0)-mn.indexOf(x)*1e-6;if(sc>bs){bs=sc;b=x}}if(mn.length>1&&slip())b=mn.find(x=>x!==b);b.click();return {why:'absorbed '+b.dataset.id,key:'mini:'+b.dataset.id}}
+ // promotions: P.promo (tests only) names the trick to take, otherwise a coin toss
+ const pr=btns('promote');if(pr.length){const b=pr.find(x=>x.dataset.id===P.promo)||pr[rand()<.5?0:1];b.click();return {why:'promoted to '+b.dataset.id,key:'promo:'+b.dataset.id}}
  const ws=btns('wearer');if(ws.length){const b=ws.length>1&&slip()?ws[1]:ws[0],w=g.queue[+b.dataset.i];b.click();return {why:`picked ${w?w.n+' the '+w.c:'a wearer'}`}}
  const go=btns('doors')[0]||btns('go')[0];if(go){go.click();return null}
  const rooms=btns('room');if(rooms.length){let best=rooms[0],bs=-1e9;for(const b of rooms){const s=P['door.'+b.dataset.r]+rand()*1e-3;if(s>bs){bs=s;best=b}}if(rooms.length>1&&slip())best=rooms.find(b=>b!==best);best.click();return {why:`chose the ${best.dataset.r} door`,key:'door:'+best.dataset.r}}
@@ -111,11 +113,11 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  return null}
 
 // Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
-export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false,cls=null,who=null,plain=false,noGems=false}){const H=human==='perfect'?null:makeHuman(human,seed);
+export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false,cls=null,who=null,plain=false,noGems=false,noPromo=false}){const H=human==='perfect'?null:makeHuman(human,seed);
  const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
  try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0,...workshop};store.unlocked=[];const cur0=store.curses,w0=store.wins;store.curses=curses;if(Object.keys(curses).length)store.wins=Math.max(1,w0||0);newRun();store.curses=cur0;store.wins=w0;
   // cls: every wearer is a numbered copy of one class (to compare paths); who: the same with one named wearer (plain: without the trick that is theirs alone); noGems: the loot piles from before the gem trial
-  if(noGems)g.noGems=true;if(cls||who){let b=who?WEARERS.concat(SHELF).find(w=>w.n===who):WEARERS.find(w=>w.cls===cls);if(plain)b={...b,own:null};let k=0;const copy=()=>({...b,n:b.n+' '+ ++k});g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);equip(copy())}
+  if(noGems)g.noGems=true;if(noPromo)g.noPromo=true;if(cls||who){let b=who?WEARERS.concat(SHELF).find(w=>w.n===who):WEARERS.find(w=>w.cls===cls);if(plain)b={...b,own:null};let k=0;const copy=()=>({...b,n:b.n+' '+ ++k});g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);equip(copy())}
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
   let steps=0,menuGuard=0;const choices={},rw=[0];const cap=maxMinutes*3600;
   let won1=false;
