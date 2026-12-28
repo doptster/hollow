@@ -5,7 +5,8 @@
 import {equip,g,p,I,joy} from './game.js';
 import {SHELF,SK,POWER_TIERS,WEARERS} from './data.js';
 import {skAt} from './swap.js';
-import {W,ov} from './state.js';
+import {W,ov,side} from './state.js';
+import {target} from './wild.js';
 
 const CLASSES=['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric'];
 // [name, low, high, baseline, plain-English meaning]
@@ -40,13 +41,18 @@ export const encode=P=>SPEC.map(([n,lo,hi])=>logit(Math.min(.999,Math.max(.001,(
 
 // One frame of fighting: sets the joystick and skill/ultimate flags. Returns what it did, for the demo's captions.
 // view: what the bot can see (live state by default; humanStep passes a delayed snapshot). apply=false returns intent only.
+function wildSteer(out,EN,nd,go,apply){if(g.wild.beast&&!p.beast&&!p.hop&&!(p.leap>0)&&(EN.length>5||p.hp<p.w.hp*.4)&&target()){out.leap=true;if(apply)I.wantLeap=true}
+ for(const o of g.props){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if((o.k==='pit'||o.k==='spikes')&&d<o.r+26)go(dx/d*90,dy/d*90)}
+ const E=g.ride&&g.ride.ev;if(E&&E.k==='sign'&&(E.t<1.2||E.x>p.x-30)&&E.x>p.x-40)go(0,(E.gap-p.y)*9)}
 export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false,sk:[false,false,false]};if(!g||g.mode!=='play'||!p.w)return out;
  const EN=view?view.en:g.en,SH=view?view.shots:g.shots;
  const c=p.w.cls,R=P[c+'.danger'];let vx=0,vy=0,near=null,nd=1e9;
  for(const e of EN){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(d<nd){nd=d;near=e}if(d<R){out.threats++;vx+=dx/d*(R-d);vy+=dy/d*(R-d)}}
  if(near&&nd>P[c+'.approach']){const k=Math.min(120,nd-P[c+'.approach'])*P.attract;vx-=(p.x-near.x)/nd*k;vy-=(p.y-near.y)/nd*k}
  for(const s of SH){const dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy)||1;if(d<60){out.dodges++;vx+=-s.vy/60*P.dodge;vy+=s.vx/60*P.dodge}}
- vx+=(W/2-p.x)*P.centre;vy+=(330-p.y)*P.centre;const l=Math.hypot(vx,vy);
+ vx+=((side?300:W/2)-p.x)*P.centre;vy+=((side?205:330)-p.y)*P.centre;
+ // the trials: leap when crowded or badly hurt, stand in the gap of a low sign, keep off holes and spikes
+ if(g.wild)wildSteer(out,EN,nd,(x,y)=>{vx+=x;vy+=y},apply);const l=Math.hypot(vx,vy);
  if(apply){if(l>1){joy.x=vx/l;joy.y=vy/l}else joy.x=joy.y=0}out.vx=vx;out.vy=vy;
  if(g.ult>=100&&EN.length>=Math.round(P.ultMin)){if(apply)I.wantUlt=true;out.ult=true}
  for(let i=0;i<SK[c].length;i++)if(p.scd[i]<=0&&nd<(P[`${c}.skill${i+1}`]??160)){if(apply)I.wantSk[i]=true;out.sk[i]=true;out.cast=skAt(i).n}
@@ -82,7 +88,7 @@ export function humanStep(P,H,dt=1/60){if(!H||H.name==='perfect'){const r=fightS
   H.next=H.t+H.every*(.7+.6*H.rand())}
  joy.x=H.hold.x;joy.y=H.hold.y;
  // buttons: pressed a beat after the moment is seen; cancelled if the moment passes
- const want=[r.sk[0],r.sk[1],r.ult,r.sk[2]];let pressed=null;
+ if(r.leap&&H.rand()<.05)I.wantLeap=true;const want=[r.sk[0],r.sk[1],r.ult,r.sk[2]];let pressed=null;
  for(let i=0;i<4;i++){if(!want[i]){H.pend[i]=null;continue}if(H.pend[i]===null)H.pend[i]=H.t+H.press*(.5+H.rand());
   if(H.t>=H.pend[i]){H.pend[i]=null;if(i===2)I.wantUlt=true;else{const j=i===3?2:i;I.wantSk[j]=true;pressed=skAt(j).n}}}
  H.state=view.en.length<g.en.length?'reacting':'';H.last={...r,cast:pressed,ult:want[2]&&!H.pend[2]};return H.last}
@@ -114,9 +120,9 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  return null}
 
 // Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
-export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false,cls=null,who=null,plain=false,noGems=false,noPromo=false,noExtra=false,sup=null,alt=null}){const H=human==='perfect'?null:makeHuman(human,seed);
+export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false,cls=null,who=null,plain=false,noGems=false,noPromo=false,noExtra=false,sup=null,alt=null,wild=null}){const H=human==='perfect'?null:makeHuman(human,seed);
  const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
- try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0,...workshop};store.unlocked=[];const cur0=store.curses,w0=store.wins;store.curses=curses;if(Object.keys(curses).length)store.wins=Math.max(1,w0||0);newRun();store.curses=cur0;store.wins=w0;
+ try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0,...workshop};store.unlocked=[];const cur0=store.curses,w0=store.wins;store.curses=curses;if(Object.keys(curses).length)store.wins=Math.max(1,w0||0);const wl0=store.wild;store.wild=wild;newRun();store.wild=wl0;store.curses=cur0;store.wins=w0;
   // cls: every wearer is a numbered copy of one class (to compare paths); who: the same with one named wearer (plain: without the trick that is theirs alone); sup, alt: start with these helper and swap gems, noExtra: never offer any; noGems: the loot piles from before the gem trial
   if(noGems)g.noGems=true;if(noPromo)g.noPromo=true;if(noExtra)g.noExtra=true;if(sup)g.sup=[sup[0]||null,sup[1]||null];if(alt)g.alt=[...alt];if(cls||who){let b=who?WEARERS.concat(SHELF).find(w=>w.n===who):WEARERS.find(w=>w.cls===cls);if(plain)b={...b,own:null};let k=0;const copy=()=>({...b,n:b.n+' '+ ++k});g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);equip(copy())}
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};

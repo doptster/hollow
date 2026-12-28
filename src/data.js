@@ -6,6 +6,7 @@ import {ally,boom,burst,dmg,g,hit,maxHp,nearest,p,pshot,txt} from './game.js';
 import {mend,payback} from './own.js';
 import {castWith,recharge,widen} from './help.js';
 import {skAt} from './swap.js';
+import {trick} from './wild.js';
 import {S,X0,X1,Y0,Y1,angd,clamp,store} from './state.js';
 // Normal only: multiplies monster [health, damage, number] per floor. Floors 2 to 4 make up for promotions: there a single hit is a little harder than on Cursed (2.38× and 2.55× against 2.3×; health on 3 and 4 is 2% above),
 // but Cursed is faster, tougher from floor 1 and still loses more wearers (training/promotions). Floor 1 and Gary (floor 5) stay as they are, so a first run starts gently.
@@ -101,7 +102,7 @@ export const SK={
  cleric:[{n:'Holy Nova',cd:7,d:'150% damage within 110 (×2 on skeletons) · heal 3 per enemy',f(){g.rings.push({x:p.x,y:p.y,r:110,t:0,c:'#fff3a0'});burst(p.x,p.y,'#fff3a0',22,200);let n=0;for(const e of inR(110)){hit(e,dmg()*(e.type==='skel'?3:1.5),false,E()?3:1);n++}mend((E()?6:3)*n)},evo:'heals 6 per monster and knocks them back'},
   {n:'Mend',cd:12,d:'Heal 30% of max HP · 0.8 s untouchable',f(){mend(maxHp()*.3);p.inv=Math.max(p.inv,.8);sfx('heal');txt(p.x,p.y-30,'+'+Math.round(maxHp()*.3),'#5fe3c0');burst(p.x,p.y,'#fff3a0',18,120);if(E())boom(p.x,p.y,90,dmg()*1.5,null,'#fff3a0')},evo:'also a 150% holy blast around you'},
   {n:'Falling Bell',cd:10,d:'A church bell drops on a crowd · 160% damage (×2 on skeletons) · stun 1 s',f:fallingBell,evo:'drops twice'}]};
-export function skill(i){if(g.mode!=='play'||!p.w||!SK[p.w.cls][i]||p.scd[i]>0)return false;const S=skAt(i),L=g.up.sk[i];p.scd[i]=S.cd*.8**L*(1-.04*MI('cdr'))*recharge();if(g.combo&&g.combo.momentum)p.mom=3;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,skillName(i),CL[p.w.cls].col);if(L)p.inv=Math.max(p.inv,L>=2?.5:.3);castWith(i,payback(i));return true}
+export function skill(i){if(p.w&&p.w.beast)return g.mode==='play'&&i===0&&trick();if(g.mode!=='play'||!p.w||!SK[p.w.cls][i]||p.scd[i]>0)return false;const S=skAt(i),L=g.up.sk[i];p.scd[i]=S.cd*.8**L*(1-.04*MI('cdr'))*recharge();if(g.combo&&g.combo.momentum)p.mom=3;if(S.n!=='Frost Nova'&&S.n!=='Honk')sfx('skill');txt(p.x,p.y-42,skillName(i),CL[p.w.cls].col);if(L)p.inv=Math.max(p.inv,L>=2?.5:.3);castWith(i,payback(i));return true}
 export const nb=L=>1+Math.floor((L+1)/2);
 export const WPN={crusader:{n:'Longsword',d:L=>`Reach ${58+10*L} · ${Math.round((1.1+.15*L)*100)}% sword damage`},
  assassin:{n:'Venom Daggers',d:L=>`Poison cloud radius ${18+10*L}`},

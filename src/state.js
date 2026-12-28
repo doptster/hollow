@@ -1,11 +1,20 @@
 // Shared basics with no game dependencies: DOM handles, canvas size and scaling, random helpers, the save file.
 export const SAVE_KEY=import.meta.env.MODE==='demo'?'hollow-bot':'hollow';
 export const $=s=>document.querySelector(s);
-export const W=360,H=640,WL=24,TOP=58,X0=WL,X1=W-WL,Y0=TOP,Y1=H-WL;
+// The field: upright (360×640) unless a run turns it sideways (Moving Day, src/wild.js). Everything reads these live.
+const UP=[360,640,24,336,58,616],SIDE=[720,360,30,690,84,326];
+export let[W,H,X0,X1,Y0,Y1]=UP,side=false;
+export const WL=24,TOP=58;// the drawn walls of the upright 2D room
+export const onField=[];
 export const cv=$('#cv'),ctx=cv.getContext('2d'),ov=$('#ov'),logEl=$('#log');
 export let S=1;
 // Set by the 3D view: turns a canvas point into a point on the arena floor (null in 2D, where they are the same).
 export const view={ground:null,on:false};
+export function setField(on){if(on===side)return;side=on;[W,H,X0,X1,Y0,Y1]=on?SIDE:UP;cv.parentNode.classList.toggle('wide',on);turn();fit();for(const f of onField)f()}
+// A sideways run on a phone that stays upright (rotation locked) turns the whole page instead; once the phone turns by itself, it doesn't.
+export const turned={on:false};
+export function turn(){const on=side&&innerHeight>innerWidth&&innerWidth<620;turned.on=on;const c=document.documentElement.classList;c.toggle('turned',on);c.toggle('sideways',side);if(side)scrollTo(0,0)}
+addEventListener('resize',()=>turn());
 export function fit(){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth||640;cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);S=cv.width/W}
 export const ro=new ResizeObserver(fit);
 ro.observe(cv);

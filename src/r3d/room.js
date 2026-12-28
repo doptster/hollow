@@ -4,7 +4,10 @@ import { THREE, Sph, TAU, basic, canvasTex, hot, mulberry, part, put, starGeo, t
 import { staticMesh } from './bake.js';
 import { floorArt, fontsReady } from './floor.js';
 
-export const K = 1 / 26, HX = 6, HZ = 10.73, wx = x => (x - 180) * K, wz = y => (y - 337) * K;
+export const K = 1 / 26, wx = x => (x - CX) * K, wz = y => (y - CY) * K;
+// half the room's width and depth in world units, and the game point in its middle; a sideways run (Moving Day) swaps them
+export let HX = 6, HZ = 10.73, CX = 180, CY = 337;
+export function turnRoom(on) { [HX, HZ, CX, CY] = on ? [12.7, 4.65, 360, 205] : [6, 10.73, 180, 337]; }
 const { sin, cos, PI, abs } = Math, box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n);
 // tiles, grout, wall, cap, trim, accent, light colour (sky, ground, sun), flame colour, props
 const TH = [

@@ -152,6 +152,16 @@ The Goose used to be the weakest wearer by far; how her down and snacks were tun
 
 Progress is saved in your browser's localStorage.
 
+## Trials (only in the test-panel build)
+
+Three experiments that can be switched on together on the title screen of `npx vite build --mode tester`. The normal game has no buttons for them and never runs their code. Rules and numbers: `src/wild.js`; pictures: `src/r3d/wild3d.js`.
+
+- **Rooms that fight back:** pits, spikes, pillars that fall when you break them, and powder kegs you kick by walking into them. Hits knock monsters further, into walls, pits and each other. Kills by the room in a row pay coins.
+- **Wear the monsters:** a new button (<kbd>G</kbd> or <kbd>4</kbd>) leaps off your wearer and onto the nearest monster for a few seconds. Each of the eight bodies has its own attack and trick. When a wearer dies, the empty armour can grab a monster before the next one arrives.
+- **Moving Day:** the phone is held sideways and the dungeon is a wagon train without walls. Knock monsters overboard, duck the low signs, hold on for the bumps.
+
+With a trial on, floors have 25 to 35% more monsters. The bot still finds them easier than the normal game.
+
 ## Play
 
 - **On the web or your phone:** https://doptster.github.io/hollow/ (updated automatically on every push to `main`). On a phone, use *Add to Home Screen* to install it: it opens full-screen and works offline.
