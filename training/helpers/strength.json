@@ -1,0 +1,290 @@
+{
+ "what": "Win rate of the bot (average player) when the armour starts with one helper or swap gem; Mage on Normal, Necromancer and Cleric on Cursed; promotions on",
+ "results": {
+  "mage none": {
+   "win": 0.18,
+   "ci": 0.075,
+   "floors": 3.17,
+   "lost": 6.03,
+   "minutes": 1.857,
+   "runs": 100
+  },
+  "mage wide": {
+   "win": 0.37,
+   "ci": 0.095,
+   "floors": 3.85,
+   "lost": 6.21,
+   "minutes": 2.124,
+   "runs": 100
+  },
+  "mage focus": {
+   "win": 0.22,
+   "ci": 0.081,
+   "floors": 3.26,
+   "lost": 5.87,
+   "minutes": 1.879,
+   "runs": 100
+  },
+  "mage echo": {
+   "win": 0.33,
+   "ci": 0.092,
+   "floors": 3.68,
+   "lost": 6.09,
+   "minutes": 2.08,
+   "runs": 100
+  },
+  "mage split": {
+   "win": 0.36,
+   "ci": 0.094,
+   "floors": 3.71,
+   "lost": 6.03,
+   "minutes": 1.92,
+   "runs": 100
+  },
+  "mage second": {
+   "win": 0.12,
+   "ci": 0.064,
+   "floors": 2.96,
+   "lost": 5.8,
+   "minutes": 1.82,
+   "runs": 100
+  },
+  "mage price": {
+   "win": 0.18,
+   "ci": 0.075,
+   "floors": 3.36,
+   "lost": 6.39,
+   "minutes": 1.899,
+   "runs": 100
+  },
+  "mage panic": {
+   "win": 0.25,
+   "ci": 0.085,
+   "floors": 3.52,
+   "lost": 6.29,
+   "minutes": 2.024,
+   "runs": 100
+  },
+  "mage swap1 Hailstorm": {
+   "win": 0.41,
+   "ci": 0.096,
+   "floors": 4.01,
+   "lost": 6.03,
+   "minutes": 2.109,
+   "runs": 100
+  },
+  "mage swap2 Wax Double": {
+   "win": 0.4,
+   "ci": 0.096,
+   "floors": 4.01,
+   "lost": 6.12,
+   "minutes": 2.216,
+   "runs": 100
+  },
+  "mage swap1+2": {
+   "win": 0.54,
+   "ci": 0.098,
+   "floors": 4.36,
+   "lost": 5.17,
+   "minutes": 2.205,
+   "runs": 100
+  },
+  "necro none": {
+   "win": 0.64,
+   "ci": 0.094,
+   "floors": 4.5,
+   "lost": 4.63,
+   "minutes": 1.857,
+   "runs": 100
+  },
+  "necro wide": {
+   "win": 0.82,
+   "ci": 0.075,
+   "floors": 4.74,
+   "lost": 4.04,
+   "minutes": 1.8,
+   "runs": 100
+  },
+  "necro focus": {
+   "win": 0.76,
+   "ci": 0.084,
+   "floors": 4.65,
+   "lost": 4.27,
+   "minutes": 1.812,
+   "runs": 100
+  },
+  "necro echo": {
+   "win": 0.83,
+   "ci": 0.074,
+   "floors": 4.76,
+   "lost": 3.89,
+   "minutes": 1.77,
+   "runs": 100
+  },
+  "necro split": {
+   "win": 0.83,
+   "ci": 0.074,
+   "floors": 4.78,
+   "lost": 3.56,
+   "minutes": 1.689,
+   "runs": 100
+  },
+  "necro over": {
+   "win": 0.73,
+   "ci": 0.087,
+   "floors": 4.57,
+   "lost": 4.95,
+   "minutes": 1.904,
+   "runs": 100
+  },
+  "necro second": {
+   "win": 0.79,
+   "ci": 0.08,
+   "floors": 4.72,
+   "lost": 4.46,
+   "minutes": 2.018,
+   "runs": 100
+  },
+  "necro price": {
+   "win": 0.8,
+   "ci": 0.078,
+   "floors": 4.71,
+   "lost": 4.27,
+   "minutes": 1.767,
+   "runs": 100
+  },
+  "necro panic": {
+   "win": 0.71,
+   "ci": 0.089,
+   "floors": 4.61,
+   "lost": 4.39,
+   "minutes": 1.83,
+   "runs": 100
+  },
+  "necro swap1 Rattle": {
+   "win": 0.81,
+   "ci": 0.077,
+   "floors": 4.71,
+   "lost": 3.68,
+   "minutes": 1.632,
+   "runs": 100
+  },
+  "necro swap2 Night Shift": {
+   "win": 0.78,
+   "ci": 0.081,
+   "floors": 4.66,
+   "lost": 4.45,
+   "minutes": 1.783,
+   "runs": 100
+  },
+  "necro swap1+2": {
+   "win": 0.81,
+   "ci": 0.077,
+   "floors": 4.75,
+   "lost": 3.77,
+   "minutes": 1.571,
+   "runs": 100
+  },
+  "cleric none": {
+   "win": 0.747,
+   "ci": 0.098,
+   "floors": 4.627,
+   "lost": 4.493,
+   "minutes": 3.008,
+   "runs": 75
+  },
+  "cleric wide": {
+   "win": 0.853,
+   "ci": 0.08,
+   "floors": 4.853,
+   "lost": 3.533,
+   "minutes": 2.879,
+   "runs": 75
+  },
+  "cleric focus": {
+   "win": 0.827,
+   "ci": 0.086,
+   "floors": 4.773,
+   "lost": 4.653,
+   "minutes": 3.013,
+   "runs": 75
+  },
+  "cleric echo": {
+   "win": 0.773,
+   "ci": 0.095,
+   "floors": 4.707,
+   "lost": 4.627,
+   "minutes": 3.021,
+   "runs": 75
+  },
+  "cleric split": {
+   "win": 0.84,
+   "ci": 0.083,
+   "floors": 4.8,
+   "lost": 4.387,
+   "minutes": 2.851,
+   "runs": 75
+  },
+  "cleric second": {
+   "win": 0.88,
+   "ci": 0.074,
+   "floors": 4.867,
+   "lost": 3.227,
+   "minutes": 3.189,
+   "runs": 75
+  },
+  "cleric price": {
+   "win": 0.813,
+   "ci": 0.088,
+   "floors": 4.8,
+   "lost": 3.96,
+   "minutes": 2.857,
+   "runs": 75
+  },
+  "cleric panic": {
+   "win": 0.88,
+   "ci": 0.074,
+   "floors": 4.88,
+   "lost": 3.267,
+   "minutes": 3.005,
+   "runs": 75
+  },
+  "cleric swap1 Long Sermon": {
+   "win": 0.84,
+   "ci": 0.083,
+   "floors": 4.8,
+   "lost": 3.933,
+   "minutes": 2.775,
+   "runs": 75
+  },
+  "cleric swap2 Vigil Candle": {
+   "win": 0.827,
+   "ci": 0.086,
+   "floors": 4.827,
+   "lost": 3.72,
+   "minutes": 2.763,
+   "runs": 75
+  },
+  "cleric swap1+2": {
+   "win": 0.933,
+   "ci": 0.056,
+   "floors": 4.933,
+   "lost": 3.32,
+   "minutes": 2.508,
+   "runs": 75
+  }
+ },
+ "wholeGame": {
+  "what": "Every class, average player, 400 runs per cell, promotions on; the bot picks among the new cards at random, not knowing what suits the wearer",
+  "normal": {
+   "win": 0.888,
+   "withoutTheNewCards": 0.9
+  },
+  "cursed": {
+   "win": 0.798,
+   "withoutTheNewCards": 0.845,
+   "swapGemsOnly": 0.83,
+   "helperGemsOnly": 0.815
+  }
+ }
+}

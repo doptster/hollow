@@ -79,6 +79,22 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Settings:** sound, music, vibration, reduce motion (no shake or flashes; wearers appear instantly), manual aim and tips; a How to play page; a save code to back up your progress or move it to another device; and an erase button. Opens from the title screen and the pause menu.
 - **Privacy:** nothing leaves your device: no accounts, ads, analytics or tracking (see `public/privacy.html`).
 - **Music and vibration:** a small synthesised music loop, and short vibrations on hits, deaths and big landings on phones that support it. Both can be turned off in the pause menu.
+- **Helper and swap gems (trial):** from the second pile on, one extra card may change how you play. It never adds a page or a tap.
+  - **Helper gems** (two at most) work on all skills, whoever wears the armour, and each has a price:
+
+  | Helper gem | What it does | The price |
+  |---|---|---|
+  | Wide | skills cover 35% more ground | 10% less skill damage |
+  | Focus | 50% more skill damage | 20% less ground |
+  | Echo | every skill happens again half a second later at 40% strength | 25% longer cooldowns |
+  | Split | attacks and skills that shoot send two small extra shots | the other shots deal 15% less |
+  | Overtime | your helpers hit 40% harder and stay 40% longer | you hit 15% weaker yourself |
+  | Second Helping | 30% more healing, and the excess becomes a shield | 15% less damage |
+  | Blood Price | 50% more skill damage | each skill costs 3% of your health |
+  | Panic Button | when a hit leaves you under 30% health, your first skill goes off for free | once every 10 seconds |
+
+  - **Swap gems** replace a skill: Frost Nova → Hailstorm and Blink → Wax Double (Mage), Bone Spear → Rattle and Soul Drain → Night Shift (Necromancer), Holy Nova → Long Sermon and Mend → Vigil Candle (Cleric). Each has its own version for the three element gems of its class.
+  - Both stay in the armour when a wearer dies. A gem the next class can't use sleeps, without its price, and a later pile offers to replace a sleeping helper. The code is in `src/help.js` and `src/swap.js`; the bot measures their strength with `tests/train/helpers.cjs` (`training/helpers/strength.json`).
 - **Promotions:** a wearer who clears a floor alive picks one of two advanced classes, each with a new trick and a new hat. It is gone when they fall; gems and armour stay (`PROMO` in `src/data.js`, the tricks in `src/own.js`, strength measured by the bot with `tests/train/promo.cjs`):
   - **Wizard:** fireballs burst into four rockets. **Chronomancer:** every 8 seconds time stops for the monsters nearby.
   - **Gravelord:** raises one huge skeleton that grows. **Bonecaller:** skeletons rise twice as often and crumble in a blast.
@@ -154,7 +170,7 @@ That serves the game with instant reload at http://localhost:5173. The same comm
 |---|---|
 | `npm run dev` | Local server with instant reload (also reachable from your phone on the same Wi-Fi) |
 | `npm run build` | `dist/`: the installable web app. `dist/index.html` is also a complete single-file copy of the game |
-| `npm run build:tester` | `dist-tester/`: the game with a test panel to switch wearer mid-fight, try any skill gem at any level, jump to a floor and see the frame rate |
+| `npm run build:tester` | `dist-tester/`: the game with a test panel to switch wearer mid-fight, try any skill, helper or swap gem, jump to a floor and see the frame rate |
 | `npm run build:demo` | Rebuilds `bot-demo.html`, where the balance-test bot plays live |
 | `npm test` | Builds the game and runs every automated check (see [`tests/`](tests/README.md)) |
 | `npm run icons` | Re-renders the app icons in `public/` from the game's own model of the empty armour |

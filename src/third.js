@@ -4,6 +4,8 @@
 import {isB} from './data.js';
 import {bolt,flames,freeze,gemHit,ground,heal,near,poison,puddle,sip,spin,strike,D,pw} from './gems.js';
 import {ally,boom,burst,dmg,g,hit,maxHp,melee,nearest,onHit,p,pshot,txt,withPow} from './game.js';
+import {STEP2} from './swap.js';
+import {widen} from './help.js';
 import {X0,X1,Y0,Y1,clamp} from './state.js';
 
 const later=(t,f)=>g.timers.push({t,f}),ring=(x,y,r,c)=>g.rings.push({x,y,r,t:0,c}),ev=()=>g.skL>=1;
@@ -13,7 +15,7 @@ const nobody=()=>{p.scd[2]=.6;txt(p.x,p.y-28,'Nobody near','#ffffff')};
 
 // ---- Mage: a slow orb that rolls at the biggest crowd ----
 const ORB={v:105,r:32,life:2.8,tick:.3};
-function crowd(){let b=null,bs=-1e9;const L=live();for(const e of L){const s=L.filter(o=>dist(o,e)<80).length*90-dist(e,p);if(s>bs){bs=s;b=e}}return b}
+export function crowd(){let b=null,bs=-1e9;const L=live();for(const e of L){const s=L.filter(o=>dist(o,e)<80).length*90-dist(e,p);if(s>bs){bs=s;b=e}}return b}
 export function spellOrb({g:el,k=1}={}){const t=crowd(),a=t?Math.atan2(t.y-p.y,t.x-p.x):p.face;p.face=a;
  for(let i=0;i<(ev()?2:1);i++){const b=a+i*Math.PI;g.orbs.push({k:'orb',tw:el,gk:k,x:p.x+Math.cos(b)*16,y:p.y+Math.sin(b)*16,vx:Math.cos(b)*ORB.v,vy:Math.sin(b)*ORB.v,r:ORB.r,t:0,roll:0,tick:0,zap:0,met:[],d:dmg()*.6,gd:el?D(el):0})}}
 // it hits again and again, but sets off your gems (every third hit, every fourth hit...) only once per monster
@@ -55,12 +57,13 @@ function shieldStep(o,dt){o.t+=dt;if(o.tg&&(o.tg.dead||o.tg.under))o.tg=again(o,
  o.dead=1;burst(p.x,p.y,'#ffe08a',8,90);if(o.tw==='iron'){p.bulw=Math.max(p.bulw,.25+.1*o.gk);ring(p.x,p.y,40,'#b9c9d9')}}
 
 // ==== The other six: things that stay in the room (graves, pumpkins, a drum, an egg, a bell) and one that pulls ====
-const spot=()=>{const t=nearest(320)&&crowd();return t&&dist(t,p)<340?t:null},add=o=>g.orbs.push({t:0,vx:0,vy:0,met:[],...o,gd:o.tw?D(o.tw):0});
+const spot=()=>{const t=nearest(320)&&crowd();return t&&dist(t,p)<340?t:null};
+export const add=o=>g.orbs.push({t:0,vx:0,vy:0,met:[],...o,gd:o.tw?D(o.tw):0});
 // like the orb: a thing that hits again and again sets off your gems only once per monster
-const touch=(o,e)=>{if(!o.met.includes(e)){o.met.push(e);onHit(e,o)}};
+export const touch=(o,e)=>{if(!o.met.includes(e)){o.met.push(e);onHit(e,o)}};
 const struck=(o,r,n,d)=>{for(const e of near(o.x,o.y,r).sort((a,b)=>dist(a,o)-dist(b,o)).slice(0,n)){bolt({x:e.x,y:e.y,sky:1},e);strike(e,d)}};
-const stun=(e,t)=>{e.stun=Math.max(e.stun||0,isB(e)?t*.25:t)};
-const inside=(x,y)=>[clamp(x,X0+16,X1-16),clamp(y,Y0+20,Y1-16)];
+export const stun=(e,t)=>{e.stun=Math.max(e.stun||0,isB(e)?t*.25:t)};
+export const inside=(x,y)=>[clamp(x,X0+16,X1-16),clamp(y,Y0+20,Y1-16)];
 
 // a place on the way to the nearest crowd, between lo and hi away from you
 const ahead=(lo,hi)=>{const t=spot();if(!t)return null;const a=Math.atan2(t.y-p.y,t.x-p.x),l=clamp(dist(t,p),lo,hi);p.face=a;return inside(p.x+Math.cos(a)*l,p.y+Math.sin(a)*l)};
@@ -110,4 +113,4 @@ function bellStep(o,dt){o.t+=dt;if(o.n<o.max&&o.t>=FALL){o.t=0;o.n++;if(o.n<o.ma
  if(o.n<o.max)return;if(o.tw==='fire'&&o.ring<3&&o.t>=.4){o.t=0;o.ring++;boom(o.x,o.y,o.r+6,o.gd*.28*o.gk,null,'#ff7a2e');for(const e of near(o.x,o.y,o.r))e.burn=Math.max(e.burn||0,3);return}
  if(o.t>.7){o.dead=1;burst(o.x,o.y,'#fff3a0',12,110)}}
 const STEP={cloth:(o,dt)=>{o.t+=dt;if(o.t>1.1)o.dead=1},orb:orbStep,shield:shieldStep,grave:graveStep,pumpkin:pumpkinStep,drum:drumStep,egg:eggStep,bell:bellStep};
-export function updOrbs(dt){if(!p.w)return;for(const o of g.orbs)STEP[o.k](o,dt);g.orbs=g.orbs.filter(o=>!o.dead)}
+export function updOrbs(dt){if(!p.w)return;for(const o of g.orbs.slice())widen(o.ar,()=>(STEP[o.k]||STEP2[o.k])(o,dt));g.orbs=g.orbs.filter(o=>!o.dead)}

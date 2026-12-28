@@ -5,10 +5,12 @@
 //  4. next to a different gem it sets off a reaction (REACT, or a "twin cast").
 // The third skill (third.js) has no socket: it takes its shape from the first gem.
 // Gems belong to the armour, so they stay when a wearer dies. A gem is stronger on the classes it suits (PATHS).
-import {aimA,isB,inR,SK,ROMAN} from './data.js';
+import {aimA,isB,inR,ROMAN} from './data.js';
 import {boom,burst,dmg,g,hit,maxHp,melee,nearest,offers,p,pshot,txt,withPow} from './game.js';
 import {angd,pick,shuffle} from './state.js';
 import {mend} from './own.js';
+import {HELP,helpSlot,wanted} from './help.js';
+import {TWIST2,skAt,swaps} from './swap.js';
 
 export const GEMS={
  fire:{n:'Fire',col:'#ff7a2e',line:'Your hits burn. A burning monster passes the fire on when it dies.',top:'Burning monsters explode when they die'},
@@ -38,7 +40,7 @@ export const FIT={necro:{venom:.58,blood:1.7,frost:2.6},ranger:{fire:1.15,shadow
 export const pw=id=>POW[id]*(p.w&&FIT[p.w.cls]&&FIT[p.w.cls][id]||1),D=id=>dmg()*pw(id);
 
 const later=(t,f)=>g.timers.push({t,f});
-export const near=(x,y,r,not)=>g.en.filter(e=>e!==not&&!e.dead&&!e.under&&Math.hypot(e.x-x,e.y-y)<r+e.r);
+export const near=(x,y,r,not)=>g.en.filter(e=>e!==not&&!e.dead&&!e.under&&Math.hypot(e.x-x,e.y-y)<r*(g.area||1)+e.r);
 export const heal=v=>{if(v>0&&p.hp>0)mend(v)};
 const ring=(x,y,r,c)=>g.rings.push({x,y,r,t:0,c});
 export const bolt=(a,b,c=C('storm'))=>{g.bolts.push({x1:a.x,y1:a.y,x2:b.x,y2:b.y,sky:a.sky||0,t:0,c});if(g.bolts.length>24)g.bolts.shift()};
@@ -80,7 +82,7 @@ const call=id=>(k,base)=>base({g:id,k});// the third skills know their gem versi
 const shots=(base,f)=>{const n=g.ps.length;base();for(const s of g.ps.slice(n))f(s)};
 // something that follows a moment later, as strong as the skill was, unless the wearer is gone by then
 const then=(t,f)=>{const w=g.pow,who=p.w;later(t,()=>{if(p.w===who&&g.mode==='play')withPow(w,f)})};
-const cone=()=>{const a=aimA();return g.en.filter(e=>!e.dead&&!e.under&&Math.hypot(e.x-p.x,e.y-p.y)<150+e.r&&angd(Math.atan2(e.y-p.y,e.x-p.x),a)<.7)};// what Power Chord reaches
+const cone=()=>{const a=aimA();return g.en.filter(e=>!e.dead&&!e.under&&Math.hypot(e.x-p.x,e.y-p.y)<150*(g.area||1)+e.r&&angd(Math.atan2(e.y-p.y,e.x-p.x),a)<.7)};// what Power Chord reaches
 export const TWIST={
  'Frost Nova':{
   fire:{n:'Flame Nova',d:'Fire instead of ice: heavy damage all round you, and everything burns',f:k=>{ring(p.x,p.y,105,C('fire'));ring(p.x,p.y,70,'#ffb347');flames(p.x,p.y,92,1.4);for(const e of inR(105)){if(ev())e.vuln=3;hit(e,D('fire')*(1+.5*k),false,1.8);ignite(e,4)}}},
@@ -199,9 +201,9 @@ export const TWIST={
   fire:{n:'Burning Bell',d:'Rings three more times, each time with a wave of fire',f:call('fire')}}};
 // The gem that shapes skill i. The third skill follows the first gem.
 export const gemAt=i=>i<2?g.gems[i]:g.gems[0]||g.gems[1];
-export const twistOf=(cls,i,id)=>TWIST[SK[cls][i].n]&&TWIST[SK[cls][i].n][id]||null;
-export const skillName=i=>{const s=g.gems&&gemAt(i),t=s&&twistOf(p.w.cls,i,s.id);return t?t.n:SK[p.w.cls][i].n};
-export const gemDoes=(cls,i,id)=>{const t=twistOf(cls,i,id),S=SK[cls][i].n;return t?{from:S,to:t.n,d:t.d}:{from:S,to:null,d:`${S} ${CAST[id].d}`}};
+export const twistOf=(cls,i,id)=>{const n=skAt(i,cls).n,T=TWIST[n]||TWIST2[n];return T&&T[id]||null};
+export const skillName=i=>{const s=g.gems&&gemAt(i),t=s&&twistOf(p.w.cls,i,s.id);return t?t.n:skAt(i).n};
+export const gemDoes=(cls,i,id)=>{const t=twistOf(cls,i,id),S=skAt(i,cls).n;return t?{from:S,to:t.n,d:t.d}:{from:S,to:null,d:`${S} ${CAST[id].d}`}};
 
 // Two different gems react. Pairs without their own reaction share the twin cast.
 export const REACT={
@@ -268,8 +270,12 @@ export function pathCards(){const r=[],cls=p.w.cls,own=g.gems.filter(Boolean).ma
  const empty=g.gems[0]?g.gems[1]?-1:1:0;if(empty>=0&&free.length)r.splice(1,0,card({act:'set',slot:empty,id:pick(free),lv:1}));
  const odd=g.gems.findIndex(s=>s&&!suits(s.id));if(free.length&&(odd>=0||!r.length)){const i=odd>=0?odd:Math.floor(Math.random()*2);r.splice(r.length?1:0,0,card({act:'swap',slot:i,id:pick(free),lv:g.gems[i].lv,old:g.gems[i].id}))}
  return r.slice(0,2)}
+// One more card from the second pile on: a helper gem or a swap gem, as long as there is one this wearer can use.
+export function extraCard(){if(g.noExtra)return null;const S=swaps(),slot=helpSlot(),H=slot<0?[]:wanted(),swap=S.length&&(!H.length||Math.random()<.45),j=Math.random();
+ if(swap){const i=pick(S),was=skAt(i);g.alt[i]=1;const S2=skAt(i);g.alt[i]=0;return{k:'gem',kind:'gem',act:'alt',slot:i,id:'swap',from:was.n,S:S2,corr:8,title:S2.n,desc:S2.d,j}}
+ if(!H.length)return null;const id=pick(H);return{k:'gem',kind:'gem',act:'help',slot,id,old:g.sup[slot],corr:8,title:`${HELP[id].n} gem`,desc:HELP[id].up,j}}
 export function pile(){if(g.noGems||!p.w)return offers();if(!g.gems[0]&&!g.gems[1])return first();
- const path=pathCards(),r=offers(),plain=r.filter(o=>['attack','skill','body'].includes(o.kind));
+ const path=pathCards(),x=extraCard(),r=offers(),plain=r.filter(o=>['attack','skill','body'].includes(o.kind));
  while(plain.length>2){const o=plain.splice(Math.floor(Math.random()*plain.length),1)[0];r.splice(r.indexOf(o),1)}
- return[...path,...shuffle(r)]}
-export function takeGem(o){g.gems[o.slot]={id:o.id,lv:o.lv};p.scd[o.slot]=0;if(!o.slot)p.scd[2]=0}
+ if(x){path.push(x);while(path.length+r.length>6&&plain.length>1)r.splice(r.indexOf(plain.pop()),1)}return[...path,...shuffle(r)]}
+export function takeGem(o){if(o.act==='help'){g.sup[o.slot]=o.id;return}if(o.act==='alt'){g.alt[o.slot]=1;p.scd[o.slot]=0;return}g.gems[o.slot]={id:o.id,lv:o.lv};p.scd[o.slot]=0;if(!o.slot)p.scd[2]=0}

@@ -4,6 +4,7 @@
 // Only included in the test and demo builds.
 import {equip,g,p,I,joy} from './game.js';
 import {SHELF,SK,POWER_TIERS,WEARERS} from './data.js';
+import {skAt} from './swap.js';
 import {W,ov} from './state.js';
 
 const CLASSES=['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric'];
@@ -48,7 +49,7 @@ export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodg
  vx+=(W/2-p.x)*P.centre;vy+=(330-p.y)*P.centre;const l=Math.hypot(vx,vy);
  if(apply){if(l>1){joy.x=vx/l;joy.y=vy/l}else joy.x=joy.y=0}out.vx=vx;out.vy=vy;
  if(g.ult>=100&&EN.length>=Math.round(P.ultMin)){if(apply)I.wantUlt=true;out.ult=true}
- for(let i=0;i<SK[c].length;i++)if(p.scd[i]<=0&&nd<(P[`${c}.skill${i+1}`]??160)){if(apply)I.wantSk[i]=true;out.sk[i]=true;out.cast=SK[c][i].n}
+ for(let i=0;i<SK[c].length;i++)if(p.scd[i]<=0&&nd<(P[`${c}.skill${i+1}`]??160)){if(apply)I.wantSk[i]=true;out.sk[i]=true;out.cast=skAt(i).n}
  return out}
 
 // Human-like play. A person sees the game ~0.25 s late, re-steers a few times a second, steers imprecisely, misses some
@@ -83,13 +84,13 @@ export function humanStep(P,H,dt=1/60){if(!H||H.name==='perfect'){const r=fightS
  // buttons: pressed a beat after the moment is seen; cancelled if the moment passes
  const want=[r.sk[0],r.sk[1],r.ult,r.sk[2]];let pressed=null;
  for(let i=0;i<4;i++){if(!want[i]){H.pend[i]=null;continue}if(H.pend[i]===null)H.pend[i]=H.t+H.press*(.5+H.rand());
-  if(H.t>=H.pend[i]){H.pend[i]=null;if(i===2)I.wantUlt=true;else{const j=i===3?2:i;I.wantSk[j]=true;pressed=SK[p.w.cls][j].n}}}
+  if(H.t>=H.pend[i]){H.pend[i]=null;if(i===2)I.wantUlt=true;else{const j=i===3?2:i;I.wantSk[j]=true;pressed=skAt(j).n}}}
  H.state=view.en.length<g.en.length?'reacting':'';H.last={...r,cast:pressed,ult:want[2]&&!H.pend[2]};return H.last}
 
 // Menus: picks the button the policy prefers among those on screen and clicks it.
 // Returns {why, key} (a caption and a category for statistics), or null if there was nothing to decide.
 // gems: strengthen the path first, then add the second gem. P.path (tests only) plays towards named gems: ['fire','frost'].
-const gemScore=(P,o)=>(P['loot.gem']??1.2)+(o.act==='up'?.3:o.act==='set'?.2:-.6)+(P.path?P.path.includes(o.id)?o.id===P.path[0]?5:4:o.act==='swap'||o.act==='set'?-9:0:0);
+const gemScore=(P,o)=>(P['loot.gem']??1.2)+(o.act==='up'?.3:o.act==='set'?.2:o.act==='help'?(P['loot.helper']??.1)+.4*o.j:o.act==='alt'?(P['loot.swapgem']??.1)+.4*o.j:-.6)+(P.path?P.path.includes(o.id)?o.id===P.path[0]?5:4:o.act==='swap'||o.act==='set'?-9:0:0);
 const btns=a=>[...ov.querySelectorAll(`[data-act="${a}"]:not([disabled])`)];
 export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.rand()<H.slip;if(!ov.classList.contains('on'))return null;const hpf=p.w?p.hp/(p.w.hp+g.arm.chest*50-(g.ws?g.ws.chest:0)*25):1;
  const picks=btns('pick');
@@ -113,11 +114,11 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  return null}
 
 // Plays one whole run headless and returns the result. Used by the trainer through the test build's window.T.
-export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false,cls=null,who=null,plain=false,noGems=false,noPromo=false}){const H=human==='perfect'?null:makeHuman(human,seed);
+export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,human='perfect',curses={},deeper=false,workshop={},trace=false,cls=null,who=null,plain=false,noGems=false,noPromo=false,noExtra=false,sup=null,alt=null}){const H=human==='perfect'?null:makeHuman(human,seed);
  const rnd0=Math.random;let s=seed>>>0||1;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
  try{store.diff=diff;store.manual=false;store.up={helm:0,chest:0,gaunt:0,boots:0,queue:0,cards:0,special:0,scrap:0,...workshop};store.unlocked=[];const cur0=store.curses,w0=store.wins;store.curses=curses;if(Object.keys(curses).length)store.wins=Math.max(1,w0||0);newRun();store.curses=cur0;store.wins=w0;
-  // cls: every wearer is a numbered copy of one class (to compare paths); who: the same with one named wearer (plain: without the trick that is theirs alone); noGems: the loot piles from before the gem trial
-  if(noGems)g.noGems=true;if(noPromo)g.noPromo=true;if(cls||who){let b=who?WEARERS.concat(SHELF).find(w=>w.n===who):WEARERS.find(w=>w.cls===cls);if(plain)b={...b,own:null};let k=0;const copy=()=>({...b,n:b.n+' '+ ++k});g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);equip(copy())}
+  // cls: every wearer is a numbered copy of one class (to compare paths); who: the same with one named wearer (plain: without the trick that is theirs alone); sup, alt: start with these helper and swap gems, noExtra: never offer any; noGems: the loot piles from before the gem trial
+  if(noGems)g.noGems=true;if(noPromo)g.noPromo=true;if(noExtra)g.noExtra=true;if(sup)g.sup=[sup[0]||null,sup[1]||null];if(alt)g.alt=[...alt];if(cls||who){let b=who?WEARERS.concat(SHELF).find(w=>w.n===who):WEARERS.find(w=>w.cls===cls);if(plain)b={...b,own:null};let k=0;const copy=()=>({...b,n:b.n+' '+ ++k});g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);equip(copy())}
   const wearers=[];let cur=null;const note=()=>{if(p.w&&p.w!==cur){cur=p.w;wearers.push({cls:p.w.cls,from:g.floor,kills0:g.kills})}};
   let steps=0,menuGuard=0;const choices={},rw=[0];const cap=maxMinutes*3600;
   let won1=false;
@@ -141,7 +142,7 @@ export function playRun(P,{update,newRun,store,seed,diff='normal',maxMinutes=25,
     if(p.w===pre.w&&p.scd)for(let i=0;i<p.scd.length;i++)if(p.scd[i]>(pre.scd[i]||0)+.5)T.skills[c]=(T.skills[c]||0)+1;
     if(!(steps%6)){T.samples++;T.pos[g.act2?1:0][cell(p.x,p.y)]++;const[,d]=near();if(d<1e9)T.near[Math.min(15,Math.max(0,Math.floor(d/20)))]++;if(p.w&&p.hp<.25*(p.w.hp+g.arm.chest*50))T.low++}}}
   const won=won1||(g.mode==='won'&&!g.act2),won2=g.mode==='won'&&!!g.act2;wearers.forEach((w,i)=>{w.to=i<wearers.length-1?wearers[i+1].from:g.floor;w.died=i<g.lost.length;w.kills=(i<wearers.length-1?wearers[i+1].kills0:g.kills)-w.kills0;delete w.kills0});
-  stageNote();return {human,gems:g.gems.filter(Boolean).map(s=>s.id+s.lv).join(' '),floors:g.floor,stageAt,won,won2,act2:!!g.act2,lost:g.lost.length,kills:g.kills,corr:Math.round(g.corr),minutes:+(steps/3600).toFixed(1),timeout:steps>=cap,wearers,choices,
+  stageNote();return {human,gems:g.gems.filter(Boolean).map(s=>s.id+s.lv).join(' '),more:[...g.sup.filter(Boolean),...[0,1].filter(i=>g.alt[i]).map(i=>'swap'+(i+1))].join(' '),floors:g.floor,stageAt,won,won2,act2:!!g.act2,lost:g.lost.length,kills:g.kills,corr:Math.round(g.corr),minutes:+(steps/3600).toFixed(1),timeout:steps>=cap,wearers,choices,
    rewardGaps:rw.concat(steps).slice(1).map((t,i,a2)=>+((t-(i?a2[i-1]:0))/60).toFixed(1)),
    score:g.floor+(won?3:0)+(won2?3:0)-.2*g.lost.length,...(T?{trace:T}:{})}}
  finally{Math.random=rnd0}}
