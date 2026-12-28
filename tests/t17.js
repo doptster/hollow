@@ -5,12 +5,12 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(200);
 await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false})});
 // for now the whole thing is switched off: a cleared floor goes straight to the loot
-const off=await pg.evaluate(()=>{T.newRun();const g=T.g,p=T.p,was=T.FEAT.perks;g.en=[];g.spawnQ=['slime'];g.drops=[];const e={type:'slime',x:p.x+40,y:p.y,hp:1,max:1,spd:.9,r:8,dmg:1,t:0,cd:9,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0};g.en.push(e);T.hit(e,999);T.gainSoul(500);const souls=g.drops.filter(d=>d.k==='soul').length;let odd=0;for(let i=0;i<600;i++){g.leg={};for(const o of T.rollRarity([{k:'atk',desc:''}]))if(o.rar==='r'||o.id==='furnace')odd++}g.en=[];g.spawnQ=[];T.floorDone();T.showBetween();return{was,souls,odd,lv:g.soulLv,pend:g.pendingMini,minis:document.querySelectorAll('[data-act="mini"]').length,loot:document.querySelectorAll('[data-act="pick"]').length}});
+const off=await pg.evaluate(()=>{T.newRun();T.g.noPromo=true;const g=T.g,p=T.p,was=T.FEAT.perks;g.en=[];g.spawnQ=['slime'];g.drops=[];const e={type:'slime',x:p.x+40,y:p.y,hp:1,max:1,spd:.9,r:8,dmg:1,t:0,cd:9,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0};g.en.push(e);T.hit(e,999);T.gainSoul(500);const souls=g.drops.filter(d=>d.k==='soul').length;let odd=0;for(let i=0;i<600;i++){g.leg={};for(const o of T.rollRarity([{k:'atk',desc:''}]))if(o.rar==='r'||o.id==='furnace')odd++}g.en=[];g.spawnQ=[];T.floorDone();T.showBetween();return{was,souls,odd,lv:g.soulLv,pend:g.pendingMini,minis:document.querySelectorAll('[data-act="mini"]').length,loot:document.querySelectorAll('[data-act="pick"]').length}});
 ok(off.was===false&&!off.souls&&!off.odd&&!off.lv&&!off.pend&&!off.minis&&off.loot>=2,'small perks are off: no souls, levels, Rare cards or perk screen, straight to the loot ('+JSON.stringify(off)+')');
 // the rest checks that they still work when switched back on
 await pg.evaluate(()=>{T.FEAT.perks=true});
 // kills drop soul wisps that fill the bar
-const k=await pg.evaluate(()=>{T.newRun();const g=T.g,p=T.p;g.en=[];g.spawnQ=['slime','slime'];g.drops=[];g.spawnT=99;const e={type:'slime',x:p.x+40,y:p.y,hp:1,max:1,spd:.9,r:8,dmg:1,t:0,cd:9,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0};g.en.push(e);T.hit(e,999);const n=g.drops.filter(d=>d.k==='soul').length;for(let i=0;i<120;i++)T.update(1/60);return{n,soul:g.soul+g.soulLv}});
+const k=await pg.evaluate(()=>{T.newRun();T.g.noPromo=true;const g=T.g,p=T.p;g.en=[];g.spawnQ=['slime','slime'];g.drops=[];g.spawnT=99;const e={type:'slime',x:p.x+40,y:p.y,hp:1,max:1,spd:.9,r:8,dmg:1,t:0,cd:9,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0};g.en.push(e);T.hit(e,999);const n=g.drops.filter(d=>d.k==='soul').length;for(let i=0;i<120;i++)T.update(1/60);return{n,soul:g.soul+g.soulLv}});
 ok(k.n>=1&&k.soul>=1,'kills drop soul wisps that the armour absorbs ('+JSON.stringify(k)+')');
 // a full bar banks a level and the fight goes on
 const m=await pg.evaluate(()=>{const g=T.g;g.mode='play';g.en=[];g.drops=[];T.gainSoul(T.soulNeed(g.soulLv)-g.soul);T.gainSoul(T.soulNeed(g.soulLv));const t0=g.t;for(let i=0;i<30;i++)T.update(1/60);return{pend:g.pendingMini,mode:g.mode,ran:g.t>t0,open:document.querySelector('#ov').classList.contains('on'),n:document.querySelectorAll('[data-act="mini"]').length}});
@@ -32,7 +32,7 @@ ok(st.h5===Math.round(st.h0*1.2)&&st.ids.length===1&&st.ids[0]==='magnet','Extra
 const nd=await pg.evaluate(()=>[0,1,2,5].map(T.soulNeed));
 ok(nd[0]<nd[1]&&nd[1]<nd[2]&&nd[2]<nd[3],'each level needs more souls ('+nd+')');
 // levels and perks survive a wearer dying
-const dd=await pg.evaluate(()=>{T.newRun();const g=T.g,p=T.p;g.mini={dmg:2};g.soulLv=3;g.en=[];g.spawnQ=['slime'];p.hp=-1;let n=0;T.update(.017);while(g.mode==='transfer'&&n<600){T.update(.017);n++}return{mode:g.mode,mini:g.mini.dmg,lv:g.soulLv}});
+const dd=await pg.evaluate(()=>{T.newRun();T.g.noPromo=true;const g=T.g,p=T.p;g.mini={dmg:2};g.soulLv=3;g.en=[];g.spawnQ=['slime'];p.hp=-1;let n=0;T.update(.017);while(g.mode==='transfer'&&n<600){T.update(.017);n++}return{mode:g.mode,mini:g.mini.dmg,lv:g.soulLv}});
 ok(dd.mini===2&&dd.lv===3,'the armour keeps its perks when the wearer dies');
 // the bot plays through mini picks and rewards come every ~30 s. It uses the shipped bot's trained policy:
 // the hand-written Simple bot no longer survives long enough on 4-wearer Normal to reach several level-ups.

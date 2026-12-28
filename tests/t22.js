@@ -10,7 +10,7 @@ const w=await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,diff:'
  const has=s=>!!document.querySelector(s);return{mode:g.mode,act2:has('[data-act="act2"]'),endless:has('[data-act="endless"]'),q0,rust:T.store.rust}});
 ok(w.mode==='won'&&w.act2&&w.endless,'beating Gary wins the run and offers "Go deeper: Act II" next to Endless ('+JSON.stringify(w)+')');
 // go deeper: same run, floor 6 is The Wet Cellar, HUD says Act II
-const d=await pg.evaluate(()=>{const g=T.g,sc=g.scrap,q=g.queue.length;document.querySelector('[data-act="act2"]').click();const between=g.mode==='between'&&!!document.querySelector('[data-act="pick"]');
+const d=await pg.evaluate(()=>{const g=T.g,sc=g.scrap,q=g.queue.length;document.querySelector('[data-act="act2"]').click();/* the wearer is random: some are promoted first (t34) */const pr=document.querySelector('[data-act="promote"]');if(pr)pr.click();const between=g.mode==='between'&&!!document.querySelector('[data-act="pick"]');
  document.querySelector('[data-act="pick"]').click();g.doorOpts={floor:g.floor,r:['fight','elite']};const go=document.querySelector('[data-act="doors"]')||document.querySelector('[data-act="go"]');go.click();const room=document.querySelector('[data-act="room"]');if(room)room.click();
  return{between,act2:g.act2,floor:g.floor,name:T.floorAt(g.floor).name,mode:g.mode,keptScrap:g.scrap>=sc-0,keptQueue:g.queue.length===q,types:[...new Set(T.floorAt(5).sp.map(s=>s[0]))]}});
 ok(d.between&&d.act2&&d.floor===5&&d.name==='The Wet Cellar'&&d.mode==='play'&&d.keptQueue,'"Go deeper" continues the same run into floor 6, The Wet Cellar ('+JSON.stringify(d)+')');

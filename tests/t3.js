@@ -20,6 +20,7 @@ ok(await pg.evaluate(()=>{try{['swing','hit','crit','kill','hurt','coin','heal',
 for(let i=0;i<30;i++){const k=['KeyW','KeyA','KeyD','KeyS'][i%4];await pg.keyboard.down(k);await pg.keyboard.press('Space');await pg.waitForTimeout(120);await pg.keyboard.up(k)}
 // clear floor -> between -> doors
 await pg.evaluate(()=>{T.g.en=[];T.g.spawnQ=[];T.g.scrap=200;T.g.pendingMini=0;T.floorDone()});await pg.waitForTimeout(100);
+if(await pg.$('[data-act=promote]'))await pg.click('[data-act=promote]');// the wearer is random: some are promoted first (t34)
 await pg.click('[data-act=pick][data-i="0"]');await pg.waitForSelector('[data-act=room]',{timeout:3000});// one tap: the doors follow by themselves
 ok(await pg.locator('[data-act=room]').count()===2,'door choice shows 2 rooms');
 // one tap takes exactly one card; "Take nothing" still leaves the pile alone; the pause screen names the floor and the scrap
