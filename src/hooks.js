@@ -1,6 +1,6 @@
 // Test-only hook: exposes game internals to the Playwright scripts in tests/. Only included in `npm run build:test`.
 import {sfx} from './audio.js';
-import {ACH,EXTRA,PROMO,SHELF,SK,WEARERS,skill,MINI,FEAT,soulNeed} from './data.js';
+import {GOO,ACH,EXTRA,PROMO,SHELF,SK,WEARERS,skill,MINI,FEAT,soulNeed} from './data.js';
 import {SPEC,BASELINE,HUMAN,decode,encode,playRun} from './policy.js';
 import {bondUp,spawn,D,fire,floorDone,gainSoul,rollRarity,maxHp,spd,g,hit,newRun,offers,p,startFloor,ult,update} from './game.js';
 import {floorAt} from './data.js';
@@ -14,4 +14,4 @@ import * as CLIP from './clip.js';
 import {store} from './state.js';
 import {charge,allyFrames,allyPowerFrames,monFrames,powerFrames,powerStage,spriteFrames,tintFrames} from './draw.js';
 import {showChoose,showDoors,showMini,checkAch,gameOver,postcardCanvas,renderSide,showBetween,showDaily,showHall,showSettings,showTitle,showWardrobe,startRun,win} from './ui.js';
-export function installHooks(){window.T={charge,OWN,HELPERS,SWAP,SX,DARE,GEM,CLIP,get spriteFrames(){return spriteFrames},get tintFrames(){return tintFrames},get monFrames(){return monFrames},get allyFrames(){return allyFrames},get powerFrames(){return powerFrames},get allyPowerFrames(){return allyPowerFrames},powerStage,PROMO,ACH,EXTRA,WALL:WEARERS.concat(SHELF),get g(){return g},get p(){return p},get store(){return store},floorDone,gainSoul,rollRarity,showDoors,bondUp,spawnE:spawn,maxHp,spd,showMini,MINI,FEAT,soulNeed,startFloor,update,newRun,startRun,hit,offers,win,showHall,gameOver,checkAch,postcardCanvas,showBetween,showDaily,showSettings,showTitle,showWardrobe,showChooseT:showChoose,floorAt,D,ult,fire,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}
+export function installHooks(){window.T={charge,OWN,HELPERS,SWAP,SX,GOO,DARE,GEM,CLIP,get spriteFrames(){return spriteFrames},get tintFrames(){return tintFrames},get monFrames(){return monFrames},get allyFrames(){return allyFrames},get powerFrames(){return powerFrames},get allyPowerFrames(){return allyPowerFrames},powerStage,PROMO,ACH,EXTRA,WALL:WEARERS.concat(SHELF),get g(){return g},get p(){return p},get store(){return store},floorDone,gainSoul,rollRarity,showDoors,bondUp,spawnE:spawn,maxHp,spd,showMini,MINI,FEAT,soulNeed,startFloor,update,newRun,startRun,hit,offers,win,showHall,gameOver,checkAch,postcardCanvas,showBetween,showDaily,showSettings,showTitle,showWardrobe,showChooseT:showChoose,floorAt,D,ult,fire,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}

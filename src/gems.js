@@ -36,7 +36,7 @@ export const gemCol=()=>{const s=g.gems&&(g.gems[0]||g.gems[1]);return s?GEMS[s.
 export const POW={fire:1.25,frost:1,storm:2.8,venom:1.45,shadow:1.6,blood:2.7,iron:.45,blade:.55,holy:.62};
 // The classes fight so differently that one number per gem isn't enough: this evens out the three paths of a class.
 export const FIT={necro:{venom:.58,blood:1.7,frost:2.6},ranger:{fire:1.15,shadow:.65,storm:.9},bard:{storm:1,frost:1.35,holy:3},
- berserker:{blade:1.8,blood:1.5,fire:1.75},goose:{blade:6.5,iron:2.6,storm:.75},cleric:{holy:2.6,iron:.8,fire:1.5}};
+ berserker:{blade:1.8,blood:1.5,fire:1.75},goose:{blade:6.5,iron:2.6,storm:1.2},cleric:{holy:2.6,iron:.8,fire:1.5}};
 export const pw=id=>POW[id]*(p.w&&FIT[p.w.cls]&&FIT[p.w.cls][id]||1),D=id=>dmg()*pw(id);
 
 const later=(t,f)=>g.timers.push({t,f});

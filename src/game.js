@@ -1,14 +1,14 @@
 // The simulation: run and floor flow, spawning, movement, combat, class effects, ultimate, damage, death and loot.
 import {buzz,sfx} from './audio.js';
 import {dareLine,wearerOf} from './dare.js';
-import {CROWD,CROWD_DMG,ON_SCREEN,BONDS,bondLv,CURSES,heatOf,LEG,RARE,ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOORS,GARY,MI,FEAT,soulNeed,MUTS,dailyMut,daySeed,floorAt,floorUp,seeded,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill,EB,FLOORS2,LANDLORD,isB} from './data.js';
+import {GOO,CROWD,CROWD_DMG,ON_SCREEN,BONDS,bondLv,CURSES,heatOf,LEG,RARE,ARM,ATK,CL,COMBOS,DIFF,EN,EXTRA,FLOORS,GARY,MI,FEAT,soulNeed,MUTS,dailyMut,daySeed,floorAt,floorUp,seeded,HIT,ROMAN,SK,SLOTS,SPECIALS,ULOCK,ULTL,WEARERS,WPN,inR,nb,skill,EB,FLOORS2,LANDLORD,isB} from './data.js';
 import {H,W,X0,X1,Y0,Y1,angd,clamp,cv,logEl,pick,rnd,save,shuffle,store} from './state.js';
 import {burnRate,gemAmbush,gemAttack,gemBlock,gemCloud,gemHaste,gemHit,gemHurt,gemKill,gemMul,gemReach,pile,poisonDrink,poisonRate} from './gems.js';
 import {updOrbs} from './third.js';
 import {allyStay,allyUp,fork,helpDmg,on,panic,soak} from './help.js';
 import {SX,rally} from './swap6.js';
 import {bite,gnaw,hopStep,lure,quick,skillsOf} from './swap.js';
-import {OWN,allyHit,beat,blocked,clang,danceP,dodgeP,eat,ownHit,ownKill,pace,payback,shine,spook,contract,crumble,demote,fizz,haste,mend,own,ownAlly,ownReset,ownTick,raiseBig,steady,titleOf} from './own.js';
+import {OWN,snackHp,allyHit,beat,blocked,clang,danceP,dodgeP,eat,ownHit,ownKill,pace,payback,shine,spook,contract,crumble,demote,fizz,haste,mend,own,ownAlly,ownReset,ownTick,raiseBig,steady,titleOf} from './own.js';
 import {checkAch,gameOver,hide,renderSide,showBetween,showChoose,showShop,showShrine,win,winAct2} from './ui.js';
 export const D=()=>g&&g.dd?g.dd:DIFF[store.diff]||DIFF.normal;
 // g.pow: a temporary multiplier while a skill or the ultimate is being cast (skill and ultimate upgrades); see withPow
@@ -123,7 +123,7 @@ export function onHit(e,s){if(!p.w)return;gemHit(e,s);ownHit(e);const k=p.w.cls,
  else if(k==='ranger'&&Math.random()<.25&&!e.dead){e.root=boss?.2:.8;txt(e.x,e.y-e.r-16,'pinned','#c9a26b')}
  else if(k==='bard'){heal(1);if(Math.random()<danceP()&&!e.dead)e.stun=boss?.3:1.2}
  else if(k==='berserker')heal(2);
- else if(k==='goose'&&Math.random()<.15){g.scrap++;txt(e.x,e.y-e.r-16,'+1 scrap','#f2c14e')}
+ else if(k==='goose'&&Math.random()<GOO.steal){g.scrap++;txt(e.x,e.y-e.r-16,'+1 scrap','#f2c14e');heal(snackHp())}
  else if(k==='cleric')heal(1.5)}
 // Every class's shots also reach the monsters next to the one they hit. The one they hit gets nothing extra, so a lone boss notices no difference.
 function splash(s,e){let n=0;for(const o of g.en)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<s.sp+o.r){hit(o,s.d*.5,false,.2);n++;if(s.pois&&!o.dead){o.pois=Math.min(5,(o.pois||0)+1);o.poisT=4;o.poisD=Math.max(o.poisD||0,s.d*.65)}if(s.kind==='bone')o.slow=2}if(n){const c=CL[p.w.cls].col;g.rings.push({x:e.x,y:e.y,r:s.sp,t:.12,c});burst(e.x,e.y,c,5,s.sp*3)}}
@@ -161,7 +161,7 @@ export function kill(e){if(e.dead)return;e.dead=1;g.kills++;if(g.choose)store.ki
  if(e.type==='landlord'){g.landlordDead=true}
  if(e.type==='gary'){g.garyDead=true;if(g.choose)store.garyKills=(store.garyKills||0)+1;buzz(200);g.shake=16;burst(e.x,e.y,'#f2c14e',60,260);say('Did we… just kill a chest?');setTimeout(()=>voice('Gary had excellent hinges. Mine now.'),1500);g.en.forEach(o=>o!==e&&kill(o))}
  else if(p.w&&Math.random()<.22&&!g.bub)say(pick(p.w.kill))}
-export function hurt(a,vx,vy){buzz(18);if(p.holy>0)return;if(p.bulw>0){burst(p.x,p.y,'#ffe08a',6,80);p.inv=.25;gemBlock();blocked(a);return}if(clang()){gemBlock();return}if(p.w.cls==='assassin'&&Math.random()<dodgeP()){p.inv=.35;txt(p.x,p.y-26,'dodge','#5fe3c0');spook();return}if(p.w.cls==='crusader'){blocked(a*.4);a*=.6}if(rally())a*=SX.flagH;a=soak(gemHurt(a));sfx('hurt');p.hp-=a;p.inv=.7+.1*g.arm.boots;const l=Math.hypot(vx,vy)||1;p.kx=vx/l*260;p.ky=vy/l*260;g.shake=7;burst(p.x,p.y,'#ef6a47',10,120);panic();if(p.hp>0&&Math.random()<.35&&!g.bub)say(pick(p.w.hurt))}
+export function hurt(a,vx,vy){buzz(18);if(p.holy>0)return;if(p.bulw>0){burst(p.x,p.y,'#ffe08a',6,80);p.inv=.25;gemBlock();blocked(a);return}if(clang()){gemBlock();return}if(p.w.cls==='assassin'&&Math.random()<dodgeP()){p.inv=.35;txt(p.x,p.y-26,'dodge','#5fe3c0');spook();return}if(p.w.cls==='crusader'){blocked(a*.4);a*=.6}if(rally())a*=SX.flagH;if(p.w.cls==='goose'){a*=1-GOO.down;burst(p.x,p.y-6,'#ffffff',7,80)}a=soak(gemHurt(a));sfx('hurt');p.hp-=a;p.inv=.7+.1*g.arm.boots;const l=Math.hypot(vx,vy)||1;p.kx=vx/l*260;p.ky=vy/l*260;g.shake=7;burst(p.x,p.y,'#ef6a47',10,120);panic();if(p.hp>0&&Math.random()<.35&&!g.bub)say(pick(p.w.hurt))}
 export function updEnemy(e,dt){
  const wax=g.orbs.length?lure(e):null,T=wax||p,dx=T.x-e.x,dy=T.y-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;let s=e.spd*60*(e.slow>0?.6:1),vx=0,vy=0;if(e.slow>0)e.slow-=dt;if(e.vuln>0)e.vuln-=dt;
  e.t+=dt;e.age=(e.age||0)+dt;e.flash-=dt;e.bite=Math.max(0,(e.bite||0)-dt);if(e.say&&(e.say.t-=dt)<=0)e.say=null;

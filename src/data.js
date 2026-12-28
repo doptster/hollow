@@ -52,7 +52,7 @@ export const WEARERS=[
  {n:'Grandma Edna',c:'Retiree',col:'#8e6fc2',hp:55,spd:1.5,dmg:1.7,skin:'#f0cdb4',hair:'#eeeeee',wpn:'brolly',perk:'Hits like a cart. Walks like a glacier.',hi:["Ooh, it's chilly.",'Back in my day armour was heavier.'],hurt:['Young man, I will END you.','My hip!'],kill:["That's for the bus fare.",'Mind your manners.'],die:"I'll just have a little lie-down."},
  {n:'Kevin',c:'Intern',col:'#d08b3a',hp:60,spd:2.1,dmg:1,skin:'#f5d0b0',hair:'#5a3a22',wpn:'mop',perk:'Here by accident. Aggressively average.',hi:['Is this the break room?','Do I get dental with this?'],hurt:['Is this in my contract?','HR!'],kill:['Ticket closed.','Was that… allowed?'],die:'Tell my manager I was busy.'},
  {n:'Chef Bernard',c:'Cook',col:'#f4f1ea',hp:100,spd:1.9,dmg:1.05,leech:3,skin:'#d9a07a',hair:'#3a2a1a',wpn:'pan',perk:'Heals 3 per kill. Seasons everything.',hi:['Needs salt, this armour.','Smells like old soup in here.'],hurt:['Oof, overcooked!','Not my good arm!'],kill:['Order up!','Medium rare.'],die:'The secret ingredient… was butter.'},
- {n:'Lady Honk',c:'Goose Noble',col:'#f7f7f2',hp:105,spd:2.4,dmg:.85,atkSpd:.6,skin:'#ffffff',hair:'#f29a2e',wpn:'beak',perk:'Attacks very fast. Is a goose.',hi:['HONK.','Honk? HONK.'],hurt:['HONK!!','*furious hissing*'],kill:['Honk.','*smug waddle*'],die:'…honk.'}
+ {n:'Lady Honk',c:'Goose Noble',col:'#f7f7f2',hp:105,spd:2.4,dmg:.85,atkSpd:.6,skin:'#ffffff',hair:'#f29a2e',wpn:'beak',perk:'Pecks very fast, steals snacks. Is a goose.',hi:['HONK.','Honk? HONK.'],hurt:['HONK!!','*furious hissing*'],kill:['Honk.','*smug waddle*'],die:'…honk.'}
 ];
 export const ARM={new:['Another one. Delicious.','Hello, snack.','Mm. Warm.','Put me on. Yes. Good.'],die:['…Next.','They always break.',"Shame. I liked that one's elbows.",'Somebody clean that up.'],absorb:['The metal remembers.','More. MORE.',"Ooh, that's going straight to my hips."],door:['Room clear. Onward.','Downstairs. More snacks.'],arrive:['Ooh, shiny!',"Free armour? Don't mind if I do.","Is this anyone's?",'Finders keepers!']};
 export const CL={
@@ -63,8 +63,11 @@ export const CL={
  ranger:{n:'Ranger',range:260,cd:.7,col:'#c9a26b',u:'Volley',d:'Piercing arrows that splinter · 25% chance to pin for 0.8 s',ud:'Three rings of piercing arrows in every direction.'},
  bard:{n:'Bard',range:210,cd:.45,col:'#ff7ac0',u:'Encore',d:'Notes that ring out over the crowd · +1 HP per hit · 15% chance to make a monster dance · +15% speed',ud:'Every monster dances helplessly, and she heals 25%.'},
  berserker:{n:'Berserker',range:56,cd:.6,melee:1,col:'#ef6a47',u:'Frenzy',d:'360° pan spin · +2 HP per hit · more damage at low HP',ud:'6 s of double-speed spins that heal on hit.'},
- goose:{n:'Goose',range:46,cd:.3,melee:1,col:'#f7f7f2',u:'The Flock',d:'Rapid pecks at everything in front · 15% chance to steal 1 scrap',ud:'Six geese join the fight.'},
+ goose:{n:'Goose',range:46,cd:.3,melee:1,col:'#f7f7f2',u:'The Flock',d:'Rapid pecks at everything in front · 15% chance to steal 1 scrap and a snack (+3 HP) · thick down: −25% damage taken',ud:'Six geese join the fight.'},
  cleric:{n:'Cleric',range:240,cd:.7,col:'#fff3a0',u:'Smite',d:'Holy bolts that burst · +1.5 HP per hit · 2× damage to skeletons · slow regen',ud:'Smites every enemy on screen and heals 30%.'}};
+// What keeps a Goose alive so close to the monsters: how likely a peck steals a scrap, how much health the snack that comes with it
+// gives, and how much of a hit her thick down soaks up
+export const GOO={steal:.15,snack:3,down:.25};
 export const ULOCK=25;
 export const inR=r=>g.en.filter(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<r*(g.area||1)+e.r),isB=e=>!!(EN[e.type]&&EN[e.type].boss),aimA=()=>{const t=nearest(420);return t?Math.atan2(t.y-p.y,t.x-p.x):p.face},awayA=()=>{const t=nearest(320);return t?Math.atan2(p.y-t.y,p.x-t.x):p.face+Math.PI},dashTo=(a,t,v,fn,r)=>{p.dashA=a;p.face=a;p.dash=t;p.dashV=v;p.inv=Math.max(p.inv,t);const A=g.area||1;p.dhit=fn?{hits:[],fn:A===1?fn:e=>widen(A,()=>fn(e)),r:(r||40)*A,pow:g.pow||1}:null};
 // Skill tiers: I = Evolution (new behaviour, evo text), II = Mastery (+50% power). E() is true while an evolved skill is cast.
@@ -143,8 +146,8 @@ export const PROMO={
   {id:'rock',n:'Rockstar',t:'Mosh Pit',d:'Monsters dance more often, and every dancing monster hurts the ones next to it',hi:'HELLO, DUNGEON! Are you ready to be evicted?'}],
  berserker:[{id:'rush',n:'Butcher',t:'Rush Order',d:'Every kill makes you 7% faster for 3 s, on your feet and with the pan, up to 6 times',hi:'Next! Who is next? NEXT!'},
   {id:'snack',n:'Head Chef',t:'Leftovers',d:'Some monsters leave a snack behind. Eating it heals you and makes you angry for a moment: 50% more damage',hi:'Nothing is wasted in my kitchen. Nothing.'}],
- goose:[{id:'babies',n:'Mother Goose',t:'Goslings',d:'Three goslings follow you everywhere and peck whatever comes close',hi:'Honk. (These are my children. Be afraid.)'},
-  {id:'gold',n:'Golden Goose',t:'Inflation',d:'Every scrap you pick up makes you hit 1% harder, up to 50%',hi:'Honk. (I am worth more than you.)'}],
+ goose:[{id:'babies',n:'Mother Goose',t:'Goslings',d:'Three goslings follow you everywhere, peck whatever comes close and steal snacks for you',hi:'Honk. (These are my children. Be afraid.)'},
+  {id:'gold',n:'Golden Goose',t:'Inflation',d:'Every scrap you pick up makes you hit 1% harder, up to 50% · stolen snacks heal twice as much',hi:'Honk. (I am worth more than you.)'}],
  cleric:[{id:'grace',n:'Saint',t:'Overflowing Grace',d:'Healing at full health is never wasted: it builds up and bursts out as damage around you',hi:'I forgive you all. In advance.'},
   {id:'bell',n:'Exorcist',t:'Ring It Out',d:'Every fourth bolt that hits drops a small bell on the spot, which hurts and stuns everything around it',hi:'Out, out, out. Mind the step.'}]};
 export const EN={slime:{hp:22,spd:.7,r:11,dmg:8,sc:2},skel:{hp:34,spd:1.15,r:10,dmg:12,sc:3},bat:{hp:14,spd:2,r:8,dmg:6,sc:2},gob:{hp:26,spd:.9,r:10,dmg:9,sc:4},beetle:{hp:48,spd:.55,r:13,dmg:14,sc:4},mole:{hp:30,spd:.8,r:10,dmg:12,sc:3},acolyte:{hp:24,spd:.8,r:10,dmg:6,sc:4},mimic:{hp:40,spd:1,r:11,dmg:14,sc:8},landlord:{hp:1000,spd:.7,r:26,dmg:22,sc:90,boss:1},gary:{boss:1,hp:700,spd:.85,r:30,dmg:18,sc:60}};

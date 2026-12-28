@@ -17,7 +17,7 @@ export const HELP={
  price:{n:'Blood Price',col:'#e0445c',up:'Skills deal 50% more damage',cost:'Each skill costs you 3% of your health'},
  panic:{n:'Panic Button',col:'#ffa24d',up:'When a hit leaves you under 30% health, your first skill goes off by itself, free of charge',cost:'Once every 10 seconds'}};
 export const HELP_IDS=Object.keys(HELP);
-const SHOOT=['mage','necro','ranger','bard','assassin','cleric'],SUMMON=['necro','goose'],HEAL=['cleric','bard','berserker','necro'];
+const SHOOT=['mage','necro','ranger','bard','assassin','cleric'],SUMMON=['necro','goose'],HEAL=['cleric','bard','berserker','necro','goose'];
 // does this class get anything out of it? If not the gem sleeps: no gain, no price
 export const works=(id,cls=p.w&&p.w.cls)=>id==='split'?SHOOT.includes(cls):id==='over'?SUMMON.includes(cls):true;
 export const on=id=>!!(p.w&&g.sup&&(g.sup[0]===id||g.sup[1]===id)&&works(id));

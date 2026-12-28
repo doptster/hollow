@@ -1,0 +1,71 @@
+{
+ "what": "Lady Honk before and after thick down (25% less damage taken) and snacks (+3 HP per stolen scrap). Win rate of the bot (average player) when every wearer is a Goose, promotions on, 100 runs per cell unless noted",
+ "before": {
+  "normal": 0.13,
+  "cursed (50 runs)": 0,
+  "paths (no promotions, 75 runs)": {
+   "blade": 0.65,
+   "iron": 0.53,
+   "storm": 0.31
+  },
+  "note": "paths measured after down and snacks, before the Lightning change"
+ },
+ "after": {
+  "normal": {
+   "goose none": {
+    "win": 0.76,
+    "ci": 0.084
+   },
+   "goose swap1 Flock Off": {
+    "win": 0.69,
+    "ci": 0.091
+   },
+   "goose swap2 Pillow Fight": {
+    "win": 0.84,
+    "ci": 0.072
+   },
+   "goose swap1+2": {
+    "win": 0.73,
+    "ci": 0.087
+   }
+  },
+  "cursed": {
+   "goose none": {
+    "win": 0.58,
+    "ci": 0.097
+   }
+  },
+  "paths (no promotions)": {
+   "blade": 0.77,
+   "iron": 0.63,
+   "storm": 0.65
+  },
+  "promotions, normal": {
+   "none": 0.56,
+   "Mother Goose": 0.62,
+   "Golden Goose": 0.69
+  }
+ },
+ "otherClassesBefore (50 runs)": {
+  "normal": {
+   "crusader": 1,
+   "assassin": 0.98,
+   "mage": 0.14,
+   "necro": 0.9,
+   "ranger": 0.98,
+   "bard": 0.64,
+   "berserker": 1,
+   "cleric": 0.94
+  },
+  "cursed": {
+   "crusader": 1,
+   "assassin": 0.98,
+   "mage": 0.04,
+   "necro": 0.62,
+   "ranger": 0.76,
+   "bard": 0.38,
+   "berserker": 1,
+   "cleric": 0.72
+  }
+ }
+}

@@ -103,7 +103,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
   - **Toxicologist:** poisoned monsters burst when they die. **Phantom:** a dodge means 1.5 seconds as an untouchable ghost that always crits.
   - **Conductor:** every fourth attack hits the whole room. **Rockstar:** dancing monsters hurt their neighbours.
   - **Butcher:** kills make you faster. **Head Chef:** monsters leave snacks that heal and enrage you.
-  - **Mother Goose:** three goslings follow you. **Golden Goose:** every scrap you pick up makes you hit harder.
+  - **Mother Goose:** three goslings follow you and steal snacks for you. **Golden Goose:** every scrap you pick up makes you hit harder, and stolen snacks heal twice as much.
   - **Saint:** healing at full health bursts out as damage. **Exorcist:** every fourth bolt that hits drops a small bell.
 - **Shelved wearers:** the game has one wearer per class for now. Six more are finished but switched off (`SHELF` and `BACK` in `src/data.js`), so no run, page or achievement mentions them. They share a class's skills and gems, but each has one trick of their own (`src/own.js`, strength measured by the bot with `tests/train/own.cjs`):
   - **Barnaby** (Crusader, reach floor 3): every 15 seconds one hit does nothing but go CLANG and stun everything nearby.
@@ -135,8 +135,10 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 | Doug | Ranger | Piercing arrows that can pin enemies | Volley |
 | Lute-ella | Bard | Notes that heal her and can make monsters dance | Encore (enemies dance) |
 | Chef Bernard | Berserker | Frying-pan spins with lifesteal, stronger at low HP | Frenzy |
-| Lady Honk | Goose | Pecks that can steal scrap, stunning honks | The Flock |
+| Lady Honk | Goose | Pecks that can steal scrap and a snack (+3 HP), thick down that soaks up 25% of every hit, stunning honks | The Flock |
 | Brother Gerald | Cleric | Holy bolts that heal him, 2× damage to skeletons | Smite |
+
+The Goose used to be the weakest wearer by far; how her down and snacks were tuned is in `training/goose/strength.json`.
 
 - **3D cast:** the game is drawn in real-time 3D. The curse always looks the same (yellow button eyes, sharp teeth and a tongue that trails like a scarf), and the armour reshapes itself around whoever puts it on: a teapot for Grandma Edna, a church bell for Brother Gerald, an upturned mop bucket for Kevin. All 15 wearers have their own, and you can see them inside the mouth. Armour upgrades show on every shape: the helm's rim takes the tier colour, horns grow, and a tier 4 helm gives the curse gold teeth. The characters are original, sculpted in code (`art/`) and packed into `src/r3d/cast-data.js`. Settings can switch back to the 2D art described below.
 - **Class looks (2D):** each class wears its own suit over the armour, so you can tell them apart at a glance: a blue cape (Crusader), a dark hood and strap (Assassin), a violet robe and pointed hat (Mage), a dark hood and green robe (Necromancer), a green mantle and quiver (Ranger), puffed pink sleeves (Bard), red spiked pauldrons (Berserker), white with an orange tail (Goose) and a cream tabard (Cleric). The armour starts with a plain Padded Tunic in a darker shade of the wearer's class colour. A class emblem sits on the helm, on the back, next to the wearer's name in the HUD and on the wearer cards, the Hall of the Fallen, the pause screen and the death postcards.

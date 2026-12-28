@@ -1,7 +1,7 @@
 // Tricks: what a promotion adds to a class (PROMO in data.js, p.pro in play). Six of them come from the shelved second
 // wearers, who still carry them as their own (own.id in SHELF, data.js).
 // Skills, gems and the ultimate stay those of the class. game.js calls these small hooks.
-import {PROMO,isB} from './data.js';
+import {GOO,PROMO,isB} from './data.js';
 import {near} from './gems.js';
 import {boom,burst,dmg,g,hit,log,maxHp,p,txt,voice} from './game.js';
 import {allyUp,healUp,overflow} from './help.js';
@@ -10,9 +10,9 @@ import {sfx} from './audio.js';
 
 export const own=id=>!!p.w&&!!(p.pro&&p.pro.id===id||p.w.own&&p.w.own.id===id);
 // Numbers to tune. Nothing outside this table decides how strong a trick is.
-export const OWN={rockets:4,rocket:.3,bigD:.8,bigGrow:.25,bigMax:8,clangCd:15,clangR:75,clangT:.8,run:.3,spillR:85,spillMin:8,spillMax:40,spillD:.22,babies:3,babyD:.38,babyLeash:140,stopCd:8,stopR:125,stopT:2,crumbleT:6,crumbleR:75,crumbleD:2.4,crumbleS:1.2,rise:.35,aim:1,aimT:.4,aimOff:1.2,
+export const OWN={rockets:4,rocket:.3,bigD:.8,bigGrow:.25,bigMax:8,clangCd:15,clangR:75,clangT:.8,run:.3,spillR:85,spillMin:8,spillMax:40,spillD:.22,babies:3,babyD:.38,babySnack:.12,babyLeash:140,stopCd:8,stopR:125,stopT:2,crumbleT:6,crumbleR:75,crumbleD:2.4,crumbleS:1.2,rise:.35,aim:1,aimT:.4,aimOff:1.2,
  grudgeFull:60,grudge:2,grudgeR:110,grudgeD:1.5,toxR:55,toxD:.4,toxN:1,dodge:.35,spookT:1.5,batonN:4,batonD:.3,dance:.25,moshT:.4,moshR:22,moshD:.18,moshMax:3,
- rush:.07,rushMax:6,rushT:3,snack:.09,snackHp:8,snackT:2,gold:.01,goldMax:.5,bellN:4,bellR:50,bellD:.5,bellS:.6};
+ rush:.07,rushMax:6,rushT:3,snack:.09,snackHp:8,snackT:2,gold:.01,goldMax:.5,goldSnack:2,bellN:4,bellR:50,bellD:.5,bellS:.6};
 const ring=(x,y,r,c)=>g.rings.push({x,y,r,t:0,c});
 
 // ---- Madame Fizz: a fireball ends in little rockets. They do not set off gems, or every gem would count five hits for one ----
@@ -38,7 +38,7 @@ function stopTime(){const L=near(p.x,p.y,OWN.stopR);if(!(L.length>1||L.some(e=>i
 // ---- Sir Honksalot: goslings that stay near him ----
 const babyStep=(a,i,dt)=>{let b=null,bd=1e9;for(const e of g.en){if(e.dead||Math.hypot(e.x-p.x,e.y-p.y)>OWN.babyLeash+e.r)continue;const d=Math.hypot(e.x-a.x,e.y-a.y)*(a.last===e?.7:1);if(d<bd){bd=d;b=e}}
  a.last=b;const back=p.face+Math.PI+(i-1)*.7,tx=b?b.x+Math.cos(i*2.1)*b.r*.7:p.x+Math.cos(back)*38,ty=b?b.y+Math.sin(i*2.1)*b.r*.7:p.y+Math.sin(back)*32,dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1;
- if(d>3)a.face=b?b.x-a.x:dx;if(b&&d<9){if(a.cd<=0){a.cd=.5;hit(b,dmg()*allyUp()*OWN.babyD,false,.12)}}else if(d>3){const v=Math.min(d,(d>150?320:165)*dt);a.x+=dx/d*v;a.y+=dy/d*v}};
+ if(d>3)a.face=b?b.x-a.x:dx;if(b&&d<9){if(a.cd<=0){a.cd=.5;hit(b,dmg()*allyUp()*OWN.babyD,false,.12);if(Math.random()<OWN.babySnack){mend(GOO.snack);burst(a.x,a.y-4,'#7ee081',4,50)}}}else if(d>3){const v=Math.min(d,(d>150?320:165)*dt);a.x+=dx/d*v;a.y+=dy/d*v}};
 
 // moves an ally that has its own rules; false: game.js moves it the usual way
 export function ownAlly(a,dt){if(a.baby){babyStep(a,a.i,dt);return true}if(a.big)bigStep(a);return false}
@@ -77,6 +77,8 @@ export const pace=()=>own('rush')?1+OWN.rush*p.rushN:1;
 export function eat(){mend(OWN.snackHp);p.rage=Math.max(p.rage||0,OWN.snackT);sfx('heal');txt(p.x,p.y-26,'yum','#ffb347')}
 
 // ---- Golden Goose: scrap picked up since the promotion. Spending it does not take the shine off ----
+// what a stolen snack is worth to this Goose
+export const snackHp=()=>GOO.snack*(own('gold')?OWN.goldSnack:1);
 export const shine=()=>own('gold')?1+Math.min(OWN.goldMax,OWN.gold*p.gold):1;
 
 // ---- Exorcist: every fourth bolt that hits rings a bell (the falling one of the third skill, but small) ----
