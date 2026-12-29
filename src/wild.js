@@ -5,6 +5,7 @@
 // The rules live here; pictures are in r3d/wild3d.js (3D) and wild2d.js (2D).
 import {buzz,sfx} from './audio.js';
 import {dashTo,isB} from './data.js';
+import {asleep,bigFloor,hold,nearby,roomy,sees} from './big.js';
 import {I,bury,burst,dmg,g,handOver,hit,hurt,joy,keys,kill,maxHp,melee,p,pshot,say,txt,voice} from './game.js';
 import {X0,X1,Y0,Y1,angd,clamp,pick,rnd,shuffle} from './state.js';
 import {mend,ownReset} from './own.js';
@@ -13,6 +14,7 @@ import {renderSide} from './ui.js';
 export const WILD={
  room:{n:'Rooms that fight back',s:'Rooms',d:'Knock monsters into pits and walls. Run into a keg to kick it'},
  beast:{n:'Wear the monsters',s:'Monsters',d:'New green button: wear a monster, but your wearer can be attacked meanwhile'},
+ big:{n:'The Deep (bigger floors)',s:'Bigger',d:'Floors two and a half times as big. Beat the pack at the gate to go down. Chests and more in the side rooms'},
  ride:{n:'Moving Day (sideways)',s:'Sideways',d:'Hold the phone sideways. Knock monsters off the train'}};
 export const EVERY={room:1,beast:1};
 export const wild=k=>!!(g&&g.wild&&g.wild[k]);
@@ -49,6 +51,7 @@ export function wildFloor(){g.props=[];g.wx={n:0,t:-9};g.tw=0;g.ride=null;g.keg=
  if(!boss){const m=g.spawnQ.length*(wild('ride')?RX.moreRide:RX.more);for(let i=0;i<m;i++)g.spawnQ.splice(Math.floor(Math.random()*g.spawnQ.length),0,pick(g.spawnQ))}
  g.wN=g.spawnQ.length;g.k0=g.kills;
  if(wild('ride')){g.ride={d:0,v:1,ev:null,next:7,n:0};p.x=X0+70;p.y=(Y0+Y1)/2;p.face=0;for(const[k,x,y]of boss?DECKB:DECKS[g.floor%4])g.props.push(mk(k,x,flip?Y0+Y1-y:y))}
+ else if(wild('big')&&!boss)bigFloor(mk);
  else if(wild('room'))for(const[k,x,y,r]of boss?LAIR:SETS[g.floor%4])g.props.push(mk(k,flip?X0+X1-x:x,y,r));
  // a dare's grave keeps its place
  if(g.graves.length)g.props=g.props.filter(o=>g.graves.every(q=>Math.hypot(o.x-q.x,o.y-q.y)>o.r+24))}
@@ -94,13 +97,15 @@ const kv=e=>Math.hypot(e.kx,e.ky);
 function knocked(e,dt){if(!live(e)||isB(e))return;const v=kv(e);
  if(wild('ride')){const T=RX.fall;if(e.y<=Y0+e.r*.6+.6&&e.ky<-T||e.y>=Y1-e.r-.6&&e.ky>T||e.x<=X0+e.r+.6&&e.kx<-T||e.x>=X1-e.r-.6&&e.kx>T)return drop(e,'over')}
  else if(v>RX.slam&&g.t>(e.slamT||0)){const nx=e.x<=X0+e.r+.6&&e.kx<0?1:e.x>=X1-e.r-.6&&e.kx>0?-1:0,ny=e.y<=Y0+e.r*.6+.6&&e.ky<0?1:e.y>=Y1-e.r-.6&&e.ky>0?-1:0;
-  if(nx||ny){e.slamT=g.t+.6;const a=e.kx,b=e.ky;by(e.x,e.y,()=>hit(e,base()*RX.slamD,false,0));txt(e.x,e.y-e.r-18,'SLAM','#ffb347');burst(e.x,e.y,'#c9b8a0',10,130);g.shake=Math.max(g.shake,4);sfx('hit');if(!e.dead){e.stun=Math.max(e.stun||0,.6);e.kx=nx?-a*.3:a;e.ky=ny?-b*.3:b}}}
+  if(g.big&&(e.wx||e.wy)&&e.kx*e.wx+e.ky*e.wy<-RX.slam*.55){const k=1.3*(e.kx*e.wx+e.ky*e.wy);slam(e,e.kx-k*e.wx,e.ky-k*e.wy)}
+  else if(!g.big&&(nx||ny))slam(e,nx?-e.kx*.3:e.kx,ny?-e.ky*.3:e.ky)}
  if(e.dead)return;
  for(const o of g.props){if(o.dead)continue;const d=Math.hypot(e.x-o.x,e.y-o.y);
   if(o.k==='pit'&&!(o.open>0)){if(e.type==='bat')continue;if(d<o.r-2&&(v>RX.fall||e.mode==='charge'||d<o.r*.45))return drop(e,'pit');if(v<=RX.fall&&e.mode!=='charge')around(e,o,o.r+e.r*.5,dt)}
   else if(solid(o)&&d<o.r+e.r){if(v>RX.fall||e.mode==='charge'){if(o.k==='keg'){if(!o.lit)o.lit=.1}else struck(o,Math.atan2(e.ky||e.vy,e.kx||e.vx),2)}else if(around(e,o,o.r+e.r,dt)&&o.k==='crate'&&(o.lean=(o.lean||0)+dt)>1.2){o.dead=1;burst(o.x,o.y,'#b07a44',12,120);sfx('hit')}}}
  // bowling: a flying monster takes the next one along
  if(v>RX.bowl)for(const o of g.en)if(o!==e&&live(o)&&!isB(o)&&g.t>(o.bw||0)&&Math.hypot(o.x-e.x,o.y-e.y)<e.r+o.r+3&&Math.hypot(o.kx-e.kx,o.ky-e.ky)>RX.bowl*.8){o.bw=g.t+.5;const a=e.kx,b=e.ky;by(o.x,o.y,()=>hit(o,base()*RX.bowlD,false,0));if(!o.dead){o.kx=a*.8;o.ky=b*.8}e.kx*=.55;e.ky*=.55;break}}
+function slam(e,kx,ky){e.slamT=g.t+.6;by(e.x,e.y,()=>hit(e,base()*RX.slamD,false,0));txt(e.x,e.y-e.r-18,'SLAM','#ffb347');burst(e.x,e.y,'#c9b8a0',10,130);g.shake=Math.max(g.shake,4);sfx('hit');if(!e.dead){e.stun=Math.max(e.stun||0,.6);e.kx=kx;e.ky=ky}}
 function props(dt){
  for(const o of g.props){o.t+=o.k==='topple'?-dt:dt;if(o.jolt>0)o.jolt-=dt;if(o.h>0)o.h=Math.max(0,o.h-dt*3.2);
   if(o.k==='topple'){if(o.t<=0)crush(o);continue}
@@ -121,10 +126,10 @@ function props(dt){
  // a fresh keg drops in now and then
  if((g.keg-=dt)<=0){g.keg=RX.kegs;const n=g.props.filter(o=>o.k==='keg').length;if(n<(g.crowd?3:RX.bossKegs)&&(g.en.length||g.spawnQ.length))dropIn('keg')}}
 const blend=(a,b)=>Math.atan2(Math.sin(a)+Math.sin(b)*1.6,Math.cos(a)+Math.cos(b)*1.6);
-function free(r,far=70){for(let i=0;i<30;i++){const x=rnd(X0+34,X1-34),y=rnd(Y0+40,Y1-40);if(Math.hypot(x-p.x,y-p.y)>far&&g.props.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+r+18))return[x,y]}return null}
+function free(r,far=70){if(g.big)return nearby(r);for(let i=0;i<30;i++){const x=rnd(X0+34,X1-34),y=rnd(Y0+40,Y1-40);if(Math.hypot(x-p.x,y-p.y)>far&&g.props.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+r+18))return[x,y]}return null}
 function dropIn(k){const at=free(14);if(!at)return null;const o=mk(k,...at);o.h=1;g.props.push(o);return o}
 // once per floor, when half of the monsters are gone, two holes open where the crowd stands
-function giveWay(){if(g.tw||!wild('room')||wild('ride')||!g.crowd||g.kills-g.k0<g.wN*.5||g.en.length<3)return;g.tw=1;let n=0;for(const e of shuffle(g.en.slice())){if(n>1)break;if(!live(e))continue;const x=clamp(e.x,X0+40,X1-40),y=clamp(e.y,Y0+50,Y1-50);if(Math.hypot(x-p.x,y-p.y)<78||g.props.some(o=>o.k!=='rubble'&&Math.hypot(o.x-x,o.y-y)<o.r+44))continue;const o=mk('pit',x,y,34);o.open=RX.crackT;g.props.push(o);n++}
+function giveWay(){if(g.tw||!wild('room')||wild('ride')||!g.crowd||g.kills-g.k0<g.wN*.5||g.en.length<3)return;g.tw=1;let n=0;for(const e of shuffle(g.en.slice())){if(n>1)break;if(!live(e))continue;const x=clamp(e.x,X0+40,X1-40),y=clamp(e.y,Y0+50,Y1-50);if(g.big&&!roomy(x,y,64)||Math.hypot(x-p.x,y-p.y)<78||g.props.some(o=>o.k!=='rubble'&&Math.hypot(o.x-x,o.y-y)<o.r+44))continue;const o=mk('pit',x,y,34);o.open=RX.crackT;g.props.push(o);n++}
  if(n){g.shake=Math.max(g.shake,8);sfx('door');voice(pick(['The floor is making a decision.','Was that crack always there?','Step lightly. Or don\'t.']))}}
 
 // ---------------------------------------------------------------- Moving Day
@@ -155,7 +160,7 @@ export const BEASTS={
  acolyte:{n:'Candle Acolyte',cls:'cleric',hp:75,spd:2.1,dmg:1,range:250,cd:.55,t:{n:'Stolen Blessing',d:'heal yourself and your wearer, and burn those near you',cd:4.5},...say3(['Bless me, I suppose.','So many candles.'],['Amen.'],['Sacrilege!'],'Lights out…')},
  mimic:{n:'Coin Mimic',cls:'goose',hp:140,spd:2.2,dmg:1.3,range:56,cd:.7,t:{n:'Swallow',d:'eat the nearest monster whole',cd:2.2},...say3(['Armour IN a chest. Cosy.','I have teeth. Everywhere.'],['Crunchy.'],['Mind the hinges!'],'Closed for business…')}};
 const wearable=e=>live(e)&&!isB(e)&&!!BEASTS[e.type];
-export const target=(r=BX.reach)=>{let b=null,bd=r;for(const e of g.en)if(wearable(e)){const d=Math.hypot(e.x-p.x,e.y-p.y)-(e.type==='slime'?0:14);if(d<bd){bd=d;b=e}}return b};
+export const target=(r=BX.reach)=>{let b=null,bd=r;for(const e of g.en)if(wearable(e)&&(!g.big||sees(p.x,p.y,e.x,e.y))){const d=Math.hypot(e.x-p.x,e.y-p.y)-(e.type==='slime'?0:14);if(d<bd){bd=d;b=e}}return b};
 // The button: leap onto the nearest monster, or, while wearing one, pop it early
 export function leap(){if(!beast()||g.mode!=='play'||!p.w||p.hop)return false;if(p.beast)return burstOut();if(p.leap>0)return false;const e=target();if(!e){txt(p.x,p.y-40,'nobody near','#cbb9da');return false}
  g.home={w:p.w,x:p.x,y:p.y,st:{...p},t:0,max:maxHp(),inv:.8,hit:0};p.hop={e,x:p.x,y:p.y,t:0};p.inv=Math.max(p.inv,BX.hop+.3);sfx('swing');burst(p.x,p.y,'#5fe3c0',18,150);say(pick(['Hey! Where are you going?','I\'m in my UNDERWEAR here!','Rude!','Please come back.','Take your time. I\'ll be here. Naked.']),()=>({x:g.home?g.home.x:p.x,y:g.home?g.home.y:p.y}));return true}
@@ -194,12 +199,12 @@ export function trick(){const b=p.beast,B=BEASTS[p.w.beast],k=p.w.beast;if(p.scd
 export function burstOut(){const b=p.beast;if(!b)return false;const n=Math.min(12,g.kills-b.k),c=p.w.cls;p.beast=null;blast(p.x,p.y,BX.burstR,dmg()*(BX.burst+BX.burstK*n),{c:'#5fe3c0'});burst(p.x,p.y,'#5fe3c0',22,220);g.parts.push({x:p.x,y:p.y,vx:0,vy:0,t:0,life:.4,c:'rgba(220,210,235,.8)',r:16,poof:1,rot:0});g.wornK=(g.wornK||0)+g.kills-b.k;
  if(g.home){goHome(BX.cd);return true}
  // no wearer to go back to: the next one comes, and if there is none but the room is clear, somebody saw it all
- p.w=null;if(!g.queue.length&&!g.en.length&&!g.spawnQ.length&&!g.under.length&&g.pool.length){g.queue.push(g.pool.shift());voice('Somebody was hiding in the cupboard. They saw everything.')}
+ p.w=null;if(!g.queue.length&&!g.en.length&&!g.spawnQ.length&&!g.under.length&&!asleep().length&&g.pool.length){g.queue.push(g.pool.shift());voice('Somebody was hiding in the cupboard. They saw everything.')}
  handOver();return true}
 // The wearer left behind has no armour on. Monsters that are closer to them than to you go for them, and they can die while you are out.
-export const prey=e=>{const h=g.home;return h&&!isB(e)&&Math.hypot(h.x-e.x,h.y-e.y)<Math.hypot(p.x-e.x,p.y-e.y)*BX.lure?h:null};
+export const prey=e=>{const h=g.home;return h&&!isB(e)&&(!g.big||sees(h.x,h.y,e.x,e.y))&&Math.hypot(h.x-e.x,h.y-e.y)<Math.hypot(p.x-e.x,p.y-e.y)*BX.lure?h:null};
 export const homeLow=()=>!!g.home&&g.home.st.hp<g.home.max*.35;
-export function hurtHome(a,vx,vy){const h=g.home;if(!h||h.inv>0)return;a*=BX.homeD;h.inv=BX.homeInv;h.hit=.35;h.st.hp-=a;sfx('hurt');buzz(18);const l=Math.hypot(vx,vy)||1;h.x=clamp(h.x+vx/l*7,X0+12,X1-12);h.y=clamp(h.y+vy/l*7,Y0+14,Y1-12);burst(h.x,h.y,'#ef6a47',10,120);txt(h.x,h.y-30,'-'+Math.round(a),'#ff8a6b');
+export function hurtHome(a,vx,vy){const h=g.home;if(!h||h.inv>0)return;a*=BX.homeD;h.inv=BX.homeInv;h.hit=.35;h.st.hp-=a;sfx('hurt');buzz(18);const l=Math.hypot(vx,vy)||1;h.x=clamp(h.x+vx/l*7,X0+12,X1-12);h.y=clamp(h.y+vy/l*7,Y0+14,Y1-12);if(g.big)hold(h,10);burst(h.x,h.y,'#ef6a47',10,120);txt(h.x,h.y-30,'-'+Math.round(a),'#ff8a6b');
  if(h.st.hp>0){const lo=homeLow();if(!h.cry||lo&&h.cry<2||!g.bub&&Math.random()<.3){h.cry=lo?2:1;say(pick(['Come BACK!','They found me!','Ow! Armour! NOW!','I have nothing on!']),()=>({x:h.x,y:h.y}))}return}
  g.home=null;g.homeLost=(g.homeLost||0)+1;bury(h.w,h.x,h.y,h.st.pro);txt(h.x,h.y-46,h.w.n+' is gone','#ff8a6b')}
 function goHome(cd){const h=g.home;g.home=null;const fx=p.x,fy=p.y;for(const k of Object.keys(p))if(!(k in h.st))delete p[k];Object.assign(p,h.st);p.scd=p.scd.map(c=>c-h.t);p.beast=p.hop=null;p.x=h.x;p.y=h.y;p.kx=p.ky=0;p.dash=0;p.atk=.15;p.inv=1.3;p.hp=Math.min(maxHp(),p.hp);p.leap=cd;p.back={x:fx,y:fy,t:.3};
@@ -208,8 +213,8 @@ function goHome(cd){const h=g.home;g.home=null;const fx=p.x,fy=p.y;for(const k o
 export function letLoose(){if(!beast()||!g.en.some(wearable))return false;g.mode='loose';g.loose={t:0,idle:0,x:p.x,y:p.y};p.kx=p.ky=0;p.beast=p.hop=null;p.inv=9;g.banner={t:BX.loose,text:'Grab somebody!',sub:'Steer onto a monster to wear it.'};renderSide();return true}
 export function updLoose(dt){const L=g.loose;L.t+=dt;const mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y,l=Math.hypot(mx,my);let vx=0,vy=0;
  if(l>.15){L.used=1;vx=mx/Math.max(1,l);vy=my/Math.max(1,l)}else if(!L.used&&(L.idle+=dt)>BX.auto){const e=target(900);if(e){const d=Math.hypot(e.x-p.x,e.y-p.y)||1;vx=(e.x-p.x)/d;vy=(e.y-p.y)/d}}
- p.x=clamp(p.x+vx*300*dt,X0+10,X1-10);p.y=clamp(p.y+vy*300*dt,Y0+12,Y1-10);L.mv=vx||vy?1:0;if(L.mv)p.face=Math.atan2(vy,vx);L.hop=(L.hop||0)+dt*(L.mv?9:4);
- for(const e of g.en){e.t+=dt*.4;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<120&&!isB(e)){e.x=clamp(e.x+dx/d*46*dt,X0+e.r,X1-e.r);e.y=clamp(e.y+dy/d*46*dt,Y0+e.r,Y1-e.r);if(!e.say&&Math.random()<dt*.5)e.say={t:1.2,text:pick(['Not me!','Take HIM!','Eep.','I\'m allergic to iron!'])}}if(e.say&&(e.say.t-=dt)<=0)e.say=null}
+ p.x=clamp(p.x+vx*300*dt,X0+10,X1-10);p.y=clamp(p.y+vy*300*dt,Y0+12,Y1-10);if(g.big)hold(p,10);L.mv=vx||vy?1:0;if(L.mv)p.face=Math.atan2(vy,vx);L.hop=(L.hop||0)+dt*(L.mv?9:4);
+ for(const e of g.en){e.t+=dt*.4;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<120&&!isB(e)){e.x=clamp(e.x+dx/d*46*dt,X0+e.r,X1-e.r);e.y=clamp(e.y+dy/d*46*dt,Y0+e.r,Y1-e.r);if(g.big)hold(e,e.r*.85);if(!e.say&&Math.random()<dt*.5)e.say={t:1.2,text:pick(['Not me!','Take HIM!','Eep.','I\'m allergic to iron!'])}}if(e.say&&(e.say.t-=dt)<=0)e.say=null}
  const e=g.en.find(e=>wearable(e)&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+15);if(e){g.mode='play';g.loose=null;g.banner=null;g.home=null;possess(e);return}
  if(L.t>BX.loose||!g.en.some(wearable)){g.loose=null;g.banner=null;handOver()}}
 

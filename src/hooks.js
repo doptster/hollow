@@ -8,6 +8,7 @@ import * as GEM from './gems.js';
 import * as OWN from './own.js';
 import * as HELPERS from './help.js';
 import * as WILD from './wild.js';
+import * as BIG from './big.js';
 import {setField} from './state.js';
 import * as SWAP from './swap.js';
 import {SX} from './swap6.js';
@@ -16,4 +17,4 @@ import * as CLIP from './clip.js';
 import {store} from './state.js';
 import {charge,allyFrames,allyPowerFrames,monFrames,powerFrames,powerStage,spriteFrames,tintFrames} from './draw.js';
 import {showChoose,showDoors,showMini,checkAch,gameOver,postcardCanvas,renderSide,showBetween,showDaily,showHall,showSettings,showTitle,showWardrobe,startRun,win} from './ui.js';
-export function installHooks(){window.T={charge,WILD,setField,OWN,HELPERS,SWAP,SX,GOO,DARE,GEM,CLIP,get spriteFrames(){return spriteFrames},get tintFrames(){return tintFrames},get monFrames(){return monFrames},get allyFrames(){return allyFrames},get powerFrames(){return powerFrames},get allyPowerFrames(){return allyPowerFrames},powerStage,PROMO,ACH,EXTRA,WALL:WEARERS.concat(SHELF),get g(){return g},get p(){return p},get store(){return store},floorDone,gainSoul,rollRarity,showDoors,bondUp,spawnE:spawn,maxHp,spd,showMini,MINI,FEAT,soulNeed,startFloor,update,newRun,startRun,hit,offers,win,showHall,gameOver,checkAch,postcardCanvas,showBetween,showDaily,showSettings,showTitle,showWardrobe,showChooseT:showChoose,floorAt,D,ult,fire,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}
+export function installHooks(){window.T={charge,WILD,BIG,setField,OWN,HELPERS,SWAP,SX,GOO,DARE,GEM,CLIP,get spriteFrames(){return spriteFrames},get tintFrames(){return tintFrames},get monFrames(){return monFrames},get allyFrames(){return allyFrames},get powerFrames(){return powerFrames},get allyPowerFrames(){return allyPowerFrames},powerStage,PROMO,ACH,EXTRA,WALL:WEARERS.concat(SHELF),get g(){return g},get p(){return p},get store(){return store},floorDone,gainSoul,rollRarity,showDoors,bondUp,spawnE:spawn,maxHp,spd,showMini,MINI,FEAT,soulNeed,startFloor,update,newRun,startRun,hit,offers,win,showHall,gameOver,checkAch,postcardCanvas,showBetween,showDaily,showSettings,showTitle,showWardrobe,showChooseT:showChoose,floorAt,D,ult,fire,renderSide,skill,sfx,get SK(){return SK},SPEC,BASELINE,HUMAN,decode,encode,playRun:(P,o)=>playRun(P,{update,newRun,store,...o})}}
