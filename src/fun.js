@@ -99,7 +99,7 @@ export const TWIST={
  quiet:{n:'Nap time',s:'Everybody sleeps. Sneak past, or open with a skill.',say:['Shhh. I will try not to clank. I will fail.','Tiptoe. No, the OTHER kind of tiptoe.']},
  gold:{n:'Payday',s:'Double scrap. Catch the golden slimes.',say:['Payday! Everybody here is carrying cash.','I smell money. I smell EVERYTHING, but also money.']}};
 function twist(){const seen=g.tws||(g.tws=[]);if(!(Math.random()<TW.p||!seen.length&&g.floor>=2))return;const L=Object.keys(TWIST).filter(k=>!seen.includes(k)),k=pick(L.length?L:Object.keys(TWIST));setTwist(k)}
-export function setTwist(k){(g.tws||(g.tws=[])).push(k);g.twist=k;count('twist');const w=TWIST[k];if(g.banner){g.banner.sub=`${w.n}! ${w.s}`;g.banner.t=Math.max(g.banner.t,4.5)}g.twSay=1.2;
+export function setTwist(k){(g.tws||(g.tws=[])).push(k);g.twist=k;count('twist');const w=TWIST[k];g.note={t:5,text:w.n,sub:w.s};g.twSay=1.2;
  if(k==='gold')for(const q of g.big.packs){if(q.guard)continue;const m=q.mon.filter(e=>!e.lead);if(m.length<3)continue;const o=pick(m);spawn('slime');const e=g.en.pop();e.x=o.x;e.y=o.y;e.plat=true;e.gold=1;e.w=1;e.hp*=2;e.max*=2;e.spd*=1.5;e.pack=q;e.age=1;q.mon.push(e)}}
 function twistTick(dt){if(!g.twist||!g.big)return;
  if(g.twist==='gold')for(const e of g.en)if(e.gold&&!e.dead&&(e.loose=(e.loose||0)+dt)>TW.away){e.gone=1;txt(e.x,e.y-20,'got away!','#ffd23d');burst(e.x,e.y,'#f2c14e',12,120)}if(g.twist==='gold')g.en=g.en.filter(e=>!e.gone);
