@@ -69,7 +69,7 @@ export function funTick(dt){if(g.note&&(g.note.t-=dt)<=0)g.note=null;twistTick(d
 export const mourn=()=>{if(g.str)g.str.n=Math.floor(g.str.n/2)};
 
 // ---------------------------------------------------------------- a new floor
-export function funFloor(){g.twist=null;g.tide=0;g.greed=g.greedN=0;if(g.str&&g.str.n)g.str.t=STR.quiet;if(!g.big||!g.crowd)return;
+export function funFloor(){g.note=null;g.twist=null;g.tide=0;g.greed=g.greedN=0;if(g.str&&g.str.n)g.str.t=STR.quiet;if(!g.big||!g.crowd)return;
  if(fun('lead')&&g.floor>0)crown();
  if(fun('greed')&&g.floor>0)shrine();
  if(fun('twist')&&g.floor>0&&!g.dare)twist()}
