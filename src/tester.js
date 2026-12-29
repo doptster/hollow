@@ -3,6 +3,8 @@ import {CL,EXTRA,PROMO,SK,WEARERS} from './data.js';
 import {equip,g,maxHp,p,startFloor} from './game.js';
 import {GEMS,GEM_IDS,PATHS,gemDoes,reactOf} from './gems.js';
 import {gemIcon} from './icons.js';
+import {open as free} from './big.js';
+import {FUN,NAMES,setTwist} from './fun.js';
 import {HELP,HELP_IDS,works} from './help.js';
 import {ALT} from './swap.js';
 import {$,cv,hold,ov,view} from './state.js';
@@ -38,8 +40,15 @@ const putMore=()=>{if(sup){g.sup=sup;sup=null}if(alt){g.alt=alt;alt=null}renderS
 // Promotion: stays on while you test, also through a floor jump, until you pick another or none
 const proHtml=()=>{const w=next||p.w||LIST[0],L=PROMO[w.cls];return`<h3>Promotion</h3><div class="r">${[null,...L].map((o,i)=>`<button data-p="${i}" aria-pressed="${(pro[w.cls]||0)===i}">${o?o.n:'None'}</button>`).join('')}</div>${pro[w.cls]?`<p><b>${L[pro[w.cls]-1].t}:</b> ${L[pro[w.cls]-1].d}.</p>`:''}`};
 const setPro=i=>{const w=next||p.w||LIST[0];hold.on=true;pro[w.cls]=i;if(p.w){p.pro=i?PROMO[p.w.cls][i-1]:null;g.allies=g.allies.filter(a=>a.k!=='skel'&&!a.baby);renderSide()}};
+// each new thing of the night: a switch, and a shortcut to a floor that has it
+const newHtml=()=>`<p>${Object.values(NAMES).map(n=>`<b>${n[0]}:</b> ${n[1]}.`).join('<br>')}</p>`;
+const spot=()=>{const q=g.big&&g.big.spots.find(o=>o.k==='greed');if(q){p.x=q.x;p.y=q.y+44;if(!free(p.x,p.y))p.y=q.y-44}};
+const DEMO={greed:['Greedy shrine',()=>{go(1);spot()}],lead:['Pack leader',()=>{go(1);near()}],dark:['Lights out',()=>{go(2);setTwist('dark')}],tide:['Rising water',()=>{go(2);setTwist('tide')}],quiet:['Everybody asleep',()=>{go(2);setTwist('quiet')}],gold:['Payday',()=>{go(2);setTwist('gold')}],ride:['Moving Day',()=>{go(1);g.room='ride';g.rode=0;startFloor()}]};
+const near=()=>{const B=g.big;if(!B||!B.lead)return;const k=B.packs.find(k=>k.mon.includes(B.lead));if(!k)return;const o=B.rooms[k.room],near=B.rooms.filter(r=>r!==o).sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y))[0];if(near){p.x=(near.x+near.w/2)*26;p.y=(near.y+near.h/2)*26}};
 const html=()=>`<header><h2>Test panel</h2><button data-x="close">Close</button></header><div id="tstP">${proHtml()}</div><div id="tstG">${gemHtml()}</div><div id="tstH">${moreHtml()}</div><h3>Character</h3><p style="margin:0 0 8px">Tap a picture for the normal class, or a name under it to start as that advanced class.</p><div class="w">${LIST.map(w=>`<div><button data-w="${ALL.indexOf(w)}" aria-pressed="${w===(next||p.w)&&!pro[w.cls]}">${pics[w.n]?`<img src="${pics[w.n]}" alt="">`:'<i></i>'}${w.n}<small>${CL[w.cls].n}${w.own?' ★':''}</small></button>${PROMO[w.cls].map((o,i)=>`<button class="a" data-w="${ALL.indexOf(w)}" data-a="${i+1}" aria-pressed="${w===(next||p.w)&&pro[w.cls]===i+1}">${o.n}</button>`).join('')}</div>`).join('')}</div>${ALL.some(w=>w.own)?`<p>★ has a trick of its own. ${ALL.filter(w=>w.own).map(w=>`<b>${w.n}</b>: ${w.own.d}.`).join(' ')}</p>`:''}
 <h3>Go to floor</h3><div class="r">${FL.map((f,i)=>`<button data-f="${i}">${f}</button>`).join('')}</div>
+<h3>New tonight</h3><p style="margin:0 0 8px">Turn each one off to feel the difference. Most changes start on the next floor.</p><div class="r">${Object.keys(NAMES).map(k=>`<button data-n="${k}" aria-pressed="${!!FUN[k]}">${NAMES[k][0]}</button>`).join('')}</div><div id="tstN">${newHtml()}</div>
+<h3>Show me now</h3><div class="r">${Object.entries(DEMO).map(([k,d])=>`<button data-d="${k}">${d[0]}</button>`).join('')}</div>
 <h3>Options</h3><div class="r">${[['safe','Never die'],['arm','Best armour'],['fps','Show frame rate']].map(([k,n])=>`<button data-o="${k}" aria-pressed="${opt[k]}">${n}</button>`).join('')}</div>
 <p>Once you switch character, change floor or turn on an option that helps you, nothing more is saved until you reload the page.</p>`;
 export function installTester(){
@@ -53,6 +62,8 @@ export function installTester(){
   if(d.p){setPro(+d.p);$('#tstP').innerHTML=proHtml();const f=D.querySelector(`[data-p="${d.p}"]`);if(f)f.focus();return}
   if(d.gem){setGem(d.gem);$('#tstG').innerHTML=gemHtml();const f=D.querySelector(`[data-gem="${d.gem}"]`);if(f)f.focus();return}
   if(d.sup||d.alt){setMore(d);$('#tstH').innerHTML=moreHtml();$('#tstG').innerHTML=gemHtml();const f=D.querySelector(d.sup?`[data-sup="${d.sup}"]`:`[data-alt="${d.alt}"]`);if(f)f.focus();return}
+  if(d.n){FUN[d.n]=FUN[d.n]?0:1;hold.on=true;b.setAttribute('aria-pressed',!!FUN[d.n]);return}
+  if(d.d){was=false;close();g.paused=false;DEMO[d.d][1]();return}
   if(d.o){opt[d.o]=!opt[d.o];if(d.o!=='fps')hold.on=true;if(d.o==='arm'&&!opt.arm&&arm0){Object.assign(g.arm,arm0);arm0=null}b.setAttribute('aria-pressed',opt[d.o]);return}
   close()};
  addEventListener('keydown',e=>{if(open&&e.code==='Escape'){e.stopImmediatePropagation();close()}},true);
