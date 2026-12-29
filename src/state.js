@@ -4,12 +4,14 @@ export const $=s=>document.querySelector(s);
 // The field: upright (360×640) unless a run turns it sideways (Moving Day, src/wild.js). Everything reads these live.
 const UP=[360,640,24,336,58,616],SIDE=[720,360,30,690,84,326];
 export let[W,H,X0,X1,Y0,Y1]=UP,side=false;
+// a floor bigger than the screen (src/big.js) has bounds of its own; null puts the usual ones back
+export function setWorld(b){[X0,X1,Y0,Y1]=b||(side?SIDE:UP).slice(2)}
 export const WL=24,TOP=58;// the drawn walls of the upright 2D room
 export const onField=[];
 export const cv=$('#cv'),ctx=cv.getContext('2d'),ov=$('#ov'),logEl=$('#log');
 export let S=1;
 // Set by the 3D view: turns a canvas point into a point on the arena floor (null in 2D, where they are the same).
-export const view={ground:null,on:false};
+export const view={ground:null,on:false,cam:{x:0,y:0}};// cam: where the 2D view has scrolled to on a big floor
 export function setField(on){if(on===side)return;side=on;[W,H,X0,X1,Y0,Y1]=on?SIDE:UP;cv.parentNode.classList.toggle('wide',on);turn();fit();for(const f of onField)f()}
 // A sideways run on a phone that stays upright (rotation locked) turns the whole page instead; once the phone turns by itself, it doesn't.
 export const turned={on:false};

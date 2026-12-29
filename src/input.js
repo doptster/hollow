@@ -9,7 +9,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 let wasMusic=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){wasMusic=musicOn();music(false)}else if(wasMusic)music(true);if(import.meta.env.MODE!=='demo'&&document.hidden&&g&&!g.paused&&(g.mode==='play'||g.mode==='transfer'))togglePause()});
 // iOS only lets a page play sound after a tap: wake the audio context on the first one
 addEventListener('pointerdown',()=>{try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}},{capture:true});
-cv.addEventListener('pointerdown',e=>{if(!g||g.mode!=='play'||e.pointerType==='touch')return;const[cx,cy]=cpos(e),[x,y]=view.on?view.ground(cx,cy):[cx,cy];p.face=Math.atan2(y-p.y,x-p.x);I.wantAtk=true;I.mouseHeld=true;cv.focus()});
+cv.addEventListener('pointerdown',e=>{if(!g||g.mode!=='play'||e.pointerType==='touch')return;const[cx,cy]=cpos(e),[x,y]=view.on?view.ground(cx,cy):[cx+view.cam.x,cy+view.cam.y];p.face=Math.atan2(y-p.y,x-p.x);I.wantAtk=true;I.mouseHeld=true;cv.focus()});
 addEventListener('pointerup',()=>{I.mouseHeld=false});
 export const cpos=e=>{const r=cv.getBoundingClientRect();if(turned.on)return[(e.clientY-r.top)/r.height*W,(r.right-e.clientX)/r.width*H];return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!g||g.mode!=='play'&&g.mode!=='loose')return;e.preventDefault();const[x,y]=cpos(e);I.fj={id:e.pointerId,ox:x,oy:y,x,y};try{cv.setPointerCapture(e.pointerId)}catch(_){}});

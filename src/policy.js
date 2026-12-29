@@ -2,12 +2,13 @@
 // shrine option to take) is driven by the numbers in SPEC. The trainer (tests/train/) evolves those numbers; the
 // demo page (src/bot.js) plays with either the trained numbers or the hand-written BASELINE.
 // Only included in the test and demo builds.
-import {equip,g,p,I,joy} from './game.js';
+import {equip,g,maxHp,p,I,joy} from './game.js';
 import {SHELF,SK,POWER_TIERS,WEARERS} from './data.js';
 import {skAt} from './swap.js';
 import {W,X0,X1,Y0,Y1,ov,side} from './state.js';
 import {inMark} from './boss.js';
 import {beast,homeLow,target} from './wild.js';
+import {T,downhill,roomAt,sees,steps} from './big.js';
 
 const CLASSES=['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric'];
 // [name, low, high, baseline, plain-English meaning]
@@ -42,10 +43,17 @@ export const encode=P=>SPEC.map(([n,lo,hi])=>logit(Math.min(.999,Math.max(.001,(
 
 // One frame of fighting: sets the joystick and skill/ultimate flags. Returns what it did, for the demo's captions.
 // view: what the bot can see (live state by default; humanStep passes a delayed snapshot). apply=false returns intent only.
+// a floor bigger than the screen: stay near the middle of the room you fight in; when nobody is around, look into the side
+// rooms, nearest first, then take the stairs
+function middle(){const q=g.big.rooms[roomAt(p.x,p.y)];return q?[(q.x+q.w/2)*T,(q.y+q.h/2)*T]:[p.x,p.y]}
+function explore(){const B=g.big;let b=null,bd=999;for(const o of B.spots){if(o.used||o.k==='well'&&p.hp>maxHp()*.8||p.beast)continue;const d=steps(B.F,o.x,o.y+T);if(d<bd){bd=d;b=o}}
+ if(b&&bd<3)return[(b.x-p.x)/40,(b.y+10-p.y)/40];if(!b&&Math.hypot(p.x-B.exit.x,p.y-B.exit.y)<60)return[(B.exit.x-p.x)/30,(B.exit.y-p.y)/30];return downhill(b?b.F:B.FX,p.x,p.y)}
+// walking past furniture instead of into it
+function past(vx,vy){for(const o of g.props){if(o.k==='keg'||o.k==='rubble')continue;const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy)||1,R=o.r+24;if(d>R||vx*dx+vy*dy<0)continue;const s=Math.sign(vx*dy-vy*dx)||1;return[dy/d*90*s-dx/d*(R-d)*3,-dx/d*90*s-dy/d*(R-d)*3]}return[vx,vy]}
 function wildSteer(out,EN,nd,go,apply){if(beast()&&!p.beast&&!p.hop&&!(p.leap>0)&&(EN.length>5||p.hp<p.w.hp*.4)&&target()){out.leap=true;if(apply)I.wantLeap=true}
  // come back when the wearer left behind is in trouble
  if(p.beast&&g.home&&homeLow()&&EN.some(e=>Math.hypot(e.x-g.home.x,e.y-g.home.y)<70)){out.leap=true;if(apply)I.wantLeap=true}
- for(const o of g.props){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if((o.k==='pit'||o.k==='spikes')&&d<o.r+26)go(dx/d*90,dy/d*90)}
+ for(const o of g.props){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if((o.k==='pit'||o.k==='spikes')&&d<o.r+26&&!(g.big&&nd>300))go(dx/d*90,dy/d*90)}
  const E=g.ride&&g.ride.ev;if(E&&E.k==='sign'&&(E.t<1.2||E.x>p.x-30)&&E.x>p.x-40)go(0,(E.gap-p.y)*9)}
 // marks on the floor: the shortest way out of the one you stand in (pad: a little further than needed)
 function wayOut(z){const dx=p.x-z.x,dy=p.y-z.y,d=Math.hypot(dx,dy)||1,o=[];
@@ -56,12 +64,13 @@ function wayOut(z){const dx=p.x-z.x,dy=p.y-z.y,d=Math.hypot(dx,dy)||1,o=[];
  return o.map(([l,x,y])=>{const X=p.x+x*l,Y=p.y+y*l;return[l+(X<X0+8||X>X1-8||Y<Y0+10||Y>Y1-8?120:0),x,y]}).sort((a,b)=>a[0]-b[0])[0]}
 const marks=()=>g.en.flatMap(e=>(e.z||[]).filter(z=>!z.done&&!(z.hit>0)));
 export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false,sk:[false,false,false]};if(!g||g.mode!=='play'||!p.w)return out;
- const EN=view?view.en:g.en,SH=view?view.shots:g.shots;
+ const EN=(view?view.en:g.en).filter(e=>!g.big||sees(p.x,p.y,e.x,e.y)),SH=view?view.shots:g.shots;
  const c=p.w.cls,R=P[c+'.danger'];let vx=0,vy=0,near=null,nd=1e9;
  for(const e of EN){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(d<nd){nd=d;near=e}if(d<R){out.threats++;vx+=dx/d*(R-d);vy+=dy/d*(R-d)}}
  if(near&&nd>P[c+'.approach']){const k=Math.min(120,nd-P[c+'.approach'])*P.attract;vx-=(p.x-near.x)/nd*k;vy-=(p.y-near.y)/nd*k}
  for(const s of SH){const dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy)||1;if(d<60){out.dodges++;vx+=-s.vy/60*P.dodge;vy+=s.vx/60*P.dodge}}
- vx+=((side?300:W/2)-p.x)*P.centre;vy+=((side?205:330)-p.y)*P.centre;
+ const M=g.big?middle():side?[300,205]:[W/2,330];vx+=(M[0]-p.x)*P.centre;vy+=(M[1]-p.y)*P.centre;
+ if(g.big&&nd>300){const d=explore();if(d)[vx,vy]=past(d[0]*90,d[1]*90)}
  // the trials: leap when crowded or badly hurt, stand in the gap of a low sign, keep off holes and spikes
  if(g.wild)wildSteer(out,EN,nd,(x,y)=>{vx+=x;vy+=y},apply);for(const z of view?view.z:marks())if(inMark(z,p.x,p.y,12)){const[,x,y]=wayOut(z);out.dodges++;vx=vx*.15+x*160;vy=vy*.15+y*160}
  const lk=g.en.find(e=>e.atk==='lockout'&&(e.mode==='wind'||g.shots.some(s=>s.kind==='key'&&!s.fr)));if(lk&&!view||lk&&view.lock){const x=lk.cx+Math.cos(lk.gapA)*150-p.x,y=lk.cy+Math.sin(lk.gapA)*150-p.y,q=Math.hypot(x,y)||1;if(q>14){vx=vx*.2+x/q*160;vy=vy*.2+y/q*160}}
