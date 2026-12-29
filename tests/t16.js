@@ -9,7 +9,8 @@ const st=await pg.evaluate(()=>{document.querySelector('[data-act="settings"]').
  const r={n,haptics:flip('haptics'),motion:flip('reduceMotion'),manual:flip('manual'),music:flip('music')};flip('haptics');flip('manual');flip('music');return r});
 console.log(JSON.stringify(st));ok(st.n===9&&st.haptics&&st.motion&&st.manual&&st.music,'Settings: sound, music, vibration, reduce motion, aim, sprite art, 3D graphics and tips toggles');
 // reduce motion: new wearers appear instantly
-const rm=await pg.evaluate(()=>{T.store.reduceMotion=true;T.newRun();const g=T.g;g.en=[];g.spawnQ=['slime'];g.paused=true;T.p.hp=-1;let n=0;T.update(.017);while(g.mode==='transfer'&&n<400){T.update(.017);n++}T.store.reduceMotion=false;return{mode:g.mode,frames:n}});
+// rooms only: these checks need the next wearer to come at once, without the loose armour's few seconds (t37 covers those)
+const rm=await pg.evaluate(()=>{T.store.reduceMotion=true;T.newRun();T.g.wild={room:1};const g=T.g;g.en=[];g.spawnQ=['slime'];g.paused=true;T.p.hp=-1;let n=0;T.update(.017);while(g.mode==='transfer'&&n<400){T.update(.017);n++}T.store.reduceMotion=false;return{mode:g.mode,frames:n}});
 ok(rm.mode==='play'&&rm.frames<110,'reduce motion skips entrances ('+rm.frames+' frames)');
 // save codes: export, change something, import restores it; junk is rejected
 const sv=await pg.evaluate(()=>{T.showSettings();document.querySelector('[data-act="export"]').click();const code=document.querySelector('#savecode').value;T.store.rust=1;

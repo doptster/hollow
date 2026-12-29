@@ -64,6 +64,8 @@ const r1=await pg.evaluate(()=>T.store.rust);ok(r1>140,'win pays rust: '+r1);
 await pg.screenshot({path:'n_win.png'});
 // game over path
 await pg.click('[data-act=start]');await pg.click('[data-act=wearer]');await pg.waitForTimeout(300);
+// rooms only: these checks need the next wearer to come at once, without the loose armour's few seconds (t37 covers those)
+await pg.evaluate(()=>{T.g.wild={room:1}});
 for(let i=0;i<14&&!(await pg.evaluate(()=>T.g.mode==='over'));i++){await pg.evaluate(()=>{if(T.p.w)T.p.hp=-1});await pg.waitForTimeout(2600);const w=await pg.$('[data-act=wearer]');if(w)await w.click()}
 ok(await pg.evaluate(()=>T.g.mode==='over'),'game over reached');
 await pg.screenshot({path:'n_over.png'});

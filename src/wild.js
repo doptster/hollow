@@ -1,24 +1,26 @@
-// Rooms that fight back, which every run has, and two trials that are off unless chosen in the test-panel build:
-//   room   powder kegs, spikes, pits and pillars, and monsters that fly when you hit them. ({room:0} turns it off, for tests and comparisons.)
-//   beast  Wear the monsters: the armour leaps off its wearer onto a monster and wears that for a few seconds.
+// Two things every run has, and a trial that is off unless chosen in the test-panel build ({room:0} turns all of it off, for tests and comparisons):
+//   room   powder kegs, spikes, pits and pillars, and monsters that fly when you hit them.
+//   beast  Wear the monsters: the armour leaps off its wearer onto a monster and wears that for a few seconds. The wearer waits, and can be attacked.
 //   ride   Moving Day: the phone is held sideways and the dungeon is a wagon train without walls.
 // The rules live here; pictures are in r3d/wild3d.js (3D) and wild2d.js (2D).
-import {sfx} from './audio.js';
+import {buzz,sfx} from './audio.js';
 import {dashTo,isB} from './data.js';
-import {I,burst,dmg,g,handOver,hit,hurt,joy,keys,kill,maxHp,melee,p,pshot,say,txt,voice} from './game.js';
+import {I,bury,burst,dmg,g,handOver,hit,hurt,joy,keys,kill,maxHp,melee,p,pshot,say,txt,voice} from './game.js';
 import {X0,X1,Y0,Y1,angd,clamp,pick,rnd,shuffle} from './state.js';
 import {mend,ownReset} from './own.js';
 import {renderSide} from './ui.js';
 
 export const WILD={
  room:{n:'Rooms that fight back',s:'Rooms',d:'Knock monsters into pits and walls. Run into a keg to kick it'},
- beast:{n:'Wear the monsters',s:'Monsters',d:'New green button: leap off your wearer and wear a monster'},
+ beast:{n:'Wear the monsters',s:'Monsters',d:'New green button: wear a monster, but your wearer can be attacked meanwhile'},
  ride:{n:'Moving Day (sideways)',s:'Sideways',d:'Hold the phone sideways. Knock monsters off the train'}};
-export const ROOMS_ON={room:1};
+export const EVERY={room:1,beast:1};
 export const wild=k=>!!(g&&g.wild&&g.wild[k]);
+// a first run ever starts with just the basics: monsters can be worn from its second floor on
+export const beast=()=>wild('beast')&&!(g.fresh&&g.floor===0);
 // every number a player could feel
 export const RX={push:1.6,kick:340,fuse:1.15,kegR:78,kegD:5,kegB:.5,slam:200,slamD:.8,fall:105,bowl:190,bowlD:.5,pillarHp:3,pillarL:150,pillarD:6,spikeUp:.9,spikeCyc:3.6,spikeD:2,spikeYou:9,kegs:6,crackT:1.5,more:.4,moreRide:.35,pillarB:1,stunB:1,bossKegs:3,heart:.05,ult:1};
-export const BX={time:6.5,dead:7,max:10,kill:.25,cd:20,hp:.75,first:3,hop:.34,reach:230,burstR:95,burst:2.6,burstK:.25,loose:3.4,auto:1.1};
+export const BX={time:6.5,dead:7,max:10,kill:.25,cd:20,hp:.75,first:3,hop:.34,reach:230,burstR:95,burst:2.6,burstK:.25,loose:3.4,auto:1.1,lure:1,homeD:.85,homeInv:.6};
 export const VX={every:[7,10],signT:1.7,signV:540,gap:46,signD:3,signYou:13,bumpT:1.2,bump:520};
 const live=e=>!e.dead&&!e.under,room=()=>wild('room')||wild('ride');
 
@@ -85,7 +87,7 @@ function crush(o){o.k='rubble';o.t=0;const L=RX.pillarL,c=Math.cos(o.a),s=Math.s
 export function wildMelee(ang,range,arc){for(const o of g.props)if(!o.dead&&solid(o)){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<range+o.r&&angd(Math.atan2(o.y-p.y,o.x-p.x),ang)<Math.max(arc,.6))struck(o,Math.atan2(o.y-p.y,o.x-p.x))}}
 export function wildBoom(x,y,r){for(const o of g.props)if(!o.dead&&solid(o)&&Math.hypot(o.x-x,o.y-y)<r*.8+o.r)struck(o,Math.atan2(o.y-y,o.x-x))}
 // a walking monster goes around what is in its way, the short way if there is one, and keeps to the side it chose
-function around(e,o,n,dt){if(!shove(e,o,n))return false;const dx=(e.x-o.x)/n,dy=(e.y-o.y)/n,c=dx*(p.y-e.y)-dy*(p.x-e.x);if(!(g.t<(e.goT||0)))e.go=Math.abs(c)>14?Math.sign(c):Math.random()<.5?1:-1;e.goT=g.t+.7;const v=Math.max(60,e.spd*66)*dt;e.x=clamp(e.x-dy*e.go*v,X0+e.r,X1-e.r);e.y=clamp(e.y+dx*e.go*v,Y0+8,Y1-8);
+function around(e,o,n,dt){if(!shove(e,o,n))return false;const dx=(e.x-o.x)/n,dy=(e.y-o.y)/n,to=prey(e)||p,c=dx*(to.y-e.y)-dy*(to.x-e.x);if(!(g.t<(e.goT||0)))e.go=Math.abs(c)>14?Math.sign(c):Math.random()<.5?1:-1;e.goT=g.t+.7;const v=Math.max(60,e.spd*66)*dt;e.x=clamp(e.x-dy*e.go*v,X0+e.r,X1-e.r);e.y=clamp(e.y+dx*e.go*v,Y0+8,Y1-8);
  if(e.x<=X0+e.r||e.x>=X1-e.r||e.y<=Y0+8||e.y>=Y1-8)e.go*=-1;return true}
 const solid=o=>o.k==='keg'||o.k==='crate'||o.k==='pillar';
 const kv=e=>Math.hypot(e.kx,e.ky);
@@ -155,8 +157,8 @@ export const BEASTS={
 const wearable=e=>live(e)&&!isB(e)&&!!BEASTS[e.type];
 export const target=(r=BX.reach)=>{let b=null,bd=r;for(const e of g.en)if(wearable(e)){const d=Math.hypot(e.x-p.x,e.y-p.y)-(e.type==='slime'?0:14);if(d<bd){bd=d;b=e}}return b};
 // The button: leap onto the nearest monster, or, while wearing one, pop it early
-export function leap(){if(!wild('beast')||g.mode!=='play'||!p.w||p.hop)return false;if(p.beast)return burstOut();if(p.leap>0)return false;const e=target();if(!e){txt(p.x,p.y-40,'nobody near','#cbb9da');return false}
- g.home={w:p.w,x:p.x,y:p.y,st:{...p},t:0};p.hop={e,x:p.x,y:p.y,t:0};p.inv=Math.max(p.inv,BX.hop+.3);sfx('swing');burst(p.x,p.y,'#5fe3c0',18,150);say(pick(['Hey! Where are you going?','I\'m in my UNDERWEAR here!','Rude!','Please come back.','Take your time. I\'ll be here. Naked.']),()=>({x:g.home?g.home.x:p.x,y:g.home?g.home.y:p.y}));return true}
+export function leap(){if(!beast()||g.mode!=='play'||!p.w||p.hop)return false;if(p.beast)return burstOut();if(p.leap>0)return false;const e=target();if(!e){txt(p.x,p.y-40,'nobody near','#cbb9da');return false}
+ g.home={w:p.w,x:p.x,y:p.y,st:{...p},t:0,max:maxHp(),inv:.8,hit:0};p.hop={e,x:p.x,y:p.y,t:0};p.inv=Math.max(p.inv,BX.hop+.3);sfx('swing');burst(p.x,p.y,'#5fe3c0',18,150);say(pick(['Hey! Where are you going?','I\'m in my UNDERWEAR here!','Rude!','Please come back.','Take your time. I\'ll be here. Naked.']),()=>({x:g.home?g.home.x:p.x,y:g.home?g.home.y:p.y}));return true}
 function hopping(dt){const h=p.hop;h.t+=dt/BX.hop;p.inv=Math.max(p.inv,.2);if(h.e.dead||h.e.under){const e=target(400);if(!e){p.hop=null;goHome(2);return}h.e=e}
  const k=Math.min(1,h.t);p.x=h.x+(h.e.x-h.x)*k;p.y=h.y+(h.e.y-h.y)*k;if(k>=1){const e=h.e;p.hop=null;possess(e)}}
 export function possess(e){const B=BEASTS[e.type];g.en=g.en.filter(o=>o!==e);e.gone=1;p.x=e.x;p.y=e.y;
@@ -194,10 +196,16 @@ export function burstOut(){const b=p.beast;if(!b)return false;const n=Math.min(1
  // no wearer to go back to: the next one comes, and if there is none but the room is clear, somebody saw it all
  p.w=null;if(!g.queue.length&&!g.en.length&&!g.spawnQ.length&&!g.under.length&&g.pool.length){g.queue.push(g.pool.shift());voice('Somebody was hiding in the cupboard. They saw everything.')}
  handOver();return true}
+// The wearer left behind has no armour on. Monsters that are closer to them than to you go for them, and they can die while you are out.
+export const prey=e=>{const h=g.home;return h&&!isB(e)&&Math.hypot(h.x-e.x,h.y-e.y)<Math.hypot(p.x-e.x,p.y-e.y)*BX.lure?h:null};
+export const homeLow=()=>!!g.home&&g.home.st.hp<g.home.max*.35;
+export function hurtHome(a,vx,vy){const h=g.home;if(!h||h.inv>0)return;a*=BX.homeD;h.inv=BX.homeInv;h.hit=.35;h.st.hp-=a;sfx('hurt');buzz(18);const l=Math.hypot(vx,vy)||1;h.x=clamp(h.x+vx/l*7,X0+12,X1-12);h.y=clamp(h.y+vy/l*7,Y0+14,Y1-12);burst(h.x,h.y,'#ef6a47',10,120);txt(h.x,h.y-30,'-'+Math.round(a),'#ff8a6b');
+ if(h.st.hp>0){const lo=homeLow();if(!h.cry||lo&&h.cry<2||!g.bub&&Math.random()<.3){h.cry=lo?2:1;say(pick(['Come BACK!','They found me!','Ow! Armour! NOW!','I have nothing on!']),()=>({x:h.x,y:h.y}))}return}
+ g.home=null;g.homeLost=(g.homeLost||0)+1;bury(h.w,h.x,h.y,h.st.pro);txt(h.x,h.y-46,h.w.n+' is gone','#ff8a6b')}
 function goHome(cd){const h=g.home;g.home=null;const fx=p.x,fy=p.y;for(const k of Object.keys(p))if(!(k in h.st))delete p[k];Object.assign(p,h.st);p.scd=p.scd.map(c=>c-h.t);p.beast=p.hop=null;p.x=h.x;p.y=h.y;p.kx=p.ky=0;p.dash=0;p.atk=.15;p.inv=1.3;p.hp=Math.min(maxHp(),p.hp);p.leap=cd;p.back={x:fx,y:fy,t:.3};
  for(const o of g.en)if(live(o)&&!isB(o)){const dx=o.x-p.x,dy=o.y-p.y,l=Math.hypot(dx,dy)||1;if(l<80){o.kx=dx/l*360;o.ky=dy/l*360}}burst(p.x,p.y,'#5fe3c0',20,170);if(Math.random()<.6)say(pick(['Oh good, you\'re back.','You smell of goblin.','Never do that again.','We will not speak of this.','Is that… slime?']));renderSide()}
 // A wearer has just died with monsters around: the armour is loose. Time nearly stops; steer it onto somebody.
-export function letLoose(){if(!wild('beast')||!g.en.some(wearable))return false;g.mode='loose';g.loose={t:0,idle:0,x:p.x,y:p.y};p.kx=p.ky=0;p.beast=p.hop=null;p.inv=9;g.banner={t:BX.loose,text:'Grab somebody!',sub:'Steer onto a monster to wear it.'};renderSide();return true}
+export function letLoose(){if(!beast()||!g.en.some(wearable))return false;g.mode='loose';g.loose={t:0,idle:0,x:p.x,y:p.y};p.kx=p.ky=0;p.beast=p.hop=null;p.inv=9;g.banner={t:BX.loose,text:'Grab somebody!',sub:'Steer onto a monster to wear it.'};renderSide();return true}
 export function updLoose(dt){const L=g.loose;L.t+=dt;const mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y,l=Math.hypot(mx,my);let vx=0,vy=0;
  if(l>.15){L.used=1;vx=mx/Math.max(1,l);vy=my/Math.max(1,l)}else if(!L.used&&(L.idle+=dt)>BX.auto){const e=target(900);if(e){const d=Math.hypot(e.x-p.x,e.y-p.y)||1;vx=(e.x-p.x)/d;vy=(e.y-p.y)/d}}
  p.x=clamp(p.x+vx*300*dt,X0+10,X1-10);p.y=clamp(p.y+vy*300*dt,Y0+12,Y1-10);L.mv=vx||vy?1:0;if(L.mv)p.face=Math.atan2(vy,vx);L.hop=(L.hop||0)+dt*(L.mv?9:4);
@@ -210,4 +218,4 @@ export function wildTick(dt){if(g.cheer&&(g.cheer.t-=dt)<=0)g.cheer=null;if(g.la
  for(const e of g.en)if(e.hopT>0)e.hopT-=dt;
  if(room()){props(dt);for(const e of g.en.slice())knocked(e,dt);giveWay()}
  if(g.ride)train(dt);
- if(wild('beast')){p.leap=Math.max(0,(p.leap||0)-(p.beast||p.hop?0:dt));if(g.home)g.home.t+=dt;if(I.wantLeap)leap();if(p.hop)hopping(dt);else if(p.beast)beastTick(dt)}I.wantLeap=false}
+ if(wild('beast')){p.leap=Math.max(0,(p.leap||0)-(p.beast||p.hop?0:dt));if(g.home){const h=g.home;h.t+=dt;h.inv-=dt;h.hit-=dt}if(I.wantLeap)leap();if(p.hop)hopping(dt);else if(p.beast)beastTick(dt)}I.wantLeap=false}

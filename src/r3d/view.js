@@ -1,7 +1,7 @@
 // The 3D view: reads the game state each frame and shows it as a real-time three.js scene. It never changes the game,
 // so a seeded run plays out the same in 2D and in 3D. HUD, damage numbers and speech bubbles stay on the 2D canvas on top.
 import { CL, EB, MODC, SKINS, WEARERS, isB } from '../data.js';
-import { bubble, crowdMark, crowded, drawHUD, drawPart2D, heroBars, HERO_BARS, monsterBars, modIcon, powerStage } from '../draw.js';
+import { bubble, crowdMark, crowded, drawHUD, drawPart2D, heroBars, homeBar, HERO_BARS, monsterBars, modIcon, powerStage } from '../draw.js';
 import { entPos, g, p } from '../game.js';
 import { gemCol } from '../gems.js';
 import { BX } from '../wild.js';
@@ -168,7 +168,7 @@ export class View {
   swing(x, z, N, cf, T) { const fx = this.fx; if (p.sw > 0 && !RM()) { const mir = N.side < 0 ? 1 : 0, u = 1 - p.sw, pr = 1.75 * (1 - p.sw * p.sw), a = min(1, p.sw * 2.4), R = p.swR * K * 1.2 * (1 + .06 * u), full = p.swA > 3, half = full ? PI : min(PI, p.swA * 1.3), d = mir ? 1 : -1; fx.add(SWING, x, .8, z, R * 1.06, R * 1.06, 0x1a0f26, a * .55, 1, -p.swAng, half, pr, d, 1); fx.add(SWING, x, .82, z, R, R, cf, a, 1, -p.swAng, half, pr, d, 1.6); fx.add(SWING, x, .84, z, R * .9, R * .9, 0xffffff, a * .6, 1, -p.swAng, half * .92, pr * .96, d, 1); const ta = p.swAng + (d > 0 ? 1 : -1) * half * (1 - 2 * min(1, pr)) * -1; if (pr < 1.05) { fx.add(STAR, x + cos(ta) * R * .86, .9, z + sin(ta) * R * .86, .42, .42, 0xffffff, a, 0, T * 8); } } }
   // ---------- Wear the monsters ----------
   // the wearer you left behind waits where you leapt off, without armour and not happy about it
-  waiting(T) { const h = g.home, r = this.heroRig(h.w), x = wx(h.x), z = wz(h.y), rm = RM(); r.show(true); this.suit(r, false); r.alpha = 1; r.U.uFlash.value = 0; const a = atan2(p.x - h.x, p.y - h.y); poseBite(r.P, h.w.cls, { T, ph: 0, mv: 0, u: -1, side: 1, cast: 0, jump: -1, dash: false, guard: true, hurt: 0, look: 0, land: .35, blink: (T * .5) % 1 < .06 }); this.place(r, x + (rm ? 0 : sin(T * 26) * .025), z, 0, a, HERO * .9); this.ground.add(SHADE, x, .02, z, .5, .4, 0, .42, 1); this.ground.add(RING, x, .03, z, .75, .75, 0x5fe3c0, .7, 1, T * .5, .07, .8); if (!rm) for (let i = 0; i < 3; i++) { const k = (T * 1.3 + i / 3) % 1; this.fx.add(DOT, x + (i - 1) * .4, 1.7 + k * .5, z, .05 * (1 - k), .08 * (1 - k), 0x9be7ff, 1); } }
+  waiting(T) { const h = g.home, r = this.heroRig(h.w), x = wx(h.x), z = wz(h.y), rm = RM(); r.show(true); this.suit(r, false); r.alpha = 1; r.U.uFlash.value = h.hit > 0 && !rm ? .7 : 0; const low = h.st.hp < h.max * .35, a = atan2(p.x - h.x, p.y - h.y); poseBite(r.P, h.w.cls, { T, ph: 0, mv: 0, u: -1, side: 1, cast: 0, jump: -1, dash: false, guard: true, hurt: max(0, h.hit) / .35, look: 0, land: .35, blink: (T * .5) % 1 < .06 }); this.place(r, x + (rm ? 0 : sin(T * 26) * .025), z, 0, a, HERO * .9); this.ground.add(SHADE, x, .02, z, .5, .4, 0, .42, 1); this.ground.add(RING, x, .03, z, .75, .75, low ? 0xff4a4a : 0x5fe3c0, .7, 1, T * .5, .07, .8); if (!rm) for (let i = 0; i < 3; i++) { const k = (T * 1.3 + i / 3) % 1; this.fx.add(DOT, x + (i - 1) * .4, 1.7 + k * .5, z, .05 * (1 - k), .08 * (1 - k), 0x9be7ff, 1); } }
   borrowed(x, z, T, dt, N, B) {
     const fx = this.fx, gr = this.ground, rm = RM(), b = p.beast, suit = this.heroRig(null); N.pop = 0; suit.show(true); this.suit(suit, true); suit.alpha = 1; suit.U.uFlash.value = 0; suit.U.uRim.value.set(.37, 1, .8, 1.6); this.hl.position.set(x, 1.7, z + .4); this.hl.intensity = 3; this.hl.color.set('#5fe3c0');
     if (!b) { const h = p.hop, L = g.loose; let y = 0, sp = 0; if (h) { const k = min(1, h.t); y = sin(k * PI) * 2.6; sp = k * TAU; for (let i = 1; i < 7; i++) { const u = max(0, k - i * .07); fx.add(GLOW, lerp(wx(h.x), x, u / max(.01, k)), .5 + sin(u * PI) * 2.6, lerp(wz(h.y), z, u / max(.01, k)), .7 - i * .08, .7 - i * .08, 0x5fe3c0, .5 - i * .06); } } else if (L) { y = abs(sin((L.hop || 0))) * (L.mv ? .8 : .25); gr.add(RING, x, .05, z, 1.1, 1.1, 0x5fe3c0, 1, 1, 0, .1, clamp(1 - L.t / BX.loose, 0, 1)); for (const e of g.en) if (!e.dead && !isB(e)) { const q = rm ? 0 : sin(T * 40 + e.x) * .05; gr.add(RING, wx(e.x), .05, wz(e.y), (e.r + 10) * K, (e.r + 10) * K, 0x5fe3c0, .6 + q, 1, 0, .1, 1); } this.dim = .3; }
@@ -349,6 +349,7 @@ export class View {
     if (g.bub) { const at = g.bub.at ? g.bub.at() : p, [x, y] = this.project(at.x, at.y + (g.bub.at ? 40 : 0), g.bub.at ? 2.7 : this.hh || 3); speak(x, y - 10 - (g.bub.at ? 0 : HERO_BARS), g.bub.text, false); }
     for (const e of g.en) if (e.say) { const A = this.act.get(e), [x, y] = this.project(e.x + (A?.ox || 0), e.y + (A?.oy || 0), SIZE[e.type][1]); speak(x, hp && abs(x - hp[0]) < 90 && y > top - 20 && y < hp[1] + 20 ? top - 7 - HERO_BARS : y - (isB(e) ? 42 : 13), e.say.text, false); }
     if (g.lasts) { const [x, y] = this.project(g.lasts.x, g.lasts.y, 1.6); speak(x, y, g.lasts.text, false); }
+    if (g.home) { const [x, y] = this.project(g.home.x, g.home.y, 2.6); homeBar(x, y - 8); }
     if (g.mode === 'play' && p.w) { const [x, y] = this.project(p.x, p.y, this.hh || 3); heroBars(x, y - 5); crowdMark(x, y - HERO_BARS - 5); }
     drawHUD();
   }

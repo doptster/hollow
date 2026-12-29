@@ -3,7 +3,8 @@ const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(e.stack.slice(0,300)));
 await pg.goto('file://'+(process.env.DT||process.cwd()+'/../dist-test')+'/index.html');await pg.waitForTimeout(200);
-const kill=`(c)=>{T.store.diff='normal';T.newRun();const g=T.g;g.en=[];g.spawnQ=['slime'];g.paused=true;const all=g.queue.concat(g.pool,[T.p.w]);const w=all.find(w=>w.cls===c);g.queue=[w].concat(g.queue.filter(x=>x!==w));T.p.hp=-1;for(let i=0;i<100;i++)T.update(.017);return w.n}`;
+// rooms only: these checks need the next wearer to come at once, without the loose armour's few seconds (t37 covers those)
+const kill=`(c)=>{T.store.wild={room:1};T.store.diff='normal';T.newRun();const g=T.g;g.en=[];g.spawnQ=['slime'];g.paused=true;const all=g.queue.concat(g.pool,[T.p.w]);const w=all.find(w=>w.cls===c);g.queue=[w].concat(g.queue.filter(x=>x!==w));T.p.hp=-1;for(let i=0;i<100;i++)T.update(.017);return w.n}`;
 const cls=['crusader','mage','necro','assassin','ranger','bard','berserker','goose','cleric'];const res={};
 for(const c of cls)res[c]=await pg.evaluate(([src,c])=>{const n=eval(src)(c);const g=T.g,E=g.tr&&g.tr.ent;if(!E)return'no entrance';const k=E.k,fx0=Object.keys(E.fx).length;let i=0;while(g.mode==='transfer'&&i++<300){T.update(.017);if(g.tr&&g.tr.ent)var fx=Object.keys(g.tr.ent.fx).length}return g.mode==='play'&&!g.tr&&T.p.w&&T.p.w.n===n&&k===c&&fx>fx0?'ok':`${g.mode} ${k} fx=${fx}`},[kill,c]);
 console.log(JSON.stringify(res));

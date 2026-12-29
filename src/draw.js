@@ -337,7 +337,7 @@ export function draw(){ctx.setTransform(S,0,0,S,0,0);if(!g)return;ctx.save();if(
   else if(q.poof){const k=q.t/q.life;ctx.globalAlpha=a*.7;for(let i=0;i<6;i++){const an=i/6*Math.PI*2+q.rot,d=q.r*(.3+k*1.1);circ(q.x+Math.cos(an)*d,q.y-2+Math.sin(an)*d*.6,q.r*(.55-.25*k),q.c)}}
   else circ(q.x,q.y,q.r,q.c)}ctx.globalAlpha=1;
  if(g.bub){const at=g.bub.at?g.bub.at():{x:p.x,y:p.y-30-HERO_BARS};bubble(at.x,at.y,g.bub.text,false)}
- if(p.w&&g.mode==='play')heroBars(p.x,p.y-26);if(g.abub)bubble(p.x,p.y-(g.bub&&!g.bub.at?54:30)-HERO_BARS,g.abub.text,true);
+ if(g.home)homeBar(g.home.x,g.home.y-38);if(p.w&&g.mode==='play')heroBars(p.x,p.y-26);if(g.abub)bubble(p.x,p.y-(g.bub&&!g.bub.at?54:30)-HERO_BARS,g.abub.text,true);
  ctx.restore();drawHUD()}
 // The HUD: flash, corruption edge, bars, banner, joystick. Shared by the 2D and the 3D view.
 // Tips at the top of the room step back while the wearer is behind them, and a marker finds the wearer in a crowd
@@ -363,6 +363,8 @@ export function heroBars(x,y){const w=54,hp=clamp(p.hp/maxHp(),0,1),full=g.ult>=
  ctx.textAlign='center';ctx.font='800 9px Nunito, sans-serif';ctx.lineJoin='round';ctx.lineWidth=2.4;ctx.strokeStyle='rgba(16,9,20,.85)';const t=String(Math.ceil(Math.max(0,p.hp)));ctx.strokeText(t,X+w/2,y+7.6);ctx.fillStyle='#fff';ctx.fillText(t,X+w/2,y+7.6);
  // level: the ring fills with soul wisps
  if(!FEAT.perks){ctx.textAlign='left';return}const cx=X-9,cy=y+6.8;circ(cx,cy,9,'rgba(16,9,20,.95)');ctx.lineWidth=2;ctx.strokeStyle='#33424f';ctx.beginPath();ctx.arc(cx,cy,7.3,0,7);ctx.stroke();ctx.strokeStyle='#9be7ff';ctx.beginPath();ctx.arc(cx,cy,7.3,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(g.soul/soulNeed(g.soulLv),0,1));ctx.stroke();ctx.fillStyle='#e8fbff';ctx.fillText(g.soulLv+1,cx,cy+3.2);ctx.textAlign='left'}
+// the wearer left behind: how long they can still wait
+export function homeBar(x,y){const h=g.home,w=50,k=clamp(h.st.hp/h.max,0,1),X=clamp(x,w/2+6,W-w/2-6)-w/2,low=k<.35,blink=low&&!RM()&&Math.sin(g.t*14)<0;y=Math.max(y,32);rr(X-1.5,y-1.5,w+3,11,4,h.hit>0?'#ffffff':'rgba(16,9,20,.9)');bar(X,y,w,8,k,blink?'#ffd0c4':low?'#ff4a4a':'#ff9f43')}
 let markA=0;export function crowdMark(x,y){markA+=((crowded()>2&&!g.bub&&!g.abub?1:0)-markA)*.2;if(markA<.05)return;const b=RM()?0:Math.sin(g.t*7)*2;ctx.save();ctx.globalAlpha=markA;ctx.translate(x,y+b);ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(8,-7);ctx.lineTo(0,4);ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#140e19';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#5fe3c0';ctx.fill();ctx.strokeStyle='#eafff8';ctx.lineWidth=1.4;ctx.stroke();ctx.restore()}
 // the trials: what the room just did, in big letters
 function cheer(){const c=g.cheer,k=1-c.t/1.3,s=RM()?1:1+.5*Math.max(0,1-k*6);ctx.save();ctx.globalAlpha=Math.min(1,c.t*3);ctx.translate(W/2,side?64:Y0+70);ctx.scale(s,s);if(!RM())ctx.rotate(-.05);ctx.textAlign='center';ctx.lineJoin='round';ctx.font='700 32px Pixelify Sans, monospace';ctx.lineWidth=7;ctx.strokeStyle='#140e19';ctx.strokeText(c.text,0,0);ctx.fillStyle='#ffd23d';ctx.fillText(c.text,0,0);ctx.font='800 14px Nunito, sans-serif';ctx.lineWidth=4;const t=g.props.length||g.ride?`${c.n} in a row, all by the room`:`${c.n} in a row`;ctx.strokeText(t,0,19);ctx.fillStyle='#fff';ctx.fillText(t,0,19);ctx.restore()}

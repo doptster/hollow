@@ -48,6 +48,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 ## Features
 
 - **Rooms that fight back:** walk into a powder keg to kick it, break a pillar and it falls on whoever is behind it, and knock monsters into pits, spikes, walls and each other. Several kills in a row by the room are called out and pay coins. Once per floor the ground gives way under the crowd. Each floor has its own layout, and boss rooms have pillars and kegs too.
+- **Wear the monsters:** the green button (<kbd>G</kbd> or <kbd>4</kbd>) leaps off your wearer and onto the nearest monster for a few seconds. Each of the eight bodies has its own attack and trick, and goes off with a bang. The catch: your wearer waits without armour, monsters that are closer to them than to you attack them, and they can die while you are out. Press the button again to hurry back. When a wearer dies, the empty armour can grab a monster before the next one arrives.
 - **Class skills:** every class has three skills on cooldowns of 4 to 12 seconds (E, R and F, or the round buttons). Crusader: Shield Bash, Bulwark, Shield Toss. Assassin: Fan of Knives, Smoke Bomb, Backstab. Mage: Frost Nova, Blink, Spell Orb. Necromancer: Bone Spear, Soul Drain, Open Grave. Ranger: Explosive Arrow, Leap Back, Pumpkin Patch. Bard: Power Chord, Lullaby, Big Drum. Berserker: Leap Slam, War Cry, Dinner Time. Goose: Honk, Goose Rush, Angry Egg. Cleric: Holy Nova, Mend, Falling Bell. The ultimate locks for 25 seconds after use, so it's always the slowest.
 - **Portrait, mobile-game layout:** a 9:16 arena that fills a phone screen, with the side panel stacked below it. On desktop the panel sits beside it.
 
@@ -153,14 +154,13 @@ The Goose used to be the weakest wearer by far; how her down and snacks were tun
 
 Progress is saved in your browser's localStorage.
 
-## Trials (only in the test-panel build)
+## Trial (only in the test-panel build)
 
-Two experiments that can be switched on in the title screen of `npx vite build --mode tester`. The normal game has no buttons for them and never uses them. Rules and numbers: `src/wild.js`; pictures: `src/r3d/wild3d.js`.
+An experiment that can be switched on in the title screen of `npx vite build --mode tester`. The normal game has no button for it and never uses it. Rules and numbers: `src/wild.js`; pictures: `src/r3d/wild3d.js`.
 
-- **Wear the monsters:** a new button (<kbd>G</kbd> or <kbd>4</kbd>) leaps off your wearer and onto the nearest monster for a few seconds. Each of the eight bodies has its own attack and trick. When a wearer dies, the empty armour can grab a monster before the next one arrives.
 - **Moving Day:** the phone is held sideways and the dungeon is a wagon train without walls. Knock monsters overboard, duck the low signs, hold on for the bumps.
 
-The bot finds both easier than the normal game, so they need balancing before they could join it.
+The bot finds it easier than the normal game, so it needs balancing before it could join.
 
 ## Play
 

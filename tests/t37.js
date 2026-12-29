@@ -1,5 +1,5 @@
-// Rooms that fight back, which every run has (the other skill suites use {room:0}, an empty room), and the two trials from
-// src/wild.js: wearing monsters and the sideways wagon run, which the public game never starts.
+// Rooms that fight back, which every run has (the other skill suites use {room:0}, an empty room), wearing the monsters, which
+// every run has too, and the sideways wagon run, a trial that the public game never starts.
 const {chromium}=require('playwright');const path=require('path');const url='file://'+path.join(__dirname,'../dist-test/index.html');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -13,7 +13,7 @@ const open=async(q='',vp={width:360,height:740},touch=false)=>{const c=await b.n
 await Promise.all([(async()=>{const pg=await open();
 const off=await pg.evaluate(()=>{T.store.wild={room:0};T.newRun();T.g.mode='play';T.p.w={...T.WALL[0]};T.startFloor();return{w:!!T.g.wild,n:T.g.props.length,r:!!T.g.ride,btn:document.querySelector('#tL').hidden,pick:!!document.querySelector('.wild')}});
 ok(!off.w&&!off.n&&!off.r&&off.btn&&!off.pick,'the rooms can be switched off for a comparison, and there is no leap button and no picker');
-const day=await pg.evaluate(()=>{const o={};T.store.wild=null;T.newRun();T.startFloor();o.on=T.g.wild.room&&T.g.props.length>4&&!T.g.wild.beast&&!T.g.wild.ride;return o});ok(day.on,'a normal run has furniture and neither trial');
+const day=await pg.evaluate(()=>{const o={};T.store.wild=null;T.newRun();T.startFloor();o.on=T.g.wild.room&&T.g.props.length>4&&!!T.g.wild.beast&&!T.g.wild.ride;o.btn=T.WILD.beast();T.g.fresh=true;o.f1=T.WILD.beast();T.g.floor=1;o.f2=T.WILD.beast();return o});ok(day.on&&day.btn,'a normal run has furniture and monsters to wear, and is not a wagon ride');ok(!day.f1&&day.f2,'the very first run has no leap button until its second floor');
 const r=await pg.evaluate(()=>{const o={};let s=scene({room:1},[{k:'pit',x:180,y:300}],[mk(180,340,{ky:-420}),mk(60,340)]);run(30);o.fell=s.g.en.length===1&&s.g.roomK===1;
  s=scene({room:1},[{k:'pit',x:180,y:300}],[mk(180,336)]);run(40);o.walks=s.g.en.length===1;
  s=scene({room:1},[],[mk(330,300,{kx:500})]);const h=s.g.en[0].hp;run(10);o.slam=s.g.en[0].hp<h&&s.g.en[0].stun>0;
@@ -32,11 +32,18 @@ ok(r.fell,'a monster knocked at a pit falls in and counts as a kill by the room'
 ok(r.pillar,'a pillar falls after three hits, along the hit, onto what stands there');ok(r.spikes,'spikes hurt monsters that stand on them');ok(r.cheer==='TRIPLE!',`three room kills in a row are called out (${r.cheer})`);ok(r.boss,'a boss does not fall into a pit');
 })(),(async()=>{const pg=await open();
 const w=await pg.evaluate(()=>{const o={};const s=scene({beast:1},[],[mk(180,420,{type:'beetle'}),mk(40,100)]);const{g,p}=s,me=p.w,hp0=p.hp=50;run(1);p.leap=0;T.WILD.leap();o.hop=!!p.hop;run(40);o.worn=p.beast&&p.beast.type;o.home=g.home&&g.home.w===me;o.en=g.en.length;
- p.scd[0]=0;const x=p.y;T.skill(0);run(20);o.trick=Math.abs(p.y-x)>20||p.scd[0]>0;run(60*12);o.back=p.w===me&&!p.beast&&!g.home;o.hp=Math.abs(p.hp-hp0)<30;o.cd=p.leap>0;return o});
+ p.scd[0]=0;const x=p.y;T.skill(0);run(20);o.trick=Math.abs(p.y-x)>20||p.scd[0]>0;run(60*12);o.back=p.w===me&&!p.beast&&!g.home;o.hp=Math.abs(p.hp-hp0)<30&&p.hp>0;o.cd=p.leap>0;return o});
 const bt=await pg.evaluate(async()=>{scene({beast:1},[],[mk(180,300)]);await new Promise(r=>setTimeout(r,400));return!document.querySelector('#tL').hidden});
 ok(bt&&w.hop&&w.worn==='beetle'&&w.en===1,'the leap button puts the armour on the nearest monster');ok(w.home,'the wearer waits where you left them');ok(w.trick,'the borrowed body has its own trick');ok(w.back&&w.hp&&w.cd,'time runs out: back on the same wearer with the same health, and the leap has to recharge');
 const l=await pg.evaluate(()=>{const o={};const s=scene({beast:1},[],[mk(180,420,{type:'skel'}),mk(40,100)]);const lost=T.g.lost.length;T.p.inv=0;T.p.hp=0;run(1);T.p.hp=Math.min(T.p.hp,0);run(3);o.mode=T.g.mode;run(200);o.worn=T.p.beast&&T.p.beast.type;run(60*20);o.end=T.g.mode;o.lost=T.g.lost.length-lost;return o});
 ok(l.worn==='skel',`when a wearer dies the loose armour grabs a monster (${l.mode}, ${l.worn})`);ok(l.end!=='loose'&&l.lost===1,`and then the next wearer comes (${l.end})`);
+const hm=await pg.evaluate(()=>{const o={};const go=(hp,en)=>{const s=scene({beast:1},[],[mk(180,330,{type:'bat'})]);s.p.hp=hp;s.p.leap=0;T.WILD.leap();run(10);s.g.en.push(...en);run(14);s.g.home.inv=0;s.me=s.g.home&&s.g.home.w;return s};
+ let s=go(100,[mk(180,560,{spd:2,dmg:20,type:'skel'}),mk(60,90,{spd:0})]);T.p.x=300;T.p.y=90;run(150,()=>{T.p.inv=1;T.p.x=300;T.p.y=90});o.hit=T.g.home&&T.g.home.st.hp;o.max=T.g.home&&T.g.home.max;T.WILD.leap();run(1);o.back=T.p.hp;o.same=T.p.w===s.me;
+ s=go(100,[mk(300,130,{spd:0,dmg:20,type:'skel'})]);run(90,()=>{T.p.inv=1});o.far=T.g.home&&T.g.home.st.hp;
+ s=go(100,[mk(60,90,{spd:0})]);s.g.shots=[{x:s.g.home.x-40,y:s.g.home.y,vx:200,vy:0,kind:'arrow',d:20,fr:false}];run(60);o.shot=T.g.home&&T.g.home.st.hp;
+ s=go(5,[mk(180,560,{spd:2,dmg:20,type:'skel'}),mk(60,90,{spd:0})]);const n=T.g.lost.length;run(150,()=>{T.p.inv=1;T.p.x=300;T.p.y=90});o.dead=!T.g.home&&T.g.lost.length===n+1&&T.g.lost[n]===s.me;o.still=!!T.p.beast;T.g.en.forEach(e=>e.dmg=0);T.g.queue=[{...T.WALL.find(w=>w.cls==='mage')}];T.WILD.burstOut();run(400);o.next=T.p.w&&T.p.w.cls;o.mode=T.g.mode;o.lost=T.g.lost.length-n;s=scene({beast:1},[],[mk(180,420),mk(40,100)]);s.g.queue=[];s.g.pool=[];s.p.hp=0;run(600);if(T.p.beast)T.WILD.burstOut();run(400);o.over=T.g.mode;return o});
+ok(hm.hit>0&&hm.hit<100,`monsters attack the wearer who was left behind (${Math.round(hm.hit)} of 100 HP left)`);ok(hm.same&&Math.abs(hm.back-hm.hit)<1,'and going back means going back to that health');ok(hm.far===100,'a monster that is closer to you leaves them alone');ok(hm.shot<100,'shots hit them too');
+ok(hm.dead&&hm.still,'they can die while you are out, and you stay in the borrowed body');ok(hm.next==='mage'&&hm.lost===1,`then the next wearer picks the armour up (${hm.mode})`);ok(hm.over==='over',`with nobody left the run ends (${hm.over})`);
 const all=await pg.evaluate(()=>Object.keys(T.WILD.BEASTS).map(k=>{const s=scene({beast:1},[],[mk(180,420,{type:k}),mk(200,380,{hp:4000,max:4000}),mk(150,380,{hp:4000,max:4000}),mk(180,330,{hp:4000,max:4000})]);s.p.leap=0;s.p.atk=0;T.WILD.leap();for(let i=0;i<300;i++){if(i===60)s.g.en.forEach((e,j)=>{e.x=s.p.x+(j-1)*22;e.y=s.p.y-30;e.kx=e.ky=0});T.update(1/60)}const q=s.p.beast&&s.p.beast.type;return[k,q,s.g.en.reduce((a,e)=>a+e.max-e.hp,0)>0||s.g.en.length<3]}));
 ok(all.length===8&&all.every(x=>x[1]===x[0]&&x[2]),`all eight bodies can be worn and hurt monsters (${all.filter(x=>!x[2]||x[1]!==x[0]).join(' ')||'8 of 8'})`);
 })(),(async()=>{const pg=await open('',{width:844,height:390},true);

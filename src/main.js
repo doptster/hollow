@@ -13,7 +13,7 @@ import {skillsOf} from './swap.js';
 import {blank,g,p,update} from './game.js';
 import {installHooks} from './hooks.js';
 import {tA} from './input.js';
-import {BEASTS,BX} from './wild.js';
+import {BEASTS,BX,beast,homeLow} from './wild.js';
 import {installTester} from './tester.js';
 import {registerSW} from './pwa.js';
 import {$,H,S,W,cv,fit,side,store,view} from './state.js';
@@ -43,8 +43,8 @@ let last=performance.now();
 const btnTxt={};
 function setB(el,h){if(btnTxt[el.id]!==h){btnTxt[el.id]=h;el.innerHTML=h}}
 // Wear the monsters: the leap button fills up while you wait and drains while you are inside one; a borrowed body has one trick
-function leapBtn(){const el=$('#tL'),on=!!(g.wild&&g.wild.beast);if(el.hidden===on)el.hidden=!on;$('.tbtns').classList.toggle('leap',on);if(!on)return;const b=p.beast,ready=!b&&!(p.leap>0)&&!p.hop,pc=b?Math.max(0,b.t/b.max*100):Math.min(100,Math.ceil((p.leap||0)/BX.cd*50)*2),bg=b?`conic-gradient(#5fe3c0 ${Math.round(pc)}%, #22303a 0)`:pc>0?`conic-gradient(rgba(15,10,19,.82) ${pc}%, #5fe3c055 0)`:'#5fe3c0';if(el.bg!==bg){el.bg=bg;el.style.background=bg}el.classList.toggle('cool',!ready&&!b);el.classList.toggle('in',!!b);el.classList.toggle('ready',ready);
- setB(el,icon(b?'pop':'leap')+(b?`<i class="cd">${Math.ceil(b.t)}</i>`:pc>0?`<i class="cd">${Math.ceil(p.leap)}</i>`:'<i class="k">G</i>'));const n=b?'Pop: leave this body with a bang':'Leap onto a monster and wear it';if(el.title!==n){el.title=n;el.setAttribute('aria-label',n)}}
+function leapBtn(){const el=$('#tL'),on=!!g&&beast();if(el.hidden===on)el.hidden=!on;$('.tbtns').classList.toggle('leap',on);if(!on)return;const b=p.beast,ready=!b&&!(p.leap>0)&&!p.hop,pc=b?Math.max(0,b.t/b.max*100):Math.min(100,Math.ceil((p.leap||0)/BX.cd*50)*2),sos=b&&homeLow(),bg=b?`conic-gradient(${sos?'#ff5a4a':'#5fe3c0'} ${Math.round(pc)}%, #22303a 0)`:pc>0?`conic-gradient(rgba(15,10,19,.82) ${pc}%, #5fe3c055 0)`:'#5fe3c0';if(el.bg!==bg){el.bg=bg;el.style.background=bg}el.classList.toggle('cool',!ready&&!b);el.classList.toggle('in',!!b);el.classList.toggle('ready',ready);
+ setB(el,icon(b?'pop':'leap')+(b?`<i class="cd">${Math.ceil(b.t)}</i>`:pc>0?`<i class="cd">${Math.ceil(p.leap)}</i>`:'<i class="k">G</i>'));const n=b?'Go back to your wearer with a bang':'Leap onto a monster and wear it';if(el.title!==n){el.title=n;el.setAttribute('aria-label',n)}}
 function beastBtn(){const B=BEASTS[p.w.beast].t,el=$('#tS1'),c=Math.max(0,p.scd[0]),pc=Math.min(100,Math.ceil(c/B.cd*50)*2),bg=c>0?`conic-gradient(rgba(15,10,19,.82) ${pc}%, #5fe3c055 0)`:'#5fe3c0';if(el.bg!==bg){el.bg=bg;el.style.background=bg;el.style.boxShadow=c>0?'':'0 0 12px #5fe3c099'}el.classList.toggle('cool',c>0);setB(el,icon(B.n)+(c>0?`<i class="cd">${Math.ceil(c)}</i>`:'<i class="k">E</i>'));if(el.title!==B.n){el.title=B.n;el.setAttribute('aria-label',`${B.n}: ${B.d}`)}}
 // the buttons step back while the wearer fights underneath them
 function underBtns(){const[x,y]=view.at?view.at(p.x,p.y):[p.x,p.y];return x>W-(side?250:SK[p.w.cls].length>2?176:160)&&y>H-(side?160:172)}

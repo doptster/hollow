@@ -6,7 +6,7 @@ import {equip,g,p,I,joy} from './game.js';
 import {SHELF,SK,POWER_TIERS,WEARERS} from './data.js';
 import {skAt} from './swap.js';
 import {W,ov,side} from './state.js';
-import {target} from './wild.js';
+import {beast,homeLow,target} from './wild.js';
 
 const CLASSES=['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric'];
 // [name, low, high, baseline, plain-English meaning]
@@ -41,7 +41,9 @@ export const encode=P=>SPEC.map(([n,lo,hi])=>logit(Math.min(.999,Math.max(.001,(
 
 // One frame of fighting: sets the joystick and skill/ultimate flags. Returns what it did, for the demo's captions.
 // view: what the bot can see (live state by default; humanStep passes a delayed snapshot). apply=false returns intent only.
-function wildSteer(out,EN,nd,go,apply){if(g.wild.beast&&!p.beast&&!p.hop&&!(p.leap>0)&&(EN.length>5||p.hp<p.w.hp*.4)&&target()){out.leap=true;if(apply)I.wantLeap=true}
+function wildSteer(out,EN,nd,go,apply){if(beast()&&!p.beast&&!p.hop&&!(p.leap>0)&&(EN.length>5||p.hp<p.w.hp*.4)&&target()){out.leap=true;if(apply)I.wantLeap=true}
+ // come back when the wearer left behind is in trouble
+ if(p.beast&&g.home&&homeLow()&&EN.some(e=>Math.hypot(e.x-g.home.x,e.y-g.home.y)<70)){out.leap=true;if(apply)I.wantLeap=true}
  for(const o of g.props){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if((o.k==='pit'||o.k==='spikes')&&d<o.r+26)go(dx/d*90,dy/d*90)}
  const E=g.ride&&g.ride.ev;if(E&&E.k==='sign'&&(E.t<1.2||E.x>p.x-30)&&E.x>p.x-40)go(0,(E.gap-p.y)*9)}
 export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false,sk:[false,false,false]};if(!g||g.mode!=='play'||!p.w)return out;
