@@ -20,6 +20,10 @@ const MODELS = {
   chunk: () => G(P => { P(cyl(.44, .46, .5, 10), 0x9a94ae, 0, .3, 0, { t: .018 }, PI / 2 - .2); P(new THREE.DodecahedronGeometry(.24), 0xaaa4be, .5, .16, .2, { t: .014 }); P(new THREE.DodecahedronGeometry(.17), 0x8b85a0, -.46, .12, -.22, { t: .014 }); }),
   plate: () => G(P => { P(box(1.9, .05, 1.9), 0x4a4458, 0, .02, 0, { t: .02 }); P(box(1.66, .05, 1.66), 0x322c3e, 0, .035, 0, { t: 0 }); }),
   teeth: () => G(P => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) P(cone(.15, .95, 7), 0xd6dfea, (i - 1) * .56, .47, (j - 1) * .56, { t: .016 }); }),
+  // boss attacks
+  stamp: () => G(P => { P(cyl(1, 1, .34, 26), 0xc4384a, 0, .17, 0); P(cyl(1.06, 1.06, .36, 26), 0x7a4a2c, 0, .52, 0); P(cyl(.24, .34, 1.1, 14), 0x9a6238, 0, 1.2, 0); P(Sph(.42, 16, 12), 0xb0743f, 0, 1.95, 0); }),
+  penny: () => G(P => { P(cyl(1, 1, .3, 24), 0xf2c14e, 0, .15, 0); P(cyl(.76, .76, .34, 24), 0xffdf7a, 0, .15, 0, { t: 0 }); P(box(.2, .37, .72), 0xc9912a, 0, .15, 0, { t: 0 }); }),
+  tongue: () => G(P => { P(box(.34, .1, 1), 0xe86a8a, 0, 0, .5, { t: .012 }); P(Sph(.24, 12, 9), 0xf08aa4, 0, 0, 1, { t: .012 }).scale.set(1, .4, .5); }),
   // Moving Day
   plank: () => G(P => { P(box(.34, .34, .62), 0xd9a441, 0, 0, 0, { t: .02 }); P(box(.36, .36, .2), 0x2a2030, 0, 0, 0, { t: 0 }); }),
   post: () => G(P => { P(cyl(.17, .2, 5, 9), 0x6b4a34, 0, 0, 0); }),
@@ -56,6 +60,8 @@ export class Wild3D {
   thing(k) { let t = this.things[k]; if (!t) { t = this.things[k] = new Things(MODELS[k](), CAP[k] || 24); this.v.scene.add(t.group); t.begin(); } return t; }
   begin() { for (const k in this.things) this.things[k].begin(); this.np = 0; }
   end() { for (const k in this.things) this.things[k].end(); for (let i = this.np; i < this.pits.length; i++) this.pits[i].group.visible = false; if (!g.ride && this.sign) this.sign.visible = false; }
+  // falling stamps and coins, a tongue as long as it needs to be
+  boss(k, x, y, z, s, ry = 0, rx = 0, len = s) { m4.compose(v1.set(x, y, z), q4.setFromEuler(e3.set(rx, ry, 0, 'YXZ')), v2.set(s, s, len)); this.thing(k).push(m4); }
   put(k, x, y, z, rx = 0, ry = 0, rz = 0, s = 1) { m4.compose(v1.set(x, y, z), q4.setFromEuler(e3.set(rx, ry, rz, 'YXZ')), v2.setScalar(s)); this.thing(k).push(m4); }
   // tip a standing thing over by `lean` radians in the direction `a` (game angle)
   lean(k, x, y, z, a, lean, spin = 0, s = 1) { AX.set(sin(a), 0, -cos(a)); q4.setFromAxisAngle(AX, -lean).multiply(q5.setFromAxisAngle(UPV, spin)); m4.compose(v1.set(x, y, z), q4, v2.setScalar(s)); this.thing(k).push(m4); }
