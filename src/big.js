@@ -165,4 +165,5 @@ export function drawBig2D(ctx,cam){const B=g.big;if(bgId!==B.id){bgId=B.id;bg=bg
  for(const o of B.spots){if(o.k==='chest'){box(o.x-14,o.y-8,28,18,'#8a5f38');box(o.x-15,o.y-(o.used?20:13),30,8,o.used?'#5a4030':'#a8743e');box(o.x-3,o.y-5,6,7,'#f2c14e')}
   else if(o.k==='well'){ctx.fillStyle='#8b85a0';ctx.beginPath();ctx.ellipse(o.x,o.y,20,13,0,0,7);ctx.fill();ctx.fillStyle=o.used?'#3a3444':'#5fc8ee';ctx.beginPath();ctx.ellipse(o.x,o.y,14,8,0,0,7);ctx.fill()}
   else if(o.k==='idol'){box(o.x-11,o.y-26,22,36,'#6a5a68');box(o.x-7,o.y-20,4,4,o.used?'#3a3444':'#ff5a4a');box(o.x+3,o.y-20,4,4,o.used?'#3a3444':'#ff5a4a');box(o.x-6,o.y-10,12,3,'#2a2030')}
+  else if(o.k==='greed'){ctx.strokeStyle=o.used?'#5a4a6a':'#c06bff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(o.x,o.y,26,18,0,0,7);ctx.stroke();box(o.x-12,o.y-38,24,20,'#8d7f9e');box(o.x-5,o.y-28,10,6,'#c9bcd6');box(o.x-8,o.y-34,3,3,o.used?'#3a3444':'#e08bff');box(o.x+5,o.y-34,3,3,o.used?'#3a3444':'#e08bff')}
   else if(!o.used)for(let i=0;i<5;i++)box(o.x-17+i*8,o.y-28,3,40,'#a59fb5')}}

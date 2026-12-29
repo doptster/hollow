@@ -131,7 +131,7 @@ const blend=(a,b)=>Math.atan2(Math.sin(a)+Math.sin(b)*1.6,Math.cos(a)+Math.cos(b
 function free(r,far=70){if(g.big)return nearby(r);for(let i=0;i<30;i++){const x=rnd(X0+34,X1-34),y=rnd(Y0+40,Y1-40);if(Math.hypot(x-p.x,y-p.y)>far&&g.props.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+r+18))return[x,y]}return null}
 function dropIn(k){const at=free(14);if(!at)return null;const o=mk(k,...at);o.h=1;g.props.push(o);return o}
 // once per floor, when half of the monsters are gone, two holes open where the crowd stands
-function giveWay(){if(g.tw||!wild('room')||wild('ride')||!g.crowd||g.kills-g.k0<g.wN*.5||g.en.length<3)return;g.tw=1;let n=0;for(const e of shuffle(g.en.slice())){if(n>1)break;if(!live(e))continue;const x=clamp(e.x,X0+40,X1-40),y=clamp(e.y,Y0+50,Y1-50);if(g.big&&!roomy(x,y,64)||Math.hypot(x-p.x,y-p.y)<78||g.props.some(o=>o.k!=='rubble'&&Math.hypot(o.x-x,o.y-y)<o.r+44))continue;const o=mk('pit',x,y,34);o.open=RX.crackT;g.props.push(o);n++}
+function giveWay(){if(g.tw||!wild('room')||wild('ride')||!g.crowd||g.kills-g.k0<g.wN*.5||g.en.length<3)return;g.tw=1;let n=0;for(const e of shuffle(g.en.slice())){if(n>1)break;if(!live(e))continue;const x=clamp(e.x,X0+40,X1-40),y=clamp(e.y,Y0+50,Y1-50);if(g.big&&!roomy(x,y,64)||Math.hypot(x-p.x,y-p.y)<78||g.props.some(o=>o.k!=='rubble'&&Math.hypot(o.x-x,o.y-y)<o.r+44)||g.big&&g.big.spots.some(o=>Math.hypot(o.x-x,o.y-y)<84))continue;const o=mk('pit',x,y,34);o.open=RX.crackT;g.props.push(o);n++}
  if(n){g.shake=Math.max(g.shake,8);sfx('door');voice(pick(['The floor is making a decision.','Was that crack always there?','Step lightly. Or don\'t.']))}}
 
 // ---------------------------------------------------------------- Moving Day

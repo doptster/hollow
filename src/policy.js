@@ -134,7 +134,7 @@ export function menuStep(P,rand=Math.random,H=null){const slip=()=>H&&H.slip&&H.
  const pr=btns('promote');if(pr.length){const b=pr.find(x=>x.dataset.id===P.promo)||pr[rand()<.5?0:1];b.click();return {why:'promoted to '+b.dataset.id,key:'promo:'+b.dataset.id}}
  const ws=btns('wearer');if(ws.length){const b=ws.length>1&&slip()?ws[1]:ws[0],w=g.queue[+b.dataset.i];b.click();return {why:`picked ${w?w.n+' the '+w.c:'a wearer'}`}}
  const go=btns('doors')[0]||btns('go')[0];if(go){go.click();return null}
- const rooms=btns('room');if(rooms.length){let best=rooms[0],bs=-1e9;for(const b of rooms){const s=P['door.'+b.dataset.r]+rand()*1e-3;if(s>bs){bs=s;best=b}}if(rooms.length>1&&slip())best=rooms.find(b=>b!==best);best.click();return {why:`chose the ${best.dataset.r} door`,key:'door:'+best.dataset.r}}
+ const rooms=btns('room');if(rooms.length){let best=rooms[0],bs=-1e9;for(const b of rooms){const s=(P['door.'+b.dataset.r]??0)+rand()*1e-3;if(s>bs){bs=s;best=b}}if(rooms.length>1&&slip())best=rooms.find(b=>b!==best);best.click();return {why:`chose the ${best.dataset.r} door`,key:'door:'+best.dataset.r}}
  const shop=btns('shop');if(ov.querySelector('[data-act="leave"]')){const want=id=>shop.find(b=>b.dataset.id===id);
   const q=g.queue?g.queue.length:0;let b=null,why='',key='';
   if(hpf<P['shop.heartBelow']&&want('heal')){b=want('heal');why='bought a full heal';key='shop:heart'}

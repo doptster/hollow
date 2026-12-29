@@ -3,14 +3,14 @@
 import {store} from './state.js';
 import {D,burst,g,hurt,log,maxHp,p,say,spawn,txt,voice} from './game.js';
 import {EN,SLOTS,SPECIALS,floorAt,isB} from './data.js';
-import {buzz,sfx} from './audio.js';
-import {pick,rnd,shuffle} from './state.js';
+import {buzz,mood,sfx} from './audio.js';
+import {pick,rnd,setField,shuffle} from './state.js';
 import {GX,T,field,hold,open,sees,wake} from './big.js';
 import {inMark} from './boss.js';
 import {mend} from './own.js';
-import {freeUpgrade,renderSide} from './ui.js';
+import {freeUpgrade,leaveRoom,renderSide} from './ui.js';
 
-export const FUN={aim:1,mage:1,punch:1,streak:1,greed:1,twist:1,lead:1,wish:1};
+export const FUN={aim:1,mage:1,punch:1,streak:1,greed:1,twist:1,lead:1,wish:1,music:1,ride:1};
 export const NAMES={aim:['Fairer arrows','Goblins stand still and aim before they shoot, a few at a time, never from off screen'],
  mage:['Chain reactions','Monsters the Mage kills burst and hurt the ones next to them. A hit on the Mage throws everybody nearby back'],
  punch:['Punchier hits','A tiny freeze on big hits, damage numbers that add up, monsters that really fly, and a finish when a pack is beaten'],
@@ -18,7 +18,9 @@ export const NAMES={aim:['Fairer arrows','Goblins stand still and aim before the
  greed:['Greedy shrines','Stand on it for a wave now and a payout at the end of the floor. Up to three times, each one worse'],
  twist:['Floors with a twist','About one floor in three: lights out, rising water, everybody asleep, or payday'],
  lead:['Pack leaders','One pack per floor has a big leader with a name, a marked attack and something you want'],
- wish:['Last wishes','Every wearer wants one small thing. Grant it and the armour keeps a keepsake for the rest of the run']};
+ wish:['Last wishes','Every wearer wants one small thing. Grant it and the armour keeps a keepsake for the rest of the run'],
+ music:['Music that follows the fight','Quiet while you explore, drums when a pack wakes, tunes of their own for Gary and the Landlord'],
+ ride:['Moving Day door','Now and then a third door: a short bonus ride on a wagon, sideways']};
 export const fun=k=>!!FUN[k]&&!(store.fun&&store.fun[k]===0);
 
 // ---------------------------------------------------------------- goblins take aim
@@ -61,9 +63,9 @@ export const woke=k=>{k.at=g.t};
 // the last one of a pack is down
 export function packDown(k){k.done=1;count('packs');wish('packs');if(!((p.hurtT||0)>k.at))wish('clean');
  if(fun('punch')){freeze(.05,.28);const l=k.last||p;g.rings.push({x:l.x,y:l.y,r:120,t:0,c:'#ffe08a'},{x:l.x,y:l.y,r:70,t:.06,c:'#ffffff'});burst(l.x,l.y,'#f2c14e',22,240);sfx('finish')}
- if(!fun('streak'))return;const s=g.str||(g.str={n:0,t:0});s.n++;s.t=STR.quiet;if(!(g.ulock>0))g.ult=Math.min(100,g.ult+STR.ult*Math.min(s.n,STR.max));if(s.n>1){count('streaked');const n=Math.min(s.n,STR.max);if(s.n<=STR.max||s.n%5===0)g.cheer={t:1.5,text:STEPS[n]+(s.n>STR.max?` x${s.n}`:'!'),sub:`${s.n} packs in a row: faster, richer`}}g.best=Math.max(g.best||0,s.n)}
+ if(!fun('streak'))return;const s=g.str||(g.str={n:0,t:0});s.n++;s.t=STR.quiet;if(!(g.ulock>0))g.ult=Math.min(100,g.ult+STR.ult*Math.min(s.n,STR.max));if(s.n>1){count('streaked');sfx('streak');const n=Math.min(s.n,STR.max);if(s.n<=STR.max||s.n%5===0)g.cheer={t:1.5,text:STEPS[n]+(s.n>STR.max?` x${s.n}`:'!'),sub:`${s.n} packs in a row: faster, richer`}}g.best=Math.max(g.best||0,s.n)}
 // every step of the game; the streak's clock only runs while nobody is awake
-export function funTick(dt){twistTick(dt);wishTick(dt);const s=g.str;if(s&&s.n&&g.big&&!g.en.length&&!g.door&&(s.t-=dt)<=0){if(s.n>1)txt(p.x,p.y-40,'streak over','#cbb9da');s.n=0}}
+export function funTick(dt){if(g.note&&(g.note.t-=dt)<=0)g.note=null;twistTick(dt);wishTick(dt);const s=g.str;if(s&&s.n&&g.big&&!g.en.length&&!g.door&&(s.t-=dt)<=0){if(s.n>1)txt(p.x,p.y-40,'streak over','#cbb9da');s.n=0}}
 export const mourn=()=>{if(g.str)g.str.n=Math.floor(g.str.n/2)};
 
 // ---------------------------------------------------------------- a new floor
@@ -117,7 +119,7 @@ const KIN={slime:{a:'drop',n:['Blobert the Damp','Auntie Ooze','Sir Squelch','Pu
 function crown(){const L=g.big.packs.filter(k=>k.mon.some(e=>KIN[e.type])),far=L.filter(k=>!k.guard),k=pick(far.length?far:L);if(!k)return;const e=pick(k.mon.filter(e=>KIN[e.type])),K=KIN[e.type],used=g.leads||(g.leads=[]),n=pick(K.n.filter(n=>!used.includes(n)))||K.n[0];used.push(n);
  const sl=Object.keys(SLOTS).filter(s=>g.arm[s]<4),item=sl.length&&Math.random()<LEAD.item?pick(sl):'bag';
  e.lead={n,item,a:K.a};e.mod=null;e.hp=e.max=e.max*LEAD.hp;e.r*=LEAD.r;e.dmg*=LEAD.dmg;e.spd*=LEAD.spd;e.w=1;e.cd=1.4;e.z=[];e.age=1;hold(e,e.r+3);k.lead=e;g.big.lead=e}
-export const hail=k=>{const e=k.lead;if(!e||e.dead)return;e.say={t:2.4,text:pick(KIN[e.type].s)};g.banner={t:2.2,text:e.lead.n,sub:`Leader of this pack. Carries ${e.lead.item==='bag'?'a fat bag of scrap':'your next '+SLOTS[e.lead.item].label.toLowerCase()}.`};sfx('gary')};
+export const hail=k=>{const e=k.lead;if(!e||e.dead)return;e.say={t:2.4,text:pick(KIN[e.type].s)};g.note={t:3,text:e.lead.n,sub:`Leader of this pack. Carries ${e.lead.item==='bag'?'a fat bag of scrap':'your next '+SLOTS[e.lead.item].label.toLowerCase()}.`};sfx('leader')};
 export function leadStep(e,dt,T0,s){const dx=T0.x-e.x,dy=T0.y-e.y,d=Math.hypot(dx,dy)||1;let vx=0,vy=0;
  for(const z of e.z){if(z.hit>0){z.hit-=dt;continue}if(z.done)continue;if(inMark(z,p.x,p.y))z.seen=g.t;if((z.t-=dt)<=0){z.done=1;z.hit=.28;g.shake=Math.max(g.shake,8);sfx('crit');buzz(25);burst(z.x,z.y,'#ffb08a',18,170);if(z.k==='spot')g.rings.push({x:z.x,y:z.y,r:z.r,t:0,c:'#ffb347'});
    if(inMark(z,p.x,p.y)&&p.w){if(p.dash<=0&&p.inv<=0){e.bite=.35;hurt(z.d,p.x-z.x||.1,p.y-z.y,'leader')}}else if(g.t-(z.seen??-9)<.45){txt(p.x,p.y-30,'dodged!','#5fe3c0');if(!(g.ulock>0))g.ult=Math.min(100,g.ult+6)}}}
@@ -130,7 +132,7 @@ export function leadStep(e,dt,T0,s){const dx=T0.x-e.x,dy=T0.y-e.y,d=Math.hypot(d
  return[vx,vy]}
 export const soft=e=>e.lead&&e.mode==='tired'?LEAD.open:1;
 function leaderDown(e){count('leaders');wish('lead');const{item,n}=e.lead;for(let i=0;i<(item==='bag'?LEAD.coins+6*g.floor:5);i++)g.drops.push({x:e.x+rnd(-26,26),y:e.y+rnd(-22,22),k:'coin',v:1,t:0});g.drops.push({x:e.x,y:e.y,k:'heart',t:0});if(item!=='bag')g.drops.push({x:e.x,y:e.y+6,k:'gear',s:item,t:0});g.cheer={t:1.5,text:'LEADER DOWN!',sub:n};burst(e.x,e.y,'#f2c14e',40,230)}
-export function gear(s){if(g.arm[s]>=4){g.scrap+=20;return}const h=maxHp();g.arm[s]++;p.hp+=maxHp()-h;count('gear');sfx('absorb');g.banner={t:2.4,text:SLOTS[s].tiers[g.arm[s]],sub:`${SLOTS[s].label} · ${SLOTS[s].stat(1)}`};voice(pick(['Fits. Everything fits. I am a cupboard.','They won\'t need it any more.']));renderSide()}
+export function gear(s){if(g.arm[s]>=4){g.scrap+=20;return}const h=maxHp();g.arm[s]++;p.hp+=maxHp()-h;count('gear');sfx('absorb');g.note={t:3,text:SLOTS[s].tiers[g.arm[s]],sub:`${SLOTS[s].label} · ${SLOTS[s].stat(1)}`};voice(pick(['Fits. Everything fits. I am a cupboard.','They won\'t need it any more.']));renderSide()}
 
 // ---------------------------------------------------------------- last wishes
 // need: how often, t: on the screen, say: when they put the armour on, ok: when it came true
@@ -152,5 +154,18 @@ export const KEEP={might:{n:'lucky spoon',d:'+6% damage',v:.06},heart:{n:'warm s
 export const kept=k=>g.keep&&g.keep[k]?g.keep[k]*KEEP[k].v:0;
 export function newWish(){p.wish=null;if(!fun('wish')||!p.w||g.mode==='title')return;const boss=!g.crowd&&g.mode==='play',ok=k=>k!==g.lastWish&&(boss?['ult','coin','keg'].includes(k):(g.floor>0||k!=='lead')&&(k!=='leap'||g.wild&&g.wild.beast));const id=pick(Object.keys(WISH).filter(ok)),w=WISH[id];g.lastWish=id;p.wish={id,n:0,need:w.need,t:0};g.wishSay=g.t+(g.t?3.4:5)}
 export function wish(k,v=1){const w=p&&p.wish;if(!w||w.done||w.id!==k||!p.w||!fun('wish'))return;w.n=Math.min(w.need,w.n+v);w.t=g.t;if(w.n>=w.need-1e-6)grant(w)}
-function grant(w){w.done=g.t;count('wishes');const k=pick(Object.keys(KEEP)),K=KEEP[k],h=maxHp();(g.keep||(g.keep={}))[k]=(g.keep[k]||0)+1;(g.kept||(g.kept=[])).push({who:p.w.n,k,w:w.id});p.hp+=maxHp()-h;mend(maxHp()*.15);sfx('absorb');say(WISH[w.id].ok);g.cheer={t:2,text:'WISH GRANTED',sub:`${p.w.n}'s ${K.n}: ${K.d}, for good`};burst(p.x,p.y,'#ffd7f0',30,170);log(p.w.n,`Keep my ${K.n}.`);renderSide()}
+function grant(w){w.done=g.t;count('wishes');const k=pick(Object.keys(KEEP)),K=KEEP[k],h=maxHp();(g.keep||(g.keep={}))[k]=(g.keep[k]||0)+1;(g.kept||(g.kept=[])).push({who:p.w.n,k,w:w.id});p.hp+=maxHp()-h;mend(maxHp()*.15);sfx('wish');say(WISH[w.id].ok);g.cheer={t:2,text:'WISH GRANTED',sub:`${p.w.n}'s ${K.n}: ${K.d}, for good`};burst(p.x,p.y,'#ffd7f0',30,170);log(p.w.n,`Keep my ${K.n}.`);renderSide()}
 function wishTick(dt){const w=p.wish;if(!w||!p.w)return;if(g.wishSay&&g.t>g.wishSay){g.wishSay=0;if(!w.done&&!g.bub)say(WISH[w.id].say)}if(!w.done&&w.id==='rest'&&p.run<.05&&!p.beast&&g.big&&!g.en.length)wish('rest',dt)}
+
+// ---------------------------------------------------------------- music: how loud the fight is
+export function score(){if(!fun('music')||!g||g.mode==='title')return mood(fun('music')?0:.15,'halls',0);const b=g.en.find(isB);if(b)return mood(b.hp<b.max/2?1:.75,b.type==='gary'?'gary':'landlord',0);
+ const n=g.mode==='play'?g.en.length:0;mood(n?Math.min(1,.45+n/26+(g.big&&g.big.lead&&g.en.includes(g.big.lead)?.25:0)):0,'halls',g.str&&g.str.n>1?g.str.n:0)}
+
+// ---------------------------------------------------------------- Moving Day: a bonus ride behind a third door
+// p: chance per pair of doors (once per run, never in a daily or a dare), crowd: share of the floor's monsters, pay: scrap [first, per floor], heal: share of full health
+export const RIDE={p:.3,crowd:.55,pay:[24,12],heal:.25};
+export const rideDoor=()=>fun('ride')&&g.floor>0&&!g.rode&&!g.daily&&!g.dare&&!g.endless&&g.wild&&g.wild.big&&Math.random()<RIDE.p;
+export const boarding=()=>{g.rode=1;g.wild0=g.wild;g.wild={room:1,beast:1,ride:1};setField(true);count('rides')};
+export const aboard=()=>!!g.wild0;
+export function thin(){g.spawnQ=shuffle(g.spawnQ).slice(0,Math.max(8,Math.round(g.spawnQ.length*RIDE.crowd)))}
+export function alight(){g.wild=g.wild0;g.wild0=null;g.ride=null;g.home=null;g.props=[];setField(false);const n=RIDE.pay[0]+RIDE.pay[1]*g.floor;g.scrap+=n;mend(maxHp()*RIDE.heal);g.paid=`Tips for the ride: <b>+${n} scrap</b>, and a rest on the way back.`;g.banner=null;renderSide();leaveRoom()}

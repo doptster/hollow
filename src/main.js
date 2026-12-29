@@ -14,7 +14,7 @@ import {blank,g,p,update} from './game.js';
 import {installHooks} from './hooks.js';
 import {tA} from './input.js';
 import {BEASTS,BX,beast,homeLow} from './wild.js';
-import {pace} from './fun.js';
+import {pace,score} from './fun.js';
 import {installTester} from './tester.js';
 import {registerSW} from './pwa.js';
 import {$,H,S,W,cv,fit,side,store,view} from './state.js';
@@ -52,6 +52,6 @@ function underBtns(){const[x,y]=view.on&&view.at?view.at(p.x,p.y):[p.x-view.cam.
 function updBtns(){const on=g&&(g.mode==='play'||g.mode==='transfer')&&p.w&&!g.paused;$('.tbtns').style.display=on?'':'none';$('#pauseBtn').style.display=g&&!BOT&&(g.mode==='play'||g.mode==='transfer')&&!g.paused?'':'none';$('.tbtns').classList.toggle('under',!!on&&underBtns());if(!on){return}leapBtn();$('.tbtns').classList.toggle('beast',!!p.w.beast);if(p.w.beast)return beastBtn();const col0=CL[p.w.cls].col;
  const K3=skillsOf(p.w.cls);$('.tbtns').classList.toggle('three',K3.length>2);K3.forEach((S,i)=>{const el=$('#tS'+(i+1)),c=Math.max(0,p.scd[i]),pc=Math.min(100,Math.ceil(c/S.cd/recharge()*50)*2),gm=gemAt(i),nm=skillName(i),col=gm?GEMS[gm.id].col:col0;el.classList.toggle('cool',c>0);const bg=c>0?`conic-gradient(rgba(15,10,19,.82) ${pc}%, ${col}55 0)`:col;if(el.bg!==bg){el.bg=bg;el.style.background=bg;el.style.boxShadow=c>0?'':`0 0 12px ${col}99`}setB(el,icon(S.n)+(c>0?`<i class="cd">${Math.ceil(c)}</i>`:`<i class="k">${'ERF'[i]}</i>`)+(gm?`<b class="gb">${gemIcon(gm.id,GEMS[gm.id].col)}<i>${'I'.repeat(gm.lv)}</i></b>`:''));if(el.title!==nm){el.title=nm;el.setAttribute('aria-label',`${nm}: ${S.d}${gm?`. ${GEMS[gm.id].n} gem: ${gemDoes(p.w.cls,i,gm.id).d}`:''}`)}});
  tA.classList.toggle('ready',g.ult>=100);setB(tA,icon('ult')+(g.ulock>0?`<i class="cd">${Math.ceil(g.ulock)}</i>`:'<i class="k">Space</i>'));{const u=`Ultimate: ${CL[p.w.cls].u}`;if(tA.title!==u){tA.title=u;tA.setAttribute('aria-label',u)}}{const d=$('#tD');d.classList.toggle('off',!g.sp.rocket);setB(d,icon('dash')+'<i class="k">Shift</i>')}}
-function frame(now){updBtns();const dt=Math.min(.05,(now-last)/1000);last=now;if(g&&!g.paused){const n=BOT?BOT.speed:1;for(let k=0;k<n&&!g.paused;k++){if(BOT)BOT.tick(dt);update(pace(dt))}guideTick(dt)}draw(now);snap(view.on?V3.R.domElement:null);if(BOT)BOT.draw();requestAnimationFrame(frame)}
+function frame(now){updBtns();const dt=Math.min(.05,(now-last)/1000);last=now;if(g&&!g.paused){const n=BOT?BOT.speed:1;for(let k=0;k<n&&!g.paused;k++){if(BOT)BOT.tick(dt);update(pace(dt))}guideTick(dt)}score();draw(now);snap(view.on?V3.R.domElement:null);if(BOT)BOT.draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 $('#pauseBtn').addEventListener('click',()=>{if(g&&!g.paused&&(g.mode==='play'||g.mode==='transfer'))togglePause()});
