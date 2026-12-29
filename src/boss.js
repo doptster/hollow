@@ -49,7 +49,7 @@ export function begin(e,k,T,again=0){const A=ATK[k],first=!again,t=first?A.wind:
  else if(k==='rain'){const n=mad(e)?11:8,at=[[x,y]];for(let i=0;i<60&&at.length<n;i++){const q=[rnd(X0+34,X1-34),rnd(Math.max(Y0+34,y-190),Math.min(Y1-30,y+190))];if(at.every(o=>Math.hypot(o[0]-q[0],o[1]-q[1])>A.r*2+18))at.push(q)}
   at.forEach((q,i)=>mark(e,{k:'spot',x:q[0],y:q[1],r:A.r,t:t+i*.09,d,coin:1}));e.mt=e.wt=t+(at.length-1)*.09}
  else if(k==='notes')e.n=mad(e)?7:5;
- else if(k==='lockout'){e.cx=x;e.cy=y;/* the way out is never inside a wall or behind furniture */for(let i=0;i<24;i++){e.gapA=rnd(0,Math.PI*2);const X=x+Math.cos(e.gapA)*150,Y=y+Math.sin(e.gapA)*150;if(X>X0+24&&X<X1-24&&Y>Y0+30&&Y<Y1-20&&!(g.wild&&g.props||[]).some(o=>o.k==='pillar'&&Math.hypot(o.x-X,o.y-Y)<44))break}}}
+ else if(k==='lockout'){e.cx=x;e.cy=y;/* the way out is never inside a wall or behind furniture */const g0=rnd(0,Math.PI*2);for(let i=0;i<72;i++){e.gapA=i<24?rnd(0,Math.PI*2):g0+i*Math.PI/24;const X=x+Math.cos(e.gapA)*150,Y=y+Math.sin(e.gapA)*150;if(X>X0+24&&X<X1-24&&Y>Y0+30&&Y<Y1-20&&!(g.wild&&g.props||[]).some(o=>o.k==='pillar'&&Math.hypot(o.x-X,o.y-Y)<44))break}}}
 
 // what happened in this run's boss fights, for the tests and the balance runs: [times used, times it hit, health lost]
 const note=(e,i,v=1)=>{const T=g.tally||={t:0};(T[e.atk]||=[0,0,0])[i]+=v};

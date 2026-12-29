@@ -26,7 +26,7 @@ export const fun=k=>!!FUN[k]&&!(store.fun&&store.fun[k]===0);
 // ---------------------------------------------------------------- goblins take aim
 // aim: seconds between lifting the bow and the shot, lock: the last part, when the line no longer follows you;
 // most: how many aim at the same time, gap: seconds between two of them starting, d: arrow damage
-export const AIM={aim:.8,lock:.28,most:{easy:2,normal:2,cursed:3},gap:.42,d:.8,bite:1.3,x:172,up:330,down:250};
+export const AIM={aim:.8,lock:.28,most:{easy:2,normal:2,cursed:3},gap:.42,d:1.18,bite:1,x:172,up:330,down:250};
 export const inView=(e,m=0)=>!g.big||Math.abs(e.x-p.x)<AIM.x+m&&e.y-p.y>-AIM.up-m&&e.y-p.y<AIM.down+m;
 export function mayAim(e){if(!inView(e)||g.t<(g.aimT||0))return false;let n=0;for(const o of g.en)if(o.type==='gob'&&o.mode==='aim'&&!o.dead)n++;if(n>=(AIM.most[store.diff]||2))return false;g.aimT=g.t+AIM.gap;return true}
 
@@ -50,8 +50,8 @@ export function fell(e){if(e.gold)for(let i=0;i<TW.sack;i++)g.drops.push({x:e.x+
 // ---------------------------------------------------------------- ambush and streaks
 // win: seconds after a pack wakes in which a skill still counts as an ambush, reach: how close, dmg and t: the bonus and how long, scare: how long they run
 // quiet: seconds without a fight before a streak ends, max: where it stops growing, then per step: walking, attacking, coins, ultimate charge per pack
-export const AMB={win:.4,reach:300,dmg:1.4,t:2.2,scare:1.4};
-export const STR={quiet:9,max:5,spd:.035,haste:.04,coin:.15,ult:8};
+export const AMB={win:.4,reach:300,dmg:1.25,t:2.2,scare:1.4};
+export const STR={quiet:9,max:5,spd:.035,haste:.03,coin:.15,ult:5};
 export const STEPS=['','','Warming up','Rude','Very rude','Unreasonable'];
 export const count=(k,v=1)=>{const F=g.fun||(g.fun={});F[k]=(F[k]||0)+v};
 export const steps=()=>fun('streak')&&g.str?Math.max(0,Math.min(STR.max,g.str.n)-1):0;
@@ -100,7 +100,7 @@ export const TWIST={
  gold:{n:'Payday',s:'Double scrap. Catch the golden slimes.',say:['Payday! Everybody here is carrying cash.','I smell money. I smell EVERYTHING, but also money.']}};
 function twist(){const seen=g.tws||(g.tws=[]);if(!(Math.random()<TW.p||!seen.length&&g.floor>=2))return;const L=Object.keys(TWIST).filter(k=>!seen.includes(k)),k=pick(L.length?L:Object.keys(TWIST));setTwist(k)}
 export function setTwist(k){(g.tws||(g.tws=[])).push(k);g.twist=k;count('twist');const w=TWIST[k];g.note={t:5,text:w.n,sub:w.s};g.twSay=1.2;
- if(k==='gold')for(const q of g.big.packs){if(q.guard)continue;const m=q.mon.filter(e=>!e.lead);if(m.length<3)continue;const o=pick(m);spawn('slime');const e=g.en.pop();e.x=o.x;e.y=o.y;e.plat=true;e.gold=1;e.w=1;e.hp*=2;e.max*=2;e.spd*=1.5;e.pack=q;e.age=1;q.mon.push(e)}}
+ if(k==='gold')for(const q of g.big.packs){if(q.guard)continue;const m=q.mon.filter(e=>!e.lead);if(m.length<3)continue;const o=pick(m);spawn('slime');const e=g.en.pop();e.x=o.x;e.y=o.y;e.plat=true;e.gold=1;e.w=1;e.dmg*=g.floor>4?GX.bite2:GX.bite;e.hp*=2;e.max*=2;e.spd*=1.5;e.pack=q;e.age=1;q.mon.push(e)}}
 function twistTick(dt){if(!g.twist||!g.big)return;
  if(g.twist==='gold')for(const e of g.en)if(e.gold&&!e.dead&&(e.loose=(e.loose||0)+dt)>TW.away){e.gone=1;txt(e.x,e.y-20,'got away!','#ffd23d');burst(e.x,e.y,'#f2c14e',12,120)}if(g.twist==='gold')g.en=g.en.filter(e=>!e.gone);
  if(g.twSay>0&&(g.twSay-=dt)<=0)voice(pick(TWIST[g.twist].say));if(g.twist==='tide')g.tide=Math.max(0,Math.min(1,g.tide+(g.big.open?-dt/2.5:dt/TW.tide[0])))}
@@ -111,7 +111,7 @@ export function stirs(k){if(g.twist==='quiet')return k.mon.some(e=>!e.under&&Mat
 
 // ---------------------------------------------------------------- pack leaders
 // hp, r, dmg, spd: next to an ordinary monster of that kind; wind, rest, cd: the rhythm of the attack; hit: share of the wearer's health at most
-export const LEAD={hp:11,r:1.6,dmg:1.25,spd:.8,wind:.9,rest:1.5,cd:2.1,hit:.42,item:.5,coins:12,open:1.5};
+export const LEAD={hp:11,r:1.6,dmg:1.25,spd:.8,wind:.9,rest:1.5,cd:2.1,hit:.42,item:.35,coins:12,open:1.5};
 const KIN={slime:{a:'drop',n:['Blobert the Damp','Auntie Ooze','Sir Squelch','Puddle Sr.'],s:['I have eaten bigger boots.','Group hug!']},
  skel:{a:'sweep',n:['Lady Marrow','Tibia Ted','Old Rattles','Count Vertebrae'],s:['I have a bone to pick.','Mind my ribs, they are new.']},
  gob:{a:'sweep',n:['Grubnose the Punctual','Miss Chief','Nibs from Accounts','The Deputy Nuisance'],s:['You are late. LATE!','This goes in the minutes.']},
@@ -154,7 +154,7 @@ export const KEEP={might:{n:'lucky spoon',d:'+6% damage',v:.06},heart:{n:'warm s
 export const kept=k=>g.keep&&g.keep[k]?g.keep[k]*KEEP[k].v:0;
 export function newWish(){p.wish=null;if(!fun('wish')||!p.w||g.mode==='title')return;const boss=!g.crowd&&g.mode==='play',ok=k=>k!==g.lastWish&&(boss?['ult','coin','keg'].includes(k):(g.floor>0||k!=='lead')&&(k!=='leap'||g.wild&&g.wild.beast));const id=pick(Object.keys(WISH).filter(ok)),w=WISH[id];g.lastWish=id;p.wish={id,n:0,need:w.need,t:0};g.wishSay=g.t+(g.t?3.4:5)}
 export function wish(k,v=1){const w=p&&p.wish;if(!w||w.done||w.id!==k||!p.w||!fun('wish'))return;w.n=Math.min(w.need,w.n+v);w.t=g.t;if(w.n>=w.need-1e-6)grant(w)}
-function grant(w){w.done=g.t;count('wishes');const k=pick(Object.keys(KEEP)),K=KEEP[k],h=maxHp();(g.keep||(g.keep={}))[k]=(g.keep[k]||0)+1;(g.kept||(g.kept=[])).push({who:p.w.n,k,w:w.id});p.hp+=maxHp()-h;mend(maxHp()*.15);sfx('wish');say(WISH[w.id].ok);g.cheer={t:2,text:'WISH GRANTED',sub:`${p.w.n}'s ${K.n}: ${K.d}, for good`};burst(p.x,p.y,'#ffd7f0',30,170);log(p.w.n,`Keep my ${K.n}.`);renderSide()}
+function grant(w){w.done=g.t;count('wishes');const k=pick(Object.keys(KEEP)),K=KEEP[k],h=maxHp();(g.keep||(g.keep={}))[k]=(g.keep[k]||0)+1;(g.kept||(g.kept=[])).push({who:p.w.n,k,w:w.id});p.hp+=maxHp()-h;mend(maxHp()*.06);sfx('wish');say(WISH[w.id].ok);g.cheer={t:2,text:'WISH GRANTED',sub:`${p.w.n}'s ${K.n}: ${K.d}, for good`};burst(p.x,p.y,'#ffd7f0',30,170);log(p.w.n,`Keep my ${K.n}.`);renderSide()}
 function wishTick(dt){const w=p.wish;if(!w||!p.w)return;if(g.wishSay&&g.t>g.wishSay){g.wishSay=0;if(!w.done&&!g.bub)say(WISH[w.id].say)}if(!w.done&&w.id==='rest'&&p.run<.05&&!p.beast&&g.big&&!g.en.length)wish('rest',dt)}
 
 // ---------------------------------------------------------------- music: how loud the fight is
@@ -163,7 +163,7 @@ export function score(){if(!fun('music')||!g||g.mode==='title')return mood(fun('
 
 // ---------------------------------------------------------------- Moving Day: a bonus ride behind a third door
 // p: chance per pair of doors (once per run, never in a daily or a dare), crowd: share of the floor's monsters, pay: scrap [first, per floor], heal: share of full health
-export const RIDE={p:.3,crowd:.55,pay:[24,12],heal:.25};
+export const RIDE={p:.3,crowd:.55,pay:[24,12],heal:.15};
 export const rideDoor=()=>fun('ride')&&g.floor>0&&!g.rode&&!g.daily&&!g.dare&&!g.endless&&g.wild&&g.wild.big&&Math.random()<RIDE.p;
 export const boarding=()=>{g.rode=1;g.wild0=g.wild;g.wild={room:1,beast:1,ride:1};setField(true);count('rides')};
 export const aboard=()=>!!g.wild0;

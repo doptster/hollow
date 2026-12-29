@@ -37,7 +37,7 @@ ok(dd.mini===2&&dd.lv===3,'the armour keeps its perks when the wearer dies');
 // the bot plays through mini picks and rewards come about once a minute. It uses the shipped bot's trained policy:
 // the hand-written Simple bot no longer survives long enough on 4-wearer Normal to reach several level-ups.
 const TRAINED=require('../training/tuned/best-policy.json');
-const runs=await pg.evaluate(tp=>{/* a plain last floor: greedy waves and leaders add levels that no stop is left for */Object.keys(T.FUN).forEach(k=>T.FUN[k]=0);const P=Object.assign(T.decode(T.BASELINE),tp);return[11,12,13].map(seed=>{const r=T.playRun(P,{seed,human:'average'});return{lv:T.g.soulLv,mini:Object.keys(r.choices).filter(k=>k.startsWith('mini:')).reduce((a,k)=>a+r.choices[k],0),gaps:r.rewardGaps,min:r.minutes}})},TRAINED.params);
+const runs=await pg.evaluate(tp=>{/* a plain last floor: greedy waves and leaders add levels that no stop is left for */Object.keys(T.FUN).forEach(k=>T.FUN[k]=0);/* and the crowd the pace of these levels was made for (they are switched off in the game) */T.BIG.GX.more=.25;const P=Object.assign(T.decode(T.BASELINE),tp);return[11,12,13].map(seed=>{const r=T.playRun(P,{seed,human:'average'});return{lv:T.g.soulLv,mini:Object.keys(r.choices).filter(k=>k.startsWith('mini:')).reduce((a,k)=>a+r.choices[k],0),gaps:r.rewardGaps,min:r.minutes}})},TRAINED.params);
 const gaps=runs.flatMap(r=>r.gaps.slice(0,-1)).filter(x=>x>1);// picks made on the same stop between floors count once
 const avg=gaps.reduce((a,b)=>a+b,0)/Math.max(1,gaps.length);
 console.log(JSON.stringify(runs.map(r=>({lv:r.lv,mini:r.mini,min:r.min}))),'avg gap',avg.toFixed(1)+'s');

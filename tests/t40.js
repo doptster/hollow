@@ -37,9 +37,9 @@ ok(r.n>=18&&r.k===r.n,`every floor from the second on has a shrine you can stand
 // ---- twists
 const t=await pg.evaluate(()=>{const o={},N=T.NIGHT;N.TW.p=1;let n=0;for(let i=0;i<8;i++){T.newRun();T.g.floor=1;T.startFloor();if(T.g.twist)n++}o.n=n;T.newRun();T.g.floor=0;T.startFloor();o.first=!T.g.twist;N.TW.p=0;
  let s=on(1);N.setTwist('tide');o.w0=N.wade();run(60*50,()=>{s.p.hp=9e4});o.w1=N.wade();o.bat=N.wade({type:'bat'});
- s=on(1);N.setTwist('gold');o.gold=s.B.packs.flatMap(k=>k.mon).filter(e=>e.gold).length;o.cash=N.cash();o.guard=s.B.packs.filter(k=>k.guard).flatMap(k=>k.mon).some(e=>e.gold);
+ s=on(1);N.setTwist('gold');o.gold=s.B.packs.flatMap(k=>k.mon).filter(e=>e.gold).length;o.cash=N.cash();{const L=s.B.packs.flatMap(k=>k.mon),q=L.find(e=>e.gold),X=T.BIG.GX;T.spawnE('slime');const z=s.g.en.pop();o.bite=Math.abs(q.dmg/z.dmg-X.bite)<.01}o.guard=s.B.packs.filter(k=>k.guard).flatMap(k=>k.mon).some(e=>e.gold);
  s=on(1);N.setTwist('quiet');const k=s.B.packs[0],e=k.mon[0];s.p.x=e.x;s.p.y=e.y+130;const far=k.mon.every(e=>Math.hypot(e.x-s.p.x,e.y-s.p.y)>N.TW.quiet+e.r);o.quiet=!far||N.stirs(k)===false;s.p.y=e.y+20;o.wakes=N.stirs(k)===true;return o});
-ok(t.n===8&&t.first,'floors can have a twist, but never the first one');ok(t.w0===1&&t.w1<.9&&t.bat===1,'rising water slows you down, bats do not care');ok(t.gold>0&&!t.guard&&t.cash===2,`payday: double scrap and ${t.gold} golden slimes, none among the guards`);ok(t.quiet&&t.wakes,'nap time: they sleep until you are right next to them');
+ok(t.n===8&&t.first,'floors can have a twist, but never the first one');ok(t.w0===1&&t.w1<.9&&t.bat===1,'rising water slows you down, bats do not care');ok(t.gold>0&&!t.guard&&t.cash===2&&t.bite,`payday: double scrap and ${t.gold} golden slimes, none among the guards`);ok(t.quiet&&t.wakes,'nap time: they sleep until you are right next to them');
 })(),(async()=>{const pg=await open();
 // ---- leaders
 const l=await pg.evaluate(()=>{const o={n:0};for(let i=0;i<12;i++){const{B}=on(1+i%3);if(B.lead)o.n++}
