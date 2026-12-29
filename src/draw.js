@@ -1,5 +1,6 @@
 // Everything drawn on the canvas: room, wearer, monsters, projectiles, effects and HUD.
 import {GEMS} from './gems.js';
+import {AIM,fun} from './fun.js';
 import {BIOME,CL,EB,FLOORS,FLOORS2,floorAt,isB,FEAT,soulNeed,MODC,SKINS,SLOTS,TC,POWER_TIERS} from './data.js';
 import {D,I,entPos,g,maxHp,p} from './game.js';
 import {OWN,gauge,own} from './own.js';
@@ -287,7 +288,8 @@ export function drawEnemy(e){const F=c=>e.flash>0?'#ffffff':c,lx=Math.sign(p.x-e
  if(e.mod&&!e.dead)modIcon(e,e.x,e.y-e.r-(e.type==='bat'?14:e.type==='gob'?18:10));
  if(e.type==='beetle'&&e.mode==='aim'&&!(e.stun>0)&&!(e.frz>0)){const k=1-Math.max(0,e.mt)/.6;ctx.save();ctx.translate(e.x,e.y);ctx.rotate(Math.atan2(e.ay,e.ax));ctx.fillStyle=`rgba(239,106,71,${.1+.25*k})`;ctx.fillRect(0,-e.r,320,e.r*2);ctx.strokeStyle=`rgba(239,106,71,${.35+.5*k})`;ctx.lineWidth=1.5;ctx.setLineDash([6,5]);ctx.strokeRect(0,-e.r,320,e.r*2);ctx.setLineDash([]);ctx.restore()}
  if(e.type==='acolyte'&&e.mode==='cast'&&e.tg&&!e.tg.dead){ctx.strokeStyle='rgba(125,255,160,.75)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(e.x,e.y-24);ctx.lineTo(e.tg.x,e.tg.y);ctx.stroke();ctx.setLineDash([])}
- if(e.type==='gob'&&e.cd<.4&&!(e.frz>0)&&!(e.stun>0)&&!(e.root>0)){const k=1-Math.max(0,e.cd)/.4,dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;ctx.strokeStyle=`rgba(242,193,78,${.25+.6*k})`;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(e.x+dx/d*10,e.y+dy/d*10);ctx.lineTo(e.x+dx/d*(10+26*k),e.y+dy/d*(10+26*k));ctx.stroke();ctx.setLineDash([])}
+ if(e.type==='gob'&&e.mode==='aim'&&!(e.frz>0)&&!(e.stun>0)&&!(e.root>0)){const lk=e.mt<AIM.lock,L=lk?230:60+170*(1-e.mt/AIM.aim),c=Math.cos(e.aim),s=Math.sin(e.aim);ctx.strokeStyle=lk?'rgba(255,90,74,.95)':'rgba(242,193,78,.6)';ctx.lineWidth=lk?3:1.5;ctx.setLineDash(lk?[]:[6,5]);ctx.beginPath();ctx.moveTo(e.x+c*12,e.y+s*12);ctx.lineTo(e.x+c*L,e.y+s*L);ctx.stroke();ctx.setLineDash([])}
+ else if(e.type==='gob'&&!fun('aim')&&e.cd<.4&&!(e.frz>0)&&!(e.stun>0)&&!(e.root>0)){const k=1-Math.max(0,e.cd)/.4,dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;ctx.strokeStyle=`rgba(242,193,78,${.25+.6*k})`;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(e.x+dx/d*10,e.y+dy/d*10);ctx.lineTo(e.x+dx/d*(10+26*k),e.y+dy/d*(10+26*k));ctx.stroke();ctx.setLineDash([])}
  if(!isB(e))monsterBars(e,e.x,e.y+e.r+11);else monsterBars(e,e.x,e.y-e.r-22);
  if(e.frz>0){ctx.globalAlpha=.45;circ(e.x,e.y,e.r+3,'#9be7ff');ctx.globalAlpha=1}
  if(e.stun>0||e.mode==='tired'){ctx.fillStyle='#ff7ac0';ctx.font='700 11px sans-serif';ctx.textAlign='center';for(let i=0;i<2;i++){const a=g.t*4+i*Math.PI;ctx.fillText('♪',e.x+Math.cos(a)*(e.r+4),e.y-e.r-6+Math.sin(a)*4)}}

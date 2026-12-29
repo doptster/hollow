@@ -53,7 +53,7 @@ export function begin(e,k,T,again=0){const A=ATK[k],first=!again,t=first?A.wind:
 
 // what happened in this run's boss fights, for the tests and the balance runs: [times used, times it hit, health lost]
 const note=(e,i,v=1)=>{const T=g.tally||={t:0};(T[e.atk]||=[0,0,0])[i]+=v};
-const wound=(e,d,x,y)=>{const h=p.hp;e.bite=.35;e.dodged=1;hurt(d,x,y);note(e,1);note(e,2,h-p.hp)};
+const wound=(e,d,x,y)=>{const h=p.hp;e.bite=.35;e.dodged=1;hurt(d,x,y,e.type);note(e,1);note(e,2,h-p.hp)};
 const open=()=>p.w&&p.dash<=0&&p.inv<=0;
 function strike(e,z){z.hit=.28;const x=z.k==='cone'?z.x+Math.cos(z.a)*z.r*.6:z.x,y=z.k==='cone'?z.y+Math.sin(z.a)*z.r*.6:z.y;
  g.shake=Math.max(g.shake,z.coin||z.small?3:9);sfx(z.coin?'coin':'crit');if(!z.coin)buzz(25);burst(x,y,z.coin?'#f2c14e':z.stamp?'#c94a5a':'#ffb08a',z.coin?6:22,170);if(!z.coin)g.rings.push({x:z.x,y:z.y,r:z.r,t:0,c:z.stamp?'#ff5a6a':'#ffb347'});if(e.atk==='chomp'&&!z.small)g.decals.push({k:'crack',x:z.x,y:z.y+4,t:2});

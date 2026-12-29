@@ -59,7 +59,7 @@ export const ARM={new:['Another one. Delicious.','Hello, snack.','Mm. Warm.','Pu
 export const CL={
  crusader:{n:'Crusader',range:58,cd:.55,melee:1,col:'#ffe08a',u:'Holy Ground',d:'Wide sword sweep · stuns 0.35 s · shield blocks frontal shots · −40% damage taken',ud:'5 s of invulnerability with a burning, healing aura.'},
  assassin:{n:'Assassin',range:165,cd:.32,col:'#8a63c4',u:'Shadow Step',d:'Fast daggers that spray poison on everything close · poison stacks up to 5 · 30% dodge',ud:'Strikes every enemy at once, poisons them all, then vanishes briefly.'},
- mage:{n:'Mage',dm:1.15,range:270,cd:.85,col:'#ff8a3d',u:'Meteor Shower',d:'Long-range fireballs · wide explosion · burn 3 s',ud:'Ten meteors crash onto the room.'},
+ mage:{n:'Mage',dm:1.15,range:270,cd:.85,col:'#ff8a3d',u:'Meteor Shower',d:'Long-range fireballs · wide explosion · burn 3 s · what dies bursts too',ud:'Ten meteors crash onto the room.'},
  necro:{n:'Necromancer',dm:1.15,range:220,cd:.9,col:'#5fe3c0',u:'Mass Grave',d:'Bone bolts that splinter into the crowd · slow enemies 40% for 2 s · 15% of kills rise as skeletons',ud:'Six skeletons climb out of the floor.'},
  ranger:{n:'Ranger',range:260,cd:.7,col:'#c9a26b',u:'Volley',d:'Piercing arrows that splinter · 25% chance to pin for 0.8 s',ud:'Three rings of piercing arrows in every direction.'},
  bard:{n:'Bard',range:210,cd:.45,col:'#ff7ac0',u:'Encore',d:'Notes that ring out over the crowd · +1 HP per hit · 15% chance to make a monster dance · +15% speed',ud:'Every monster dances helplessly, and she heals 25%.'},

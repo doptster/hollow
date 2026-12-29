@@ -110,11 +110,11 @@ function slam(e,kx,ky){e.slamT=g.t+.6;by(e.x,e.y,()=>hit(e,base()*RX.slamD,false
 function props(dt){
  for(const o of g.props){o.t+=o.k==='topple'?-dt:dt;if(o.jolt>0)o.jolt-=dt;if(o.h>0)o.h=Math.max(0,o.h-dt*3.2);
   if(o.k==='topple'){if(o.t<=0)crush(o);continue}
-  if(o.k==='pit'){if(o.open>0&&(o.open-=dt)<=0){o.open=0;g.shake=Math.max(g.shake,8);sfx('door');burst(o.x,o.y,'#6b5a4a',20,150);for(const e of g.en.slice())if(live(e)&&!isB(e)&&e.type!=='bat'&&Math.hypot(e.x-o.x,e.y-o.y)<o.r)drop(e,'pit');if(p.w&&Math.hypot(p.x-o.x,p.y-o.y)<o.r&&p.dash<=0&&p.inv<=0)hurt(12,p.x-o.x||1,p.y-o.y)}
+  if(o.k==='pit'){if(o.open>0&&(o.open-=dt)<=0){o.open=0;g.shake=Math.max(g.shake,8);sfx('door');burst(o.x,o.y,'#6b5a4a',20,150);for(const e of g.en.slice())if(live(e)&&!isB(e)&&e.type!=='bat'&&Math.hypot(e.x-o.x,e.y-o.y)<o.r)drop(e,'pit');if(p.w&&Math.hypot(p.x-o.x,p.y-o.y)<o.r&&p.dash<=0&&p.inv<=0)hurt(12,p.x-o.x||1,p.y-o.y,'pit')}
    if(!(o.open>0)&&p.w&&!p.hop&&p.dash<=0)shove(Object.assign(p,{r:10}),o,o.r+7);continue}
   if(o.k==='spikes'){const u=(o.t+o.off)%RX.spikeCyc,up=u>RX.spikeCyc-RX.spikeUp;if(up&&!o.up){o.hits=[];sfx('swing')}o.up=up;o.warn=!up&&u>RX.spikeCyc-RX.spikeUp-.6;if(!up)continue;const in_=q=>Math.abs(q.x-o.x)<o.r+2&&Math.abs(q.y-o.y)<o.r;
    by(o.x,o.y,()=>{for(const e of g.en.slice())if(live(e)&&e.type!=='bat'&&!o.hits.includes(e)&&in_(e)){o.hits.push(e);hit(e,base()*RX.spikeD,false,0);if(!e.dead)e.stun=Math.max(e.stun||0,isB(e)?0:.5)}});
-   if(p.w&&!p.hop&&!o.hits.includes(p)&&in_(p)&&p.dash<=0&&p.inv<=0){o.hits.push(p);hurt(RX.spikeYou*(1+g.floor*.1),p.x-o.x||1,p.y-o.y||1)}continue}
+   if(p.w&&!p.hop&&!o.hits.includes(p)&&in_(p)&&p.dash<=0&&p.inv<=0){o.hits.push(p);hurt(RX.spikeYou*(1+g.floor*.1),p.x-o.x||1,p.y-o.y||1,'spikes')}continue}
   if(!solid(o))continue;
   if(o.k==='keg'){if(o.roll){o.x+=o.vx*dt;o.y+=o.vy*dt;const f=Math.exp(-.7*dt);o.vx*=f;o.vy*=f;const out=o.x<X0+6||o.x>X1-6||o.y<Y0+4||o.y>Y1-6;
      if(out&&wild('ride')){o.dead=1;burst(o.x,o.y,'#b07a44',8,90);continue}if(out)o.lit=0;for(const e of g.en)if(live(e)&&Math.hypot(e.x-o.x,e.y-o.y)<e.r+o.r+2)o.lit=0;for(const q of g.props)if(q!==o&&!q.dead&&solid(q)&&Math.hypot(q.x-o.x,q.y-o.y)<q.r+o.r)o.lit=0}
@@ -142,7 +142,7 @@ function train(dt){const R=g.ride;R.d+=dt*R.v;if(!R.ev){if((R.next-=dt)<=0){R.ne
  const x0=E.x;E.x-=VX.signV*dt;const over=q=>q.x>E.x-14&&q.x<x0+14&&Math.abs(q.y-E.gap)>VX.gap;
  by(E.x,(Y0+Y1)/2,()=>{for(const e of g.en.slice())if(live(e)&&!E.hits.includes(e)&&over(e)){E.hits.push(e);hit(e,base()*VX.signD*(isB(e)?1.4:1),false,0);if(isB(e)){e.stun=Math.max(e.stun||0,.5);e.say={t:2,text:pick(['WHO put that THERE?','Ow! Signage!'])}}else if(!e.dead){e.kx=-640;e.ky=0}}});
  for(const o of g.props)if(!o.dead&&solid(o)&&!E.hits.includes(o)&&over(o)){E.hits.push(o);struck(o,Math.PI,3)}
- if(p.w&&!p.hop&&!E.hits.includes(p)&&over(p)){E.hits.push(p);if(p.dash<=0&&p.inv<=0){hurt(VX.signYou+g.floor*2,-1,0);p.kx=-420}}
+ if(p.w&&!p.hop&&!E.hits.includes(p)&&over(p)){E.hits.push(p);if(p.dash<=0&&p.inv<=0){hurt(VX.signYou+g.floor*2,-1,0,'sign');p.kx=-420}}
  if(E.x<X0-60)R.ev=null}
 function start(k){const R=g.ride;if(k==='mail'){voice(pick(['Special delivery.','Somebody ordered explosives.']));sfx('coin');for(let i=0;i<2;i++)dropIn('keg');const c=dropIn('crate');if(c)c.s=.95;return}
  if(k==='bump'){R.ev={k,t:VX.bumpT,s:Math.random()<.5?-1:1};voice(pick(['Bump ahead.','Hold on to something.']));return}
