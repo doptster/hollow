@@ -12,7 +12,7 @@ import {renderSide} from './ui.js';
 // one tile is 26 game pixels, which is one unit in 3D
 export const T=26,COLS=41,ROWS=38,CW=13,CH=12;
 // every number a player could feel
-export const GX={wake:215,more:.35,bite:1.75,guard:1.35,vault:.8,chest:[9,3],special:.3,cage:.35,well:.5,rage:25,rageD:.4,see:9,grace:2.5,jog:1.5,away:360,ends:2};
+export const GX={wake:215,more:.25,bite:1.82,bite2:1.2,guard:1.35,vault:.8,chest:[9,3],special:.15,cage:.35,well:.5,rage:25,rageD:.4,see:9,grace:2.5,jog:1.5,away:360,ends:2};
 const N=COLS*ROWS,at=(i,j)=>j*COLS+i,FAR=9999;
 export const open=(x,y)=>{const i=Math.floor(x/T),j=Math.floor(y/T);return i>=0&&j>=0&&i<COLS&&j<ROWS&&!!g.big.map[at(i,j)]};
 
@@ -22,13 +22,13 @@ const JOKES=['MIND THE SLIME','NO RUNNING','THIS WAY (MAYBE)','WET FLOOR. ALWAYS
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function carve(m,x,y,w,h){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>0&&j>0&&i<COLS-1&&j<ROWS-1)m[at(i,j)]=1}
 function layout(){
- // a way up from the bottom row to the top row of a 3 by 3 grid, with a few steps sideways
- const seen=new Set(),way=[];let c=ri(0,2),side=0;const go=(c,r)=>{way.push([c,r]);seen.add(c+','+r)};
- for(let r=2;r>=0;r--){go(c,r);if(r===2)continue;if(side<2||Math.random()<.4){const d=c===0?1:c===2?-1:pick([-1,1]);if(r>0||side<2){c+=d;go(c,r);side++}}}
+ // a way up from the bottom row to the top row of a 3 by 3 grid, with a few steps sideways; the first floor is a small one
+ const seen=new Set(),way=[],turns=g.floor?2:1,most=g.floor?GX.ends:1;let c=ri(0,2),side=0;const go=(c,r)=>{way.push([c,r]);seen.add(c+','+r)};
+ for(let r=2;r>=0;r--){go(c,r);if(r===2)continue;if(side<turns||Math.random()<.4&&turns>1){const d=c===0?1:c===2?-1:pick([-1,1]);if(r>0||side<turns){c+=d;go(c,r);side++}}}
  const rooms=way.map(([c,r],i)=>({c,r,k:i===0?'start':i===way.length-1?'exit':'hall',from:i?i-1:-1}));
  // dead ends next to the way: that is where the good things are
  const ends=shuffle([0,1,2].flatMap(c=>[0,1,2].map(r=>[c,r])).filter(([c,r])=>!seen.has(c+','+r)));let n=0;
- for(const[c,r]of ends){if(n>=GX.ends)break;const nb=rooms.map((q,i)=>[q,i]).filter(([q])=>q.k!=='exit'&&q.k!=='side'&&Math.abs(q.c-c)+Math.abs(q.r-r)===1);if(!nb.length)continue;rooms.push({c,r,k:'side',from:pick(nb)[1]});n++}
+ for(const[c,r]of ends){if(n>=most)break;const nb=rooms.map((q,i)=>[q,i]).filter(([q])=>q.k!=='exit'&&q.k!=='side'&&Math.abs(q.c-c)+Math.abs(q.r-r)===1);if(!nb.length)continue;rooms.push({c,r,k:'side',from:pick(nb)[1]});n++}
  for(const q of rooms){const small=q.k==='start'||q.k==='side';q.w=small?ri(8,9):ri(10,11);q.h=small?ri(7,8):ri(9,10);q.x=1+q.c*CW+1+ri(0,11-q.w);q.y=1+q.r*CH+1+ri(0,10-q.h)}
  const m=new Uint8Array(N);
  for(const q of rooms)carve(m,q.x,q.y,q.w,q.h);
@@ -79,7 +79,7 @@ export function bigFloor(mk){const B=g.big={id:++nth,...layout(),packs:[],spots:
  // the floor's monsters, split over the rooms; the stairs get the most, side rooms have guards too
  const R=B.rooms.map((q,i)=>({q,i,w:q.k==='start'?0:q.k==='exit'?GX.guard:q.k==='side'?(B.spots.some(o=>o.room===i)?GX.vault:0):1})).filter(o=>o.w),W=R.reduce((a,o)=>a+o.w,0);let left=types.length,wl=W;
  for(const o of R){const n=Math.min(left,Math.max(3,Math.round(left*o.w/wl)));left-=n;wl-=o.w;const pk={room:o.i,guard:o.q.k==='exit',mon:[],up:false};let c=null;
-  for(let i=0;i<n;i++){if(i%5===0)c=place(o.q);spawn(types.pop());const e=g.en.pop();e.w/=1+GX.more;e.dmg*=GX.bite;e.x=clamp(c[0]+rnd(-34,34),(o.q.x+.7)*T,(o.q.x+o.q.w-.7)*T);e.y=clamp(c[1]+rnd(-34,34),(o.q.y+.7)*T,(o.q.y+o.q.h-.7)*T);hold(e,e.r);for(const q of g.props)if(q.k==='pit'){const dx=e.x-q.x,dy=e.y-q.y,l=Math.hypot(dx,dy)||1;if(l<q.r+e.r){e.x=q.x+dx/l*(q.r+e.r);e.y=q.y+dy/l*(q.r+e.r)}}e.pack=pk;e.age=1;pk.mon.push(e)}
+  for(let i=0;i<n;i++){if(i%5===0)c=place(o.q);spawn(types.pop());const e=g.en.pop();e.w/=1+GX.more;e.dmg*=(g.floor>4?GX.bite2:GX.bite);e.x=clamp(c[0]+rnd(-34,34),(o.q.x+.7)*T,(o.q.x+o.q.w-.7)*T);e.y=clamp(c[1]+rnd(-34,34),(o.q.y+.7)*T,(o.q.y+o.q.h-.7)*T);hold(e,e.r);for(const q of g.props)if(q.k==='pit'){const dx=e.x-q.x,dy=e.y-q.y,l=Math.hypot(dx,dy)||1;if(l<q.r+e.r){e.x=q.x+dx/l*(q.r+e.r);e.y=q.y+dy/l*(q.r+e.r)}}e.pack=pk;e.age=1;pk.mon.push(e)}
   // nobody sleeps on top of anybody else
   for(let n=0;n<14;n++)for(const a of pk.mon){for(const b of pk.mon){if(a===b)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r+5-d;if(o>0){a.x-=dx/d*o/2;a.y-=dy/d*o/2;b.x+=dx/d*o/2;b.y+=dy/d*o/2}}if(n>9||n%3===2)hold(a,a.r+4)}
   B.packs.push(pk)}

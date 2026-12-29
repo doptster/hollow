@@ -158,7 +158,7 @@ Progress is saved in your browser's localStorage.
 
 Experiments that can be switched on in the title screen of `npx vite build --mode tester`. The normal game has no button for them and never uses them.
 
-- **The Deep:** floors about two and a half times as big, different every time, with a camera that follows you and a small map. Packs of monsters sleep in their rooms until you come close. One pack holds the gate shut; beat it and take the stairs, or look into the side rooms first: a chest on every floor, and wells, idols and prisoners. Boss floors keep their usual arena. Rules and numbers: `src/big.js`; pictures: `src/r3d/big3d.js`.
+- **The Deep:** floors about two and a half times as big (the first one is smaller), different every time, with a camera that follows you and a small map. Packs of monsters sleep in their rooms until you come close. One pack holds the gate shut; beat it and take the stairs, or look into the side rooms first: a chest on every floor, and wells, idols and prisoners. Boss floors keep their usual arena. Rules and numbers: `src/big.js`; pictures: `src/r3d/big3d.js`.
 - **Moving Day:** the phone is held sideways and the dungeon is a wagon train without walls. Knock monsters overboard, duck the low signs, hold on for the bumps. The bot finds it easier than the normal game, so it needs balancing before it could join. Rules and numbers: `src/wild.js`; pictures: `src/r3d/wild3d.js`.
 
 ## Play
