@@ -1,7 +1,7 @@
 // The 3D view: reads the game state each frame and shows it as a real-time three.js scene. It never changes the game,
 // so a seeded run plays out the same in 2D and in 3D. HUD, damage numbers and speech bubbles stay on the 2D canvas on top.
 import { CL, EB, MODC, SKINS, WEARERS, isB } from '../data.js';
-import { bubble, crowdMark, crowded, drawHUD, drawPart2D, heroBars, homeBar, HERO_BARS, monsterBars, modIcon, powerStage } from '../draw.js';
+import { bubble, crowdMark, crowded, drawHUD, drawPart2D, stampText, heroBars, homeBar, HERO_BARS, monsterBars, modIcon, powerStage } from '../draw.js';
 import { entPos, g, p } from '../game.js';
 import { gemCol } from '../gems.js';
 import { BX } from '../wild.js';
@@ -52,6 +52,9 @@ export class View {
   warm() { const q = Object.keys(MONSTERS), step = () => { const k = q.shift(); if (!k) return; this.template(k); setTimeout(step, 30); }; setTimeout(step, 250); }
   template(k) { return this.T[k] ||= bakeRig(MONSTERS[k]()); }
   take(k) { const L = this.pool[k] ||= [], r = L.pop() || new Rig(this.template(k)); r.alpha = 1; r.U.uFlash.value = 0; r.U.uCold.value = 0; r.U.uSkin.value.w = 0; r.U.uFlashC.value.setRGB(1, 1, 1); r.show(true); r.root.scale.setScalar(1); r.root.rotation.set(0, 0, 0); this.scene.add(r.group); return r; }
+  // spare bodies for the pack that will wake next, one per picture and only while nobody is awake
+  spare() { const B = g.big; if (!B || g.mode !== 'play' || g.en.length || this.fn % 3) return; let k = null, m = 1e9; for (const q of B.packs) if (!q.up && q.mon.length) { const o = B.rooms[q.room], d = hypot((o.x + o.w / 2) * 26 - p.x, (o.y + o.h / 2) * 26 - p.y); if (d < m) { m = d; k = q; } } if (!k) return;
+    const n = {}; for (const e of k.mon) { const t = e.type; n[t] = (n[t] || 0) + 1; } for (const t in n) if ((this.pool[t] || []).length < min(n[t], 24)) { const r = new Rig(this.template(t)); r.show(false); (this.pool[t] ||= []).push(r); return; } }
   give(k, r) { r.show(false); r.group.removeFromParent(); (this.pool[k] ||= []).push(r); }
   // ---------- camera ----------
   // Sits so that the arena fills the width at the wearer's usual distance, and slides sideways with them, so the near
@@ -78,7 +81,7 @@ export class View {
     if (sk) { c.position.x += (Math.random() - .5) * sk; c.position.y += (Math.random() - .5) * sk; v2.x += (Math.random() - .5) * sk; } c.lookAt(v2); if (sk) c.rotation.z += (Math.random() - .5) * sk * .06; c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
   }
   // ---------- rooms ----------
-  setRoom() { let t; const fl = g.mode === 'title' ? 0 : g.floor, key = g.big && g.mode !== 'title' ? 'b' + g.big.id : fl + (side ? 100 : 0); if (this.room && this.rk === key) return; if (this.room) dropRoom(this.room); this.rk = key; t = themeFor(fl, EB()); const r = this.room = typeof key === 'string' ? buildBig(t, g.big) : side ? buildWagon(fl, themeFor(fl, EB()), HX, HZ) : buildRoom(t, fl + 1); t = r.theme; this.scene.add(r.group); this.hemi.color.setHex(t.sky).lerp(this.white ||= new THREE.Color(1, 1, 1), .55); this.hemi.groundColor.setHex(t.gnd); this.sun.color.setHex(t.sun); this.tl.forEach((l, i) => { l.color.setHex(t.fl); l.position.set(...r.lights[i % r.lights.length]); torch.uTP.value[i].copy(l.position); }); this.scene.background.setHex(t.grout).lerp(new THREE.Color(0x120c17), .6).multiplyScalar(.5); this.open = this.gateUp = 0; this.sunAt(0, 0); if (r.big) this.scene.background.setHex(0x07040b); if (r.ride) this.scene.background.setHex(t.grout); this.light(r); this.better(); }
+  setRoom() { let t; const fl = g.mode === 'title' ? 0 : g.floor, key = g.big && g.mode !== 'title' ? 'b' + g.big.id : fl + (side ? 100 : 0); if (this.room && this.rk === key) return; if (this.room) dropRoom(this.room); this.rk = key; if (!this.tier) this.sun.castShadow = false; t = themeFor(fl, EB()); const r = this.room = typeof key === 'string' ? buildBig(t, g.big) : side ? buildWagon(fl, themeFor(fl, EB()), HX, HZ) : buildRoom(t, fl + 1); t = r.theme; this.scene.add(r.group); this.hemi.color.setHex(t.sky).lerp(this.white ||= new THREE.Color(1, 1, 1), .55); this.hemi.groundColor.setHex(t.gnd); this.sun.color.setHex(t.sun); this.tl.forEach((l, i) => { l.color.setHex(t.fl); l.position.set(...r.lights[i % r.lights.length]); torch.uTP.value[i].copy(l.position); }); this.scene.background.setHex(t.grout).lerp(new THREE.Color(0x120c17), .6).multiplyScalar(.5); this.open = this.gateUp = 0; this.sunAt(0, 0); if (r.big) this.scene.background.setHex(0x07040b); if (r.ride) this.scene.background.setHex(t.grout); this.light(r); this.better(); }
   // the shadows follow the wearer on a big floor, in whole shadow-map steps so that their edges do not crawl
   sunAt(x, z) { const s = 18 / 896 * 8; x = Math.round(x / s) * s; z = Math.round(z / s) * s; this.sun.position.set(x - 7, 15, z + 9); this.sun.target.position.set(x, 0, z); }
   // the four lamps nearest to the wearer light the figures
@@ -99,13 +102,15 @@ export class View {
   // a new room is a good moment to try one step sharper, unless that step has already proved too slow
   better() { const q = this.q; if (this.lv > 0 && this.lv - 1 >= q.best && !store.gfxq) this.level(this.lv - 1); q.d = []; }
   level(n) { this.lv = n; store.gfxl = n; if (LV[n][1] !== this.tier) this.setTier(LV[n][1]); this.q.d = []; }
-  setTier(t) { this.tier = t; this.sun.castShadow = t > 0; const s = t === 2 ? [896, 1344] : [512, 768]; if (side) s.reverse(); if (this.sun.shadow.mapSize.x !== s[0]) { this.sun.shadow.mapSize.set(...s); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } }
+  // Switching a shadow light off makes every material build itself anew, a jolt of a quarter of a second on a slow phone. So in
+  // the middle of a floor the shadows only fade out and stop being drawn; the real switch waits for the next room.
+  setTier(t) { this.tier = t; if (t > 0) this.sun.castShadow = true; this.sun.shadow.intensity = t > 0 ? 1 : 0; this.R.shadowMap.autoUpdate = t > 0; const s = t === 2 ? [896, 1344] : [512, 768]; if (side) s.reverse(); if (this.sun.shadow.mapSize.x !== s[0]) { this.sun.shadow.mapSize.set(...s); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } }
   // ---------- one rig in place ----------
   place(r, x, z, h, face, s) { r.at.set(x, h, z); r.root.rotation.set(0, face, 0); /* also clears the tilt a death or title scene left behind */ if (typeof s === 'number') r.root.scale.setScalar(s); }
   actor(o, k) { let A = this.act.get(o); if (!A) { A = { k, r: this.take(k), T: 0, off: hsh(this.act.size + o.x) * TAU, ph: hsh(o.y) * 6, mv: 0, bite: 0, shot: 0, face: 0, x: o.x, y: o.y, cd: o.cd, mode: o.mode, new: 1 }; this.act.set(o, A); } A.seen = this.fn; return A; }
   // ---------- the frame ----------
   frame(now) {
-    if (!g) return; this.resize(); this.quality(now); this.fn = (this.fn || 0) + 1; let T = g.t, dt = T - this.lastT; if (dt < 0 || dt > .5) dt = 0; this.lastT = T; if (g.mode === 'title') { dt = min(.05, (now - (this.tn || now)) / 1000); T = this.tt = (this.tt || 0) + dt; } this.tn = now; this.dt = dt; this.t = T;
+    if (!g) return; this.resize(); this.quality(now); this.fn = (this.fn || 0) + 1; this.spare(); let T = g.t, dt = T - this.lastT; if (dt < 0 || dt > .5) dt = 0; this.lastT = T; if (g.mode === 'title') { dt = min(.05, (now - (this.tn || now)) / 1000); T = this.tt = (this.tt || 0) + dt; } this.tn = now; this.dt = dt; this.t = T;
     this.setRoom(); this.fx.begin(T); this.ground.begin(T); for (const k in this.things) this.things[k].begin(); this.texts = [];
     this.wild.begin(); this.scenery(T, dt); if (g.props?.length && g.mode !== 'title') this.wild.props(T, dt); if (g.ride && side) this.wild.ride(T, dt, HX, HZ); this.heroes3(T, dt); if (g.big && this.room.big) { this.hx = wx(p.x); this.hz = wz(p.y); this.sunAt(this.fol.x, this.fol.z); this.lamps(); animBig(this, T, dt); for (const k of g.big.packs) if (!k.up) k.mon.forEach((e, i) => { if (!this.near(e)) return; this.monster(e, T, 0, !!e.under); if (!e.under) snore(this, e, i, T); }); } for (const e of g.en) if (this.near(e)) this.monster(e, T, dt, false); for (const e of g.under || []) this.monster(e, T, dt, true); for (const a of g.allies) this.ally(a, T, dt); this.deaths(T, dt); this.effects(T, dt);
     for (const [o, A] of this.act) if (A.seen !== this.fn) { this.act.delete(o); if (o.dead && !A.ally) this.dead.push({ ...A, o, t: 0, ...this.fling(o), big: isB(o) }); else this.give(A.k, A.r); }
@@ -355,7 +360,7 @@ export class View {
     const hp = p.w && g.mode === 'play' ? this.project(p.x, p.y, 0) : null, top = hp ? this.project(p.x, p.y, this.hh || 3)[1] : 0; // the wearer on screen
     for (const e of g.en) { if (e.dead) continue; const A = this.act.get(e); if (!A) continue; const S2 = SIZE[A.k], [x, y] = this.project(e.x + (A.ox || 0), e.y + (A.oy || 0), S2[1] * (e.lead ? 1.6 : 1) + (e.mod ? .15 : 0)); if (e.mod) modIcon(e, x, y - 7); const y2 = y - (isB(e) ? 12 : e.mod ? -2 : 3); if (!isB(e) && hp && abs(x - hp[0]) < 34 && y2 > top - 20 && y2 < hp[1] - 12) continue; monsterBars(e, x, y2); }
     let nt = 0; for (let i = g.parts.length - 1; i >= 0 && nt < 26; i--) { const q = g.parts[i]; if (!q.txt) continue; nt++; const [x, y] = this.project(q.x, q.y + 14, 1.15); drawPart2D(q, x, y); } ctx.globalAlpha = 1;
-    for (const [t, x, y, h, c, sz] of this.texts) { const [X, Y] = this.project(x, y, h); ctx.font = `700 ${sz}px Pixelify Sans, monospace`; ctx.textAlign = 'center'; ctx.fillStyle = '#0d0910'; ctx.fillText(t, X + 1, Y + 1); ctx.fillStyle = c; ctx.fillText(t, X, Y); }
+    for (const [t, x, y, h, c, sz] of this.texts) { const [X, Y] = this.project(x, y, h); if (X > -20 && X < W + 20 && Y > -20 && Y < H + 20) stampText(t, X, Y, sz, c); }
     // speech: the armour's line sits closest to the wearer, and any line that would cover another moves up above it
     const said = [], speak = (x, y, text, arm) => { ctx.font = (arm ? 'italic 700 ' : '700 ') + '11px Nunito, sans-serif'; const w = min(ctx.measureText(text).width + 14, W - 8), l = clamp(x - w / 2, 4, W - w - 4); for (let i = 0; i < said.length; i++) { const b = said[i]; if (l < b[1] && l + w > b[0] && abs(y - b[2]) < 24) { y = b[2] - 25; i = -1; } } said.push([l, l + w, y]); bubble(x, y, text, arm); };
     if (g.abub) { const [x, y] = this.project(p.x, p.y, p.w ? this.hh || 3 : 1.9); speak(x, y - 10 - (p.w ? HERO_BARS : 0), g.abub.text, true); }
