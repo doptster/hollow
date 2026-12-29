@@ -6,6 +6,7 @@ import {sfx} from './audio.js';
 import {SPECIALS,isB} from './data.js';
 import {burst,g,maxHp,p,say,spawn,txt,voice} from './game.js';
 import {mend} from './own.js';
+import {greedTick,hail,packDown,stirs,wish,woke} from './fun.js';
 import {H,W,clamp,pick,rnd,setWorld,shuffle,store} from './state.js';
 import {renderSide} from './ui.js';
 
@@ -90,7 +91,7 @@ function look(){const B=g.big,i=Math.floor(p.x/T),j=Math.floor(p.y/T);for(let k=
 
 // ---------------------------------------------------------------- playing it
 export const asleep=()=>g.big?g.big.packs.filter(k=>!k.up):[];
-export function wake(k){if(k.up)return;k.up=true;sfx('swing');k.mon.forEach((e,i)=>{e.stun=rnd(.15,.7);if(i<3)txt(e.x,e.y-e.r-20,'!','#ffd23d');g.en.push(e)});if(k.guard)voice(pick(['They have the stairs.','Those ones look important.','That is a lot of guards for one staircase.']))}
+export function wake(k){if(k.up)return;k.up=true;woke(k);sfx('swing');k.mon.forEach((e,i)=>{e.stun=rnd(.15,.7);if(i<3)txt(e.x,e.y-e.r-20,'!','#ffd23d');g.en.push(e)});hail(k);if(k.guard)voice(pick(['They have the stairs.','Those ones look important.','That is a lot of guards for one staircase.']))}
 // where a walking monster heads: the wearer if there is nothing in between, otherwise the way around
 const WAY={x:0,y:0};
 export function around(e){if(isB(e)||sees(e.x,e.y,p.x,p.y))return null;const d=downhill(g.big.F,e.x,e.y);if(!d)return null;WAY.x=e.x+d[0]*205;WAY.y=e.y+d[1]*205;return WAY}
@@ -111,17 +112,18 @@ export function bigTick(dt){const B=g.big,i=Math.floor(p.x/T)+Math.floor(p.y/T)*
  for(const o of g.props)if(o.roll&&hold(o,8))o.lit=0;
  for(const o of g.orbs)if(o.vx!==undefined&&!open(o.x,o.y)){const x=o.x-o.vx*dt,y=o.y-o.vy*dt;if(!open(o.x,y))o.vx*=-1;if(!open(x,o.y))o.vy*=-1;o.x=x;o.y=y;hold(o,6)}
  // sleepers wake when you walk in, or when you stand where they can see you
- B.age=(B.age||0)+dt;const r=roomAt(p.x,p.y);for(const k of B.packs)if(!k.up&&(k.room===r&&!p.hop||B.age>GX.grace&&k.mon.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<GX.wake&&sees(p.x,p.y,e.x,e.y))))wake(k);
+ B.age=(B.age||0)+dt;const r=roomAt(p.x,p.y);for(const k of B.packs)if(!k.up){const q=stirs(k);if(q===null?k.room===r&&!p.hop||B.age>GX.grace&&k.mon.some(e=>Math.hypot(e.x-p.x,e.y-p.y)<GX.wake&&sees(p.x,p.y,e.x,e.y)):q)wake(k)}
+ for(const k of B.packs)if(k.up&&!k.done&&k.mon.every(e=>e.dead||e.gone))packDown(k);
  B.quiet=g.en.length||g.under.length?0:B.quiet+dt;
  if(B.rage>0&&(B.rage-=dt)<=0)txt(p.x,p.y-40,'calm again','#cbb9da');
- for(const o of B.spots){o.t+=dt;if(!o.used&&p.w&&!p.hop&&Math.hypot(o.x-p.x,o.y+10-p.y)<34)find(o)}
+ for(const o of B.spots){if(o.k==='greed'){if(!o.used)greedTick(o,dt);else o.t+=dt;continue}o.t+=dt;if(!o.used&&p.w&&!p.hop&&Math.hypot(o.x-p.x,o.y+10-p.y)<34)find(o)}
  if(!B.open&&B.packs.every(k=>!k.guard||k.up&&k.mon.every(e=>e.dead||e.gone))){B.open=true;sfx('door');g.shake=Math.max(g.shake,6);const n=B.spots.filter(o=>!o.used).length;g.banner={t:3.2,text:'The stairs are open!',sub:n?`Go down, or look around: ${n===1?'one more thing':n+' more things'} to find.`:'Go down when you are ready.'};voice(pick(['After you. Well, us.','Down. It is always down.','Stairs! My old enemy.']))}}
 // true once: the wearer walks down the open stairs
 export function leaving(){const B=g.big;if(!B.open||!p.w||p.hop||Math.hypot(p.x-B.exit.x,p.y-B.exit.y)>30)return false;if(p.beast){if(!(g.t<(B.nag||0))){B.nag=g.t+3;txt(p.x,p.y-46,g.home?'your wearer is still back there':'not in this body','#ffb347')}return false}p.inv=9;return true}
 const coins=(x,y,n)=>{for(let i=0;i<n;i++){const a=rnd(0,7),r=rnd(18,46),d={x:x+Math.cos(a)*r,y:y+16+Math.sin(a)*r*.7,k:'coin',v:1,t:0};hold(d,4);g.drops.push(d)}};
 function find(o){if(o.k==='well'&&p.hp>=maxHp()&&!g.noheal){if(!(g.t<(o.nag||0))){o.nag=g.t+6;txt(o.x,o.y-34,'come back hurt','#9be7ff')}return}
  if(p.beast){if(!(g.t<(o.nag||0))){o.nag=g.t+3;txt(o.x,o.y-34,'no hands','#cbb9da')}return}
- o.used=1;o.t=0;g.found=(g.found||0)+1;g.shake=Math.max(g.shake,4);
+ o.used=1;o.t=0;if(o.k!=='cage')wish('find');g.found=(g.found||0)+1;g.shake=Math.max(g.shake,4);
  if(o.k==='chest'){sfx('coin');sfx('door');coins(o.x,o.y,GX.chest[0]+GX.chest[1]*g.floor);burst(o.x,o.y,'#f2c14e',30,190);const left=Object.keys(SPECIALS).filter(k=>!g.sp[k]);
   if(left.length&&Math.random()<GX.special){const k=pick(left);g.sp[k]=1;g.banner={t:3,text:SPECIALS[k].name,sub:`Found in the chest. ${SPECIALS[k].desc}`};renderSide()}else voice(pick(['Finders, keepers.','There WAS a chest.','Shiny. Ours.']))}
  else if(o.k==='well'){sfx('heal');if(g.noheal)g.ult=100;else mend(maxHp()*GX.well);burst(o.x,o.y,'#7fdcff',26,150);voice(pick(['Tastes of pennies.','Do not ask what is in it.']))}
@@ -145,7 +147,7 @@ export function drawMap(ctx,S){const B=g.big,k=1.75,w=Math.round(COLS*k),h=Math.
  if(mk0!==key){mk0=key;mini.width=COLS*4;mini.height=ROWS*4;const c=mini.getContext('2d');for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){if(!B.map[at(i,j)]||!B.seen[at(i,j)])continue;const r=B.rooms.findIndex(q=>i>=q.x&&i<q.x+q.w&&j>=q.y&&j<q.y+q.h);c.fillStyle=r<0?'#8d7fa6':B.rooms[r].been?'#c9bfe0':'#75688c';c.fillRect(i*4,j*4,4,4)}}
  ctx.save();ctx.globalAlpha=.62;ctx.fillStyle='#140e19';ctx.beginPath();ctx.roundRect(x0-4,y0-4,w+8,h+8,7);ctx.fill();ctx.globalAlpha=.8;ctx.imageSmoothingEnabled=false;ctx.drawImage(mini,x0,y0,w,h);ctx.globalAlpha=1;
  const dot=(x,y,r,c)=>{ctx.fillStyle='#140e19';ctx.beginPath();ctx.arc(x0+x/T*k,y0+y/T*k,r+1.2,0,7);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x0+x/T*k,y0+y/T*k,r,0,7);ctx.fill()},sn=o=>B.seen[at(Math.floor(o.x/T),Math.floor(o.y/T))];
- for(const o of B.spots)if(!o.used&&sn(o))dot(o.x,o.y,2.6,{chest:'#f2c14e',well:'#7fdcff',idol:'#ff5a4a',cage:'#ff9f43'}[o.k]);
+ for(const o of B.spots)if(!o.used&&sn(o))dot(o.x,o.y,2.6,{chest:'#f2c14e',well:'#7fdcff',idol:'#ff5a4a',cage:'#ff9f43',greed:'#c06bff'}[o.k]);if(B.lead&&!B.lead.dead){const e=B.lead,X=x0+e.x/T*k,Y=y0+e.y/T*k;if(sn(e)){ctx.fillStyle='#140e19';ctx.beginPath();ctx.moveTo(X-5.5,Y+4);ctx.lineTo(X-6,Y-5);ctx.lineTo(X,Y-3);ctx.lineTo(X+6,Y-5);ctx.lineTo(X+5.5,Y+4);ctx.fill();ctx.fillStyle='#ffd23d';ctx.beginPath();ctx.moveTo(X-4,Y+2.6);ctx.lineTo(X-4.4,Y-3);ctx.lineTo(X-1.8,Y-.6);ctx.lineTo(X,Y-3.8);ctx.lineTo(X+1.8,Y-.6);ctx.lineTo(X+4.4,Y-3);ctx.lineTo(X+4,Y+2.6);ctx.fill()}}
  if(sn(B.exit)||B.open){const X=x0+B.exit.x/T*k,Y=y0+B.exit.y/T*k;ctx.fillStyle='#140e19';ctx.fillRect(X-4.5,Y-3.5,9,8);ctx.fillStyle=B.open?'#7dffa0':'#ffffff';ctx.fillRect(X-3.2,Y+1,6.4,1.8);ctx.fillRect(X-3.2,Y-1,4.4,1.8);ctx.fillRect(X-3.2,Y-3,2.4,1.8)}
  for(const e of g.en)dot(e.x,e.y,1.1,'#ff6a5a');if(g.home)dot(g.home.x,g.home.y,2.2,'#ff9f43');dot(p.x,p.y,2.8,'#5fe3c0');ctx.restore()}
 

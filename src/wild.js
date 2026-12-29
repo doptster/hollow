@@ -3,6 +3,7 @@
 //   beast  Wear the monsters: the armour leaps off its wearer onto a monster and wears that for a few seconds. The wearer waits, and can be attacked.
 //   ride   Moving Day: the phone is held sideways and the dungeon is a wagon train without walls.
 // The rules live here; pictures are in r3d/wild3d.js (3D) and wild2d.js (2D).
+import {opener,wish} from './fun.js';
 import {buzz,sfx} from './audio.js';
 import {dashTo,isB} from './data.js';
 import {asleep,bigFloor,hold,nearby,roomy,sees} from './big.js';
@@ -76,7 +77,7 @@ function drop(e,k){e.fell=k;e.fvx=e.kx;e.fvy=e.ky;by(e.x,e.y,()=>{const x=e.x,y=
 export function blast(x,y,r,d,o={}){burst(x,y,'#ff8a3d',22,r*3);burst(x,y,'#5a4a5e',10,r*1.6);g.rings.push({x,y,r,t:0,c:o.c||'#ffb347'});g.rings.push({x,y,r:r*.6,t:.08,c:'#fff3c4'});g.shake=Math.max(g.shake,9);sfx('kill');
  by(x,y,()=>{for(const e of g.en.slice()){const dx=e.x-x,dy=e.y-y,l=Math.hypot(dx,dy)||1;if(e.dead||e===o.skip||l>r+e.r)continue;const b=isB(e);hit(e,d*(b?RX.kegB:1),false,0);if(!e.dead&&!b){const v=(o.kick||470)*(1-.4*l/(r+e.r));e.kx=dx/l*v;e.ky=dy/l*v;if(o.stun)e.stun=Math.max(e.stun||0,o.stun)}}});
  for(const q of g.props)if(!q.dead&&q!==o.self&&Math.hypot(q.x-x,q.y-y)<r+q.r){const a=Math.atan2(q.y-y,q.x-x);if(q.k==='keg')q.lit=Math.min(q.lit||9,.12);else struck(q,a,2)}}
-const kegGo=o=>{o.dead=1;blast(o.x,o.y,RX.kegR,base()*RX.kegD,{self:o})};
+const kegGo=o=>{o.dead=1;wish('keg');blast(o.x,o.y,RX.kegR,base()*RX.kegD,{self:o})};
 // something the player did reaches a thing in the room; a is the way it is pushed
 export function struck(o,a,pow=1){if(o.dead)return;
  if(o.k==='keg'){if(o.roll||o.h>0)return;o.roll=1;o.lit=RX.fuse;o.vx=Math.cos(a)*RX.kick;o.vy=Math.sin(a)*RX.kick;sfx('hit');burst(o.x,o.y,'#ffb347',6,80)}
@@ -163,11 +164,11 @@ export const BEASTS={
 const wearable=e=>live(e)&&!isB(e)&&!!BEASTS[e.type];
 export const target=(r=BX.reach)=>{let b=null,bd=r;for(const e of g.en)if(wearable(e)&&(!g.big||sees(p.x,p.y,e.x,e.y))){const d=Math.hypot(e.x-p.x,e.y-p.y)-(e.type==='slime'?0:14);if(d<bd){bd=d;b=e}}return b};
 // The button: leap onto the nearest monster, or, while wearing one, pop it early
-export function leap(){if(!beast()||g.mode!=='play'||!p.w||p.hop||g.door)return false;/* not on the way downstairs: the wearer would stay behind */if(p.beast)return burstOut();if(p.leap>0)return false;const e=target();if(!e){txt(p.x,p.y-40,'nobody near','#cbb9da');return false}
+export function leap(){if(!beast()||g.mode!=='play'||!p.w||p.hop||g.door)return false;/* not on the way downstairs: the wearer would stay behind */if(p.beast)return burstOut();if(p.leap>0)return false;const e=target();if(!e){txt(p.x,p.y-40,'nobody near','#cbb9da');return false}opener();
  g.home={w:p.w,x:p.x,y:p.y,st:{...p},t:0,max:maxHp(),inv:.8,hit:0};p.hop={e,x:p.x,y:p.y,t:0};p.inv=Math.max(p.inv,BX.hop+.3);sfx('swing');burst(p.x,p.y,'#5fe3c0',18,150);say(pick(['Hey! Where are you going?','I\'m in my UNDERWEAR here!','Rude!','Please come back.','Take your time. I\'ll be here. Naked.']),()=>({x:g.home?g.home.x:p.x,y:g.home?g.home.y:p.y}));return true}
 function hopping(dt){const h=p.hop;h.t+=dt/BX.hop;p.inv=Math.max(p.inv,.2);if(h.e.dead||h.e.under){const e=target(400);if(!e){p.hop=null;goHome(2);return}h.e=e}
  const k=Math.min(1,h.t);p.x=h.x+(h.e.x-h.x)*k;p.y=h.y+(h.e.y-h.y)*k;if(k>=1){const e=h.e;p.hop=null;possess(e)}}
-export function possess(e){const B=BEASTS[e.type];g.en=g.en.filter(o=>o!==e);e.gone=1;p.x=e.x;p.y=e.y;
+export function possess(e){const B=BEASTS[e.type];g.en=g.en.filter(o=>o!==e);e.gone=1;wish('leap');p.x=e.x;p.y=e.y;
  const w={n:B.n,c:'borrowed body',col:'#5fe3c0',cls:B.cls,hp:Math.round(B.hp*BX.hp),spd:B.spd,dmg:B.dmg,beast:e.type,perk:B.t.d+'.',hi:B.hi,hurt:B.hurt,kill:B.kill,die:B.die,skin:'#999',hair:'#333',wpn:'none'};
  Object.assign(p,{w,pro:null,holy:0,stealth:0,frenzy:0,bulw:0,rage:0,mom:0,kx:0,ky:0,dash:0,dhit:null,scd:[.25,0,0],atk:.1,inv:.9});ownReset();p.hp=maxHp();const T=g.home?BX.time:BX.dead;p.beast={type:e.type,t:T,max:T,sum:T,k:g.kills,mod:e.mod,air:0,dig:0};
  g.worn=(g.worn||0)+1;sfx('absorb');g.shake=Math.max(g.shake,6);g.flash={t:.18,c:'#5fe3c0'};burst(p.x,p.y,'#5fe3c0',26,190);g.rings.push({x:p.x,y:p.y,r:70,t:0,c:'#5fe3c0'});
