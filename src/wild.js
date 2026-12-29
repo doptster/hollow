@@ -1,5 +1,5 @@
-// The overnight trials ("wild ideas"). Three switches, all off unless chosen, so the normal game never runs any of this:
-//   room   Rooms that fight back: powder kegs, spikes, pits and pillars, and monsters that fly when you hit them.
+// Rooms that fight back, which every run has, and two trials that are off unless chosen in the test-panel build:
+//   room   powder kegs, spikes, pits and pillars, and monsters that fly when you hit them. ({room:0} turns it off, for tests and comparisons.)
 //   beast  Wear the monsters: the armour leaps off its wearer onto a monster and wears that for a few seconds.
 //   ride   Moving Day: the phone is held sideways and the dungeon is a wagon train without walls.
 // The rules live here; pictures are in r3d/wild3d.js (3D) and wild2d.js (2D).
@@ -14,9 +14,10 @@ export const WILD={
  room:{n:'Rooms that fight back',s:'Rooms',d:'Knock monsters into pits and walls. Run into a keg to kick it'},
  beast:{n:'Wear the monsters',s:'Monsters',d:'New green button: leap off your wearer and wear a monster'},
  ride:{n:'Moving Day (sideways)',s:'Sideways',d:'Hold the phone sideways. Knock monsters off the train'}};
+export const ROOMS_ON={room:1};
 export const wild=k=>!!(g&&g.wild&&g.wild[k]);
 // every number a player could feel
-export const RX={push:1.6,kick:340,fuse:1.15,kegR:78,kegD:5,kegB:.5,slam:200,slamD:.8,fall:105,bowl:190,bowlD:.5,pillarHp:3,pillarL:150,pillarD:6,spikeUp:.9,spikeCyc:3.6,spikeD:2,spikeYou:9,kegs:9,crackT:1.5,more:.25,moreRide:.35};
+export const RX={push:1.6,kick:340,fuse:1.15,kegR:78,kegD:5,kegB:.5,slam:200,slamD:.8,fall:105,bowl:190,bowlD:.5,pillarHp:3,pillarL:150,pillarD:6,spikeUp:.9,spikeCyc:3.6,spikeD:2,spikeYou:9,kegs:6,crackT:1.5,more:.4,moreRide:.35,pillarB:1,stunB:1,bossKegs:3,heart:.05,ult:1};
 export const BX={time:6.5,dead:7,max:10,kill:.25,cd:20,hp:.75,first:3,hop:.34,reach:230,burstR:95,burst:2.6,burstK:.25,loose:3.4,auto:1.1};
 export const VX={every:[7,10],signT:1.7,signV:540,gap:46,signD:3,signYou:13,bumpT:1.2,bump:520};
 const live=e=>!e.dead&&!e.under,room=()=>wild('room')||wild('ride');
@@ -46,15 +47,20 @@ export function wildFloor(){g.props=[];g.wx={n:0,t:-9};g.tw=0;g.ride=null;g.keg=
  if(!boss){const m=g.spawnQ.length*(wild('ride')?RX.moreRide:RX.more);for(let i=0;i<m;i++)g.spawnQ.splice(Math.floor(Math.random()*g.spawnQ.length),0,pick(g.spawnQ))}
  g.wN=g.spawnQ.length;g.k0=g.kills;
  if(wild('ride')){g.ride={d:0,v:1,ev:null,next:7,n:0};p.x=X0+70;p.y=(Y0+Y1)/2;p.face=0;for(const[k,x,y]of boss?DECKB:DECKS[g.floor%4])g.props.push(mk(k,x,flip?Y0+Y1-y:y))}
- else if(wild('room'))for(const[k,x,y,r]of boss?LAIR:SETS[g.floor%4])g.props.push(mk(k,flip?X0+X1-x:x,y,r))}
+ else if(wild('room'))for(const[k,x,y,r]of boss?LAIR:SETS[g.floor%4])g.props.push(mk(k,flip?X0+X1-x:x,y,r));
+ // a dare's grave keeps its place
+ if(g.graves.length)g.props=g.props.filter(o=>g.graves.every(q=>Math.hypot(o.x-q.x,o.y-q.y)>o.r+24))}
 // where a monster comes in: over the side of the wagon, or anywhere that is not a hole
-export function wildSpawn(e){if(wild('ride')){if(isB(e)){e.x=X1-120;e.y=(Y0+Y1)/2;return}e.y=e.y<(Y0+Y1)/2?Y0+16:Y1-16;e.hopT=.5;return}for(const o of g.props)if(o.k==='pit')shove(e,o,o.r+e.r)}
+export function wildSpawn(e){
+ // the extra monsters share the floor's coins, hearts and ultimate charge, as in every crowd: more to hit, not more to earn
+ if(g.crowd&&!isB(e))e.w=(e.w||1)/(1+(wild('ride')?RX.moreRide:RX.more));
+ if(wild('ride')){if(isB(e)){e.x=X1-120;e.y=(Y0+Y1)/2;return}e.y=e.y<(Y0+Y1)/2?Y0+16:Y1-16;e.hopT=.5;return}for(const o of g.props)if(o.k==='pit')shove(e,o,o.r+e.r)}
 const shove=(e,o,n)=>{const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy);if(d>=n)return false;const u=d>.5?dx/d:1,v=d>.5?dy/d:0;e.x=clamp(o.x+u*n,X0+e.r,X1-e.r);e.y=clamp(o.y+v*n,Y0+8,Y1-8);return true};
 
 // ---------------------------------------------------------------- what the room does to monsters
 const COMBO=[[12,'THE ROOM WINS'],[8,'RAMPAGE!'],[5,'STRIKE!'],[3,'TRIPLE!'],[2,'DOUBLE!']];
 // kills made by the room fill the ultimate and pay out in a row
-function credit(n,x,y){if(n<=0)return;const w=g.wx,a=w.n;w.n=g.t-w.t<2.4?w.n+n:n;w.t=g.t;g.roomK=(g.roomK||0)+n;if(p.w&&!p.w.beast)g.ult=Math.min(100,g.ult+3*n);
+function credit(n,x,y){if(n<=0)return;const w=g.wx,a=w.n;w.n=g.t-w.t<2.4?w.n+n:n;w.t=g.t;g.roomK=(g.roomK||0)+n;if(p.w&&!p.w.beast&&!(g.ulock>0))g.ult=Math.min(100,g.ult+RX.ult*n);
  const c=COMBO.find(c=>w.n>=c[0]);if(c&&(a<c[0]||w.n===n)){g.cheer={t:1.3,text:c[1],n:w.n};sfx('coin');for(let i=0;i<Math.min(6,w.n);i++)g.drops.push({x:clamp(x+rnd(-24,24),X0+10,X1-10),y:clamp(y+rnd(-24,24),Y0+10,Y1-10),k:'coin',v:1,t:0})}}
 const by=(x,y,f)=>{const n=g.kills;f();credit(g.kills-n,x,y)};
 const base=()=>g.lastD=p.w?dmg():g.lastD||12;
@@ -68,26 +74,29 @@ const kegGo=o=>{o.dead=1;blast(o.x,o.y,RX.kegR,base()*RX.kegD,{self:o})};
 // something the player did reaches a thing in the room; a is the way it is pushed
 export function struck(o,a,pow=1){if(o.dead)return;
  if(o.k==='keg'){if(o.roll||o.h>0)return;o.roll=1;o.lit=RX.fuse;o.vx=Math.cos(a)*RX.kick;o.vy=Math.sin(a)*RX.kick;sfx('hit');burst(o.x,o.y,'#ffb347',6,80)}
- else if(o.k==='crate'){o.dead=1;sfx('hit');burst(o.x,o.y,'#b07a44',18,170);g.decals.push({k:'dirt',x:o.x,y:o.y+6,t:3});const n=1+(o.s<.5?1:0);for(let i=0;i<n;i++)g.drops.push({x:o.x+rnd(-9,9),y:o.y+rnd(-9,9),k:'coin',v:1,t:0});if(o.s>.86&&!g.noheal)g.drops.push({x:o.x,y:o.y,k:'heart',t:0});
+ else if(o.k==='crate'){o.dead=1;sfx('hit');burst(o.x,o.y,'#b07a44',18,170);g.decals.push({k:'dirt',x:o.x,y:o.y+6,t:3});const n=1+(o.s<.5?1:0);for(let i=0;i<n;i++)g.drops.push({x:o.x+rnd(-9,9),y:o.y+rnd(-9,9),k:'coin',v:1,t:0});if(o.s>1-RX.heart&&!g.noheal)g.drops.push({x:o.x,y:o.y,k:'heart',t:0});
   by(o.x,o.y,()=>{for(const e of g.en.slice())if(live(e)&&Math.hypot(e.x-o.x,e.y-o.y)<44+e.r)hit(e,base()*.8,false,.6)})}
  else if(o.k==='pillar'){if(g.t<(o.cool||0))return;o.cool=g.t+.22;o.hp-=pow;o.jolt=.25;burst(o.x,o.y,'#a59fb5',7,110);sfx('hit');if(o.hp<=0){o.k='topple';o.t=.5;o.a=a;g.shake=Math.max(g.shake,5);sfx('door')}}}
 function crush(o){o.k='rubble';o.t=0;const L=RX.pillarL,c=Math.cos(o.a),s=Math.sin(o.a);g.shake=Math.max(g.shake,12);sfx('crit');for(let i=1;i<7;i++)burst(clamp(o.x+c*i*L/6,X0,X1),clamp(o.y+s*i*L/6,Y0,Y1),'#a59fb5',7,120);
  const on=(q,w)=>{const dx=q.x-o.x,dy=q.y-o.y,u=dx*c+dy*s,v=Math.abs(-dx*s+dy*c);return u>-6&&u<L+8&&v<w+q.r};
- by(o.x+c*60,o.y+s*60,()=>{for(const e of g.en.slice())if(live(e)&&on(e,17)){hit(e,base()*RX.pillarD,true,0);if(!e.dead){e.stun=Math.max(e.stun||0,isB(e)?1:1.6);if(isB(e))e.say={t:2,text:pick(['OW. My LID.','Load-bearing! That was LOAD-BEARING!','Who BUILDS like this?'])}}}});
+ by(o.x+c*60,o.y+s*60,()=>{for(const e of g.en.slice())if(live(e)&&on(e,17)){hit(e,base()*RX.pillarD*(isB(e)?RX.pillarB:1),true,0);if(!e.dead){e.stun=Math.max(e.stun||0,isB(e)?RX.stunB:1.6);if(isB(e))e.say={t:2,text:pick(['OW. My LID.','Load-bearing! That was LOAD-BEARING!','Who BUILDS like this?'])}}}});
  for(const q of g.props)if(q!==o&&!q.dead&&on(q,14)){if(q.k==='keg')q.lit=Math.min(q.lit||9,.15);else struck(q,o.a,3)}}
 // melee swings and explosions reach the furniture too
 export function wildMelee(ang,range,arc){for(const o of g.props)if(!o.dead&&solid(o)){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<range+o.r&&angd(Math.atan2(o.y-p.y,o.x-p.x),ang)<Math.max(arc,.6))struck(o,Math.atan2(o.y-p.y,o.x-p.x))}}
 export function wildBoom(x,y,r){for(const o of g.props)if(!o.dead&&solid(o)&&Math.hypot(o.x-x,o.y-y)<r*.8+o.r)struck(o,Math.atan2(o.y-y,o.x-x))}
+// a walking monster goes around what is in its way, the short way if there is one, and keeps to the side it chose
+function around(e,o,n,dt){if(!shove(e,o,n))return false;const dx=(e.x-o.x)/n,dy=(e.y-o.y)/n,c=dx*(p.y-e.y)-dy*(p.x-e.x);if(!(g.t<(e.goT||0)))e.go=Math.abs(c)>14?Math.sign(c):Math.random()<.5?1:-1;e.goT=g.t+.7;const v=Math.max(60,e.spd*66)*dt;e.x=clamp(e.x-dy*e.go*v,X0+e.r,X1-e.r);e.y=clamp(e.y+dx*e.go*v,Y0+8,Y1-8);
+ if(e.x<=X0+e.r||e.x>=X1-e.r||e.y<=Y0+8||e.y>=Y1-8)e.go*=-1;return true}
 const solid=o=>o.k==='keg'||o.k==='crate'||o.k==='pillar';
 const kv=e=>Math.hypot(e.kx,e.ky);
-function knocked(e){if(!live(e)||isB(e))return;const v=kv(e);
+function knocked(e,dt){if(!live(e)||isB(e))return;const v=kv(e);
  if(wild('ride')){const T=RX.fall;if(e.y<=Y0+e.r*.6+.6&&e.ky<-T||e.y>=Y1-e.r-.6&&e.ky>T||e.x<=X0+e.r+.6&&e.kx<-T||e.x>=X1-e.r-.6&&e.kx>T)return drop(e,'over')}
  else if(v>RX.slam&&g.t>(e.slamT||0)){const nx=e.x<=X0+e.r+.6&&e.kx<0?1:e.x>=X1-e.r-.6&&e.kx>0?-1:0,ny=e.y<=Y0+e.r*.6+.6&&e.ky<0?1:e.y>=Y1-e.r-.6&&e.ky>0?-1:0;
   if(nx||ny){e.slamT=g.t+.6;const a=e.kx,b=e.ky;by(e.x,e.y,()=>hit(e,base()*RX.slamD,false,0));txt(e.x,e.y-e.r-18,'SLAM','#ffb347');burst(e.x,e.y,'#c9b8a0',10,130);g.shake=Math.max(g.shake,4);sfx('hit');if(!e.dead){e.stun=Math.max(e.stun||0,.6);e.kx=nx?-a*.3:a;e.ky=ny?-b*.3:b}}}
  if(e.dead)return;
  for(const o of g.props){if(o.dead)continue;const d=Math.hypot(e.x-o.x,e.y-o.y);
-  if(o.k==='pit'&&!(o.open>0)){if(e.type==='bat')continue;if(d<o.r-2&&(v>RX.fall||e.mode==='charge'||d<o.r*.45))return drop(e,'pit');if(v<=RX.fall&&e.mode!=='charge')shove(e,o,o.r+e.r*.5)}
-  else if(solid(o)&&d<o.r+e.r){if(v>RX.fall||e.mode==='charge'){if(o.k==='keg'){if(!o.lit)o.lit=.1}else struck(o,Math.atan2(e.ky||e.vy,e.kx||e.vx),2)}else shove(e,o,o.r+e.r)}}
+  if(o.k==='pit'&&!(o.open>0)){if(e.type==='bat')continue;if(d<o.r-2&&(v>RX.fall||e.mode==='charge'||d<o.r*.45))return drop(e,'pit');if(v<=RX.fall&&e.mode!=='charge')around(e,o,o.r+e.r*.5,dt)}
+  else if(solid(o)&&d<o.r+e.r){if(v>RX.fall||e.mode==='charge'){if(o.k==='keg'){if(!o.lit)o.lit=.1}else struck(o,Math.atan2(e.ky||e.vy,e.kx||e.vx),2)}else if(around(e,o,o.r+e.r,dt)&&o.k==='crate'&&(o.lean=(o.lean||0)+dt)>1.2){o.dead=1;burst(o.x,o.y,'#b07a44',12,120);sfx('hit')}}}
  // bowling: a flying monster takes the next one along
  if(v>RX.bowl)for(const o of g.en)if(o!==e&&live(o)&&!isB(o)&&g.t>(o.bw||0)&&Math.hypot(o.x-e.x,o.y-e.y)<e.r+o.r+3&&Math.hypot(o.kx-e.kx,o.ky-e.ky)>RX.bowl*.8){o.bw=g.t+.5;const a=e.kx,b=e.ky;by(o.x,o.y,()=>hit(o,base()*RX.bowlD,false,0));if(!o.dead){o.kx=a*.8;o.ky=b*.8}e.kx*=.55;e.ky*=.55;break}}
 function props(dt){
@@ -108,7 +117,7 @@ function props(dt){
   if(p.w&&!p.hop&&!o.dead&&!(o.h>0)&&Math.hypot(p.x-o.x,p.y-o.y)<o.r+11){const a=Math.atan2(o.y-p.y,o.x-p.x);if(o.k==='keg')struck(o,p.dash>0||p.run>.2?blend(a,p.runA||0):a);else if(p.dash>0)struck(o,a,3);else shove(Object.assign(p,{r:10}),o,o.r+10)}}
  g.props=g.props.filter(o=>!o.dead);
  // a fresh keg drops in now and then
- if((g.keg-=dt)<=0){g.keg=RX.kegs;const n=g.props.filter(o=>o.k==='keg').length;if(n<3&&(g.en.length||g.spawnQ.length))dropIn('keg')}}
+ if((g.keg-=dt)<=0){g.keg=RX.kegs;const n=g.props.filter(o=>o.k==='keg').length;if(n<(g.crowd?3:RX.bossKegs)&&(g.en.length||g.spawnQ.length))dropIn('keg')}}
 const blend=(a,b)=>Math.atan2(Math.sin(a)+Math.sin(b)*1.6,Math.cos(a)+Math.cos(b)*1.6);
 function free(r,far=70){for(let i=0;i<30;i++){const x=rnd(X0+34,X1-34),y=rnd(Y0+40,Y1-40);if(Math.hypot(x-p.x,y-p.y)>far&&g.props.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+r+18))return[x,y]}return null}
 function dropIn(k){const at=free(14);if(!at)return null;const o=mk(k,...at);o.h=1;g.props.push(o);return o}
@@ -199,6 +208,6 @@ export function updLoose(dt){const L=g.loose;L.t+=dt;const mx=(keys.KeyD||keys.A
 // ---------------------------------------------------------------- called by the engine, once a frame, only when a trial is on
 export function wildTick(dt){if(g.cheer&&(g.cheer.t-=dt)<=0)g.cheer=null;if(g.lasts){g.lasts.t-=dt;g.lasts.x+=g.lasts.vx*dt;if(g.lasts.t<=0)g.lasts=null}if(p.back&&(p.back.t-=dt)<=0)p.back=null;
  for(const e of g.en)if(e.hopT>0)e.hopT-=dt;
- if(room()){props(dt);for(const e of g.en.slice())knocked(e);giveWay()}
+ if(room()){props(dt);for(const e of g.en.slice())knocked(e,dt);giveWay()}
  if(g.ride)train(dt);
  if(wild('beast')){p.leap=Math.max(0,(p.leap||0)-(p.beast||p.hop?0:dt));if(g.home)g.home.t+=dt;if(I.wantLeap)leap();if(p.hop)hopping(dt);else if(p.beast)beastTick(dt)}I.wantLeap=false}

@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844}});pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('file://'+path.join(__dirname,'../dist-test/index.html'));await pg.waitForFunction(()=>window.T);
-await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.played=1;T.store.tips=false;
+await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.wild={room:0};T.store.played=1;T.store.tips=false;
  window.mk=(x,y,hp=1e6)=>({type:'skel',x:180+x,y:400+y,hp,max:hp,spd:0,r:10,dmg:0,t:0,cd:99,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,w:1});
  // a still scene with one wearer and the given monsters; attacks only when told
  window.scene=(who,at=[],hp)=>{T.newRun();const g=T.g,p=T.p;g.floor=1;g.room='fight';T.startFloor();p.w={...T.WALL.find(w=>w.n===who)};p.hp=T.maxHp();p.clang=0;p.spill=0;p.run=0;g.allies=[];g.spawnQ=[];g.corr=0;p.inv=0;p.x=180;p.y=400;p.scd=[99,99,99];p.atk=99;g.en=[mk(150,-250),...at.map(([x,y])=>mk(x,y,hp))];return{g,p}};

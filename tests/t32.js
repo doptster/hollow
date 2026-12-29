@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844}});pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('file://'+path.join(__dirname,'../dist-test/index.html'));await pg.waitForFunction(()=>window.T);
-const f=await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.newRun();const g=T.g,at=n=>{g.floor=n;g.room='fight';T.startFloor();const q=g.spawnQ.length;for(let i=0;i<70;i++){T.p.hp=1e6;T.update(1/60)}return{q,e:g.en.map(e=>({t:e.type,m:e.max,x:e.x,y:e.y,w:e.w}))}};return{foyer:at(0),peril:at(3),gary:at(4)}});
+const f=await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.wild={room:0};T.newRun();const g=T.g,at=n=>{g.floor=n;g.room='fight';T.startFloor();const q=g.spawnQ.length;for(let i=0;i<70;i++){T.p.hp=1e6;T.update(1/60)}return{q,e:g.en.map(e=>({t:e.type,m:e.max,x:e.x,y:e.y,w:e.w}))}};return{foyer:at(0),peril:at(3),gary:at(4)}});
 ok(f.foyer.q>=24&&f.peril.q>=65,`many monsters: ${f.foyer.q} on floor 1, ${f.peril.q} on floor 4 (were 10 and 33)`);
 const sl=f.foyer.e.find(e=>e.t==='slime');ok(sl&&Math.abs(sl.m-22*2.4*.42)<.1&&sl.w<.5,'each has less health and pays less ('+(sl&&sl.m.toFixed(1))+' HP)');
 const mates=f.peril.e.filter(a=>f.peril.e.some(o=>o!==a&&Math.hypot(o.x-a.x,o.y-a.y)<70)).length;ok(mates>=f.peril.e.length*.6,`they come in packs (${mates} of ${f.peril.e.length} have company)`);

@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const path=require('path');const url='fil
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const open=async(q='')=>{const pg=await b.newPage({viewport:{width:360,height:740}});pg.on('pageerror',e=>errs.push(e.message));await pg.goto(url+q);await pg.waitForFunction(()=>window.T);
- await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.played=1;T.store.tips=false;const S=window;
+ await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.wild={room:0};T.store.played=1;T.store.tips=false;const S=window;
   S.mk=(x,y,hp)=>({type:'slime',x:180+x,y:400+y,hp,max:hp,spd:0,r:10,dmg:0,t:0,cd:99,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,w:1});
   // a still scene: one class, these helpers and swaps, monsters around it, nothing happening by itself
   S.scene=(cls,sup=[],alt=[0,0],at=[],o={})=>{T.newRun();const g=T.g,p=T.p;document.querySelector('#ov').classList.remove('on');g.mode='play';p.w={...T.WALL.find(w=>w.cls===cls)};g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.allies=[];g.orbs=[];g.corr=0;p.pro=null;g.noPromo=true;p.hp=T.maxHp();

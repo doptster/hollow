@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path');const url='fil
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const open=async(q='')=>{const pg=await b.newPage({viewport:{width:360,height:740}});pg.on('pageerror',e=>errs.push(e.message));await pg.goto(url+q);await pg.waitForFunction(()=>window.T);
- await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.played=1;T.store.tips=false;const S=window;
+ await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.wild={room:0};T.store.played=1;T.store.tips=false;const S=window;
   S.mk=(x,y,hp=1e6)=>({type:'slime',x:180+x,y:400+y,hp,max:hp,spd:0,r:10,dmg:0,t:0,cd:99,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,w:1});
   const CLS={bucket:'crusader',grudge:'crusader',toxic:'assassin',ghost:'assassin',baton:'bard',rock:'bard',rush:'berserker',snack:'berserker',babies:'goose',gold:'goose',grace:'cleric',bell:'cleric'};
   // a still scene for the class of a trick, with it (on) or without; attacks only when told

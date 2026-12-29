@@ -6,7 +6,7 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m),errs=[];
 await pg.goto('file://'+path.join(__dirname,'../dist-test/index.html'));await pg.waitForFunction(()=>window.T);
 await pg.evaluate(()=>{const mk=(x,y,o)=>({type:'skel',x,y,hp:1e6,max:1e6,spd:0,r:10,dmg:0,t:0,cd:99,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,...o});
  // a wearer of one class with these gems and monsters standing around it
- window.scene=(cls,gems,at,o)=>{T.store.diff='normal';T.store.muted=true;T.newRun();const g=T.g,p=T.p;p.w={...T.WALL.find(w=>w.cls===cls)};g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.banner=null;p.x=180;p.y=330;p.inv=0;p.hp=T.maxHp();p.scd=[0,0];p.atk=99;
+ window.scene=(cls,gems,at,o)=>{T.store.diff='normal';T.store.muted=true;T.store.wild={room:0};T.newRun();const g=T.g,p=T.p;p.w={...T.WALL.find(w=>w.cls===cls)};g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.banner=null;p.x=180;p.y=330;p.inv=0;p.hp=T.maxHp();p.scd=[0,0];p.atk=99;
   g.gems=gems.map(s=>s&&{id:s.slice(0,-1),lv:+s.slice(-1)});g.en=at.map(([x,y])=>mk(180+x,330+y,o));return{g,p,e:g.en}};
  window.run=n=>{for(let i=0;i<n;i++)T.update(1/60)};window.lost=e=>Math.round(1e6-e.hp)});
 const ring=[[40,0],[-40,0],[0,45],[0,-45]];

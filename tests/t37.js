@@ -1,5 +1,5 @@
-// The overnight trials (src/wild.js): rooms that fight back, wearing monsters, and the sideways wagon run. Also that the
-// normal game never sees any of it.
+// Rooms that fight back, which every run has (the other skill suites use {room:0}, an empty room), and the two trials from
+// src/wild.js: wearing monsters and the sideways wagon run, which the public game never starts.
 const {chromium}=require('playwright');const path=require('path');const url='file://'+path.join(__dirname,'../dist-test/index.html');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -11,9 +11,9 @@ const open=async(q='',vp={width:360,height:740},touch=false)=>{const c=await b.n
    g.props=props.map(o=>({r:{keg:12,crate:13,pillar:16,spikes:24,pit:30}[o.k],t:0,hp:o.k==='pillar'?3:1,vx:0,vy:0,off:0,s:.5,...o}));g.en=en;Object.assign(p,{inv:0,x:at[0],y:at[1],kx:0,ky:0,atk:99,dash:0});return{g,p}};
   S.run=(n,f)=>{for(let i=0;i<n;i++){T.p.atk=99;if(f)f(i);T.update(1/60)}}});return pg};
 await Promise.all([(async()=>{const pg=await open();
-const off=await pg.evaluate(()=>{T.store.wild=null;T.newRun();T.g.mode='play';T.p.w={...T.WALL[0]};T.startFloor();return{w:!!T.g.wild,n:T.g.props.length,r:!!T.g.ride,btn:document.querySelector('#tL').hidden,pick:!!document.querySelector('.wild')}});
-ok(!off.w&&!off.n&&!off.r&&off.btn&&!off.pick,'with no trial chosen there is no furniture, no leap button and no picker');
-const day=await pg.evaluate(()=>{T.store.wild={room:1};const g=T.newRun({daily:1});return!!T.g.wild&&!!T.g.daily});ok(!day,'the daily run never uses a trial');
+const off=await pg.evaluate(()=>{T.store.wild={room:0};T.newRun();T.g.mode='play';T.p.w={...T.WALL[0]};T.startFloor();return{w:!!T.g.wild,n:T.g.props.length,r:!!T.g.ride,btn:document.querySelector('#tL').hidden,pick:!!document.querySelector('.wild')}});
+ok(!off.w&&!off.n&&!off.r&&off.btn&&!off.pick,'the rooms can be switched off for a comparison, and there is no leap button and no picker');
+const day=await pg.evaluate(()=>{const o={};T.store.wild=null;T.newRun();T.startFloor();o.on=T.g.wild.room&&T.g.props.length>4&&!T.g.wild.beast&&!T.g.wild.ride;return o});ok(day.on,'a normal run has furniture and neither trial');
 const r=await pg.evaluate(()=>{const o={};let s=scene({room:1},[{k:'pit',x:180,y:300}],[mk(180,340,{ky:-420}),mk(60,340)]);run(30);o.fell=s.g.en.length===1&&s.g.roomK===1;
  s=scene({room:1},[{k:'pit',x:180,y:300}],[mk(180,336)]);run(40);o.walks=s.g.en.length===1;
  s=scene({room:1},[],[mk(330,300,{kx:500})]);const h=s.g.en[0].hp;run(10);o.slam=s.g.en[0].hp<h&&s.g.en[0].stun>0;
@@ -22,6 +22,12 @@ const r=await pg.evaluate(()=>{const o={};let s=scene({room:1},[{k:'pit',x:180,y
  s=scene({room:1},[{k:'spikes',x:180,y:300}],[mk(180,300),mk(300,300)]);run(60*4);o.spikes=s.g.en[0].hp<1e6&&s.g.en[1].hp===1e6;
  s=scene({room:1},[{k:'pit',x:180,y:300}],[mk(180,336,{ky:-420,hp:1}),mk(190,338,{ky:-420}),mk(170,338,{ky:-420}),mk(20,80)]);run(30);o.cheer=s.g.cheer&&s.g.cheer.text;
  s=scene({room:1},[{k:'pit',x:180,y:300}],[mk(180,336,{type:'gary',boss:1,r:26,ky:-420})]);run(20);o.boss=s.g.en.length===1;return o});
+const m=await pg.evaluate(()=>{const o={};let k=0,far=0,slow=0;for(let i=0;i<40;i++){T.store.wild={room:1};T.newRun();const g=T.g,p=T.p;g.mode='play';g.floor=i%4;g.room='fight';T.startFloor();g.spawnQ=[];g.keg=999;g.en=[];const at=[[180,586],[180,200],[60,400],[300,300],[180,80]][i%5];for(let j=0;j<12;j++)T.spawnE('slime');for(const e of g.en){e.max=e.hp=1e9;e.dmg=0}
+  let t=0;for(;t<1200;t++){p.x=at[0];p.y=at[1];p.kx=p.ky=0;p.inv=1;p.atk=99;p.hp=99;T.update(1/60);if(t%30===0&&g.en.every(e=>Math.hypot(e.x-p.x,e.y-p.y)<75))break}k++;far+=g.en.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)>=75).length;slow=Math.max(slow,t/60)}o.far=far;o.slow=slow;
+ // the whole floor pays the same with and without the extra monsters
+ const pay=w=>{let a=0,n=0;for(let i=0;i<12;i++){T.store.wild=w;T.newRun();const g=T.g;g.floor=1;g.room='fight';T.startFloor();const q=g.spawnQ.splice(0);n+=q.length;g.en=[];for(const t of q){T.spawnE(t);a+=g.en[g.en.length-1].w||1}}return[n,a]};const x=pay({room:1}),y=pay({room:0});o.n=x[0]/y[0];o.w=x[1]/y[1];
+ const s=scene({room:1},[{k:'pit',x:180,y:300}],[mk(180,336,{ky:-420}),mk(60,80)]);s.g.ult=0;s.g.ulock=9;run(20);o.lock=s.g.en.length===1&&s.g.ult===0;return o});
+ok(m.far===0,`monsters find their way around the furniture to somebody who stands still (slowest ${m.slow} s)`);ok(m.n>1.3&&Math.abs(m.w-1)<.06,`${Math.round(m.n*100-100)}% more monsters that together drop as much as before (×${m.w.toFixed(2)})`);ok(m.lock,'kills by the room do not charge an ultimate that is locked');
 ok(r.fell,'a monster knocked at a pit falls in and counts as a kill by the room');ok(r.walks,'a monster that is not flying stays out of the pit');ok(r.slam,'a monster knocked into a wall is hurt and stunned');ok(r.keg,'walking into a keg kicks it, and it blows up only what is near');
 ok(r.pillar,'a pillar falls after three hits, along the hit, onto what stands there');ok(r.spikes,'spikes hurt monsters that stand on them');ok(r.cheer==='TRIPLE!',`three room kills in a row are called out (${r.cheer})`);ok(r.boss,'a boss does not fall into a pit');
 })(),(async()=>{const pg=await open();
