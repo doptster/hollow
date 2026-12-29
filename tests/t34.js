@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');const url='file://'+path.join(__dirname,'../dist-test/index.html');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);const errs=[];
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const open=async(q='')=>{const pg=await b.newPage({viewport:{width:360,height:740}});pg.on('pageerror',e=>errs.push(e.message));await pg.goto(url+q);await pg.waitForFunction(()=>window.T);
+const open=async(q='')=>{const pg=await b.newPage({viewport:{width:360,height:740}});pg.on('pageerror',e=>errs.push(e.message));await pg.goto(url+q);await pg.waitForFunction(()=>window.T);await pg.evaluate(()=>{T.store.wild={room:1,beast:1}});/* one-room floors: this suite puts everything at fixed spots */
  await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.played=1;T.store.tips=false;const S=window;
   S.mk=(x,y,hp=1e6)=>({type:'skel',x:180+x,y:400+y,hp,max:hp,spd:0,r:10,dmg:0,t:0,cd:99,kx:0,ky:0,burn:0,flash:0,vx:0,vy:0,w:1});S.who=n=>({...T.WALL.find(w=>w.n===n)});
   S.start=n=>{T.newRun();const g=T.g,p=T.p;p.w=who(n);p.hp=T.maxHp();g.en=[];g.spawnQ=[];return{g,p}};

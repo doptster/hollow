@@ -61,6 +61,7 @@ A browser action RPG where you play a cursed suit of armour. Adventurers keep pu
 - **Act II, The Undercroft:** after beating Gary, choose **Go deeper** to carry on the same run, with the same wearers, gear and souls, through four more floors: The Wet Cellar, Beetle Run, Candle Chapel and The Counting House. The last floor ends at a new boss, **The Landlord**. Beating him takes the same rhythm as Gary (see Boss fights).
 
   Beating him earns the "With Interest" ending, ×1.5 rust for Act II and two achievements, and the Hall records who has beaten him per class. Act II has a brown tint, and the pause screen reads `Act II, floor 7 of 9`.
+- **Bigger floors:** ordinary floors are about two and a half times as big as the screen (the first one is smaller) and different every time, with a camera that follows you and a small map. Packs of monsters sleep in their rooms until you come close. One pack holds the gate shut; beat it and take the stairs, or look into the side rooms first: a chest on every floor, and wells, idols and prisoners. Boss floors stay one room. Rules and numbers: `src/big.js`; pictures: `src/r3d/big3d.js`.
 - **Boss fights:** bumping into a boss costs nothing. Every hit is a big attack that is marked on the floor first (0.8 s or more) and never moves its mark, so walking out is always enough. No single blow takes a full health bar. After an attack the boss is worn out for a moment, and your hits do two to three times as much; then the next attack has to charge up again (the blue bar over its head). Stepping out at the last moment, or dashing through, charges your ultimate. Below half health attacks come in a row and small marks fall around you. Rules and numbers: `src/boss.js`; pictures: `src/r3d/boss3d.js`.
   - **Gary:** a leaping bite, a charge from wall to wall (lure him into a pillar and it falls on him), a sweep of the tongue, and a rain of coins.
   - **The Landlord:** a giant stamp, a fan of letters with gaps, a ring of closing locks with one door, a swing of the cane, and two bailiffs (beetles) from the walls.
@@ -158,7 +159,6 @@ Progress is saved in your browser's localStorage.
 
 Experiments that can be switched on in the title screen of `npx vite build --mode tester`. The normal game has no button for them and never uses them.
 
-- **The Deep:** floors about two and a half times as big (the first one is smaller), different every time, with a camera that follows you and a small map. Packs of monsters sleep in their rooms until you come close. One pack holds the gate shut; beat it and take the stairs, or look into the side rooms first: a chest on every floor, and wells, idols and prisoners. Boss floors keep their usual arena. Rules and numbers: `src/big.js`; pictures: `src/r3d/big3d.js`.
 - **Moving Day:** the phone is held sideways and the dungeon is a wagon train without walls. Knock monsters overboard, duck the low signs, hold on for the bumps. The bot finds it easier than the normal game, so it needs balancing before it could join. Rules and numbers: `src/wild.js`; pictures: `src/r3d/wild3d.js`.
 
 ## Play

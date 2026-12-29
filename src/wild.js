@@ -16,7 +16,8 @@ export const WILD={
  beast:{n:'Wear the monsters',s:'Monsters',d:'New green button: wear a monster, but your wearer can be attacked meanwhile'},
  big:{n:'The Deep (bigger floors)',s:'Bigger',d:'Floors two and a half times as big. Beat the pack at the gate to go down. Chests and more in the side rooms'},
  ride:{n:'Moving Day (sideways)',s:'Sideways',d:'Hold the phone sideways. Knock monsters off the train'}};
-export const EVERY={room:1,beast:1};
+// what every run on the public site has
+export const EVERY={room:1,beast:1,big:1};
 export const wild=k=>!!(g&&g.wild&&g.wild[k]);
 // a first run ever starts with just the basics: monsters can be worn from its second floor on
 export const beast=()=>wild('beast')&&!(g.fresh&&g.floor===0);
@@ -90,7 +91,7 @@ function crush(o){o.k='rubble';o.t=0;const L=RX.pillarL,c=Math.cos(o.a),s=Math.s
 export function wildMelee(ang,range,arc){for(const o of g.props)if(!o.dead&&solid(o)){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<range+o.r&&angd(Math.atan2(o.y-p.y,o.x-p.x),ang)<Math.max(arc,.6))struck(o,Math.atan2(o.y-p.y,o.x-p.x))}}
 export function wildBoom(x,y,r){for(const o of g.props)if(!o.dead&&solid(o)&&Math.hypot(o.x-x,o.y-y)<r*.8+o.r)struck(o,Math.atan2(o.y-y,o.x-x))}
 // a walking monster goes around what is in its way, the short way if there is one, and keeps to the side it chose
-function around(e,o,n,dt){if(!shove(e,o,n))return false;const dx=(e.x-o.x)/n,dy=(e.y-o.y)/n,to=prey(e)||p,c=dx*(to.y-e.y)-dy*(to.x-e.x);if(!(g.t<(e.goT||0)))e.go=Math.abs(c)>14?Math.sign(c):Math.random()<.5?1:-1;e.goT=g.t+.7;const v=Math.max(60,e.spd*66)*dt;e.x=clamp(e.x-dy*e.go*v,X0+e.r,X1-e.r);e.y=clamp(e.y+dx*e.go*v,Y0+8,Y1-8);
+function around(e,o,n,dt){if(!shove(e,o,n))return false;const dx=(e.x-o.x)/n,dy=(e.y-o.y)/n,to=prey(e)||p,c=dx*(to.y-e.y)-dy*(to.x-e.x);if(!(g.t<(e.goT||0)))e.go=Math.abs(c)>14?Math.sign(c):Math.random()<.5?1:-1;if(g.big&&(e.wx||e.wy)&&e.go*(dx*e.wy-dy*e.wx)<-.2)e.go*=-1;/* an inner wall on that side: the other way */e.goT=g.t+.7;const v=Math.max(60,e.spd*66)*dt;e.x=clamp(e.x-dy*e.go*v,X0+e.r,X1-e.r);e.y=clamp(e.y+dx*e.go*v,Y0+8,Y1-8);
  if(e.x<=X0+e.r||e.x>=X1-e.r||e.y<=Y0+8||e.y>=Y1-8)e.go*=-1;return true}
 const solid=o=>o.k==='keg'||o.k==='crate'||o.k==='pillar';
 const kv=e=>Math.hypot(e.kx,e.ky);
@@ -162,7 +163,7 @@ export const BEASTS={
 const wearable=e=>live(e)&&!isB(e)&&!!BEASTS[e.type];
 export const target=(r=BX.reach)=>{let b=null,bd=r;for(const e of g.en)if(wearable(e)&&(!g.big||sees(p.x,p.y,e.x,e.y))){const d=Math.hypot(e.x-p.x,e.y-p.y)-(e.type==='slime'?0:14);if(d<bd){bd=d;b=e}}return b};
 // The button: leap onto the nearest monster, or, while wearing one, pop it early
-export function leap(){if(!beast()||g.mode!=='play'||!p.w||p.hop)return false;if(p.beast)return burstOut();if(p.leap>0)return false;const e=target();if(!e){txt(p.x,p.y-40,'nobody near','#cbb9da');return false}
+export function leap(){if(!beast()||g.mode!=='play'||!p.w||p.hop||g.door)return false;/* not on the way downstairs: the wearer would stay behind */if(p.beast)return burstOut();if(p.leap>0)return false;const e=target();if(!e){txt(p.x,p.y-40,'nobody near','#cbb9da');return false}
  g.home={w:p.w,x:p.x,y:p.y,st:{...p},t:0,max:maxHp(),inv:.8,hit:0};p.hop={e,x:p.x,y:p.y,t:0};p.inv=Math.max(p.inv,BX.hop+.3);sfx('swing');burst(p.x,p.y,'#5fe3c0',18,150);say(pick(['Hey! Where are you going?','I\'m in my UNDERWEAR here!','Rude!','Please come back.','Take your time. I\'ll be here. Naked.']),()=>({x:g.home?g.home.x:p.x,y:g.home?g.home.y:p.y}));return true}
 function hopping(dt){const h=p.hop;h.t+=dt/BX.hop;p.inv=Math.max(p.inv,.2);if(h.e.dead||h.e.under){const e=target(400);if(!e){p.hop=null;goHome(2);return}h.e=e}
  const k=Math.min(1,h.t);p.x=h.x+(h.e.x-h.x)*k;p.y=h.y+(h.e.y-h.y)*k;if(k>=1){const e=h.e;p.hop=null;possess(e)}}

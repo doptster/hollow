@@ -1,6 +1,6 @@
 // Class skills: every class's three skills fire, respect cooldowns and do something; ultimate lockout; E/R/F keys and buttons.
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);
+await pg.goto('file://'+process.cwd()+'/../dist-test/index.html');await pg.waitForTimeout(200);await pg.evaluate(()=>{T.store.wild={room:1,beast:1}});/* one-room floors: this suite puts everything at fixed spots */
 const r=await pg.evaluate(()=>{const out={};for(const cls of ['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric']){
  T.store.diff='normal';T.store.manual=true;T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls});g.floor=1;g.room='fight';T.startFloor();
  for(let i=0;i<90;i++)T.update(1/60);p.inv=0;

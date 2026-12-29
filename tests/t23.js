@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1200,height:820}});const errs=[];pg.on('pageerror',e=>errs.push(String(e.stack||e.message||e).slice(0,300)));
-const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(200);
+const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(200);await pg.evaluate(()=>{T.store.wild={room:1,beast:1}});/* one-room floors: this suite puts everything at fixed spots */
 // boss floors in Endless: Gary kin, then Landlord kin, after Act I and after Act II
 const f=await pg.evaluate(()=>{Object.assign(T.store,{played:1,tips:false,diff:'normal',curses:{},wins:1});T.newRun();const g=T.g,o={};
  for(const a2 of[false,true]){g.act2=a2;const eb=a2?9:5;o[a2?'act2':'act1']=[4,9,14,19].map(k=>{const fl=T.floorAt(eb+k);return fl.boss+':'+fl.sp[0][0]+':'+fl.name})}return o});

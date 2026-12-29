@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:420,height:760}});const errs=[];pg.on('pageerror',e=>errs.push(String(e.stack||e.message||e).slice(0,300)));
-const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(300);
+const DT=process.env.DT||process.cwd()+'/../dist-test';await pg.goto('file://'+DT+'/index.html');await pg.waitForTimeout(300);await pg.evaluate(()=>{T.store.wild={room:1,beast:1}});/* one-room floors: this suite puts everything at fixed spots */
 // frames drawn with the knight sprite while this wearer stands in the arena
 const drawn=async(cls,on)=>{await pg.evaluate(([cls,on])=>{Object.assign(T.store,{played:1,tips:false,diff:'easy',reduceMotion:true,sprites:on});document.querySelector('#ov').classList.remove('on');T.newRun();const g=T.g,p=T.p;p.w=Object.assign({},p.w,{cls});g.floor=1;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];g.tr=null;p.hp=p.max=1e6;p.x=180;p.y=420},[cls,on]);
  const f0=await pg.evaluate(()=>T.spriteFrames);await pg.waitForTimeout(400);return (await pg.evaluate(()=>T.spriteFrames))-f0};

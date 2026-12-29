@@ -1,4 +1,4 @@
-// The Deep (a trial, only in the test-panel build): floors two to three screens big, with rooms, halls and dead ends. Packs of
+// Bigger floors: every ordinary floor is two to three screens big, with rooms, halls and dead ends. Packs of
 // monsters sleep until you come close. Kill the pack at the stairs to go down; everything else is up to you: chests, wells,
 // idols and trapped adventurers wait in the side rooms. Boss floors keep their usual arena.
 // Rules and numbers live here; pictures are in r3d/big3d.js (3D) and at the end of this file (map and 2D).
@@ -94,6 +94,12 @@ export function wake(k){if(k.up)return;k.up=true;sfx('swing');k.mon.forEach((e,i
 // where a walking monster heads: the wearer if there is nothing in between, otherwise the way around
 const WAY={x:0,y:0};
 export function around(e){if(isB(e)||sees(e.x,e.y,p.x,p.y))return null;const d=downhill(g.big.F,e.x,e.y);if(!d)return null;WAY.x=e.x+d[0]*205;WAY.y=e.y+d[1]*205;return WAY}
+// somebody who walks but gets nowhere (wedged between a keg and a wall, say) backs off to one side for a moment, then to the other
+const OFF={x:0,y:0};
+export function jammed(e,dt,to){if(isB(e)||e.mode!=='walk'||e.type==='acolyte'||e.type==='bat')return null;const dx=to.x-e.x,dy=to.y-e.y,d=Math.hypot(dx,dy)||1;
+ if(e.jam>0){e.jam-=dt;OFF.x=e.x+(dx*Math.cos(1.9)-dy*Math.sin(1.9)*e.js)/d*205;OFF.y=e.y+(dy*Math.cos(1.9)+dx*Math.sin(1.9)*e.js)/d*205;return OFF}
+ if((e.jt=(e.jt||0)+dt)<1)return null;const m=Math.hypot(e.x-(e.jx??-99),e.y-(e.jy??-99));e.jt=0;e.jx=e.x;e.jy=e.y;
+ if(m<9&&Math.hypot(p.x-e.x,p.y-e.y)>(e.type==='gob'?196:64)){e.jam=.8;e.js=-(e.js||(Math.random()<.5?1:-1));e.goT=0}return null}
 export function bigTick(dt){const B=g.big,i=Math.floor(p.x/T)+Math.floor(p.y/T)*COLS;
  if(!p.hop)hold(p,10);
  if(i!==B.tile){B.tile=i;field(p.x,p.y,B.F);look()}

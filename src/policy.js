@@ -49,7 +49,11 @@ function middle(){const q=g.big.rooms[roomAt(p.x,p.y)];return q?[(q.x+q.w/2)*T,(
 function explore(){const B=g.big;let b=null,bd=999;for(const o of B.spots){if(o.used||o.k==='well'&&p.hp>maxHp()*.8||p.beast)continue;const d=steps(B.F,o.x,o.y+T);if(d<bd){bd=d;b=o}}
  if(b&&bd<3)return[(b.x-p.x)/40,(b.y+10-p.y)/40];if(!b&&Math.hypot(p.x-B.exit.x,p.y-B.exit.y)<60)return[(B.exit.x-p.x)/30,(B.exit.y-p.y)/30];return downhill(b?b.F:B.FX,p.x,p.y)}
 // walking past furniture instead of into it
-function past(vx,vy){for(const o of g.props){if(o.k==='keg'||o.k==='rubble')continue;const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy)||1,R=o.r+24;if(d>R||vx*dx+vy*dy<0)continue;const s=Math.sign(vx*dy-vy*dx)||1;return[dy/d*90*s-dx/d*(R-d)*3,-dx/d*90*s-dy/d*(R-d)*3]}return[vx,vy]}
+// no progress for a second: a few steps back and to the side, then on
+const JAM={g:null,t:0,x:0,y:0,till:-1,s:1};
+function unstick(vx,vy){if(JAM.g!==g.big)Object.assign(JAM,{g:g.big,t:g.t,x:p.x,y:p.y,till:-1});if(g.t<JAM.till)return[vx*-.4-vy*JAM.s,vy*-.4+vx*JAM.s];if(g.t-JAM.t>1){if(Math.hypot(p.x-JAM.x,p.y-JAM.y)<22){JAM.till=g.t+.7;JAM.s*=-1}JAM.t=g.t;JAM.x=p.x;JAM.y=p.y}return[vx,vy]}
+const SIDE=new WeakMap();// which way round, kept for a while: changing sides at every step means standing still
+function past(vx,vy){for(const o of g.props){if(o.k==='keg'||o.k==='rubble')continue;const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy)||1,R=o.r+24;if(d>R||vx*dx+vy*dy<0)continue;const k=SIDE.get(o),s=k&&g.t-k.t<1.5&&g.t>=k.t?k.s:Math.sign(vx*dy-vy*dx)||1;SIDE.set(o,{s,t:g.t});return[dy/d*90*s-dx/d*(R-d)*3,-dx/d*90*s-dy/d*(R-d)*3]}return[vx,vy]}
 function wildSteer(out,EN,nd,go,apply){if(beast()&&!p.beast&&!p.hop&&!(p.leap>0)&&(EN.length>5||p.hp<p.w.hp*.4)&&target()){out.leap=true;if(apply)I.wantLeap=true}
  // come back when the wearer left behind is in trouble
  if(p.beast&&g.home&&homeLow()&&EN.some(e=>Math.hypot(e.x-g.home.x,e.y-g.home.y)<70)){out.leap=true;if(apply)I.wantLeap=true}
@@ -70,7 +74,7 @@ export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodg
  if(near&&nd>P[c+'.approach']){const k=Math.min(120,nd-P[c+'.approach'])*P.attract;vx-=(p.x-near.x)/nd*k;vy-=(p.y-near.y)/nd*k}
  for(const s of SH){const dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy)||1;if(d<60){out.dodges++;vx+=-s.vy/60*P.dodge;vy+=s.vx/60*P.dodge}}
  const M=g.big?middle():side?[300,205]:[W/2,330];vx+=(M[0]-p.x)*P.centre;vy+=(M[1]-p.y)*P.centre;
- if(g.big&&nd>300){const d=explore();if(d)[vx,vy]=past(d[0]*90,d[1]*90)}
+ if(g.big&&nd>300){const d=explore();if(d)[vx,vy]=past(d[0]*90,d[1]*90);[vx,vy]=unstick(vx,vy)}
  // the trials: leap when crowded or badly hurt, stand in the gap of a low sign, keep off holes and spikes
  if(g.wild)wildSteer(out,EN,nd,(x,y)=>{vx+=x;vy+=y},apply);for(const z of view?view.z:marks())if(inMark(z,p.x,p.y,12)){const[,x,y]=wayOut(z);out.dodges++;vx=vx*.15+x*160;vy=vy*.15+y*160}
  const lk=g.en.find(e=>e.atk==='lockout'&&(e.mode==='wind'||g.shots.some(s=>s.kind==='key'&&!s.fr)));if(lk&&!view||lk&&view.lock){const x=lk.cx+Math.cos(lk.gapA)*150-p.x,y=lk.cy+Math.sin(lk.gapA)*150-p.y,q=Math.hypot(x,y)||1;if(q>14){vx=vx*.2+x/q*160;vy=vy*.2+y/q*160}}
