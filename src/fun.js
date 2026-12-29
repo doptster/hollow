@@ -76,7 +76,7 @@ export function funFloor(){g.twist=null;g.tide=0;g.greed=g.greedN=0;if(g.str&&g.
 
 // ---------------------------------------------------------------- greedy shrines
 // hold: seconds to stand on it, wave: monsters per touch [first, per touch, per floor], pay: scrap per touch (times 1 + .35 per floor), late: the third touch also gives a free piece of armour
-export const GREED={hold:1,wave:[7,3,1.5],pay:[12,20,32],up:.35};
+export const GREED={hold:1,wave:[6,2,1.2],pay:[12,20,32],up:.35};
 const spotFree=(x,y,r)=>[0,1,2,3,4,5,6,7].every(i=>open(x+Math.cos(i*Math.PI/4)*r,y+Math.sin(i*Math.PI/4)*r))&&g.props.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+r+4)&&g.big.spots.every(o=>Math.hypot(o.x-x,o.y-y)>70);
 function shrine(){const B=g.big,R=shuffle(B.rooms.map((q,i)=>i).filter(i=>B.rooms[i].k==='hall'));for(const i of R){const q=B.rooms[i];for(let n=0;n<30;n++){const x=(q.x+rnd(1.8,q.w-1.8))*T,y=(q.y+rnd(2,q.h-1.8))*T;if(!spotFree(x,y,34))continue;const o={k:'greed',x,y,room:i,t:0,n:0,hold:0,cool:0};o.F=field(x,y);B.spots.push(o);return}}}
 export function greedTick(o,dt){o.t+=dt;o.cool-=dt;

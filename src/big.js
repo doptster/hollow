@@ -13,7 +13,7 @@ import {renderSide} from './ui.js';
 // one tile is 26 game pixels, which is one unit in 3D
 export const T=26,COLS=41,ROWS=38,CW=13,CH=12;
 // every number a player could feel
-export const GX={wake:215,more:.25,bite:2.1,bite2:1.2,guard:1.35,vault:.8,chest:[9,3],special:.15,cage:.35,well:.5,rage:25,rageD:.4,see:9,grace:2.5,jog:1.5,away:360,ends:2};
+export const GX={wake:215,more:.25,bite:2.3,bite2:1.2,guard:1.35,vault:.8,chest:[9,3],special:.15,cage:.35,well:.5,rage:25,rageD:.4,see:9,grace:2.5,jog:1.5,away:360,ends:2};
 const N=COLS*ROWS,at=(i,j)=>j*COLS+i,FAR=9999;
 export const open=(x,y)=>{const i=Math.floor(x/T),j=Math.floor(y/T);return i>=0&&j>=0&&i<COLS&&j<ROWS&&!!g.big.map[at(i,j)]};
 
