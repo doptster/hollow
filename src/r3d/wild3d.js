@@ -83,13 +83,13 @@ export class Wild3D {
   // ---------- Moving Day: the sign across the track, the bump, the wheels, the country ----------
   board(text) { if (!this.sign) { const c = document.createElement('canvas'); c.width = 512; c.height = 160; this.sc = c; this.st = new THREE.CanvasTexture(c); this.st.colorSpace = THREE.SRGBColorSpace; this.sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.44), new THREE.MeshBasicMaterial({ map: this.st, transparent: true })); this.v.scene.add(this.sign); } if (this.said !== text) { this.said = text; const x = this.sc.getContext('2d'); x.clearRect(0, 0, 512, 160); x.fillStyle = '#ffd23d'; x.beginPath(); x.roundRect(6, 6, 500, 148, 22); x.fill(); x.lineWidth = 12; x.strokeStyle = '#2a2030'; x.stroke(); x.fillStyle = '#2a2030'; x.textAlign = 'center'; let s = 74; do { x.font = `700 ${s}px Pixelify Sans, monospace`; s -= 2; } while (x.measureText(text).width > 450); x.fillText(text, 256, 82 + s * .33); this.st.needsUpdate = true; } return this.sign; }
   ride(T, dt, HX, HZ) {
-    const R = g.ride, V = this.v, fx = V.fx, gr = V.ground, rm = store.reduceMotion, D = R.d * (rm ? 2 : 13), th = V.room.wag; if (!th) return;
+    const R = g.ride, V = this.v, fx = V.fx, gr = V.ground, rm = store.reduceMotion, D = R.d * (rm ? 1.5 : PACE), th = V.room.wag; if (!th) return;
     for (const x of [-HX + 1.7, -HX * .36, HX * .36, HX - 1.7]) this.put('wheel', x, -1.55, HZ + .55, 0, 0, -D / .78);
     for (let i = 0; i < 30; i++) this.put('sleeper', wrap(i * 1.5 - D, 45), -2.36, HZ + 1.5);
     th.rows.forEach(([k, z, n, gap, s, y = -2.4], r) => { const L = n * gap; for (let i = 0; i < n; i++) { const u = hsh(i * 3.7 + r * 11); this.put(k, wrap(i * gap + u * gap * .7 - D * (z < -14 ? .8 : 1), L), y, z + (hsh(i + r * 5) - .5) * 1.6, 0, k === 'house' || k === 'fence' ? 0 : u * 6, 0, s * (.8 + hsh(i * 1.3 + r) * .45)); } });
     if (V.room.scroll) V.room.scroll.offset.x = D / 12 % 1;
-    if (!rm) { for (let i = 0; i < 10; i++) { const k = (T * 1.4 + hsh(i)) % 1; fx.add(BEAM, 16 - k * 34, .2 + hsh(i + 5) * 3, (hsh(i + 9) - .5) * 16, .05, 1.2, 0xffffff, .22 * sin(k * PI), 0, PI / 2); }
-      if (th.fly) for (let i = 0; i < 46; i++) { const k = (T * (.35 + hsh(i) * .3) + hsh(i + 20)) % 1; fx.add(th.fly === 'snow' ? DOT : FLAME, 17 - k * 36, 4.4 - k * 3.4 * hsh(i + 3) + sin(T * 3 + i) * .2, (hsh(i + 7) - .5) * 17, .06, th.fly === 'snow' ? .06 : .12, th.fly === 'snow' ? 0xffffff : 0xff8a3d, .9, 0, 0, i); } }
+    if (!rm) { for (let i = 0; i < 5; i++) { const k = (T * .3 + hsh(i)) % 1; fx.add(BEAM, 16 - k * 34, .2 + hsh(i + 5) * 3, (hsh(i + 9) - .5) * 16, .05, 1, 0xffffff, .12 * sin(k * PI), 0, PI / 2); }
+      if (th.fly) for (let i = 0; i < 46; i++) { const k = (T * (.14 + hsh(i) * .12) + hsh(i + 20)) % 1; fx.add(th.fly === 'snow' ? DOT : FLAME, 17 - k * 36, 4.4 - k * 3.4 * hsh(i + 3) + sin(T * 3 + i) * .2, (hsh(i + 7) - .5) * 17, .06, th.fly === 'snow' ? .06 : .12, th.fly === 'snow' ? 0xffffff : 0xff8a3d, .9, 0, 0, i); } }
     const E = R.ev; if (this.sign) this.sign.visible = false; if (!E) return;
     if (E.k === 'bump') { const k = 1 - max(0, E.t) / VX.bumpT; for (let i = 0; i < 6; i++) gr.add(LANE, -HX + 2.1 + i * (HX * 2 - 4.2) / 5, .05, 0, .5, HZ * .8, 0xffd23d, .95, 1, E.s > 0 ? PI : 0, k); return; }
     const gz = wz(E.gap), gw = VX.gap * K; if (E.t > 0) { const k = 1 - E.t / VX.signT; gr.add(LANE, 0, .05, gz, gw * .86, HX, 0x5fe38a, .95, 1, PI / 2, 1); for (const s of [-1, 1]) { const a = s < 0 ? -HZ : gz + gw, b = s < 0 ? gz - gw : HZ; if (b - a > .3) gr.add(LANE, 0, .045, (a + b) / 2, (b - a) / 2, HX, 0xff5236, .3 + .35 * k, 1, PI / 2, k); } }
@@ -97,6 +97,8 @@ export class Wild3D {
     if (E.t <= 0 && !rm) for (let i = 1; i < 5; i++) for (let z = -HZ; z < HZ; z += 1.6) if (abs(z - gz) > gw) fx.add(GLOW, X + i * .7, 1.1, z, .9 - i * .12, .5, 0xffd23d, .28 - i * .05);
   }
 }
+// how fast the country goes by, in tiles a second: 13 made people dizzy. Only what you see; signs and monsters keep their own speed
+const PACE = 4.5;
 const wrap = (x, L) => ((x % L) + L) % L - L / 2;
 
 // ---------- the wagon ----------
