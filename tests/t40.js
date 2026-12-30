@@ -6,6 +6,8 @@ const open=async(q='?gfx=2d')=>{const pg=await b.newPage({viewport:{width:360,he
  await pg.evaluate(()=>{T.store.diff='normal';T.store.muted=true;T.store.played=1;T.store.tips=false;const S=window,R=T.NIGHT.TW;R.p0=R.p;R.p=0;
   // a floor with somebody on it who cannot fall
   S.on=(f=1,cls='ranger')=>{T.newRun();const g=T.g,p=T.p;document.querySelector('#ov').classList.remove('on');p.w={...T.WALL.find(w=>w.cls===cls)};g.floor=f;g.room='fight';T.startFloor();document.querySelector('#ov').classList.remove('on');g.tws=['x'];p.hp=9e4;if(g.big)g.big.age=9;g.t=20;return{g,p,B:g.big}};
+  // a floor that has what the check is about
+  S.having=(test,f)=>{for(let i=0;i<40;i++){const s=on(f);if(test(s.B))return s}throw Error('40 floors without it')};S.shrine=B=>B.spots.find(o=>o.k==='greed');
   S.run=(n,f)=>{for(let i=0;i<n;i++){if(!T.p.w)return i;T.g.mode='play';if(f&&f(i)===false)return i;T.update(1/60)}return n};
   // an empty floor (nobody asleep any more)
   S.bare=(f,c)=>{const s=on(f,c);s.B.packs=[];s.B.lead=null;s.g.en=[];s.g.under=[];return s}})
@@ -21,7 +23,7 @@ const m=await pg.evaluate(()=>{const o={};for(const f of[1,0]){T.FUN.mage=f;cons
 ok(m[1]&&!m[0],'a monster the Mage kills hurts the one next to it (and not with the switch off) '+(m.err||''));
 // ---- ambush, streak
 const s=await pg.evaluate(()=>{const o={};const{g,p,B}=on(1);const k=B.packs.find(k=>!k.guard&&k.mon.length>3),e=k.mon[0];p.x=e.x;p.y=e.y;p.scd=[0,0,0];T.NIGHT.opener();T.skill(0);o.amb=k.amb===1&&k.up;o.scared=k.mon.filter(e=>e.scare>g.t).length;
- const n0=T.NIGHT.brisk();for(const k of B.packs.slice(0,2)){for(const e of k.mon)e.dead=true;T.NIGHT.packDown(k)}o.n=g.str.n;o.fast=T.NIGHT.brisk()>n0;g.en=[];B.packs=[];g.door=false;run(60*8);o.keeps=g.str.n===2;run(60*3);o.over=g.str.n===0;return o});
+ const n0=T.NIGHT.brisk();for(const k of B.packs.slice(0,2)){for(const e of k.mon)e.dead=true;T.NIGHT.packDown(k)}o.n=g.str.n;o.fast=T.NIGHT.brisk()>n0;g.en=[];B.packs=[];/* no shrine underfoot that wakes a new pack */B.spots=[];g.door=false;run(60*8);o.keeps=g.str.n===2;run(60*3);o.over=g.str.n===0;return o});
 ok(s.amb&&s.scared>3,`a skill on a sleeping pack is an ambush and they run (${s.scared})`);ok(s.n===2&&s.fast,'two packs in a row: a streak, and you walk faster');ok(s.keeps&&s.over,'the streak lasts 9 seconds without a fight');
 // ---- the music
 const u=await pg.evaluate(async()=>{const o={},w=ms=>new Promise(r=>setTimeout(r,ms)),A=T.AUDIO;const{g}=bare(1);T.NIGHT.score();o.calm=A.playing().want;for(let i=0;i<14;i++)T.spawnE('skel');T.NIGHT.score();o.fight=A.playing().want;T.g.floor=4;T.startFloor();run(240,()=>!T.g.en.length);T.NIGHT.score();o.gary=A.playing().song;T.store.music=false;A.music(false);o.off=T.store.music===false;return o});
@@ -29,11 +31,11 @@ ok(u.calm===0&&u.fight>.8&&u.gary==='gary','music: quiet alone, loud in a fight,
 })(),(async()=>{const pg=await open();
 // ---- greedy shrine
 const r=await pg.evaluate(()=>{const o={};let n=0,k=0;for(let i=0;i<20;i++){const{g,B}=on(1+i%3);const q=B.spots.find(o=>o.k==='greed');if(!q)continue;n++;if(!g.props.some(z=>Math.hypot(z.x-q.x,z.y-q.y)<z.r+20))k++}o.n=n;o.k=k;
- const{g,p,B}=on(1),q=B.spots.find(o=>o.k==='greed');B.packs=[];g.en=[];const scrap=g.scrap;o.w=[];for(let i=0;i<3;i++){p.x=q.x;p.y=q.y;run(200,()=>{p.x=q.x;p.y=q.y;p.atk=9;return!q.wave});o.w.push(g.en.length);for(const e of g.en)e.dead=true;const m=q.wave.mon;m.forEach(e=>e.dead=true);g.en=[];run(5)}
+ const{g,p,B}=having(shrine,1),q=shrine(B);B.packs=[];g.en=[];const scrap=g.scrap;o.w=[];for(let i=0;i<3;i++){p.x=q.x;p.y=q.y;run(200,()=>{p.x=q.x;p.y=q.y;p.atk=9;return!q.wave});o.w.push(g.en.length);for(const e of g.en)e.dead=true;const m=q.wave.mon;m.forEach(e=>e.dead=true);g.en=[];run(5)}
  o.used=!!q.used;o.owed=g.greed;o.same=g.scrap-scrap;const arm=JSON.stringify([g.arm,g.sp]);T.NIGHT.payGreed();o.paid=g.scrap-scrap-o.same;o.armed=JSON.stringify([g.arm,g.sp])!==arm;
  // walking past costs nothing
- const z=on(1),y=z.B.spots.find(o=>o.k==='greed');z.p.x=y.x;z.p.y=y.y;run(30,()=>{z.p.x=y.x;z.p.y=y.y});z.p.x=y.x+60;run(60,()=>{z.p.x=y.x+60;z.p.y=y.y});o.past=y.n===0;return o});
-ok(r.n>=18&&r.k===r.n,`every floor from the second on has a shrine you can stand on (${r.k} of ${r.n})`);ok(r.w[0]>5&&r.w[1]>r.w[0]&&r.w[2]>r.w[1],'each touch wakes more monsters ('+r.w+')');ok(r.used&&r.owed>0&&r.paid>=r.owed&&r.armed,`three times: ${r.owed} scrap and a free upgrade, paid after the floor`);ok(r.past,'half a second on it does nothing');
+ const z=having(shrine,1),y=shrine(z.B);z.p.x=y.x;z.p.y=y.y;run(30,()=>{z.p.x=y.x;z.p.y=y.y});z.p.x=y.x+60;run(60,()=>{z.p.x=y.x+60;z.p.y=y.y});o.past=y.n===0;return o});
+ok(r.n===20&&r.k===r.n,`every floor from the second on has a shrine you can stand on (${r.k} of ${r.n})`);ok(r.w[0]>5&&r.w[1]>r.w[0]&&r.w[2]>r.w[1],'each touch wakes more monsters ('+r.w+')');ok(r.used&&r.owed>0&&r.paid>=r.owed&&r.armed,`three times: ${r.owed} scrap and a free upgrade, paid after the floor`);ok(r.past,'half a second on it does nothing');
 // ---- twists
 const t=await pg.evaluate(()=>{const o={},N=T.NIGHT;N.TW.p=1;let n=0;for(let i=0;i<8;i++){T.newRun();T.g.floor=1;T.startFloor();if(T.g.twist)n++}o.n=n;T.newRun();T.g.floor=0;T.startFloor();o.first=!T.g.twist;N.TW.p=0;
  let s=on(1);N.setTwist('tide');o.w0=N.wade();run(60*50,()=>{s.p.hp=9e4});o.w1=N.wade();o.bat=N.wade({type:'bat'});
@@ -43,7 +45,7 @@ ok(t.n===8&&t.first,'floors can have a twist, but never the first one');ok(t.w0=
 })(),(async()=>{const pg=await open();
 // ---- leaders
 const l=await pg.evaluate(()=>{const o={n:0};for(let i=0;i<12;i++){const{B}=on(1+i%3);if(B.lead)o.n++}
- const fight=(step)=>{const{g,p,B}=on(2);const e=B.lead,k=B.packs.find(k=>k.mon.includes(e));B.packs=[k];k.mon=[e];p.x=e.x+70;p.y=e.y;T.BIG.wake(k);e.stun=0;e.cd=0;e.hp=e.max=1e6;p.hp=T.maxHp();p.inv=0;let dir=null,told=0,done=false;run(240,()=>{p.atk=9;if(e.z.length&&!e.z[0].done){told++;if(step&&told>14){const z=e.z[0];/* any way out that is not into a wall */dir??=[...Array(16).keys()].map(i=>i*Math.PI/8).filter(a=>[...Array(9).keys()].every(j=>T.BIG.open(p.x+Math.cos(a)*(j*10+10),p.y+Math.sin(a)*(j*10+10)))).find(a=>!T.BOSS.inMark(z,p.x+Math.cos(a)*80,p.y+Math.sin(a)*80,14))??0;if(T.BOSS.inMark(z,p.x,p.y,14)){p.x+=Math.cos(dir)*2.5;p.y+=Math.sin(dir)*2.5}}}if(e.mode==='tired')done=true;return!done});return{told,hp:p.hp,max:T.maxHp(),e,k,g,p}};
+ const fight=(step)=>{const{g,p,B}=having(B=>B.lead,2);const e=B.lead,k=B.packs.find(k=>k.mon.includes(e));B.packs=[k];k.mon=[e];/* in the middle of the biggest room, nothing in the way */g.props=[];const R=B.rooms.reduce((a,q)=>q.w*q.h>a.w*a.h?q:a);e.x=(R.x+R.w/2)*T.BIG.T-35;e.y=(R.y+R.h/2)*T.BIG.T;p.x=e.x+70;p.y=e.y;T.BIG.wake(k);e.stun=0;e.cd=0;e.hp=e.max=1e6;p.hp=T.maxHp();p.inv=0;let dir=null,told=0,done=false;run(240,()=>{p.atk=9;if(e.z.length&&!e.z[0].done){told++;if(step&&told>14){const z=e.z[0];/* any way out that is not into a wall */dir??=[...Array(16).keys()].map(i=>i*Math.PI/8).filter(a=>[...Array(9).keys()].every(j=>T.BIG.open(p.x+Math.cos(a)*(j*10+10),p.y+Math.sin(a)*(j*10+10)))).find(a=>!T.BOSS.inMark(z,p.x+Math.cos(a)*80,p.y+Math.sin(a)*80,14))??0;if(T.BOSS.inMark(z,p.x,p.y,14)){p.x+=Math.cos(dir)*2.5;p.y+=Math.sin(dir)*2.5}}}if(e.mode==='tired')done=true;return!done});return{told,hp:p.hp,max:T.maxHp(),e,k,g,p}};
  o.stay=(f=>f.hp<f.max&&f.told>40)(fight(0));let fine=0;for(let i=0;i<6;i++){const f=fight(1);if(f.hp>=f.max)fine++}o.fine=fine;
  const f=fight(0);const n=f.g.drops.length;f.e.lead.item='helm';const h=f.g.arm.helm;T.hit(f.e,1e7,0,0);run(3);o.drop=f.g.drops.some(d=>d.k==='gear');const d=f.g.drops.find(d=>d.k==='gear');if(d){run(120,()=>{f.p.x=d.x;f.p.y=d.y;return f.g.arm.helm===h})}o.helm=f.g.arm.helm===h+1;return o});
 ok(l.n>=11,`one pack per floor has a leader (${l.n} of 12)`);ok(l.stay,'a leader marks the floor before the blow lands');ok(l.fine>=5,`walking out of the mark is enough (${l.fine} of 6)`);ok(l.drop&&l.helm,'a beaten leader drops the piece of armour it promised');

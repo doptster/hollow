@@ -78,7 +78,11 @@ export function funFloor(){g.note=null;g.twist=null;g.tide=0;g.greed=g.greedN=0;
 // hold: seconds to stand on it, wave: monsters per touch [first, per touch, per floor], pay: scrap per touch (times 1 + .35 per floor), late: the third touch also gives a free piece of armour
 export const GREED={hold:1,wave:[6,2,1.2],pay:[12,20,32],up:.35};
 const spotFree=(x,y,r)=>[0,1,2,3,4,5,6,7].every(i=>open(x+Math.cos(i*Math.PI/4)*r,y+Math.sin(i*Math.PI/4)*r))&&g.props.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+r+4)&&g.big.spots.every(o=>Math.hypot(o.x-x,o.y-y)>70);
-function shrine(){const B=g.big,R=shuffle(B.rooms.map((q,i)=>i).filter(i=>B.rooms[i].k==='hall'));for(const i of R){const q=B.rooms[i];for(let n=0;n<30;n++){const x=(q.x+rnd(1.8,q.w-1.8))*T,y=(q.y+rnd(2,q.h-1.8))*T;if(!spotFree(x,y,34))continue;const o={k:'greed',x,y,room:i,t:0,n:0,hold:0,cool:0};o.F=field(x,y);B.spots.push(o);return}}}
+function shrine(){const B=g.big,H=shuffle(B.rooms.map((q,i)=>i).filter(i=>B.rooms[i].k==='hall'));
+ const put=(i,x,y)=>{if(!spotFree(x,y,34))return false;const o={k:'greed',x,y,room:i,t:0,n:0,hold:0,cool:0};o.F=field(x,y);B.spots.push(o);return true};
+ for(const i of H){const q=B.rooms[i];for(let n=0;n<30;n++)if(put(i,(q.x+rnd(1.8,q.w-1.8))*T,(q.y+rnd(2,q.h-1.8))*T))return}
+ // the furniture left no room for a lucky guess: look everywhere
+ for(const i of H){const q=B.rooms[i];for(let y=2;y<=q.h-1.8;y+=.2)for(let x=1.8;x<=q.w-1.8;x+=.2)if(put(i,(q.x+x)*T,(q.y+y)*T))return}}
 export function greedTick(o,dt){o.t+=dt;o.cool-=dt;
  if(o.wave){if(o.wave.mon.some(e=>!e.dead&&!e.gone))return;o.wave=null;o.cool=1.2;g.greedN=o.n;g.greed=(g.greed||0)+Math.round(GREED.pay[o.n-1]*(1+GREED.up*g.floor));sfx('coin');g.cheer={t:1.6,text:o.n>2?'ALL IN!':'GREEDY!',sub:o.n>2?`${g.greed} scrap and a free upgrade after this floor`:`${g.greed} scrap after this floor. Again?`};if(o.n>2){o.used=1;o.t=0}return}
  const on=p.w&&!p.beast&&!p.hop&&Math.hypot(o.x-p.x,o.y-p.y)<24&&o.cool<=0;o.hold=on?o.hold+dt:Math.max(0,o.hold-dt*2);if(o.hold<GREED.hold)return;
