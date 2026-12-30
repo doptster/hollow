@@ -233,6 +233,6 @@ node tests/train/report.cjs --dir training/balance
 - `train.cjs` resumes from `<out>/checkpoint.json` if it exists. `--init` starts a new run from a saved policy.
 - `eval.cjs` compares the trained bot with the simple bot on fresh games, under all four human profiles.
 - `report.cjs` writes `report.html` and `REPORT.md` into the folder.
-- The bot demo (`npm run build:demo`) plays with that policy and has Bot, Speed, Reflexes and Class buttons.
+- The bot demo (`npm run build:demo`) plays with that policy. Pick a class by its face, and set the speed and how well the bot plays.
 
 **Deploying:** a GitHub Action runs the tests on every pull request. On `main` it also publishes `dist/` to GitHub Pages. To turn this on, set *Settings → Pages → Source* to **GitHub Actions** once.
