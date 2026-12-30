@@ -224,11 +224,12 @@ export class View {
     this.hl.position.set(0, 1.8, z + 2); this.hl.intensity = 6; this.hl.color.set(on ? cf : 0x5fe3c0).lerp(this.white, .35);
   }
   // A framed bust of a wearer for the choice cards, drawn on the game's own canvas and copied out before the next frame.
+  // Always in a square corner of it: the canvas is upright or sideways (Moving Day), and may not have turned yet.
   portrait(w, pro) {
-    const key = w.n + (pro ? '|' + pro.id : ''); this.shots ||= {}; if (this.shots[key]) return this.shots[key]; const S = this.ps ||= (() => { const s = new THREE.Scene(); const d = new THREE.DirectionalLight(0xffffff, 2.8); d.position.set(-3, 6, 6); s.add(new THREE.HemisphereLight(0xffffff, 0x665577, 2.6), d); return s; })(), cam = this.pc ||= new THREE.PerspectiveCamera(20, W / H, .5, 40);
+    const key = w.n + (pro ? '|' + pro.id : ''); this.shots ||= {}; if (this.shots[key]) return this.shots[key]; const S = this.ps ||= (() => { const s = new THREE.Scene(); const d = new THREE.DirectionalLight(0xffffff, 2.8); d.position.set(-3, 6, 6); s.add(new THREE.HemisphereLight(0xffffff, 0x665577, 2.6), d); return s; })(), cam = this.pc ||= new THREE.PerspectiveCamera(BUST * 360 / PI, 1, .5, 40);
     const r = this.heroRig(w), pa = r.group.parent, vis = r.group.visible, el = this.R.domElement; r.show(true); r.see(false); this.suit(r, !!pro); this.hat(r, pro); r.alpha = 1; r.U.uFlash.value = 0; poseBite(r.P, w.cls, { T: 1.1, ph: 0, mv: 0, u: -1, side: 1, cast: 0, jump: -1, hurt: 0, look: 0, land: 0, blink: false }); r.root.rotation.set(0, 0, 0); this.place(r, 0, 0, 0, .28, 1); S.add(r.group); S.background?.dispose?.(); S.background = burst(CFX[w.cls]);
     // with a hat on: everything from the collar to the top of the hat, whatever the two measure
-    const M = r.P.meta, tall = TALL[w.n] || 0, hi = M.hat + hatTop(pro?.id), lo = M.neck + .12, half = (hi - lo) / 2 + .04, y = pro ? (hi + lo) / 2 : M.neck + .5 + tall, d = pro ? half / Math.tan(PI / 18) * H / W : 7.4 + tall * 2.4; cam.position.set(0, y + 1.6, d); cam.lookAt(0, y, 0); this.R.render(S, cam); const c = document.createElement('canvas'); c.width = c.height = 176; const s = el.width; c.getContext('2d').drawImage(el, 0, (el.height - s) / 2, s, s, 0, 0, 176, 176); pa ? pa.add(r.group) : r.group.removeFromParent(); r.show(vis); this.hat(r, null); return this.shots[key] = c.toDataURL('image/jpeg', .88);
+    const M = r.P.meta, tall = TALL[w.n] || 0, hi = M.hat + hatTop(pro?.id), lo = M.neck + .12, half = (hi - lo) / 2 + .04, y = pro ? (hi + lo) / 2 : M.neck + .5 + tall, d = pro ? half / Math.tan(BUST) : 7.4 + tall * 2.4; cam.position.set(0, y + 1.6, d); cam.lookAt(0, y, 0); const s = min(el.width, el.height), R = this.R, vp = R.getViewport(new THREE.Vector4()), q = s / R.getPixelRatio(); R.setViewport(0, 0, q, q); try { R.render(S, cam); } finally { R.setViewport(vp); } const c = document.createElement('canvas'); c.width = c.height = 176; c.getContext('2d').drawImage(el, 0, el.height - s, s, s, 0, 0, 176, 176); pa ? pa.add(r.group) : r.group.removeFromParent(); r.show(vis); this.hat(r, null); return this.shots[key] = c.toDataURL('image/jpeg', .88);
   }
   // ---------- the next wearer arrives, each class in its own way ----------
   entrance(tr, E, u, T, dt) {
@@ -374,6 +375,7 @@ export class View {
 }
 // how high and how far the portrait camera sits for the taller hats
 const TALL = { 'Chef Bernard': .22, Barnaby: .1, 'Madame Fizz': .1, Doug: .02 }; // tall hats need a taller portrait
+const BUST = Math.atan(Math.tan(PI / 18) * 360 / 640); // half of what the portrait camera sees, in radians
 // portrait backdrop: rays in the class colour, darker towards the edge
 function burst(c) {
   const k = document.createElement('canvas'); k.width = k.height = 256; const x = k.getContext('2d'), col = m => '#' + new THREE.Color(c).multiplyScalar(m).getHexString(); x.fillStyle = col(.3); x.fillRect(0, 0, 256, 256); x.fillStyle = col(.62);
