@@ -80,11 +80,12 @@ export function bigFloor(mk){const B=g.big={id:++nth,...layout(),packs:[],spots:
  // the floor's monsters, split over the rooms; the stairs get the most, side rooms have guards too
  const R=B.rooms.map((q,i)=>({q,i,w:q.k==='start'?0:q.k==='exit'?GX.guard:q.k==='side'?(B.spots.some(o=>o.room===i)?GX.vault:0):1})).filter(o=>o.w),W=R.reduce((a,o)=>a+o.w,0);let left=types.length,wl=W;
  for(const o of R){const n=Math.min(left,Math.max(3,Math.round(left*o.w/wl)));left-=n;wl-=o.w;const pk={room:o.i,guard:o.q.k==='exit',mon:[],up:false};let c=null;
-  for(let i=0;i<n;i++){if(i%5===0)c=place(o.q);spawn(types.pop());const e=g.en.pop();e.w/=1+GX.more;e.dmg*=(g.floor>4?GX.bite2:GX.bite);e.x=clamp(c[0]+rnd(-34,34),(o.q.x+.7)*T,(o.q.x+o.q.w-.7)*T);e.y=clamp(c[1]+rnd(-34,34),(o.q.y+.7)*T,(o.q.y+o.q.h-.7)*T);hold(e,e.r);for(const q of g.props)if(q.k==='pit'){const dx=e.x-q.x,dy=e.y-q.y,l=Math.hypot(dx,dy)||1;if(l<q.r+e.r){e.x=q.x+dx/l*(q.r+e.r);e.y=q.y+dy/l*(q.r+e.r)}}e.pack=pk;e.age=1;pk.mon.push(e)}
-  // nobody sleeps on top of anybody else
-  for(let n=0;n<14;n++)for(const a of pk.mon){for(const b of pk.mon){if(a===b)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r+5-d;if(o>0){a.x-=dx/d*o/2;a.y-=dy/d*o/2;b.x+=dx/d*o/2;b.y+=dy/d*o/2}}if(n>9||n%3===2)hold(a,a.r+4)}
+  for(let i=0;i<n;i++){if(i%5===0)c=place(o.q);spawn(types.pop());const e=g.en.pop();e.w/=1+GX.more;e.dmg*=(g.floor>4?GX.bite2:GX.bite);e.x=clamp(c[0]+rnd(-34,34),(o.q.x+.7)*T,(o.q.x+o.q.w-.7)*T);e.y=clamp(c[1]+rnd(-34,34),(o.q.y+.7)*T,(o.q.y+o.q.h-.7)*T);hold(e,e.r);offPit(e);e.pack=pk;e.age=1;pk.mon.push(e)}
+  // nobody sleeps on top of anybody else, or over a pit they would drop into on waking
+  for(let n=0;n<14;n++)for(const a of pk.mon){for(const b of pk.mon){if(a===b)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r+5-d;if(o>0){a.x-=dx/d*o/2;a.y-=dy/d*o/2;b.x+=dx/d*o/2;b.y+=dy/d*o/2}}if(n>9||n%3===2)hold(a,a.r+4);offPit(a)}
   B.packs.push(pk)}
  g.parts=[];look()}
+function offPit(e){for(const q of g.props)if(q.k==='pit'){const dx=e.x-q.x,dy=e.y-q.y,l=Math.hypot(dx,dy)||1;if(l<q.r+e.r){e.x=q.x+dx/l*(q.r+e.r);e.y=q.y+dy/l*(q.r+e.r)}}}
 function place(q){for(let i=0;i<20;i++){const x=(q.x+rnd(2,q.w-2))*T,y=(q.y+rnd(2,q.h-2))*T;if(g.props.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+26)&&g.big.spots.every(o=>Math.hypot(o.x-x,o.y-y)>50))return[x,y]}return mid(q)}
 // what has been seen, for the map
 function look(){const B=g.big,i=Math.floor(p.x/T),j=Math.floor(p.y/T);for(let k=0;k<N;k++)if(B.F[k]<=GX.see)B.seen[k]=1;const r=roomAt(p.x,p.y);if(r>=0){const q=B.rooms[r];q.been=1;for(let v=q.y;v<q.y+q.h;v++)for(let u=q.x;u<q.x+q.w;u++)B.seen[at(u,v)]=1}B.shown++}
