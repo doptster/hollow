@@ -16,6 +16,9 @@ const d=await pg.evaluate(()=>{const g=T.g,sc=g.scrap,q=g.queue.length;document.
 ok(d.between&&d.act2&&d.floor===5&&d.name==='The Wet Cellar'&&d.mode==='play'&&d.keptQueue,'"Go deeper" continues the same run into floor 6, The Wet Cellar ('+JSON.stringify(d)+')');
 const names=await pg.evaluate(()=>[5,6,7,8].map(i=>T.floorAt(i).name+(T.floorAt(i).boss?'*':'')));
 ok(names.join('|')==="The Wet Cellar|Beetle Run|Candle Chapel|The Counting House*",'Act II has four floors and ends at The Counting House boss floor ('+names.join(', ')+')');
+// on Normal the monsters' health climbs with every floor of Act II, and their hits stay as they are
+const cl=await pg.evaluate(()=>{const g=T.g,o=[];T.store.diff='normal';for(const f of[5,6,7]){g.floor=f;g.room='fight';T.startFloor();T.spawnE('skel');const e=g.en.pop();o.push([Math.round(e.max/g.mult),+(e.dmg/(1+f*.1)).toFixed(2)])}return o});
+ok(cl[0][0]<cl[1][0]&&cl[1][0]<cl[2][0]&&cl[0][1]===cl[2][1],'Act II monsters on Normal get more health floor by floor, not heavier hits ('+JSON.stringify(cl)+')');
 // the Landlord: three attacks, each with a wind-up first
 const L=await pg.evaluate(()=>{const g=T.g,p=T.p;g.floor=8;g.room='fight';T.startFloor();g.spawnQ=[];g.en=[];g.under=[];g.shots=[];p.hp=p.max=1e6;p.x=180;p.y=520;T.spawnE('landlord');const e=g.en[0];e.hp=e.max=1e7;e.spd=0;
  const step=n=>{for(let i=0;i<n;i++){g.mode='play';T.update(1/60);p.hp=1e6;p.inv=1}};
