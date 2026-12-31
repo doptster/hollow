@@ -47,11 +47,13 @@ export const encode=P=>SPEC.map(([n,lo,hi])=>logit(Math.min(.999,Math.max(.001,(
 // a floor bigger than the screen: stay near the middle of the room you fight in; when nobody is around, look into the side
 // rooms, nearest first, then take the stairs
 function middle(){const q=g.big.rooms[roomAt(p.x,p.y)];return q?[(q.x+q.w/2)*T,(q.y+q.h/2)*T]:[p.x,p.y]}
+// a shrine's wave that should have been over by now
+const late=o=>o.wave&&g.t-o.wave.at>8;
 // the way to somebody in another room: follow their way to you, backwards
 function chase(e){let x=e.x,y=e.y;for(let i=0;i<120&&!sees(p.x,p.y,x,y);i++){const v=downhill(g.big.F,x,y);if(!v)return null;x+=v[0]*14;y+=v[1]*14}const d=Math.hypot(x-p.x,y-p.y)||1;return[(x-p.x)/d,(y-p.y)/d]}
 function explore(){const B=g.big;let b=null,bd=999;for(const o of B.spots){if(o.used||o.k==='well'&&p.hp>maxHp()*.8||p.beast||o.k==='greed'&&p.hp<maxHp()*(.55+.13*o.n))continue;const d=steps(B.F,o.x,o.y+T);if(d<bd){bd=d;b=o}}
  // the last of a shrine's wave may hang back in the next room: go and get it instead of waiting on the shrine
- if(b&&b.wave&&g.t-b.wave.at>8){const e=b.wave.mon.find(e=>!e.dead&&!e.gone),d=e&&chase(e);if(d)return d}
+ if(b&&late(b)){const e=b.wave.mon.find(e=>!e.dead&&!e.gone),d=e&&chase(e);if(d)return d}
  if(b&&b.k==='greed'&&Math.hypot(b.x-p.x,b.y-p.y)<16)return[0,0,1];if(b&&b.k==='greed'&&bd<3)return[(b.x-p.x)/40,(b.y-p.y)/40];if(b&&bd<3)return[(b.x-p.x)/40,(b.y+10-p.y)/40];if(!b&&Math.hypot(p.x-B.exit.x,p.y-B.exit.y)<60)return[(B.exit.x-p.x)/30,(B.exit.y-p.y)/30];return downhill(b?b.F:B.FX,p.x,p.y)}
 // walking past furniture instead of into it
 // no progress for a second: a few steps back and to the side, then on
@@ -93,7 +95,7 @@ export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodg
  for(const e of EN){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(d<nd){nd=d;near=e}if(d<R){out.threats++;vx+=dx/d*(R-d);vy+=dy/d*(R-d)}}
  if(near&&nd>P[c+'.approach']){const k=Math.min(120,nd-P[c+'.approach'])*P.attract;vx-=(p.x-near.x)/nd*k;vy-=(p.y-near.y)/nd*k}
  for(const s of SH){const dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy)||1;if(d<60){out.dodges++;vx+=-s.vy/60*P.dodge;vy+=s.vx/60*P.dodge}}
- const M=g.big?middle():side?[300,205]:[W/2,330];vx+=(M[0]-p.x)*P.centre;vy+=(M[1]-p.y)*P.centre;
+ const M=g.big?middle():side?[300,205]:[W/2,330];if(!g.big||!g.big.spots.some(late)){vx+=(M[0]-p.x)*P.centre;vy+=(M[1]-p.y)*P.centre}
  if(g.big&&nd>300){const d=explore();if(d)[vx,vy]=past(d[0]*90,d[1]*90);if(d&&d[2])vx=vy=0;else[vx,vy]=unstick(vx,vy)}
  // the trials: leap when crowded or badly hurt, stand in the gap of a low sign, keep off holes and spikes
  if(g.wild)wildSteer(out,EN,nd,(x,y)=>{vx+=x;vy+=y},apply);for(const z of view?view.z:marks())if(inMark(z,p.x,p.y,12)){const[,x,y]=wayOut(z);out.dodges++;vx=vx*.15+x*160;vy=vy*.15+y*160}
