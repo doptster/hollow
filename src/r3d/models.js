@@ -247,6 +247,23 @@ function makeMole() {
   const feet = [-1, 1].map(s => add(M3(sphere(.09, 10, 8), 0x6b5032, { t: .01 }), s * .2, .05, .1));
   return { root, body, paws, feet };
 }
+// The Removal Troll: all arms and belly, a flat cap, dungarees, and a keg on its shoulder
+function makeMover() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); const add = (m, x, y, z, par = body) => { m.position.set(x, y, z); par.add(m); return m; }, SK = 0x7f95b8, SD = 0x66799c, OV = 0xd98a2b;
+  const legs = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * .24, .42, 0); body.add(g); add(M3(new THREE.CapsuleGeometry(.15, .16, 4, 10), OV, { t: .016 }), 0, -.12, 0, g); add(M3(sphere(.19, 12, 9), 0x4a3426, { t: .016 }), 0, -.31, .07, g).scale.set(1, .6, 1.35); return g; });
+  const b = add(M3(sphere(.56, 26, 18), SK, { t: .026 }), 0, .92, 0); b.scale.set(1.08, 1, .92);
+  add(M3(Sph(.565, 26, 18, 0, TAU, Math.PI * .5, Math.PI * .5), OV, { t: .02 }), 0, .9, .012).scale.set(1.09, 1, .94);
+  add(M3(new THREE.BoxGeometry(.5, .36, .1), OV, { t: .016 }), 0, 1, .5).rotation.x = -.12; add(M3(new THREE.BoxGeometry(.24, .13, .05), 0xb86f1c, { t: .01 }), 0, .98, .57).rotation.x = -.12;
+  for (const s of [-1, 1]) { add(M3(new THREE.BoxGeometry(.1, .5, .07), OV, { t: .012 }), s * .24, 1.28, .38).rotation.set(-.62, 0, -s * .1); add(M3(sphere(.045, 8, 6), 0xf2d46b, { t: .008 }), s * .2, 1.13, .53); }
+  const head = new THREE.Group(); head.position.set(0, 1.46, .2); body.add(head);
+  add(M3(sphere(.3, 22, 16), SK, { t: .02 }), 0, .06, 0, head).scale.set(1.02, .92, 1); add(M3(sphere(.115, 12, 9), 0x9db1d0, { t: .014 }), 0, .02, .33, head).scale.set(1, .85, 1.25);
+  add(M3(sphere(.24, 16, 10), SD, { t: .014 }), 0, -.13, .08, head).scale.set(1.05, .55, 1); for (const s of [-1, 1]) { add(M3(new THREE.ConeGeometry(.045, .15, 7), 0xf7efdc, { t: .008 }), s * .13, -.05, .29, head); add(new THREE.Mesh(sphere(.062, 10, 8), basic(0xfff6da)), s * .13, .13, .25, head); add(new THREE.Mesh(sphere(.03, 8, 6), basic(0x1a1020)), s * .125, .125, .305, head); const br = add(new THREE.Mesh(new THREE.BoxGeometry(.15, .04, .04), basic(0x2c3650)), s * .13, .215, .27, head); br.rotation.z = -s * .22; add(M3(new THREE.ConeGeometry(.08, .22, 8), SK, { t: .012 }), s * .34, .1, -.02, head).rotation.z = -s * 1.35; }
+  add(M3(Sph(.31, 18, 10, 0, TAU, 0, Math.PI * .5), 0xb23a4a, { t: .016 }), 0, .2, -.02, head).scale.set(1.04, .62, 1.06); add(M3(new THREE.BoxGeometry(.42, .045, .24), 0x8a2a3a, { t: .012 }), 0, .23, .31, head).rotation.x = .18; add(M3(sphere(.045, 8, 6), 0xf2d46b, { t: .008 }), 0, .4, -.02, head);
+  const arms = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * .56, 1.2, .04); body.add(g); add(M3(sphere(.2, 14, 10), SK, { t: .016 }), 0, 0, 0, g); add(M3(new THREE.CapsuleGeometry(.13, .42, 5, 10), SK, { t: .016 }), s * .04, -.32, 0, g); add(M3(sphere(.2, 14, 10), SD, { t: .018 }), s * .05, -.66, .03, g).scale.set(1, .9, 1.1); return g; });
+  const load = new THREE.Group(); load.position.set(0, 1.95, .1); body.add(load); const kg = (geo, c, x, t = .014) => { const m = add(M3(geo, c, { t }), x, 0, 0, load); m.rotation.z = Math.PI / 2; return m; };
+  kg(new THREE.CylinderGeometry(.3, .3, .8, 14), 0xb23a2e, 0, .018); kg(new THREE.CylinderGeometry(.34, .34, .4, 14), 0xc94a38, 0); for (const x of [-.28, .28]) kg(new THREE.CylinderGeometry(.33, .33, .07, 14), 0x3a3444, x, .01);
+  return { root, body, legs, arms, head, load };
+}
 function makeAcolyte() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); const add = (m, x, y, z, par = body) => { m.position.set(x, y, z); par.add(m); return m; };
   add(M3(new THREE.CylinderGeometry(.16, .4, .82, 20), 0x7a2f3a, { t: .02 }), 0, .41, 0);
@@ -298,7 +315,7 @@ export const EXTRAS = ['bucket', 'halo', 'crown', 'plume', 'keys'];
 // how far a skin's halo, crown or plume has to rise to clear somebody's own hat
 // The empty armour: what you are when nobody wears you. Hollow plates held together by a teal glow.
 export const MONSTERS = {
-  slime: () => makeSlime(0x7bd35a), platino: () => { const P = makeSlime(0xdfe8f4); put(P.body, part(new THREE.ConeGeometry(.1, .16, 5), 0xf2c14e, { t: .01, e: 0x3a2600 }), 0, .78, 0); return P; }, skel: makeSkel, bat: makeBat, gob: makeGob, beetle: () => makeBeetle(0x2f6fa8, 0x1f3d5a, 0xe8e2c8, 0xf2c14e), mole: makeMole, acolyte: makeAcolyte, mimic: makeMimic, gary: makeGary, landlord: makeLandlord,
+  slime: () => makeSlime(0x7bd35a), platino: () => { const P = makeSlime(0xdfe8f4); put(P.body, part(new THREE.ConeGeometry(.1, .16, 5), 0xf2c14e, { t: .01, e: 0x3a2600 }), 0, .78, 0); return P; }, skel: makeSkel, bat: makeBat, gob: makeGob, beetle: () => makeBeetle(0x2f6fa8, 0x1f3d5a, 0xe8e2c8, 0xf2c14e), mole: makeMole, acolyte: makeAcolyte, mimic: makeMimic, mover: makeMover, gary: makeGary, landlord: makeLandlord,
   ghost: makeGhost, minigoose: () => makeGoose(true),
 };
 // Things drawn many at a time (instanced): projectiles, coins, hearts, gravestones.

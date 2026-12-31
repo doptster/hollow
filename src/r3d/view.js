@@ -9,6 +9,7 @@ import { OWN, gauge, own } from '../own.js';
 import { H, S, W, X0, X1, Y0, Y1, clamp, ctx, cv, onField, side, store, view } from '../state.js';
 import { Wild3D, buildWagon } from './wild3d.js';
 import { Boss3D } from './boss3d.js';
+import { drawToys } from './toys3d.js';
 import { animBig, buildBig, snore } from './big3d.js';
 import { EXTRAS, MONSTERS, THREE, THINGS, ss, lerp } from './models.js';
 import { Rig, Things, bakeRig, setOutline, studio, thingMats, torch } from './bake.js';
@@ -25,7 +26,7 @@ import { CX, CY, HX, HZ, K, bakeFloor, buildRoom, dropRoom, themeFor, turnRoom, 
 const { sin, cos, PI, abs, min, max, hypot, atan2, exp } = Math, TAU = PI * 2, RM = () => store.reduceMotion;
 const CFX = { crusader: '#f2d46b', assassin: '#b9a2ff', cleric: '#fff1a8', ranger: '#c7ef7a', bard: '#ff9ccf', necro: '#7dffa0', mage: '#8fd8ff', berserker: '#ff8a66', goose: '#ffd27a' }, EL = { fire: 0xff7a2e, frost: 0x7fdcff, storm: 0xffe14a, venom: 0x8fdc5a, shadow: 0xa77bff, blood: 0xff4d6a, iron: 0xb9c9d9, blade: 0xff9f5a, holy: 0xffd76a };
 // how big each model stands (world units are 26 game pixels) and how high its icons and health bar sit
-const SIZE = { slime: [1.2, 1.3], platino: [1.2, 1.45], skel: [1.74, 1.95], bat: [1.36, 1.85], gob: [1.52, 1.92], beetle: [1.04, 1.3], mole: [1.32, 1.4], acolyte: [1.34, 2.25], mimic: [1.12, 1.02], gary: [1.62, 3], landlord: [1.4, 4.45], ghost: [1.1, 1.5], minigoose: [1.1, 1.2] };
+const SIZE = { slime: [1.2, 1.3], platino: [1.2, 1.45], skel: [1.74, 1.95], bat: [1.36, 1.85], gob: [1.52, 1.92], beetle: [1.04, 1.3], mole: [1.32, 1.4], acolyte: [1.34, 2.25], mimic: [1.12, 1.02], mover: [1.5, 2.75], gary: [1.62, 3], landlord: [1.4, 4.45], ghost: [1.1, 1.5], minigoose: [1.1, 1.2] };
 const ROCKET = [0xff5ad0, 0xffe14a, 0x5fe3ff, 0x8fff7a]; // Madame Fizz's fireworks
 const PITCH = .92, HERO = 1.08, hsh = n => { const s = sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const lerpA = (a, b, t) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return a + d * t; };
@@ -112,7 +113,7 @@ export class View {
   frame(now) {
     if (!g) return; this.resize(); this.quality(now); this.fn = (this.fn || 0) + 1; this.spare(); let T = g.t, dt = T - this.lastT; if (dt < 0 || dt > .5) dt = 0; this.lastT = T; if (g.mode === 'title') { dt = min(.05, (now - (this.tn || now)) / 1000); T = this.tt = (this.tt || 0) + dt; } this.tn = now; this.dt = dt; this.t = T;
     this.setRoom(); this.fx.begin(T); this.ground.begin(T); for (const k in this.things) this.things[k].begin(); this.texts = [];
-    this.wild.begin(); this.scenery(T, dt); if (g.props?.length && g.mode !== 'title') this.wild.props(T, dt); if (g.ride && side) this.wild.ride(T, dt, HX, HZ); this.heroes3(T, dt); if (g.big && this.room.big) { this.hx = wx(p.x); this.hz = wz(p.y); this.sunAt(this.fol.x, this.fol.z); this.lamps(); animBig(this, T, dt); for (const k of g.big.packs) if (!k.up) k.mon.forEach((e, i) => { if (!this.near(e)) return; this.monster(e, T, 0, !!e.under); if (!e.under) snore(this, e, i, T); }); } for (const e of g.en) if (this.near(e)) this.monster(e, T, dt, false); for (const e of g.under || []) this.monster(e, T, dt, true); for (const a of g.allies) this.ally(a, T, dt); this.deaths(T, dt); this.effects(T, dt);
+    this.wild.begin(); this.scenery(T, dt); if (g.props?.length && g.mode !== 'title') this.wild.props(T, dt); if (g.toys && g.mode !== 'title') drawToys(this.wild, T, dt); if (g.ride && side) this.wild.ride(T, dt, HX, HZ); this.heroes3(T, dt); if (g.big && this.room.big) { this.hx = wx(p.x); this.hz = wz(p.y); this.sunAt(this.fol.x, this.fol.z); this.lamps(); animBig(this, T, dt); for (const k of g.big.packs) if (!k.up) k.mon.forEach((e, i) => { if (!this.near(e)) return; this.monster(e, T, 0, !!e.under); if (!e.under) snore(this, e, i, T); }); } for (const e of g.en) if (this.near(e)) this.monster(e, T, dt, false); for (const e of g.under || []) this.monster(e, T, dt, true); for (const a of g.allies) this.ally(a, T, dt); this.deaths(T, dt); this.effects(T, dt);
     for (const [o, A] of this.act) if (A.seen !== this.fn) { this.act.delete(o); if (o.dead && !A.ally) this.dead.push({ ...A, o, t: 0, ...this.fling(o), big: isB(o) }); else this.give(A.k, A.r); }
     this.camera(dt || .016, T); this.fx.end(); this.ground.end(); for (const k in this.things) this.things[k].end(); this.wild.end(); this.R.render(this.scene, this.cam); this.overlay();
   }
@@ -195,7 +196,7 @@ export class View {
     if (up) { for (let i = 0; i < 7; i++) { const a = i * .9 + T * 5; fx.add(PUFF, x + cos(a) * .5, .12 + .1 * abs(sin(T * 12 + i)), z + sin(a) * .4, .28, .22, i % 2 ? 0x8a6a45 : 0x6b5238, 1, 0, 0, i); } gr.add(DISC, x, .05, z, 92 * K, 92 * K, 0x5fe3c0, .6, 1, 0, 1 - b.dig / 1.15); return; }
     MON[b.type](r.P, E, A); r.alpha = 1; r.U.uFlash.value = rm ? 0 : N.hurt > .5 ? .6 : p.inv > 0 ? .1 + .1 * sin(T * 30) : 0; r.U.uRim.value.set(.37, 1, .8, 1.7); r.U.uSkin.value.set(.37, .9, .75, .16); this.place(r, x, z, h, N.face, s);
     // the armour sits on top, holding on
-    const bob = rm ? 0 : abs(sin(N.ph)) * .12 * N.mv, SY = { slime: .72, bat: 1.02, beetle: .72, mole: .74, mimic: .8 }[b.type] || .78; poseBite(suit.P, '', { ...B, mv: 0, u: N.u, cast: min(1, N.cast) }); this.place(suit, x - sin(N.face) * .1, z - cos(N.face) * .1, h + S[1] * SY + bob, N.face, HERO * .62);
+    const bob = rm ? 0 : abs(sin(N.ph)) * .12 * N.mv, SY = { slime: .72, bat: 1.02, beetle: .72, mole: .74, mimic: .8, mover: .84 }[b.type] || .78; poseBite(suit.P, '', { ...B, mv: 0, u: N.u, cast: min(1, N.cast) }); this.place(suit, x - sin(N.face) * .1, z - cos(N.face) * .1, h + S[1] * SY + bob, N.face, HERO * .62);
     const k = clamp(b.t / b.max, 0, 1), low = b.t < 2 && !rm ? .5 + .5 * sin(T * 16) : 1; gr.add(SHADE, x, .02, z, .8, .6, 0, .45, 1); if (h) gr.add(DISC, x, .05, z, 100 * K, 100 * K, 0x8ae06a, .7, 1, 0, 1 - b.air / .55); gr.add(RING, x, .04, z, .95, .95, 0x14242a, .7, 1, 0, .13, 1); gr.add(RING, x, .05, z, .95, .95, b.t < 2 ? 0xff8a5a : 0x5fe3c0, low, 1, 0, .13, k); gr.add(GLOW, x, .03, z, 1.7, 1.5, 0x5fe3c0, .4, 1);
     if (!rm) for (let i = 0; i < 5; i++) { const u = (T * .8 + hsh(i)) % 1; fx.add(DOT, x + (hsh(i + 7) - .5) * 1.3, .3 + u * 2.2, z + (hsh(i + 3) - .5) * .6, .05 * (1 - u), .05 * (1 - u), 0x5fe3c0, 1); }
     this.swing(x, z, N, 0x5fe3c0, T); if (p.dash > 0 && !rm) for (let i = 1; i < 6; i++) { const a = p.dashA ?? p.face; fx.add(GLOW, x - cos(a) * i * .4, .6, z - sin(a) * i * .4, .9 - i * .1, .8 - i * .08, 0x5fe3c0, .5 - i * .07); }
