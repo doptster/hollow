@@ -3,11 +3,12 @@ import {CL,EXTRA,PROMO,SK,WEARERS} from './data.js';
 import {equip,g,maxHp,p,startFloor} from './game.js';
 import {GEMS,GEM_IDS,PATHS,gemDoes,reactOf} from './gems.js';
 import {gemIcon} from './icons.js';
-import {open as free} from './big.js';
+import {open as free,sees} from './big.js';
+import {railAt} from './toys.js';
 import {FUN,NAMES,setTwist} from './fun.js';
 import {HELP,HELP_IDS,works} from './help.js';
 import {ALT} from './swap.js';
-import {$,cv,hold,ov,view} from './state.js';
+import {$,cv,hold,ov,store,view} from './state.js';
 import {hide,renderSide,startRun} from './ui.js';
 const ALL=WEARERS.concat(EXTRA),CLS=Object.keys(CL),LIST=[...ALL].sort((a,b)=>CLS.indexOf(a.cls)-CLS.indexOf(b.cls)),FL=['1','2','3','4','5 Gary','6','7','8','9 Landlord'];
 const opt={safe:false,arm:false,fps:true},pics={};const pro={};let gems=null,sup=null,alt=null,open=false,was=false,next=null,arm0=null,shown=0;
@@ -43,7 +44,11 @@ const setPro=i=>{const w=next||p.w||LIST[0];hold.on=true;pro[w.cls]=i;if(p.w){p.
 // each new thing of the night: a switch, and a shortcut to a floor that has it
 const newHtml=()=>`<p>${Object.values(NAMES).map(n=>`<b>${n[0]}:</b> ${n[1]}.`).join('<br>')}</p>`;
 const spot=()=>{const q=g.big&&g.big.spots.find(o=>o.k==='greed');if(q){p.x=q.x;p.y=q.y+44;if(!free(p.x,p.y))p.y=q.y-44}};
-const DEMO={greed:['Greedy shrine',()=>{go(1);spot()}],lead:['Pack leader',()=>{go(1);near()}],dark:['Lights out',()=>{go(2);setTwist('dark')}],tide:['Rising water',()=>{go(2);setTwist('tide');g.tide=.6}],quiet:['Everybody asleep',()=>{go(2);setTwist('quiet')}],gold:['Payday',()=>{go(2);setTwist('gold')}],ride:['Moving Day',()=>{go(1);g.room='ride';g.rode=0;startFloor()}]};
+// the room toys: floors until one has it, then you stand near it
+const toy=k=>{store.wild={room:1,beast:1,big:1,...store.wild,toys:1};let o=null;for(let i=0;i<12&&!o;i++){go(2);if(!g.big||g.ride)continue;g.twist=null;g.hintAll=1;
+ if(k==='cart'){if(g.cart){const[x,y]=railAt(g.cart,0);o={x,y}}}else if(k==='lamp')o=g.toys.map(q=>q.k==='lamp'&&{x:q.ax,y:q.ay}).find(Boolean);else if(k==='keg')o=g.props.find(q=>q.k==='keg'&&q.in);else if(k==='mover')o=g.big.packs.flatMap(q=>q.mon).find(e=>e.type==='mover');else o=g.toys.find(q=>q.k==='lever'&&q.w===k)}
+ if(!o)return;const B=k==='mover'?150:62;for(let i=0;i<48;i++){const a=i*2.4,d=B+i*1.2,x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;if(free(x,y)&&free(x+12,y)&&free(x-12,y)&&free(x,y+12)&&free(x,y-12)&&sees(x,y,o.x+(x-o.x)*.35,o.y+(y-o.y)*.35)&&g.props.every(q=>Math.hypot(q.x-x,q.y-y)>q.r+14)){p.x=x;p.y=y;break}}};
+const DEMO={greed:['Greedy shrine',()=>{go(1);spot()}],lead:['Pack leader',()=>{go(1);near()}],dark:['Lights out',()=>{go(2);setTwist('dark')}],tide:['Rising water',()=>{go(2);setTwist('tide');g.tide=.6}],quiet:['Everybody asleep',()=>{go(2);setTwist('quiet')}],gold:['Payday',()=>{go(2);setTwist('gold')}],kegs:['New kegs',()=>toy('keg')],lamp:['Chandelier',()=>toy('lamp')],door:['Trapdoors',()=>toy('door')],spike:['Spike lever',()=>toy('spike')],cart:['Mine cart',()=>toy('cart')],mover:['Removal Troll',()=>toy('mover')],ride:['Moving Day',()=>{go(1);g.room='ride';g.rode=0;startFloor()}]};
 const near=()=>{const B=g.big;if(!B||!B.lead)return;const k=B.packs.find(k=>k.mon.includes(B.lead));if(!k)return;const o=B.rooms[k.room],near=B.rooms.filter(r=>r!==o).sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y))[0];if(near){p.x=(near.x+near.w/2)*26;p.y=(near.y+near.h/2)*26}};
 const html=()=>`<header><h2>Test panel</h2><button data-x="close">Close</button></header><div id="tstP">${proHtml()}</div><div id="tstG">${gemHtml()}</div><div id="tstH">${moreHtml()}</div><h3>Character</h3><p style="margin:0 0 8px">Tap a picture for the normal class, or a name under it to start as that advanced class.</p><div class="w">${LIST.map(w=>`<div><button data-w="${ALL.indexOf(w)}" aria-pressed="${w===(next||p.w)&&!pro[w.cls]}">${pics[w.n]?`<img src="${pics[w.n]}" alt="">`:'<i></i>'}${w.n}<small>${CL[w.cls].n}${w.own?' ★':''}</small></button>${PROMO[w.cls].map((o,i)=>`<button class="a" data-w="${ALL.indexOf(w)}" data-a="${i+1}" aria-pressed="${w===(next||p.w)&&pro[w.cls]===i+1}">${o.n}</button>`).join('')}</div>`).join('')}</div>${ALL.some(w=>w.own)?`<p>★ has a trick of its own. ${ALL.filter(w=>w.own).map(w=>`<b>${w.n}</b>: ${w.own.d}.`).join(' ')}</p>`:''}
 <h3>Go to floor</h3><div class="r">${FL.map((f,i)=>`<button data-f="${i}">${f}</button>`).join('')}</div>

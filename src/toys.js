@@ -106,7 +106,7 @@ function cart(dt){const C=g.cart;C.cool=Math.max(0,C.cool-dt);let[x,y,a]=railAt(
  if(!C.go){if(p.w&&!p.hop&&C.cool<=0&&Math.hypot(p.x-x,p.y-y)<21){if(p.beast){if(!(g.t<(C.nag||0))){C.nag=g.t+3;txt(x,y-34,'no monsters on board','#cbb9da')}return}C.go=C.on=true;C.v=130;C.k0=g.kills;C.n++;C.ice=C.gl=0;C.sp=0;sfx('cart');count('cart');say(pick(['Is this thing SAFE?','Weeeeee!','Where are the BRAKES?','Hands inside the cart!','I want to get OFF!']))}else return}
  if(C.on&&(p.hop||!p.w||p.beast))C.on=false;
  C.v=Math.min(TX.cartV,C.v+TX.cartA*dt);C.s+=C.dir*C.v*dt;C.sp+=C.v*dt;[x,y,a]=railAt(C,C.s);if(C.dir<0)a+=Math.PI;C.a=a;
- if(C.on){p.x=x;p.y=y;p.kx=p.ky=0;p.dash=0;p.inv=Math.max(p.inv,.2);p.runA=a}if((C.rat=(C.rat||0)-dt)<=0){C.rat=.16;sfx('rail');rouse(x+Math.cos(a)*50,y+Math.sin(a)*50,60)}
+ if(C.on){p.x=x;p.y=y;p.kx=p.ky=0;p.dash=0;p.inv=Math.max(p.inv,.2);p.runA=p.face=a}if((C.rat=(C.rat||0)-dt)<=0){C.rat=.16;sfx('rail');rouse(x+Math.cos(a)*50,y+Math.sin(a)*50,60)}
  const ca=Math.cos(a),sa=Math.sin(a);by(x,y,()=>{for(const e of g.en.slice()){if(!live(e)||e.ct>g.t||Math.hypot(e.x-x,e.y-y)>TX.cartR+e.r)continue;e.ct=g.t+.6;const b=isB(e);if(icy(e)){C.ice++;e.vuln=Math.max(e.vuln||0,.15)}else if(stuck(e))C.gl++;hit(e,base()*TX.cartD*(b?.5:1),true,0);g.shake=Math.max(g.shake,5);if(!e.dead&&!b){const s=(e.x-x)*-sa+(e.y-y)*ca<0?-1:1;e.kx=(ca*.8-sa*s)*TX.cartKick;e.ky=(sa*.8+ca*s)*TX.cartKick;e.stun=Math.max(e.stun||0,.3)}}});
  if(C.ice>=MIX.freight.need){C.ice=-99;pay('freight',x,y)}if(C.gl>=MIX.bumps.need){C.gl=-99;pay('bumps',x,y)}if(C.k0!==null&&g.kills-C.k0>=MIX.express.need){C.k0=null;pay('express',x,y)}
  for(const o of g.props)if(!o.dead&&Math.hypot(o.x-x,o.y-y)<TX.cartR+o.r){if(o.k==='keg'){o.h=0;o.lit=Math.min(o.lit??9,.02)}else struck(o,a,3)}
@@ -118,7 +118,7 @@ export function moverStep(e,dt,T0,s,free){const dx=T0.x-e.x,dy=T0.y-e.y,d=Math.h
  if(e.mode==='wind'){if(e.mt>.3&&free){e.tx=p.x;e.ty=p.y;e.aim=Math.atan2(p.y-e.y,p.x-e.x)}if((e.mt-=dt)<=0){e.mode='walk';e.cd=rnd(3,4)/D().spd;e.bite=.35;lob(e.x,e.y,e.tx,e.ty,e.dmg)}return[0,0]}
  if((e.cd-=dt)<=0&&free&&d<290&&d>60&&!(p.hop)){e.mode='wind';e.mt=e.wt=.8;e.tx=p.x;e.ty=p.y;e.aim=Math.atan2(dy,dx);if(Math.random()<.3)e.say={t:1.2,text:pick(['FRAGILE!','This way up!','Catch!','Sign for it!'])}}
  return[dx/d*s,dy/d*s]}
-const lob=(x0,y0,x,y,d,mine)=>{sfx('swing');g.toys.push({k:'lob',x0,y0,x,y,t:0,T:TX.lobT,r:mine?TX.throwR:TX.lobR,d,mine})};
+const lob=(x0,y0,x,y,d,mine)=>{if(!g.toys)return;sfx('swing');g.toys.push({k:'lob',x0,y0,x,y,t:0,T:TX.lobT,r:mine?TX.throwR:TX.lobR,d,mine})};
 function flying(o,dt){if((o.t+=dt)<o.T)return;o.dead=1;const L=near(o.x,o.y,o.r);mix('blast',L,o.x,o.y);blast(o.x,o.y,o.r,o.mine?o.d:base()*TX.lobD,{});if(!o.mine&&p.w&&!p.hop&&p.dash<=0&&p.inv<=0&&Math.hypot(p.x-o.x,p.y-o.y)<o.r)hurt(o.d*TX.lobYou,p.x-o.x||1,p.y-o.y,'mover')}
 // wearing one: where the most monsters stand together
 export function crowdAt(x,y,far,r,least=1){let b=null,bn=least-1;for(const e of g.en)if(live(e)&&Math.hypot(e.x-x,e.y-y)<far&&(!g.big||sees(x,y,e.x,e.y))){let n=0;for(const o of g.en)if(live(o)&&Math.hypot(o.x-e.x,o.y-e.y)<r)n+=isB(o)?3:1;if(n>bn){bn=n;b={x:e.x,y:e.y,n}}}return b}

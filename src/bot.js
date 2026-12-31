@@ -22,21 +22,22 @@ const CSS=`header.band{display:none}.play.band{padding-top:14px!important}
 html.turned #watch{display:none}`;
 export function installBot(){
 document.title='HOLLOW: watch the bot';{const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st)}
-const box=document.createElement('div');box.id='watch';box.innerHTML='<h1>Watch the bot play</h1><p class="in">Pick a class and it starts a new run. After beating Gary it goes on into Act II.</p><div class="faces" id="cls"></div><div class="wrow"><span id="spd">Speed</span></div><details><summary>How well it plays</summary><div class="wrow" style="margin-top:0"><span id="hum"></span><span id="pol">Settings</span></div></details><p class="now" aria-live="off"><span id="who1"></span> <b id="why" style="font-weight:600"></b><small id="tally"></small></p>';
+const box=document.createElement('div');box.id='watch';box.innerHTML='<h1>Watch the bot play</h1><p class="in">Pick a class and it starts a new run. After beating Gary it goes on into Act II.</p><div class="faces" id="cls"></div><div class="wrow"><span id="spd">Speed</span><span id="rooms">Rooms</span></div><details><summary>How well it plays</summary><div class="wrow" style="margin-top:0"><span id="hum"></span><span id="pol">Settings</span></div></details><p class="now" aria-live="off"><span id="who1"></span> <b id="why" style="font-weight:600"></b><small id="tally"></small></p>';
 // next to the game when there is room for it, above it on a phone
 {const wide=matchMedia('(min-width:881px)'),put=()=>wide.matches?document.querySelector('aside.side').prepend(box):document.querySelector('.stage').before(box);put();wide.addEventListener('change',put)}const $=id=>document.getElementById(id);
 cv.focus=()=>{};// the game takes the focus at every floor, which would scroll the class buttons away
-store.diff='normal';if(matchMedia('(max-width:700px)').matches)FUN.ride=0;// the sideways ride would turn the whole page on a phone
+const TOYS_ON={room:1,beast:1,big:1,toys:1};store.wild=TOYS_ON;store.diff='normal';if(matchMedia('(max-width:700px)').matches)FUN.ride=0;// the sideways ride would turn the whole page on a phone
 const BOT={speed:1,P:{...BASELINE,...trained.params},name:'trained',last:{vx:0,vy:0,threats:0,dodges:0},runs:0,wins:0,land:0,cls:'random',human:'average',H:makeHuman('average',Date.now())};
 const ROMAN=['','',' II',' III',' IV',' V',' VI',' VII',' VIII',' IX',' X',' XI',' XII'];
 // lock the run that just started to one class: every wearer (queue, shop hires, shrine recruits) becomes a numbered copy of that class's wearer
 function lockClass(){if(BOT.cls==='random'||!g||g.mode==='title')return;const base=WEARERS.find(w=>w.cls===BOT.cls);let k=1;const copy=()=>{const w={...base,n:base.n+(ROMAN[k]??' '+k)};k++;return w};
  if(p.w)equip(copy());g.queue=g.queue.map(copy);g.pool=g.pool.map(copy);renderSide();if(g.mode==='choose')showChoose()}
 const text=(id,t)=>{const el=$(id);if(el.textContent!==t)el.textContent=t};
+const AIM={lever:'runs for the lever, they stand on the trap',lamp:'runs for the rope, they stand under the chandelier',cart:'runs for the mine cart',keg:'lines up a keg to kick at the crowd'};
 let why='',hold=0;const say=(t,s=1.6)=>{why=t;hold=performance.now()+s*1000;text('why',t)};
 function tally(){text('tally',BOT.runs?`${BOT.runs} run${BOT.runs>1?'s':''} finished · beat Gary ${BOT.wins}× · beat the Landlord ${BOT.land}×`:'')}
 function tick(dt=1/60){if(!g||g.mode!=='play'||!p.w)return;const r=humanStep(BOT.P,BOT.human==='perfect'?null:BOT.H,dt);BOT.last=r;
- if(BOT.H.state==='looked away'&&BOT.human!=='perfect')say('looked away for a moment',.6);else if(r.ult&&!p.w.beast)say(`uses the ultimate, ${CL[p.w.cls].u}`,2.2);else if(r.cast)say(p.w.beast?`uses the ${p.w.n.toLowerCase()}'s own trick`:`casts ${r.cast}`)}
+ if(BOT.H.state==='looked away'&&BOT.human!=='perfect')say('looked away for a moment',.6);else if(r.toy&&AIM[r.toy])say(AIM[r.toy],.5);else if(r.ult&&!p.w.beast)say(`uses the ultimate, ${CL[p.w.cls].u}`,2.2);else if(r.cast)say(p.w.beast?`uses the ${p.w.n.toLowerCase()}'s own trick`:`casts ${r.cast}`)}
 let at=0;function draw(){const now=performance.now();if(now-at>200&&g){at=now;const w=p&&p.w;text('who1',w&&g.mode!=='title'?`${w.beast?'Inside a '+w.n.toLowerCase():w.n+', '+CL[w.cls].n}, floor ${g.floor+1}${floorAt(g.floor).boss?' (boss)':''}:`:'');
   if(now>hold){const r=BOT.last;text('why',!BOT.speed?'paused':g.mode!=='play'?why:r.threats?`backs off from ${r.threats} monster${r.threats>1?'s':''}`:r.dodges?`sidesteps ${r.dodges} shot${r.dodges>1?'s':''}`:g.en.length?'moves in to attack':'looks for the way on')}}
  if(!g||g.mode!=='play'||!p.w)return;const r=BOT.last,l=Math.hypot(r.vx,r.vy);if(l<=1)return;
@@ -54,6 +55,8 @@ const press=(el,b)=>[...el.querySelectorAll('button')].forEach(x=>x.setAttribute
 const group=(id,opts,cur,set)=>{const el=$(id);opts.forEach(([label,v,aria])=>{const b=document.createElement('button');b.type='button';b.innerHTML=label;if(aria)b.setAttribute('aria-label',aria);b.dataset[id]=v;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>{set(v);press(el,b)};el.appendChild(b)})};
 group('cls',[['<i>?</i>Surprise','random','Surprise me: random classes'],...Object.keys(CL).map(k=>[`<i><img class="em" src="${emblemURL(k)}" alt=""></i>${k==='necro'?'Necro':CL[k].n}`,k,CL[k].n])],'random',v=>{BOT.cls=v;BOT.runs=BOT.wins=BOT.land=0;tally();
  if(!BOT.speed){BOT.speed=1;press($('spd'),$('spd').querySelector('[data-spd="1"]'))}newRun();lockClass();say('starts a new run')});
+// the new things to use in a room (src/toys.js), which the bot goes for on purpose
+group('rooms',[['Today',0],['New toys',1]],1,v=>{store.wild=v?TOYS_ON:null;newRun();lockClass();say('starts a new run')});
 group('spd',[['❚❚',0,'Pause'],['1×',1],['2×',2],['4×',4]],1,v=>{BOT.speed=v;hold=0});
 group('hum',[['Beginner','casual'],['Average','average'],['Expert','expert'],['Perfect','perfect']],'average',v=>{BOT.human=v;BOT.H=makeHuman(v,Date.now())});
 group('pol',[['Trained','trained'],['Simple','simple']],'trained',v=>{BOT.name=v;BOT.P=v==='trained'?{...BASELINE,...trained.params}:{...BASELINE}});

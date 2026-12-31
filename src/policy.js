@@ -47,7 +47,11 @@ export const encode=P=>SPEC.map(([n,lo,hi])=>logit(Math.min(.999,Math.max(.001,(
 // a floor bigger than the screen: stay near the middle of the room you fight in; when nobody is around, look into the side
 // rooms, nearest first, then take the stairs
 function middle(){const q=g.big.rooms[roomAt(p.x,p.y)];return q?[(q.x+q.w/2)*T,(q.y+q.h/2)*T]:[p.x,p.y]}
+// the way to somebody in another room: follow their way to you, backwards
+function chase(e){let x=e.x,y=e.y;for(let i=0;i<120&&!sees(p.x,p.y,x,y);i++){const v=downhill(g.big.F,x,y);if(!v)return null;x+=v[0]*14;y+=v[1]*14}const d=Math.hypot(x-p.x,y-p.y)||1;return[(x-p.x)/d,(y-p.y)/d]}
 function explore(){const B=g.big;let b=null,bd=999;for(const o of B.spots){if(o.used||o.k==='well'&&p.hp>maxHp()*.8||p.beast||o.k==='greed'&&p.hp<maxHp()*(.55+.13*o.n))continue;const d=steps(B.F,o.x,o.y+T);if(d<bd){bd=d;b=o}}
+ // the last of a shrine's wave may hang back in the next room: go and get it instead of waiting on the shrine
+ if(b&&b.wave&&g.t-b.wave.at>8){const e=b.wave.mon.find(e=>!e.dead&&!e.gone),d=e&&chase(e);if(d)return d}
  if(b&&b.k==='greed'&&Math.hypot(b.x-p.x,b.y-p.y)<16)return[0,0,1];if(b&&b.k==='greed'&&bd<3)return[(b.x-p.x)/40,(b.y-p.y)/40];if(b&&bd<3)return[(b.x-p.x)/40,(b.y+10-p.y)/40];if(!b&&Math.hypot(p.x-B.exit.x,p.y-B.exit.y)<60)return[(B.exit.x-p.x)/30,(B.exit.y-p.y)/30];return downhill(b?b.F:B.FX,p.x,p.y)}
 // walking past furniture instead of into it
 // no progress for a second: a few steps back and to the side, then on
@@ -58,7 +62,7 @@ function past(vx,vy){for(const o of g.props){if(o.k==='keg'||o.k==='rubble')cont
 function wildSteer(out,EN,nd,go,apply){if(beast()&&!p.beast&&!p.hop&&!(p.leap>0)&&(EN.length>5||p.hp<p.w.hp*.4)&&target()){out.leap=true;if(apply)I.wantLeap=true}
  // come back when the wearer left behind is in trouble
  if(p.beast&&g.home&&homeLow()&&EN.some(e=>Math.hypot(e.x-g.home.x,e.y-g.home.y)<70)){out.leap=true;if(apply)I.wantLeap=true}
- if(g.toys)toySteer(go);
+ if(g.toys&&toySteer(go))out.toy=PLAN.q&&PLAN.q.k;
  for(const o of g.props){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if((o.k==='pit'||o.k==='spikes')&&d<o.r+26&&!(g.big&&nd>300))go(dx/d*90,dy/d*90)}
  const E=g.ride&&g.ride.ev;if(E&&E.k==='sign'&&(E.t<1.2||E.x>p.x-30)&&E.x>p.x-40)go(0,(E.gap-p.y)*9)}
 // marks on the floor: the shortest way out of the one you stand in (pad: a little further than needed)
@@ -78,7 +82,9 @@ export function toyPlan(){if(p.beast||p.hop||g.cart&&g.cart.on)return null;const
  const C=g.cart;if(C&&!C.go&&!C.cool&&g.en.length>4){const[x,y]=railAt(C,C.s);let n=0;for(let s=40;s<Math.min(C.len,420);s+=34){const[u,v]=railAt(C,C.dir>0?C.s+s:C.s-s);n+=near(u,v,26)}if(n>2||near(p.x,p.y,90)>5)add(Math.min(6,n*.7)+2.5,'cart',C,x,y)}
  for(const o of g.props)if(o.k==='keg'&&!o.roll&&!(o.h>0)&&o.lit===undefined){const c=crowdAt(o.x,o.y,250,kegR(o),2);if(!c)continue;const a=Math.atan2(c.y-o.y,c.x-o.x),bx=o.x-Math.cos(a)*30,by=o.y-Math.sin(a)*30;if(Math.hypot(c.x-o.x,c.y-o.y)<24)continue;add(c.n*.9+(o.in?1:0),'keg',{o,a},bx,by)}
  return B.sort((a,b)=>b.v-a.v)[0]||null}
-function toySteer(go){if(PLAN.g!==g||g.t-PLAN.t>.25||g.t<PLAN.t){const q=toyPlan();Object.assign(PLAN,{g,t:g.t,q:q&&q.v>.8?q:null})}const q=PLAN.q;if(!q)return false;let x=q.x,y=q.y,w=170;
+// off: the bot walks past them, as before (to measure what using them on purpose is worth)
+export const AIMS={toys:true};
+function toySteer(go){if(!AIMS.toys)return false;if(PLAN.g!==g||g.t-PLAN.t>.25||g.t<PLAN.t){const q=toyPlan();Object.assign(PLAN,{g,t:g.t,q:q&&q.v>.8?q:null})}const q=PLAN.q;if(!q)return false;let x=q.x,y=q.y,w=170;
  if(q.k==='keg'){const{o,a}=q.o;if(o.dead||o.roll){PLAN.q=null;return false}const dx=p.x-o.x,dy=p.y-o.y,u=-(dx*Math.cos(a)+dy*Math.sin(a)),v=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(u>14&&v<9){x=o.x;y=o.y}else if(u<10){const s=-dx*Math.sin(a)+dy*Math.cos(a)<0?-1:1;x=o.x-Math.cos(a)*18-Math.sin(a)*s*36;y=o.y-Math.sin(a)*18+Math.cos(a)*s*36}}
  const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)||1;go(dx/d*w,dy/d*w);return true}
 export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false,sk:[false,false,false]};if(!g||g.mode!=='play'||!p.w)return out;

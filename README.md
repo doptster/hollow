@@ -167,6 +167,14 @@ Progress is saved in your browser's localStorage.
 
 Experiments that can be switched on in the title screen of `npx vite build --mode tester`. The normal game has no button for them and never uses them.
 
+- **Room toys** (`toys` in `store.wild`, rules in `src/toys.js`, pictures in `src/r3d/toys3d.js` and `src/toys2d.js`, tests in `tests/t41.js`). Things in the room you use on purpose:
+  - **Kegs** may hold ice (freezes the crowd), slime (glues it down) or honey (the others chase and bite whoever is covered).
+  - **Chandelier:** run into its rope and it drops on everybody under it, then burns.
+  - **Levers** open trapdoors or raise spikes. The dashes on the floor show which ones.
+  - **Mine cart:** step in and it races along the rails to another room, through whatever is in the way.
+  - **Removal Troll:** a big monster that throws kegs and walks through pillars. Wear it and you do the same.
+  - **Combos:** 13 named ones, such as dropping a chandelier on frozen monsters. A new one pays 12 scrap, a repeat 4, and the pause screen lists them.
+  - The bot uses all of it on purpose. The watch-the-bot page has a switch for it.
 - **Moving Day:** the phone is held sideways and the dungeon is a wagon train without walls. Knock monsters overboard, duck the low signs, hold on for the bumps. The bot finds it easier than the normal game, so it needs balancing before it could join. Rules and numbers: `src/wild.js`; pictures: `src/r3d/wild3d.js`.
 
 ## Play
