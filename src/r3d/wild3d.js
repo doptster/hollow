@@ -7,6 +7,7 @@ import { THREE, Sph, TAU, basic, canvasTex, hot, mulberry, part, put } from './m
 import { Things, staticMesh } from './bake.js';
 import { BEAM, CRACK, DISC, DOT, FLAME, GLOW, LANE, PUFF, RING, SHADE, STAR } from './fx.js';
 import { K, wx, wz } from './room.js';
+import { TOYCAP, TOYS, kegLook, kegModel } from './toys3d.js';
 
 const { sin, cos, PI, abs, min, max } = Math, box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n), cone = (r, h, n = 8) => new THREE.ConeGeometry(r, h, n), hsh = n => { const s = sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const G = f => { const o = new THREE.Group(); f((geo, c, x, y, z, o2 = {}, a = 0, b = 0, d = 0) => put(o, part(geo, c, { t: .02, ...o2 }), x, y, z, a, b, d), o); return o; };
@@ -40,7 +41,8 @@ const MODELS = {
   lamp: () => G((P, o) => { P(cyl(.06, .08, 2.6, 7), 0x3a3444, 0, 1.3, 0); P(box(.36, .1, .36), 0x3a3444, 0, 2.62, 0); put(o, new THREE.Mesh(Sph(.18, 10, 8), hot(2.4, 1.7, .7)), 0, 2.4, 0); }),
   fence: () => G(P => { for (const x of [-.8, .8]) P(box(.16, 1, .16), 0x8a6a4a, x, .5, 0, { t: .014 }); for (const y of [.4, .78]) P(box(2.3, .13, .1), 0x9a7a56, 0, y, .06, { t: .014 }); }),
 };
-const CAP = { sleeper: 60, plank: 40, bush: 40, fence: 30 };
+Object.assign(MODELS, TOYS);
+const CAP = { sleeper: 60, plank: 40, bush: 40, fence: 30, ...TOYCAP };
 
 // a brick shaft seen from above, darker the deeper it goes
 let shaftTex = null;
@@ -60,6 +62,7 @@ export class Wild3D {
   thing(k) { let t = this.things[k]; if (!t) { t = this.things[k] = new Things(MODELS[k](), CAP[k] || 24); this.v.scene.add(t.group); t.begin(); } return t; }
   begin() { for (const k in this.things) this.things[k].begin(); this.np = 0; }
   end() { for (const k in this.things) this.things[k].end(); for (let i = this.np; i < this.pits.length; i++) this.pits[i].group.visible = false; if (!g.ride && this.sign) this.sign.visible = false; }
+  pit() { const P = this.pits[this.np] ||= (q => { this.v.scene.add(q.group); return q; })(new Pit()); this.np++; P.group.visible = P.rim.visible = true; return P; }
   // falling stamps and coins, a tongue as long as it needs to be
   boss(k, x, y, z, s, ry = 0, rx = 0, len = s) { m4.compose(v1.set(x, y, z), q4.setFromEuler(e3.set(rx, ry, 0, 'YXZ')), v2.set(s, s, len)); this.thing(k).push(m4); }
   put(k, x, y, z, rx = 0, ry = 0, rz = 0, s = 1) { m4.compose(v1.set(x, y, z), q4.setFromEuler(e3.set(rx, ry, rz, 'YXZ')), v2.setScalar(s)); this.thing(k).push(m4); }
@@ -70,9 +73,9 @@ export class Wild3D {
     for (const o of g.props) {
       const x = wx(o.x), z = wz(o.y), j = o.jolt > 0 && !rm ? sin(o.jolt * 60) * .05 : 0;
       if (o.k === 'pit') { const op = o.open > 0 ? 1 - o.open / RX.crackT : 1; if (o.open > 0) { gr.add(CRACK, x, .05, z, o.r * K * 1.5, o.r * K * 1.5, 0x0a0510, .5 + .5 * op, 1, 0, .3); gr.add(RING, x, .055, z, o.r * K, o.r * K, 0xff5236, .95, 1, 0, .07, op); gr.add(DISC, x, .04, z, o.r * K, o.r * K, 0xff5236, .5, 1, 0, op); if (!rm) for (let i = 0; i < 4; i++) { const k = (T * 2 + i / 4) % 1, a = i * 1.7 + Math.floor(T * 2 + i / 4); fx.add(PUFF, x + cos(a) * o.r * K * .8, .1 + k * .6, z + sin(a) * o.r * K * .8, .2 * (1 - k), .2 * (1 - k), 0x9b8b78, .8 * (1 - k)); } continue; }
-        const P = this.pits[this.np] ||= (q => { V.scene.add(q.group); return q; })(new Pit()); this.np++; P.group.visible = true; if (o.open === 0) o.born ??= o.t; const s = o.r * K * (o.born === undefined ? 1 : min(1, .3 + (o.t - o.born) * 5)); P.group.position.set(x, 0, z); P.group.scale.set(s, 1, s); continue; }
-      if (o.k === 'keg') { const drop = o.h > 0 ? o.h * o.h * 9 : 0, lit = o.lit !== undefined && !o.h, k = lit ? 1 - max(0, o.lit) / RX.fuse : 0; if (o.roll) { const a = Math.atan2(o.vy, o.vx), d = (o.dd = (o.dd || 0) + Math.hypot(o.vx, o.vy) * K * dt); AX.set(cos(a), 0, sin(a)); m4.compose(v1.set(x, .42, z), q4.setFromAxisAngle(UPV, -a).multiply(q5.setFromEuler(e3.set(PI / 2, 0, 0))).multiply(new THREE.Quaternion().setFromAxisAngle(UPV, d / .42)), v2.setScalar(1.12)); m4.multiply(new THREE.Matrix4().makeTranslation(0, -.43, 0)); this.thing('keg').push(m4); } else this.put('keg', x, drop, z, j, o.s * 6, j, 1.12);
-        gr.add(SHADE, x, .02, z, .62, .48, 0, .5, 1); if (drop) { gr.add(RING, x, .05, z, .7, .7, 0xffb347, 1 - o.h, 1, 0, .1, 1); } if (lit) { fx.add(STAR, x + .1, 1.1, z, .3, .3, 0xfff3a0, 1, 0, T * 12); fx.add(GLOW, x, .7, z, 1.1 + k, 1.1 + k, 0xff8a3d, .5 + .3 * sin(T * 40)); gr.add(RING, x, .045, z, RX.kegR * K, RX.kegR * K, 0xff8a3d, .55 * min(1, k * 5), 1, 0, .03, 1); } else gr.add(RING, x, .03, z, .66, .66, 0xffb347, .5 + (rm ? 0 : .25 * sin(T * 4 + o.s * 6)), 1, 0, .08, 1); }
+        const P = this.pit(); if (o.open === 0) o.born ??= o.t; const s = o.r * K * (o.born === undefined ? 1 : min(1, .3 + (o.t - o.born) * 5)); P.group.position.set(x, 0, z); P.group.scale.set(s, 1, s); continue; }
+      if (o.k === 'keg') { const [kc, kr] = kegLook(o), drop = o.h > 0 ? o.h * o.h * 9 : 0, lit = o.lit !== undefined && !o.h, k = lit ? 1 - max(0, o.lit) / RX.fuse : 0; if (o.roll) { const a = Math.atan2(o.vy, o.vx), d = (o.dd = (o.dd || 0) + Math.hypot(o.vx, o.vy) * K * dt); AX.set(cos(a), 0, sin(a)); m4.compose(v1.set(x, .42, z), q4.setFromAxisAngle(UPV, -a).multiply(q5.setFromEuler(e3.set(PI / 2, 0, 0))).multiply(new THREE.Quaternion().setFromAxisAngle(UPV, d / .42)), v2.setScalar(1.12)); m4.multiply(new THREE.Matrix4().makeTranslation(0, -.43, 0)); this.thing(kegModel(o)).push(m4); } else this.put(kegModel(o), x, drop, z, j, o.s * 6, j, 1.12);
+        gr.add(SHADE, x, .02, z, .62, .48, 0, .5, 1); if (drop) { gr.add(RING, x, .05, z, .7, .7, 0xffb347, 1 - o.h, 1, 0, .1, 1); } if (lit) { fx.add(STAR, x + .1, 1.1, z, .3, .3, 0xfff3a0, 1, 0, T * 12); fx.add(GLOW, x, .7, z, 1.1 + k, 1.1 + k, 0xff8a3d, .5 + .3 * sin(T * 40)); gr.add(RING, x, .045, z, kr * K, kr * K, kc, .55 * min(1, k * 5), 1, 0, .03, 1); } else gr.add(RING, x, .03, z, .66, .66, o.in ? kc : 0xffb347, .5 + (rm ? 0 : .25 * sin(T * 4 + o.s * 6)), 1, 0, .08, 1); }
       else if (o.k === 'crate') { this.put('box', x, o.h > 0 ? o.h * o.h * 9 : 0, z, 0, o.s * 1.2 - .6, j, 1.08); gr.add(SHADE, x, .02, z, .74, .56, 0, .5, 1); }
       else if (o.k === 'pillar') { this.lean('pillar', x, 0, z, (o.lastA ||= 0), j + (o.hp < 2 ? .05 : 0), 0, 1); gr.add(SHADE, x + .5, .02, z - .5, 1.3, .9, 0, .5, 1); if (o.hp < RX.pillarHp) for (let i = 0; i < RX.pillarHp - o.hp; i++) fx.add(CRACK, x + (i ? .1 : -.08), 1.1 + i * .9, z + .56, .42, .5, 0x2a2438, .95, 0, i * 2, i * .4 + .2); }
       else if (o.k === 'topple') { const k = 1 - max(0, o.t) / .5, L = RX.pillarL * K; this.lean('pillar', x, .1 * k, z, o.a, PI / 2 * k * k * k, 0, 1); const cx = x + cos(o.a) * L / 2, cz = z + sin(o.a) * L / 2; gr.add(LANE, cx, .045, cz, 17 * K, L / 2, 0xff8a3d, .95, 1, -o.a - PI / 2, k); }

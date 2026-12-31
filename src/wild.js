@@ -1,6 +1,7 @@
 // Two things every run has, and a trial that is off unless chosen in the test-panel build ({room:0} turns all of it off, for tests and comparisons):
 //   room   powder kegs, spikes, pits and pillars, and monsters that fly when you hit them.
 //   beast  Wear the monsters: the armour leaps off its wearer onto a monster and wears that for a few seconds. The wearer waits, and can be attacked.
+//   toys   a trial, off in the public game: things in the room to use on purpose. Its rules are in toys.js.
 //   ride   Moving Day: the phone is held sideways and the dungeon is a wagon train without walls.
 // The rules live here; pictures are in r3d/wild3d.js (3D) and wild2d.js (2D).
 import {opener,wish} from './fun.js';
@@ -11,11 +12,13 @@ import {I,bury,burst,dmg,g,handOver,hit,hurt,joy,keys,kill,maxHp,melee,p,pshot,s
 import {X0,X1,Y0,Y1,angd,clamp,pick,rnd,shuffle} from './state.js';
 import {mend,ownReset} from './own.js';
 import {renderSide} from './ui.js';
+import {insides,mix,pay,popKeg,throwKeg,toyBlast,toysFloor,toysTick} from './toys.js';
 
 export const WILD={
  room:{n:'Rooms that fight back',s:'Rooms',d:'Knock monsters into pits and walls. Run into a keg to kick it'},
  beast:{n:'Wear the monsters',s:'Monsters',d:'New green button: wear a monster, but your wearer can be attacked meanwhile'},
  big:{n:'The Deep (bigger floors)',s:'Bigger',d:'Floors two and a half times as big. Beat the pack at the gate to go down. Chests and more in the side rooms'},
+ toys:{n:'Room toys',s:'Toys',d:'Ice, slime and honey kegs, chandeliers, levers, a mine cart and a troll that throws kegs. Use two on the same crowd for a combo'},
  ride:{n:'Moving Day (sideways)',s:'Sideways',d:'Hold the phone sideways. Knock monsters off the train'}};
 // what every run on the public site has
 export const EVERY={room:1,beast:1,big:1};
@@ -26,7 +29,7 @@ export const beast=()=>wild('beast')&&!(g.fresh&&g.floor===0);
 export const RX={push:1.6,kick:340,fuse:1.15,kegR:78,kegD:5,kegB:.5,slam:200,slamD:.8,fall:105,bowl:190,bowlD:.5,pillarHp:3,pillarL:150,pillarD:6,spikeUp:.9,spikeCyc:3.6,spikeD:2,spikeYou:9,kegs:6,crackT:1.5,more:.4,moreRide:.35,pillarB:1,stunB:1,bossKegs:3,heart:.05,ult:1};
 export const BX={time:6.5,dead:7,max:10,kill:.25,cd:20,hp:.75,first:3,hop:.34,reach:230,burstR:95,burst:2.6,burstK:.25,loose:3.4,auto:1.1,lure:1,homeD:.85,homeInv:.6};
 export const VX={every:[7,10],signT:1.7,signV:540,gap:46,signD:3,signYou:13,bumpT:1.2,bump:520};
-const live=e=>!e.dead&&!e.under,room=()=>wild('room')||wild('ride');
+export const live=e=>!e.dead&&!e.under;const room=()=>wild('room')||wild('ride');
 
 // ---------------------------------------------------------------- floors
 // Hand-made rooms (upright field: x 24-336, y 58-616, you start at 180,586). One per floor, mirrored half of the time.
@@ -43,9 +46,9 @@ const DECKS=[
  [['keg',250,130],['keg',250,280],['crate',400,205],['crate',428,215],['crate',400,232],['keg',560,130],['keg',560,280]],
  [['keg',220,205],['keg',380,110],['keg',380,300],['keg',540,205],['crate',300,150],['crate',300,260],['crate',460,150],['crate',460,260]]];
 const DECKB=[['keg',260,120],['keg',260,290],['keg',420,205],['crate',150,110],['crate',150,300]];
-const mk=(k,x,y,r)=>({k,x,y,r:r||{keg:12,crate:13,pillar:16,spikes:24,pit:30}[k],t:0,hp:k==='pillar'?RX.pillarHp:1,vx:0,vy:0,off:rnd(0,RX.spikeCyc),s:Math.random()});
+const mk=(k,x,y,r)=>({k,x,y,r:r||{keg:12,crate:13,pillar:16,spikes:24,pit:30}[k],t:0,hp:k==='pillar'?RX.pillarHp:1,vx:0,vy:0,off:rnd(0,RX.spikeCyc),s:Math.random(),...k==='keg'&&g.toys?{in:insides()}:null});
 export const RIDE_NAMES=['The Luggage Wagon','The Bone Wagon','The Library Wagon','The Wagon of Mild Peril',"Gary's Private Carriage"];
-export function wildFloor(){g.props=[];g.wx={n:0,t:-9};g.tw=0;g.ride=null;g.keg=6;if(g.home)g.home=null;p.beast=p.hop=null;p.leap=BX.first;if(!g.wild)return;
+export function wildFloor(){g.props=[];g.toys=wild('toys')?[]:undefined;g.wx={n:0,t:-9};g.tw=0;g.ride=null;g.keg=6;if(g.home)g.home=null;p.beast=p.hop=null;p.leap=BX.first;if(!g.wild)return;
  const boss=!g.crowd,flip=Math.random()<.5;
  // a few monsters from deeper down, so there is more to wear
  if(wild('beast')&&g.room!=='elite')for(const t of[[],['beetle'],['mole','mimic'],['beetle','acolyte']][g.floor]||[])g.spawnQ.splice(Math.floor(Math.random()*g.spawnQ.length*.6),0,t);
@@ -55,6 +58,7 @@ export function wildFloor(){g.props=[];g.wx={n:0,t:-9};g.tw=0;g.ride=null;g.keg=
  if(wild('ride')){g.ride={d:0,v:1,ev:null,next:7,n:0};p.x=X0+70;p.y=(Y0+Y1)/2;p.face=0;for(const[k,x,y]of boss?DECKB:DECKS[g.floor%4])g.props.push(mk(k,x,flip?Y0+Y1-y:y))}
  else if(wild('big')&&!boss)bigFloor(mk);
  else if(wild('room'))for(const[k,x,y,r]of boss?LAIR:SETS[g.floor%4])g.props.push(mk(k,flip?X0+X1-x:x,y,r));
+ if(g.toys)toysFloor();
  // a dare's grave keeps its place
  if(g.graves.length)g.props=g.props.filter(o=>g.graves.every(q=>Math.hypot(o.x-q.x,o.y-q.y)>o.r+24))}
 // where a monster comes in: over the side of the wagon, or anywhere that is not a hole
@@ -62,22 +66,23 @@ export function wildSpawn(e){
  // the extra monsters share the floor's coins, hearts and ultimate charge, as in every crowd: more to hit, not more to earn
  if(g.crowd&&!isB(e))e.w=(e.w||1)/(1+(wild('ride')?RX.moreRide:RX.more));
  if(wild('ride')){if(isB(e)){e.x=X1-120;e.y=(Y0+Y1)/2;return}e.y=e.y<(Y0+Y1)/2?Y0+16:Y1-16;e.hopT=.5;return}for(const o of g.props)if(o.k==='pit')shove(e,o,o.r+e.r)}
-const shove=(e,o,n)=>{const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy);if(d>=n)return false;const u=d>.5?dx/d:1,v=d>.5?dy/d:0;e.x=clamp(o.x+u*n,X0+e.r,X1-e.r);e.y=clamp(o.y+v*n,Y0+8,Y1-8);return true};
+export const shove=(e,o,n)=>{const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy);if(d>=n)return false;const u=d>.5?dx/d:1,v=d>.5?dy/d:0;e.x=clamp(o.x+u*n,X0+e.r,X1-e.r);e.y=clamp(o.y+v*n,Y0+8,Y1-8);return true};
 
 // ---------------------------------------------------------------- what the room does to monsters
 const COMBO=[[12,'THE ROOM WINS'],[8,'RAMPAGE!'],[5,'STRIKE!'],[3,'TRIPLE!'],[2,'DOUBLE!']];
 // kills made by the room fill the ultimate and pay out in a row
 function credit(n,x,y){if(n<=0)return;const w=g.wx,a=w.n;w.n=g.t-w.t<2.4?w.n+n:n;w.t=g.t;g.roomK=(g.roomK||0)+n;if(p.w&&!p.w.beast&&!(g.ulock>0))g.ult=Math.min(100,g.ult+RX.ult*n);
- const c=COMBO.find(c=>w.n>=c[0]);if(c&&(a<c[0]||w.n===n)){g.cheer={t:1.3,text:c[1],n:w.n};sfx('coin');for(let i=0;i<Math.min(6,w.n);i++)g.drops.push({x:clamp(x+rnd(-24,24),X0+10,X1-10),y:clamp(y+rnd(-24,24),Y0+10,Y1-10),k:'coin',v:1,t:0})}}
-const by=(x,y,f)=>{const n=g.kills;f();credit(g.kills-n,x,y)};
-const base=()=>g.lastD=p.w?dmg():g.lastD||12;
+ const c=COMBO.find(c=>w.n>=c[0]);if(c&&(a<c[0]||w.n===n)){if(!(g.cheer&&g.cheer.mix))g.cheer={t:1.3,text:c[1],n:w.n};sfx('coin');for(let i=0;i<Math.min(6,w.n);i++)g.drops.push({x:clamp(x+rnd(-24,24),X0+10,X1-10),y:clamp(y+rnd(-24,24),Y0+10,Y1-10),k:'coin',v:1,t:0})}}
+export const by=(x,y,f)=>{const n=g.kills;f();credit(g.kills-n,x,y)};
+export const base=()=>g.lastD=p.w?dmg():g.lastD||12;
 const BYE=['Wheee—','My haaat!','Tell Gary I—','I can fly!','Not agaaain!','Is that my stop?'],DOWN=['Aaaaa…','There\'s a snack down here!','Mind the gap.','I regret standing there.'];
 // a monster leaves the floor: down a pit or over the side
-function drop(e,k){e.fell=k;e.fvx=e.kx;e.fvy=e.ky;by(e.x,e.y,()=>{const x=e.x,y=e.y;kill(e);for(const d of g.drops)if(d.t===0&&d.k!=='soul'&&Math.hypot(d.x-x,d.y-y)<20){const a=Math.atan2(p.y-y,p.x-x),r=k==='pit'?46:26;d.x=clamp(x+Math.cos(a)*r,X0+12,X1-12);d.y=clamp(y+Math.sin(a)*r,Y0+12,Y1-12)}});sfx('swing');if(!g.quip||g.t-g.quip>3){g.quip=g.t;g.lasts={x:e.x,y:e.y,t:1.5,text:pick(k==='pit'?DOWN:BYE),vx:k==='pit'?0:-60}}}
+export function drop(e,k){e.fell=k;e.fvx=e.kx;e.fvy=e.ky;by(e.x,e.y,()=>{const x=e.x,y=e.y;kill(e);for(const d of g.drops)if(d.t===0&&d.k!=='soul'&&Math.hypot(d.x-x,d.y-y)<20){const a=Math.atan2(p.y-y,p.x-x),r=k==='pit'?46:26;d.x=clamp(x+Math.cos(a)*r,X0+12,X1-12);d.y=clamp(y+Math.sin(a)*r,Y0+12,Y1-12)}});sfx('swing');if(!g.quip||g.t-g.quip>3){g.quip=g.t;g.lasts={x:e.x,y:e.y,t:1.5,text:pick(k==='pit'?DOWN:BYE),vx:k==='pit'?0:-60}}}
 export function blast(x,y,r,d,o={}){burst(x,y,'#ff8a3d',22,r*3);burst(x,y,'#5a4a5e',10,r*1.6);g.rings.push({x,y,r,t:0,c:o.c||'#ffb347'});g.rings.push({x,y,r:r*.6,t:.08,c:'#fff3c4'});g.shake=Math.max(g.shake,9);sfx('kill');
  by(x,y,()=>{for(const e of g.en.slice()){const dx=e.x-x,dy=e.y-y,l=Math.hypot(dx,dy)||1;if(e.dead||e===o.skip||l>r+e.r)continue;const b=isB(e);hit(e,d*(b?RX.kegB:1),false,0);if(!e.dead&&!b){const v=(o.kick||470)*(1-.4*l/(r+e.r));e.kx=dx/l*v;e.ky=dy/l*v;if(o.stun)e.stun=Math.max(e.stun||0,o.stun)}}});
- for(const q of g.props)if(!q.dead&&q!==o.self&&Math.hypot(q.x-x,q.y-y)<r+q.r){const a=Math.atan2(q.y-y,q.x-x);if(q.k==='keg')q.lit=Math.min(q.lit||9,.12);else struck(q,a,2)}}
-const kegGo=o=>{o.dead=1;wish('keg');blast(o.x,o.y,RX.kegR,base()*RX.kegD,{self:o})};
+ for(const q of g.props)if(!q.dead&&q!==o.self&&Math.hypot(q.x-x,q.y-y)<r+q.r){const a=Math.atan2(q.y-y,q.x-x);if(q.k==='keg')q.lit=Math.min(q.lit||9,.12);else struck(q,a,2)}
+ if(g.toys)toyBlast(x,y,r)}
+const kegGo=o=>{o.dead=1;wish('keg');if(o.in)return popKeg(o);if(g.toys)mix('blast',g.en.filter(e=>live(e)&&Math.hypot(e.x-o.x,e.y-o.y)<RX.kegR+e.r),o.x,o.y);blast(o.x,o.y,RX.kegR,base()*RX.kegD,{self:o})};
 // something the player did reaches a thing in the room; a is the way it is pushed
 export function struck(o,a,pow=1){if(o.dead)return;
  if(o.k==='keg'){if(o.roll||o.h>0)return;o.roll=1;o.lit=RX.fuse;o.vx=Math.cos(a)*RX.kick;o.vy=Math.sin(a)*RX.kick;sfx('hit');burst(o.x,o.y,'#ffb347',6,80)}
@@ -86,8 +91,9 @@ export function struck(o,a,pow=1){if(o.dead)return;
  else if(o.k==='pillar'){if(g.t<(o.cool||0))return;o.cool=g.t+.22;o.hp-=pow;o.jolt=.25;burst(o.x,o.y,'#a59fb5',7,110);sfx('hit');if(o.hp<=0){o.k='topple';o.t=.5;o.a=a;g.shake=Math.max(g.shake,5);sfx('door')}}}
 function crush(o){o.k='rubble';o.t=0;const L=RX.pillarL,c=Math.cos(o.a),s=Math.sin(o.a);g.shake=Math.max(g.shake,12);sfx('crit');for(let i=1;i<7;i++)burst(clamp(o.x+c*i*L/6,X0,X1),clamp(o.y+s*i*L/6,Y0,Y1),'#a59fb5',7,120);
  const on=(q,w)=>{const dx=q.x-o.x,dy=q.y-o.y,u=dx*c+dy*s,v=Math.abs(-dx*s+dy*c);return u>-6&&u<L+8&&v<w+q.r};
+ if(g.toys)mix('pillar',g.en.filter(e=>live(e)&&on(e,17)),o.x+c*60,o.y+s*60);
  by(o.x+c*60,o.y+s*60,()=>{for(const e of g.en.slice())if(live(e)&&on(e,17)){hit(e,base()*RX.pillarD*(isB(e)?RX.pillarB:1),true,0);if(!e.dead){e.stun=Math.max(e.stun||0,isB(e)?RX.stunB:1.6);if(isB(e))e.say={t:2,text:pick(['OW. My LID.','Load-bearing! That was LOAD-BEARING!','Who BUILDS like this?'])}}}});
- for(const q of g.props)if(q!==o&&!q.dead&&on(q,14)){if(q.k==='keg')q.lit=Math.min(q.lit||9,.15);else struck(q,o.a,3)}}
+ for(const q of g.props)if(q!==o&&!q.dead&&on(q,14)){if(q.k==='keg')q.lit=Math.min(q.lit||9,.15);else{struck(q,o.a,3);if(g.toys&&q.k==='topple')pay('domino',q.x,q.y)}}}
 // melee swings and explosions reach the furniture too
 export function wildMelee(ang,range,arc){for(const o of g.props)if(!o.dead&&solid(o)){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<range+o.r&&angd(Math.atan2(o.y-p.y,o.x-p.x),ang)<Math.max(arc,.6))struck(o,Math.atan2(o.y-p.y,o.x-p.x))}}
 export function wildBoom(x,y,r){for(const o of g.props)if(!o.dead&&solid(o)&&Math.hypot(o.x-x,o.y-y)<r*.8+o.r)struck(o,Math.atan2(o.y-y,o.x-x))}
@@ -160,6 +166,7 @@ export const BEASTS={
  beetle:{n:'Bull Beetle',cls:'crusader',hp:180,spd:2,dmg:1.2,range:62,cd:.55,t:{n:'Stampede',d:'charge through everyone in the way',cd:1.9},...say3(['Six legs! SIX!','Horn first. Always.'],['Honk honk.'],['Tough shell.'],'On my back again…')},
  mole:{n:'Mole',cls:'assassin',hp:95,spd:2.3,dmg:1.1,range:58,cd:.4,t:{n:'Dig',d:'go under the floor, where nothing can hurt you, and burst up',cd:3.8},...say3(['Dark. Cosy. Dirt.','I can smell their ankles.'],['Dug.'],['My nose!'],'Back to the soil…')},
  acolyte:{n:'Candle Acolyte',cls:'cleric',hp:75,spd:2.1,dmg:1,range:250,cd:.55,t:{n:'Stolen Blessing',d:'heal yourself and your wearer, and burn those near you',cd:4.5},...say3(['Bless me, I suppose.','So many candles.'],['Amen.'],['Sacrilege!'],'Lights out…')},
+ mover:{n:'Removal Troll',cls:'berserker',hp:210,spd:1.65,dmg:1.4,range:66,cd:.75,t:{n:'Special Delivery',d:'throw a keg at the biggest crowd you can see',cd:2.6},...say3(['I lift with the legs.','Where do you want it?'],['Moved.','Signed for.'],['Mind the paint!'],'Not insured…')},
  mimic:{n:'Coin Mimic',cls:'goose',hp:140,spd:2.2,dmg:1.3,range:56,cd:.7,t:{n:'Swallow',d:'eat the nearest monster whole',cd:2.2},...say3(['Armour IN a chest. Cosy.','I have teeth. Everywhere.'],['Crunchy.'],['Mind the hinges!'],'Closed for business…')}};
 const wearable=e=>live(e)&&!isB(e)&&!!BEASTS[e.type];
 export const target=(r=BX.reach)=>{let b=null,bd=r;for(const e of g.en)if(wearable(e)&&(!g.big||sees(p.x,p.y,e.x,e.y))){const d=Math.hypot(e.x-p.x,e.y-p.y)-(e.type==='slime'?0:14);if(d<bd){bd=d;b=e}}return b};
@@ -184,6 +191,7 @@ export function beastFire(ang){const B=BEASTS[p.w.beast],k=p.w.beast;p.face=ang;
  else if(k==='gob'){sfx('shoot');fan(3+Math.floor(L/2),.13,a=>pshot(a,370,'arrow',.6,{pierce:2,sp:26}))}
  else if(k==='beetle'){sfx('swing');melee(ang,58+4*L,1.2,1.5)}
  else if(k==='mole'){sfx('swing');melee(ang,54+4*L,1.4,1.05)}
+ else if(k==='mover'){sfx('hit');melee(ang,62+4*L,1.5,1.7)}
  else if(k==='acolyte'){sfx('shoot');fan(1+Math.floor(L/2),.2,a=>pshot(a,270,'holy',1,{sp:48}))}
  else{sfx('hit');melee(ang,54+3*L,1.1,2.2);if(Math.random()<.4)g.scrap++}
  for(let i=n0;i<g.ps.length;i++)g.ps[i].home=1}
@@ -193,6 +201,7 @@ export function trick(){const b=p.beast,B=BEASTS[p.w.beast],k=p.w.beast;if(p.scd
  else if(k==='bat'){g.rings.push({x:p.x,y:p.y,r:135,t:0,c:'#c9a2ff'});g.rings.push({x:p.x,y:p.y,r:90,t:.05,c:'#c9a2ff'});for(const e of g.en.slice())if(live(e)&&Math.hypot(e.x-p.x,e.y-p.y)<135+e.r){hit(e,dmg()*1.2,false,.7);e.stun=isB(e)?.6:2}}
  else if(k==='gob'){const a=p.face;for(let w=0;w<3;w++)g.timers.push({t:w*.13,f:()=>{if(p.beast===b)for(let i=0;i<9;i++)pshot(a+(i-4)*.16+w*.05,380,'arrow',.75,{pierce:3})}})}
  else if(k==='beetle'){const t=target(300),a=t?Math.atan2(t.y-p.y,t.x-p.x):p.face;dashTo(a,.55,3.4,e=>{hit(e,dmg()*3,true,1);if(!e.dead&&!isB(e)){const s=Math.sin(Math.atan2(e.y-p.y,e.x-p.x)-a)<0?-1:1;e.kx=Math.cos(a+s*.7)*560;e.ky=Math.sin(a+s*.7)*560}g.shake=Math.max(g.shake,5)},44)}
+ else if(k==='mover'){if(!throwKeg()){p.scd[0]=.3;txt(p.x,p.y-60,'nobody to deliver to','#cbb9da');return false}}
  else if(k==='mole'){b.dig=1.15;burst(p.x,p.y+6,'#8a6a45',18,130)}
  else if(k==='acolyte'){mend(maxHp()*.4);if(g.home){const s=g.home.st;s.hp=s.hp+g.home.w.hp*.3;txt(g.home.x,g.home.y-30,'+','#7dffa0')}g.rings.push({x:p.x,y:p.y,r:125,t:0,c:'#ffd76a'});for(const e of g.en.slice())if(live(e)&&Math.hypot(e.x-p.x,e.y-p.y)<125+e.r){hit(e,dmg()*1.6,false,.6);e.burn=Math.max(e.burn||0,4)}}
  else{const e=target(130)||null;if(!e){p.scd[0]=.3;txt(p.x,p.y-60,'nothing to eat','#cbb9da');return false}p.kx=(e.x-p.x)*5;p.ky=(e.y-p.y)*5;kill(e);mend(24);g.scrap+=4;txt(p.x,p.y-30,'GULP +4','#f2c14e');say(pick(['Crunchy.','Tastes like rent.','Needed salt.']))}
@@ -224,5 +233,6 @@ export function updLoose(dt){const L=g.loose;L.t+=dt;const mx=(keys.KeyD||keys.A
 export function wildTick(dt){if(g.cheer&&(g.cheer.t-=dt)<=0)g.cheer=null;if(g.lasts){g.lasts.t-=dt;g.lasts.x+=g.lasts.vx*dt;if(g.lasts.t<=0)g.lasts=null}if(p.back&&(p.back.t-=dt)<=0)p.back=null;
  for(const e of g.en)if(e.hopT>0)e.hopT-=dt;
  if(room()){props(dt);for(const e of g.en.slice())knocked(e,dt);giveWay()}
+ if(g.toys)toysTick(dt);
  if(g.ride)train(dt);
  if(wild('beast')){p.leap=Math.max(0,(p.leap||0)-(p.beast||p.hop?0:dt));if(g.home){const h=g.home;h.t+=dt;h.inv-=dt;h.hit-=dt}if(I.wantLeap)leap();if(p.hop)hopping(dt);else if(p.beast)beastTick(dt)}I.wantLeap=false}

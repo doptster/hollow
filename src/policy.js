@@ -8,6 +8,7 @@ import {skAt} from './swap.js';
 import {W,X0,X1,Y0,Y1,ov,side} from './state.js';
 import {inMark} from './boss.js';
 import {beast,homeLow,target} from './wild.js';
+import {TX,crowdAt,falling,kegR,railAt} from './toys.js';
 import {T,downhill,roomAt,sees,steps} from './big.js';
 
 const CLASSES=['crusader','assassin','mage','necro','ranger','bard','berserker','goose','cleric'];
@@ -46,7 +47,13 @@ export const encode=P=>SPEC.map(([n,lo,hi])=>logit(Math.min(.999,Math.max(.001,(
 // a floor bigger than the screen: stay near the middle of the room you fight in; when nobody is around, look into the side
 // rooms, nearest first, then take the stairs
 function middle(){const q=g.big.rooms[roomAt(p.x,p.y)];return q?[(q.x+q.w/2)*T,(q.y+q.h/2)*T]:[p.x,p.y]}
+// a shrine's wave that should have been over by now
+const late=o=>o.wave&&g.t-o.wave.at>8;
+// the way to somebody in another room: follow their way to you, backwards
+function chase(e){let x=e.x,y=e.y;for(let i=0;i<120&&!sees(p.x,p.y,x,y);i++){const v=downhill(g.big.F,x,y);if(!v)return null;x+=v[0]*14;y+=v[1]*14}const d=Math.hypot(x-p.x,y-p.y)||1;return[(x-p.x)/d,(y-p.y)/d]}
 function explore(){const B=g.big;let b=null,bd=999;for(const o of B.spots){if(o.used||o.k==='well'&&p.hp>maxHp()*.8||p.beast||o.k==='greed'&&p.hp<maxHp()*(.55+.13*o.n))continue;const d=steps(B.F,o.x,o.y+T);if(d<bd){bd=d;b=o}}
+ // the last of a shrine's wave may hang back in the next room: go and get it instead of waiting on the shrine
+ if(b&&late(b)){const e=b.wave.mon.find(e=>!e.dead&&!e.gone),d=e&&chase(e);if(d)return d}
  if(b&&b.k==='greed'&&Math.hypot(b.x-p.x,b.y-p.y)<16)return[0,0,1];if(b&&b.k==='greed'&&bd<3)return[(b.x-p.x)/40,(b.y-p.y)/40];if(b&&bd<3)return[(b.x-p.x)/40,(b.y+10-p.y)/40];if(!b&&Math.hypot(p.x-B.exit.x,p.y-B.exit.y)<60)return[(B.exit.x-p.x)/30,(B.exit.y-p.y)/30];return downhill(b?b.F:B.FX,p.x,p.y)}
 // walking past furniture instead of into it
 // no progress for a second: a few steps back and to the side, then on
@@ -57,6 +64,7 @@ function past(vx,vy){for(const o of g.props){if(o.k==='keg'||o.k==='rubble')cont
 function wildSteer(out,EN,nd,go,apply){if(beast()&&!p.beast&&!p.hop&&!(p.leap>0)&&(EN.length>5||p.hp<p.w.hp*.4)&&target()){out.leap=true;if(apply)I.wantLeap=true}
  // come back when the wearer left behind is in trouble
  if(p.beast&&g.home&&homeLow()&&EN.some(e=>Math.hypot(e.x-g.home.x,e.y-g.home.y)<70)){out.leap=true;if(apply)I.wantLeap=true}
+ if(g.toys&&toySteer(go))out.toy=PLAN.q&&PLAN.q.k;
  for(const o of g.props){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;if((o.k==='pit'||o.k==='spikes')&&d<o.r+26&&!(g.big&&nd>300))go(dx/d*90,dy/d*90)}
  const E=g.ride&&g.ride.ev;if(E&&E.k==='sign'&&(E.t<1.2||E.x>p.x-30)&&E.x>p.x-40)go(0,(E.gap-p.y)*9)}
 // marks on the floor: the shortest way out of the one you stand in (pad: a little further than needed)
@@ -66,14 +74,28 @@ function wayOut(z){const dx=p.x-z.x,dy=p.y-z.y,d=Math.hypot(dx,dy)||1,o=[];
  else{o.push([z.r+16-d,dx/d,dy/d]);const b=Math.atan2(dy,dx),v=Math.atan2(Math.sin(b-z.a),Math.cos(b-z.a));for(const q of[-1,1])o.push([Math.max(8,(z.h+.12-v*q)*d),-Math.sin(b)*q,Math.cos(b)*q])}
  // a way out that ends in a wall or in another mark is no way out
  return o.map(([l,x,y])=>{const X=p.x+x*l,Y=p.y+y*l;return[l+(X<X0+8||X>X1-8||Y<Y0+10||Y>Y1-8?120:0),x,y]}).sort((a,b)=>a[0]-b[0])[0]}
-const marks=()=>g.en.flatMap(e=>(e.z||[]).filter(z=>!z.done&&!(z.hit>0)));
+const marks=()=>g.en.flatMap(e=>(e.z||[]).filter(z=>!z.done&&!(z.hit>0))).concat(g.toys?falling():[]);
+// The room toys, on purpose: walks to a lever when monsters stand on its trapdoors, to a rope when they stand under the
+// chandelier, into a cart when it is surrounded, and to the far side of a keg to kick it into a crowd. One plan at a time.
+const PLAN={g:null,o:null,t:0,x:0,y:0};
+const LIVE=e=>!e.dead&&!e.under;
+export function toyPlan(){if(p.beast||p.hop||g.cart&&g.cart.on)return null;const near=(x,y,r)=>g.en.reduce((n,e)=>n+(LIVE(e)&&Math.hypot(e.x-x,e.y-y)<r?e.lead||e.boss?2:1:0),0),B=[];const add=(v,k,o,x,y)=>{const d=Math.hypot(x-p.x,y-p.y);if(d<210&&(!g.big||sees(p.x,p.y,x,y)))B.push({v:v-d/70,k,o,x,y})};
+ for(const o of g.toys){if(o.k==='lever'&&!o.cd&&!o.in_){const n=o.tr.reduce((a,q)=>a+near(q.x,q.y,q.r+4),0);if(n>1)add(n*1.3+1,'lever',o,o.x,o.y)}else if(o.k==='lamp'&&!o.st){const n=near(o.x,o.y,TX.lampR);if(n>2)add(n,'lamp',o,o.ax,o.ay)}}
+ const C=g.cart;if(C&&!C.go&&!C.cool&&g.en.length>4){const[x,y]=railAt(C,C.s);let n=0;for(let s=40;s<Math.min(C.len,420);s+=34){const[u,v]=railAt(C,C.dir>0?C.s+s:C.s-s);n+=near(u,v,26)}if(n>2||near(p.x,p.y,90)>5)add(Math.min(6,n*.7)+2.5,'cart',C,x,y)}
+ for(const o of g.props)if(o.k==='keg'&&!o.roll&&!(o.h>0)&&o.lit===undefined){const c=crowdAt(o.x,o.y,250,kegR(o),2);if(!c)continue;const a=Math.atan2(c.y-o.y,c.x-o.x),bx=o.x-Math.cos(a)*30,by=o.y-Math.sin(a)*30;if(Math.hypot(c.x-o.x,c.y-o.y)<24)continue;add(c.n*.9+(o.in?1:0),'keg',{o,a},bx,by)}
+ return B.sort((a,b)=>b.v-a.v)[0]||null}
+// off: the bot walks past them, as before (to measure what using them on purpose is worth)
+export const AIMS={toys:true};
+function toySteer(go){if(!AIMS.toys)return false;if(PLAN.g!==g||g.t-PLAN.t>.25||g.t<PLAN.t){const q=toyPlan();Object.assign(PLAN,{g,t:g.t,q:q&&q.v>.8?q:null})}const q=PLAN.q;if(!q)return false;let x=q.x,y=q.y,w=170;
+ if(q.k==='keg'){const{o,a}=q.o;if(o.dead||o.roll){PLAN.q=null;return false}const dx=p.x-o.x,dy=p.y-o.y,u=-(dx*Math.cos(a)+dy*Math.sin(a)),v=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(u>14&&v<9){x=o.x;y=o.y}else if(u<10){const s=-dx*Math.sin(a)+dy*Math.cos(a)<0?-1:1;x=o.x-Math.cos(a)*18-Math.sin(a)*s*36;y=o.y-Math.sin(a)*18+Math.cos(a)*s*36}}
+ const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)||1;go(dx/d*w,dy/d*w);return true}
 export function fightStep(P,view,apply=true){const out={vx:0,vy:0,threats:0,dodges:0,cast:null,ult:false,sk:[false,false,false]};if(!g||g.mode!=='play'||!p.w)return out;
  const EN=(view?view.en:g.en).filter(e=>!g.big||sees(p.x,p.y,e.x,e.y)),SH=view?view.shots:g.shots;
  const c=p.w.cls,R=P[c+'.danger'];let vx=0,vy=0,near=null,nd=1e9;
  for(const e of EN){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(d<nd){nd=d;near=e}if(d<R){out.threats++;vx+=dx/d*(R-d);vy+=dy/d*(R-d)}}
  if(near&&nd>P[c+'.approach']){const k=Math.min(120,nd-P[c+'.approach'])*P.attract;vx-=(p.x-near.x)/nd*k;vy-=(p.y-near.y)/nd*k}
  for(const s of SH){const dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy)||1;if(d<60){out.dodges++;vx+=-s.vy/60*P.dodge;vy+=s.vx/60*P.dodge}}
- const M=g.big?middle():side?[300,205]:[W/2,330];vx+=(M[0]-p.x)*P.centre;vy+=(M[1]-p.y)*P.centre;
+ const M=g.big?middle():side?[300,205]:[W/2,330];if(!g.big||!g.big.spots.some(late)){vx+=(M[0]-p.x)*P.centre;vy+=(M[1]-p.y)*P.centre}
  if(g.big&&nd>300){const d=explore();if(d)[vx,vy]=past(d[0]*90,d[1]*90);if(d&&d[2])vx=vy=0;else[vx,vy]=unstick(vx,vy)}
  // the trials: leap when crowded or badly hurt, stand in the gap of a low sign, keep off holes and spikes
  if(g.wild)wildSteer(out,EN,nd,(x,y)=>{vx+=x;vy+=y},apply);for(const z of view?view.z:marks())if(inMark(z,p.x,p.y,12)){const[,x,y]=wayOut(z);out.dodges++;vx=vx*.15+x*160;vy=vy*.15+y*160}
